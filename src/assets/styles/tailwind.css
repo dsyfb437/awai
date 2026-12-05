@@ -22,7 +22,7 @@
     var(--aw-font-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
   --font-serif: var(--aw-font-serif, ui-serif), ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-heading: var(--aw-font-heading, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--aw-font-heading, var(--aw-font-sans, ui-sans-serif)), ui-sans-serif, system-ui, sans-serif;
 
   --animate-fade: fadeInUp 0.5s both;
 
@@ -52,6 +52,14 @@
 
 @utility text-muted {
   color: var(--aw-color-text-muted);
+}
+
+@utility reading-column {
+  width: min(var(--aw-reading-width, 43rem), calc(100% - 2.5rem));
+  margin-inline: auto;
+  @media (min-width: 72rem) {
+    width: min(var(--aw-reading-width, 43rem), 64%);
+  }
 }
 
 @utility btn {

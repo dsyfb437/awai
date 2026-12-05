@@ -12,7 +12,7 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai’s home page, with wide covers beside each post title and excerpt">
+    <img src="./docs/preview/desktop.webp" alt="Awai’s home page with left-aligned titles, landscape covers on the right, and a text-only post">
   </picture>
 </a>
 
@@ -42,6 +42,7 @@ For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and resta
 | ----------------------------------------------- | ------------------------------------------ |
 | Site name, description, domain and pagination   | [site/config.yaml](./site/config.yaml)     |
 | Navigation and footer links                     | [site/navigation.ts](./site/navigation.ts) |
+| Heading font, link colors and reading width     | [site/site.css](./site/site.css)           |
 | Optional pages and their content                | [site/sections.ts](./site/sections.ts)     |
 | Comment providers, analytics and cover services | [site/services.ts](./site/services.ts)     |
 

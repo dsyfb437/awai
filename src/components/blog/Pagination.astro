@@ -1,6 +1,5 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Button from '~/components/ui/Button.astro';
 
 export interface Props {
   prevUrl?: string;
@@ -17,18 +16,19 @@ const { prevUrl, nextUrl, prevText = 'Newer posts', nextText = 'Older posts' } =
 
 {
   (prevUrl || nextUrl) && (
-    <div class="container flex">
-      <div class="flex flex-row mx-auto container justify-between">
-        <Button variant="tertiary" class={`md:px-3 px-3 mr-2 ${!prevUrl ? 'invisible' : ''}`} href={prevUrl}>
-          <Icon name="tabler:chevron-left" class="w-6 h-6" />
-          <p class="ml-2">{prevText}</p>
-        </Button>
-
-        <Button variant="tertiary" class={`md:px-3 px-3 ${!nextUrl ? 'invisible' : ''}`} href={nextUrl}>
-          <span class="mr-2">{nextText}</span>
-          <Icon name="tabler:chevron-right" class="w-6 h-6" />
-        </Button>
-      </div>
-    </div>
+    <nav aria-label="文章分页" class="mt-3 flex items-center gap-6 text-sm font-medium text-muted">
+      {prevUrl && (
+        <a rel="prev" class="inline-flex min-h-11 items-center gap-2 hover:text-link" href={prevUrl}>
+          <Icon name="tabler:arrow-left" class="size-4 rtl:rotate-180" aria-hidden="true" />
+          {prevText}
+        </a>
+      )}
+      {nextUrl && (
+        <a rel="next" class="ms-auto inline-flex min-h-11 items-center gap-2 hover:text-link" href={nextUrl}>
+          {nextText}
+          <Icon name="tabler:arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
+        </a>
+      )}
+    </nav>
   )
 }

@@ -10,13 +10,12 @@ import ToBlogLink from '~/components/blog/ToBlogLink.astro';
 
 import { generateOgImages } from '~site/sections';
 import { getAsset, getCanonical, getPermalink } from '~/utils/permalinks';
-import { getStaticPathsBlogPost, blogPostRobots, isBlogCategoryRouteEnabled } from '~/utils/blog';
+import { getStaticPathsBlogPost, blogPostRobots } from '~/utils/blog';
 import { findImage } from '~/utils/images';
 import { truncateAtWord } from '~/utils/utils';
 import type { MetaData } from '~/types';
 import 'katex/dist/katex.min.css';
 import RelatedPosts from '~/components/blog/RelatedPosts.astro';
-import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { SITE } from 'astrowind:config';
 
@@ -83,19 +82,10 @@ const articleSchema = {
   ...(post.tags?.length ? { keywords: post.tags.map((tag) => tag.title).join(', ') } : {}),
   mainEntityOfPage: String(url),
 };
-
-const breadcrumbs = [
-  { text: '主页', href: getPermalink('/') },
-  ...(post.category && isBlogCategoryRouteEnabled
-    ? [{ text: post.category.title, href: getPermalink(post.category.title, 'category') }]
-    : []),
-  { text: post.title },
-];
 ---
 
 <Layout metadata={metadata}>
   <StructuredData slot="head" schema={articleSchema} />
-  <Breadcrumbs bar hideCurrent items={breadcrumbs} />
   <SinglePost post={{ ...post, image: image }} url={url}>
     {
       post.Content &&

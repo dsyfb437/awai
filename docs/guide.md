@@ -32,6 +32,8 @@ site:
 | 代码配色、长代码折叠行数           | `site/code.ts`                                             |
 | 文章页显示的许可协议               | `site/settings.ts` 的 `license`                            |
 
+`site/site.css` 里的 `--aw-font-heading` 控制标题字体，`--aw-color-link` 分别在浅色和深色模式下设置。想让正文每行短一点，可以把 `--aw-reading-width` 从 `43rem` 改成 `40rem`，文章标题、正文和页尾标签会一起对齐。
+
 要关掉一个栏目，从 `enabledSections` 列表移除它的键，再重新构建。菜单和该栏目的页面会一同移除。发布自己的博客时，也可以这样关闭 `guide`。
 
 分类和标签可以分别关闭。把 `site/config.yaml` 里的 `apps.blog.category.isEnabled` 或 `apps.blog.tag.isEnabled` 改成 `false`，重新构建后，对应的索引页和导航入口会移除，文章上的分类名或标签会显示为普通文字。

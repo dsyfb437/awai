@@ -18,7 +18,7 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai 桌面首页，文章封面、标题和摘要并排显示">
+    <img src="./docs/preview/desktop.webp" alt="Awai 首页，文章标题左对齐，横向封面排在右侧，纯文字文章单独成行">
   </picture>
 </a>
 
@@ -48,6 +48,7 @@ npm run dev
 | ---------------------------- | ------------------------------------------ |
 | 站名、简介、域名、每页文章数 | [site/config.yaml](./site/config.yaml)     |
 | 导航和页脚链接               | [site/navigation.ts](./site/navigation.ts) |
+| 标题字体、链接颜色、正文宽度 | [site/site.css](./site/site.css)           |
 | 关于、项目、相册等可选栏目   | [site/sections.ts](./site/sections.ts)     |
 | 评论、统计和随机封面服务     | [site/services.ts](./site/services.ts)     |
 

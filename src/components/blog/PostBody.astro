@@ -11,10 +11,10 @@ const headings = Astro.props.headings.filter((heading) => heading.slug);
 const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 ---
 
-<aw-post-body class="mt-8">
+<aw-post-body class="mt-6 sm:mt-9">
   {
     headings.length > 0 && (
-      <nav class="post-outline" aria-label="本文目录" data-pagefind-ignore>
+      <nav class="post-outline reading-column" aria-label="本文目录" data-pagefind-ignore>
         <details>
           <summary>
             <Icon name="tabler:list" class="size-4" aria-hidden="true" />
@@ -33,7 +33,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     )
   }
   <div
-    class="post-prose mx-auto w-full min-w-0 max-w-3xl px-5 sm:px-6 prose dark:prose-invert prose-headings:font-heading prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-headings:scroll-mt-[80px] prose-li:my-0"
+    class="post-prose reading-column min-w-0 max-w-none prose tracking-normal dark:prose-invert prose-headings:font-heading prose-a:text-link prose-a:underline-offset-4 prose-img:rounded-lg prose-headings:scroll-mt-[80px] prose-li:my-0"
   >
     <div data-pagefind-body><slot /></div>
   </div>
@@ -80,7 +80,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   .post-prose :global(blockquote:not(.callout, .not-prose, .not-prose *)) {
     margin: 1.65em 0;
     padding: 0.15em 0 0.15em 1em;
-    border-inline-start: 2px solid color-mix(in srgb, var(--aw-color-primary) 32%, var(--aw-color-bg-page));
+    border-inline-start: 2px solid color-mix(in srgb, var(--aw-color-link, var(--aw-color-primary)) 50%, transparent);
     color: var(--aw-color-text-default);
     font:
       normal 1.1em/1.8 Georgia,
@@ -100,9 +100,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     content: none;
   }
   .post-outline {
-    max-inline-size: 48rem;
-    margin: 0 auto 2rem;
-    padding-inline: 1.5rem;
+    margin-block-end: 1.75rem;
     color: var(--aw-color-text-muted);
     font-size: 0.875rem;
   }
@@ -110,7 +108,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding-block: 0.625rem;
+    min-block-size: 2.75rem;
     border-block-end: 1px solid color-mix(in srgb, currentColor 22%, transparent);
     color: var(--aw-color-text-default);
     cursor: pointer;
@@ -137,7 +135,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     position: relative;
     display: block;
     width: fit-content;
-    padding-block: 0.275rem;
+    padding-block: 0.45rem;
     overflow-wrap: anywhere;
   }
   .post-outline a:hover {
@@ -146,12 +144,13 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     text-underline-offset: 0.2em;
   }
   .post-outline a[aria-current='location'] {
-    color: color-mix(in srgb, var(--aw-color-primary) 68%, var(--aw-color-text-heading));
+    color: var(--aw-color-link, var(--aw-color-primary));
+    font-weight: 600;
   }
   .post-outline a[aria-current='location']::before {
     content: '';
     position: absolute;
-    inset-block: 0.55em;
+    inset-block: 0.72em;
     inset-inline-start: -0.55rem;
     width: 2px;
     border-radius: 1px;
@@ -206,6 +205,9 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     margin-block: 1.5em;
     min-width: 0;
   }
+  .post-prose :global(details.ec-section > summary) {
+    min-block-size: 2.75rem;
+  }
   @media (hover: hover) {
     .post-prose :global(.heading-permalink) {
       opacity: 0;
@@ -234,9 +236,10 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   @media (min-width: 72rem) {
     aw-post-body {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 48rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--aw-reading-width, 43rem), 64%)) minmax(0, 1fr);
     }
     .post-prose {
+      width: 100%;
       grid-column: 2;
       grid-row: 1;
     }
@@ -248,8 +251,13 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       top: 5.5rem;
       max-height: calc(100dvh - 7rem);
       margin: 0;
-      max-inline-size: 15rem;
+      width: auto;
+      max-inline-size: 16rem;
+      padding-inline: clamp(1rem, 2.5vw, 2.5rem) 1rem;
       overflow-y: auto;
+    }
+    .post-outline a {
+      padding-block: 0.3rem;
     }
   }
 </style>

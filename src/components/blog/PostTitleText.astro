@@ -1,0 +1,11 @@
+---
+interface Props {
+  title: string;
+}
+
+// Keep names like ACM-ICPC together in mixed-language titles. An identifier
+// wider than the whole column can still wrap inside its span.
+const parts = Astro.props.title.split(/([a-z0-9]+(?:-[a-z0-9]+)+)/i);
+---
+
+{parts.map((part, i) => (i % 2 ? <span class="inline-block w-max max-w-full wrap-anywhere">{part}</span> : part))}

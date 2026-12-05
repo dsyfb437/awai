@@ -1,0 +1,46 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import type { Post } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+import { getFormattedDate } from '~/utils/utils';
+
+interface Props {
+  post: Post;
+  showTrail?: boolean;
+}
+
+const { post, showTrail = false } = Astro.props;
+const categoryLink =
+  post.category && APP_BLOG.category.isEnabled
+    ? { text: post.category.title, href: getPermalink(post.category.title, 'category') }
+    : undefined;
+const trail = showTrail
+  ? [{ text: '主页', href: getPermalink('/') }, ...(categoryLink ? [categoryLink] : []), { text: post.title }]
+  : undefined;
+---
+
+<div
+  class="post-meta flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.8125rem] leading-relaxed tracking-normal text-muted tabular-nums"
+>
+  {
+    trail && (
+      <Breadcrumbs items={trail} hideCurrent class="border-e border-current/25 pe-3 text-[0.8125rem] [&_a]:text-link" />
+    )
+  }
+  {
+    post.category && !(trail && categoryLink) && (
+      <span class="border-e border-current/25 pe-3 font-semibold text-link">
+        {categoryLink ? (
+          <a href={categoryLink.href} class="underline-offset-4 hover:underline">
+            {post.category.title}
+          </a>
+        ) : (
+          post.category.title
+        )}
+      </span>
+    )
+  }
+  <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate)}</time>
+  <slot />
+</div>

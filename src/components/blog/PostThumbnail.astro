@@ -5,19 +5,21 @@ import PostCover from '~/components/blog/PostCover.astro';
 interface Props {
   src: ImageMetadata | string;
   alt: string;
+  title: string;
   href?: string;
   fallbacks?: string[];
   sizes: string;
   priority?: boolean;
 }
 
-const { src, alt, href, fallbacks, sizes, priority = false } = Astro.props;
+const { src, alt, title, href, fallbacks, sizes, priority = false } = Astro.props;
 const Frame = href ? 'a' : 'div';
 ---
 
 <Frame
   href={href || undefined}
-  class="relative block aspect-video w-full self-start overflow-hidden rounded bg-gray-100 shadow-lg dark:bg-slate-800"
+  aria-label={href ? title : undefined}
+  class="relative block aspect-video w-full overflow-hidden rounded-lg bg-current/5 outline-1 -outline-offset-1 outline-current/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-link"
 >
   <PostCover
     {src}
