@@ -1,11 +1,13 @@
 @import '~/assets/styles/tailwind.css';
 
+/* 标题字体、正文栏宽、链接色。正文、文章标题与文末信息共用这一栏宽。 */
 :root {
   --aw-font-heading: var(--font-inter);
   --aw-reading-width: 43rem;
   --aw-color-link: #396477;
 }
 
+/* 深色背景单独配色，保证链接清晰。 */
 .dark {
   --aw-color-link: #9ec9d7;
 }

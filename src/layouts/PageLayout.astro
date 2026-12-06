@@ -26,7 +26,7 @@ const { metadata } = Astro.props;
   */
   }
   <slot name="announcement" />
-  {Astro.slots.has('header') ? <slot name="header" /> : <Header {...headerData} showToggleTheme />}
+  {Astro.slots.has('header') ? <slot name="header" /> : <Header {...headerData} />}
   <main class="flex-1">
     <slot />
   </main>

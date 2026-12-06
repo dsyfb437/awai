@@ -1,7 +1,7 @@
 ---
 import Layout from '~/layouts/SectionLayout.astro';
 import Grid from '~/features/components/pages/bangumi/BangumiGrid.svelte';
-import { bangumi as settings } from '~site/sections';
+import { bangumi as settings, sectionTitles } from '~site/sections';
 import { labels } from '~/features/labels';
 import { sampleCollection } from '~site/bangumi-sample';
 import { filterNsfw, isBangumiNsfw } from '~/features/utils/nsfw-utils';
@@ -12,7 +12,20 @@ const subjectBaseUrl = settings?.subjectBaseUrl || 'https://bgm.tv/subject/';
 const nsfw = 'hide';
 const categories = settings.categories;
 const categoryOrder = settings?.categoryOrder ?? [];
-const pagination = { limit: 50, delay: 50, maxTotal: 1000 };
+const pagination = settings.pagination ?? { limit: 50, delay: 50, maxTotal: 1000 };
+if (
+  !Number.isInteger(pagination.limit) ||
+  pagination.limit < 1 ||
+  pagination.limit > 50 ||
+  !Number.isInteger(pagination.maxTotal) ||
+  pagination.maxTotal < 1 ||
+  !Number.isFinite(pagination.delay) ||
+  pagination.delay < 0
+) {
+  throw new Error(
+    'site/sections.ts: bangumi.pagination 需要 limit 为 1–50 的整数、maxTotal 为正整数、delay 大于等于 0。'
+  );
+}
 const types = {
   book: [1, labels.bangumiCategoryBook],
   anime: [2, labels.bangumiCategoryAnime],
@@ -31,17 +44,18 @@ if (username && !live) {
       const [subjectType, label] = types[key];
       const items: UserSubjectCollection[] = [];
       for (let offset = 0; offset < pagination.maxTotal; offset += pagination.limit) {
+        const count = Math.min(pagination.limit, pagination.maxTotal - offset);
         const url = new URL('/v0/users/' + encodeURIComponent(username) + '/collections', apiUrl);
         url.search = new URLSearchParams({
           subject_type: String(subjectType),
-          limit: String(pagination.limit),
+          limit: String(count),
           offset: String(offset),
         }).toString();
         const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
         if (!response.ok) throw new Error('Bangumi HTTP ' + response.status);
         const batch: UserSubjectCollection[] = (await response.json()).data;
-        items.push(...batch);
-        if (batch.length < pagination.limit) break;
+        items.push(...batch.slice(0, count));
+        if (batch.length < count || items.length >= pagination.maxTotal) break;
         await new Promise((done) => setTimeout(done, pagination.delay));
       }
       entries[key] = filterNsfw(items, nsfw, isBangumiNsfw);
@@ -53,7 +67,7 @@ if (username && !live) {
 }
 ---
 
-<Layout title="番组计划" description={username ? undefined : '以下收藏为演示数据。'} wide>
+<Layout title={sectionTitles.bangumi} description={username ? undefined : '以下收藏为演示数据。'} wide>
   <div class="collection-grid">
     {
       !username ? (

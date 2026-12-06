@@ -1,4 +1,5 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink, taxonomyPages } from '~/utils/permalinks';
@@ -21,15 +22,12 @@ for (const post of await fetchPosts()) {
 const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare(b, 'zh-CN'));
 ---
 
-<IndexLayout title={title}>
+<IndexLayout title={title} robots={APP_BLOG[type].robots}>
   <ul class="grid gap-x-10 sm:grid-cols-2">
     {
       topics.map(([name, count]) => (
         <li class="border-b border-gray-200 dark:border-slate-700">
-          <a
-            class="flex items-baseline justify-between gap-4 py-4 font-medium hover:text-link"
-            href={getPermalink(name, type)}
-          >
+          <a class="flex items-baseline justify-between gap-4 py-4 font-medium" href={getPermalink(name, type)}>
             <>
               <span>{name}</span>
               <span class="text-sm font-normal tabular-nums text-muted">{count} 篇</span>

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
 import { APP_BLOG, SITE } from 'astrowind:config';
+import { postRoutePrefix } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
 import type { ImageMetadata } from 'astro';
 import { getAsset, cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
@@ -56,6 +57,7 @@ const generatePermalink = async ({
 };
 
 async function getCoverUrls(cover: string, id: string): Promise<string[]> {
+  if (APP_BLOG.randomCoverMode === 'off') return [];
   const sources = coverSources(cover, id);
   if (!sources.length || APP_BLOG.randomCoverMode === 'refresh') return sources;
 
@@ -151,11 +153,18 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
   };
 };
 
-export const publishedEntries = () =>
-  getCollection('posts', ({ data }) => !data.draft && (!data.password || includeProtectedPosts));
+export const publishedEntries = (requirePostPage = true) =>
+  getCollection(
+    'posts',
+    ({ data }) =>
+      APP_BLOG.isEnabled &&
+      (!requirePostPage || APP_BLOG.post.isEnabled) &&
+      !data.draft &&
+      (!data.password || includeProtectedPosts)
+  );
 
 const load = async function (): Promise<Array<Post>> {
-  const posts = await publishedEntries();
+  const posts = await publishedEntries(false);
   const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
 
   return (await Promise.all(normalizedPosts)).sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf());
@@ -238,7 +247,7 @@ export const getStaticPathsBlogPost = async () => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
   return (await fetchPosts()).flatMap((post) => ({
     params: {
-      slug: post.slug,
+      slug: post.permalink.slice(postRoutePrefix(APP_BLOG.post.permalink).length + 1),
     },
     props: { post },
   }));

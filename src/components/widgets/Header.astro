@@ -45,11 +45,13 @@ const {
   hideOnScroll = false,
   isDark = false,
   isFullWidth = false,
-  showToggleTheme = false,
+  showToggleTheme = true,
   showRssFeed = true,
   showSearch = false,
   position = 'center',
 } = Astro.props;
+
+const menuItemClass = 'flex min-h-11 w-full items-center rounded-md px-2 whitespace-nowrap hover:bg-current/5';
 
 const seriesPath = trimSlash(getPermalink('/series'));
 const isSeriesLink = (link: Link) => trimSlash(link.href ?? '') === seriesPath;
@@ -110,19 +112,12 @@ const persistKey = `header-${Array.from(
     <div class="absolute inset-0"></div>
     <div
       class:list={[
-        'relative text-default py-3 px-3 lg:px-6 mx-auto w-full',
-        {
-          'lg:flex lg:justify-between': position !== 'center',
-        },
-        {
-          'lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center': position === 'center',
-        },
-        {
-          'max-w-7xl': !isFullWidth,
-        },
+        'relative mx-auto flex w-full flex-col px-5 py-2 text-default sm:px-8 lg:items-center lg:gap-x-5 lg:py-2.5',
+        position === 'center' ? 'lg:grid lg:grid-cols-[1fr_auto_1fr]' : 'lg:flex-row lg:justify-between',
+        !isFullWidth && 'max-w-blog',
       ]}
     >
-      <div class:list={[{ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex justify-between']}>
+      <div class:list={['flex shrink-0 justify-between', position === 'right' && 'lg:me-auto']}>
         <a class="flex items-center" href={getHomePermalink()}>
           <Logo />
         </a>
@@ -131,11 +126,11 @@ const persistKey = `header-${Array.from(
         </div>
       </div>
       <nav
-        class="items-center w-full lg:w-auto hidden lg:flex lg:mx-5 text-default overflow-y-auto overflow-x-hidden lg:overflow-visible lg:justify-self-center"
+        class="hidden min-h-0 flex-1 -mx-3 overflow-x-hidden overflow-y-auto px-1 py-2 lg:mx-0 lg:flex lg:flex-initial lg:items-center lg:justify-self-center lg:overflow-visible lg:p-0"
         aria-label="主导航"
       >
         <ul
-          class="flex flex-col lg:flex-row lg:self-center w-full lg:w-auto text-xl lg:text-[0.9375rem] tracking-[0.01rem] font-medium lg:justify-center"
+          class="flex flex-col gap-1 text-lg font-medium lg:flex-row lg:flex-wrap lg:items-center lg:justify-center lg:gap-x-2 lg:text-[0.9375rem]"
         >
           {
             links.map(({ text, href, icon, external, reload, links }, index) => (
@@ -146,10 +141,11 @@ const persistKey = `header-${Array.from(
                       type="button"
                       aria-expanded="false"
                       aria-controls={`${id}-group-${index}`}
-                      class="hover:text-link dark:hover:text-white px-3 py-3 flex w-full items-center gap-2 whitespace-nowrap"
+                      class={menuItemClass}
                     >
-                      {icon && <InlineIcon name={icon} class="size-4 shrink-0" aria-hidden="true" />}
-                      {text} <Icon name="tabler:chevron-down" class="size-3.5 ms-auto opacity-60" />
+                      {icon && <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />}
+                      {text}{' '}
+                      <Icon name="tabler:chevron-down" class="ms-auto size-3.5 shrink-0 opacity-60 lg:ms-1 lg:size-3" />
                     </button>
                     <ul
                       id={`${id}-group-${index}`}
@@ -159,7 +155,7 @@ const persistKey = `header-${Array.from(
                         <li>
                           <a
                             class:list={[
-                              'rounded-md lg:hover:bg-gray-100 hover:text-link dark:hover:text-white dark:hover:bg-gray-700 py-2 px-3 flex items-center gap-2.5 whitespace-nowrap',
+                              'flex min-h-11 items-center gap-2 rounded-md px-2 text-base whitespace-nowrap hover:bg-current/5 lg:min-h-9 lg:text-[0.9375rem]',
                               { 'aw-link-active': isActive(href2) },
                             ]}
                             href={href2}
@@ -179,17 +175,14 @@ const persistKey = `header-${Array.from(
                   </>
                 ) : (
                   <a
-                    class:list={[
-                      'hover:text-link dark:hover:text-white px-3 py-3 flex items-center gap-2 whitespace-nowrap',
-                      { 'aw-link-active': isActive(href) },
-                    ]}
+                    class:list={[menuItemClass, { 'aw-link-active': isActive(href) }]}
                     href={href}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
                     data-astro-reload={reload || undefined}
                     data-astro-prefetch={reload ? 'false' : undefined}
                   >
-                    {icon && <InlineIcon name={icon} class="size-4 shrink-0" aria-hidden="true" />}
+                    {icon && <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />}
                     {text}
                   </a>
                 )}
@@ -200,12 +193,12 @@ const persistKey = `header-${Array.from(
       </nav>
       <div
         class:list={[
-          { 'ml-auto rtl:ml-0 rtl:mr-auto': position === 'left' },
-          'hidden lg:self-center lg:flex items-center lg:mb-0 fixed w-full lg:w-auto lg:static justify-end left-0 rtl:left-auto rtl:right-0 bottom-0 p-3 lg:p-0 lg:justify-self-end',
+          'hidden shrink-0 items-center py-2 lg:flex lg:justify-self-end lg:py-0',
+          position === 'left' && 'lg:ms-auto',
         ]}
       >
         <div class="items-center flex justify-between w-full lg:w-auto">
-          <div class="flex">
+          <div class="flex items-center gap-1">
             {
               showSearch && (
                 <a
@@ -281,7 +274,7 @@ const persistKey = `header-${Array.from(
         toggle?.classList.remove('expanded');
         toggle?.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('overflow-hidden');
-        header?.classList.remove('h-screen', 'expanded', 'bg-page');
+        header?.classList.remove('h-dvh', 'expanded', 'bg-page');
         nav?.classList.add('hidden');
         lastChild?.classList.add('hidden');
       };
@@ -293,7 +286,7 @@ const persistKey = `header-${Array.from(
           const expanded = toggle.classList.toggle('expanded');
           toggle.setAttribute('aria-expanded', String(expanded));
           document.body.classList.toggle('overflow-hidden');
-          header?.classList.toggle('h-screen');
+          header?.classList.toggle('h-dvh');
           header?.classList.toggle('expanded');
           header?.classList.toggle('bg-page');
           nav?.classList.toggle('hidden');

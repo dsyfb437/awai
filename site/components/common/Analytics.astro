@@ -4,7 +4,7 @@ import { umami } from '~site/services';
 ---
 
 {
-  umami.websiteId && umami.scriptUrl && (
+  umami.enabled !== false && umami.websiteId && umami.scriptUrl && (
     <script
       is:inline
       defer

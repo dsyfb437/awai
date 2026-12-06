@@ -24,6 +24,8 @@
 
 [文章页预览](./docs/preview/article.webp) · [手机端预览](./docs/preview/mobile.webp)
 
+[安装与第一篇文章](./docs/guide/getting-started.md) · [首页与导航](./docs/guide/site-and-navigation.md) · [全部七篇使用手册](./docs/guide.md)
+
 ## 功能
 
 - **写作**　Markdown、MDX、数学公式、提示框、代码高亮与折叠。[试试扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)
@@ -42,7 +44,7 @@ npm run dev
 
 打开终端给出的预览地址。在 `src/content/posts/` 新建一篇 `.md` 或 `.mdx`，保存后就能看到改动。
 
-想从空博客开始，把 [site/preset.ts](./site/preset.ts) 改为 `minimal` 并重启预览。主导航只留文章、归档和关于。`demo` 可以随时切回。[更新已有博客](./docs/guide.md#更新主题)
+想从空博客开始，把 [site/preset.ts](./site/preset.ts) 改为 `minimal` 并重启预览。主导航只留文章、归档和关于。`demo` 可以随时切回。[更新已有博客](./docs/guide/deployment.md#更新已有博客)
 
 | 想改什么                     | 在哪里改                                   |
 | ---------------------------- | ------------------------------------------ |
@@ -56,7 +58,7 @@ npm run dev
 
 **GitHub Pages**　在仓库的 **Settings → Pages** 把 **Source** 设为 **GitHub Actions**，然后推送到 `main`。也可以在 **Actions → Deploy to GitHub Pages** 手动运行。工作流会读取 Pages 分配的域名和路径。
 
-**其他静态托管**　在 `site/config.yaml` 填好域名和路径，运行 `npm run build`，上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide.md#发布到静态托管)
+**其他静态托管**　在 `site/config.yaml` 填好域名和路径，运行 `npm run build`，上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide/deployment.md)
 
 ## 致谢与许可
 

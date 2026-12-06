@@ -21,11 +21,16 @@ export const cleanSlug = (text = '') =>
     .map((slug) => slugify(slug))
     .join('/');
 
-export const BLOG_BASE = cleanSlug(APP_BLOG?.list?.pathname);
+export const BLOG_BASE = trimSlash(APP_BLOG.list.pathname);
 
 export const taxonomyPages = [
-  { type: 'category', path: 'categories', title: '分类', enabled: APP_BLOG.category.isEnabled },
-  { type: 'tag', path: 'tags', title: '标签', enabled: APP_BLOG.tag.isEnabled },
+  {
+    type: 'category',
+    path: trimSlash(APP_BLOG.category.pathname) || 'categories',
+    title: '分类',
+    enabled: APP_BLOG.category.isEnabled,
+  },
+  { type: 'tag', path: trimSlash(APP_BLOG.tag.pathname) || 'tags', title: '标签', enabled: APP_BLOG.tag.isEnabled },
 ] as const;
 
 export const POST_PERMALINK_PATTERN = trimSlash(APP_BLOG?.post?.permalink || `${BLOG_BASE}/%slug%`);
@@ -92,7 +97,8 @@ export const getPermalink = (slug = '', type = 'page'): string => {
 export const getHomePermalink = (): string => getPermalink('/');
 
 /** */
-export const getBlogPermalink = (): string => getPermalink(BLOG_BASE);
+export const getBlogPermalink = (): string =>
+  getPermalink(APP_BLOG.isEnabled && APP_BLOG.list.isEnabled ? BLOG_BASE : 'archive');
 
 /** */
 export const getAsset = (path: string): string =>

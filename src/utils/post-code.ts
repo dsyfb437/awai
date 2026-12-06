@@ -71,8 +71,16 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
     useDarkModeMediaQuery: false,
     defaultLocale: 'zh',
     plugins: [postCode, pluginCollapsibleSections(), pluginLineNumbers()],
-    defaultProps: { frame: 'code', overridesByLang: { shellsession: { showLineNumbers: false } } },
-    frames: { extractFileNameFromCode: false, removeCommentsWhenCopyingTerminalFrames: false },
+    defaultProps: {
+      showLineNumbers: expressiveCodeConfig.showLineNumbers ?? true,
+      frame: 'code',
+      overridesByLang: { shellsession: { showLineNumbers: false } },
+    },
+    frames: {
+      showCopyToClipboardButton: expressiveCodeConfig.showCopyButton ?? true,
+      extractFileNameFromCode: false,
+      removeCommentsWhenCopyingTerminalFrames: false,
+    },
     styleOverrides: {
       borderRadius: '0.6rem',
       codeFontSize: '0.875rem',

@@ -1,10 +1,10 @@
 ---
 import Layout from '~/layouts/SectionLayout.astro';
-import { support, enabledSections } from '~site/sections';
+import { support, enabledSections, sectionTitles } from '~site/sections';
 import { getPermalink } from '~/utils/permalinks';
 ---
 
-<Layout title="支持"
+<Layout title={sectionTitles.sponsor}
   ><p>{support.description}</p><ul class="my-5 flex gap-4 text-link">
     {
       support.methods.map((method) => (

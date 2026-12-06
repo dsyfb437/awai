@@ -2,7 +2,7 @@
 import { giscus } from '~site/services';
 ---
 
-<firefly-giscus>
+<firefly-giscus data-sdk={giscus.sdkUrl ?? 'https://esm.sh/giscus'}>
   <template data-giscus-template>
     <giscus-widget
       id="comments"
@@ -11,10 +11,10 @@ import { giscus } from '~site/services';
       category={giscus.category}
       categoryId={giscus.categoryId}
       mapping="pathname"
-      strict="0"
-      reactionsEnabled="1"
+      strict={giscus.strict ? '1' : '0'}
+      reactionsEnabled={giscus.reactions === false ? '0' : '1'}
       emitMetadata="0"
-      inputPosition="top"
+      inputPosition={giscus.inputPosition ?? 'top'}
       theme="light"
       lang={giscus.lang}
       loading="lazy"></giscus-widget>
@@ -40,8 +40,7 @@ import { giscus } from '~site/services';
   import { watchCommentActivation } from '~/utils/comment-client';
 
   let sdkPromise: Promise<unknown> | undefined;
-  function loadSdk() {
-    const moduleUrl = 'https://esm.sh/giscus';
+  function loadSdk(moduleUrl: string) {
     sdkPromise ??= import(/* @vite-ignore */ moduleUrl).catch((error) => {
       sdkPromise = undefined;
       throw error;
@@ -88,7 +87,7 @@ import { giscus } from '~site/services';
       if (status) status.textContent = '正在加载 Giscus…';
       if (retry) retry.hidden = true;
       try {
-        await loadSdk();
+        await loadSdk(this.dataset.sdk!);
         if (!this.isConnected || this.closest<HTMLElement>('[data-comment-panel]')?.hidden) return;
         if (!customElements.get('giscus-widget')) throw new Error('Giscus widget was not registered');
         const template = this.querySelector<HTMLTemplateElement>('[data-giscus-template]');

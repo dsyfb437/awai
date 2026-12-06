@@ -2,7 +2,7 @@
 import Layout from '~/layouts/SectionLayout.astro';
 import Photos from '~/components/sections/PhotoGrid.astro';
 import Protected from '~site/components/Protected.astro';
-import { albums } from '~site/sections';
+import { albums, sectionTitles } from '~site/sections';
 import { getPermalink } from '~/utils/permalinks';
 export function getStaticPaths() {
   return albums.map((album) => ({ params: { album: album.slug }, props: { album } }));
@@ -13,7 +13,7 @@ interface Props {
 const { album } = Astro.props;
 ---
 
-<Layout title={album.title} parent={{ text: '相册', href: getPermalink('gallery') }} wide>
+<Layout title={album.title} parent={{ text: sectionTitles.gallery, href: getPermalink('gallery') }} wide>
   {
     album.password ? (
       <Protected password={album.password} hint={album.hint} slug={album.slug}>

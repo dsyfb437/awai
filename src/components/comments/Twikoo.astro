@@ -1,14 +1,12 @@
 ---
 import { twikoo } from '~site/services';
+const { sdkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js', ...clientConfig } = twikoo;
 interface Props {
   path: string;
 }
 ---
 
-<firefly-twikoo
-  data-config={JSON.stringify({ ...twikoo, path: Astro.props.path })}
-  data-sdk="https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js"
->
+<firefly-twikoo data-config={JSON.stringify({ ...clientConfig, path: Astro.props.path })} data-sdk={sdkUrl}>
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
     正在加载 Twikoo…
   </div>

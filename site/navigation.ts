@@ -2,6 +2,7 @@ import { getAsset, getPermalink, taxonomyPages } from '~/utils/permalinks';
 import { enabledSections, sectionTitles, type Section } from './sections';
 import { preset } from './preset';
 
+// 站内链接用 getPermalink（会补上部署子路径），外部链接直接填 https 地址。
 const link = (text: string, path: string) => ({ text, href: getPermalink(path) });
 const repo = 'https://github.com/dsyfb437/awai';
 const group = (text: string, ids: Section[]) => {
@@ -12,11 +13,7 @@ const group = (text: string, ids: Section[]) => {
 export const headerData = {
   links:
     preset === 'minimal'
-      ? [
-          link('文章', '/'),
-          link('归档', 'archive'),
-          ...enabledSections.map((id) => link(id === 'about' ? '关于' : sectionTitles[id], id)),
-        ]
+      ? [link('文章', '/'), link('归档', 'archive'), ...enabledSections.map((id) => link(sectionTitles[id], id))]
       : [
           link('首页', '/'),
           {
@@ -32,12 +29,21 @@ export const headerData = {
           ...group('关于', ['about', 'sponsor']),
           ...(enabledSections.includes('guide') ? [link(sectionTitles.guide, 'guide')] : []),
         ],
-  showSearch: true,
+  // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
+  showSearch: true, // 右上角的站内搜索入口
+  showToggleTheme: true, // 让读者手动切换明暗模式
+  hideOnScroll: false, // 搭配 isSticky，向下滚动时收起导航
+  isFullWidth: false, // 是否让导航内容占满可用宽度
+  position: 'center', // 桌面菜单的位置，可选 left、center、right
+
   showRssFeed: false,
   isSticky: true,
 };
 
+// socialLinks 从左到右显示；ariaLabel 是图标的无障碍名称。删除某一项只会移除入口。
 export const footerData = {
+  // links 可放 { title, links: [{ text, href }] } 分组；secondaryLinks 是站名下的小链接。
+  // 可选 footNote 覆盖默认版权与主题署名，支持 HTML。
   links: [],
   secondaryLinks: [],
   socialLinks: [

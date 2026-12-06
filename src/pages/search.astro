@@ -1,9 +1,10 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getAsset, getPermalink } from '~/utils/permalinks';
-const posts = (await fetchPosts()).map((post) => ({
+const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => ({
   title: post.title,
   url: getPermalink(post.permalink, 'post'),
   excerpt: post.excerpt ?? '',
@@ -23,7 +24,7 @@ const posts = (await fetchPosts()).map((post) => ({
     <ul></ul>
     <template>
       <li class="section-row">
-        <a class="block wrap-anywhere text-lg font-semibold hover:text-link"></a>
+        <a class="block wrap-anywhere text-lg font-semibold"></a>
         <p class="section-note" hidden></p>
         <ul hidden aria-label="同页其他匹配小节" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"></ul>
       </li>
@@ -168,7 +169,7 @@ const posts = (await fetchPosts()).map((post) => ({
             const link = document.createElement('a');
             link.href = sectionUrl(section.slug);
             link.textContent = section.text;
-            link.className = 'wrap-anywhere underline decoration-current/40 underline-offset-2 hover:text-link';
+            link.className = 'wrap-anywhere underline decoration-current/40 underline-offset-2';
             item.append(link);
             links.append(item);
           }

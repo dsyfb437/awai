@@ -1,9 +1,11 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
 import type { Post } from '~/types';
 
+const Entry = APP_BLOG.post.isEnabled ? 'a' : 'span';
 const groups = new Map<string, Post[]>();
 for (const post of await fetchPosts()) {
   if (!post.series) continue;
@@ -32,9 +34,12 @@ for (const [, posts] of series) {
         <ol class="list-decimal divide-y divide-gray-200 ps-6 dark:divide-slate-700">
           {posts.map((post) => (
             <li class="py-3">
-              <a class="font-medium hover:text-link" href={getPermalink(post.permalink, 'post')}>
+              <Entry
+                class="font-medium"
+                href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
+              >
                 {post.title}
-              </a>
+              </Entry>
             </li>
           ))}
         </ol>

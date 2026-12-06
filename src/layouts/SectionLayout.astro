@@ -7,17 +7,28 @@ import '~/assets/styles/sections.css';
 
 interface Props {
   title: string;
+  robots?: { index?: boolean; follow?: boolean };
   description?: string;
   wide?: boolean;
   fullWidth?: boolean;
   bodyHeading?: boolean;
+  indexTitle?: boolean;
   parent?: { text: string; href: string };
 }
-const { title, description, wide = false, fullWidth = false, bodyHeading = false, parent } = Astro.props;
+const {
+  title,
+  description,
+  robots,
+  wide = false,
+  fullWidth = false,
+  bodyHeading = false,
+  indexTitle = false,
+  parent,
+} = Astro.props;
 const crumbs = [{ text: '主页', href: getHomePermalink() }, ...(parent ? [parent] : []), { text: title }];
 ---
 
-<Layout metadata={{ title, description }}>
+<Layout metadata={{ title, description, robots }}>
   <Breadcrumbs bar items={crumbs} />
   <section
     class:list={[
@@ -28,7 +39,13 @@ const crumbs = [{ text: '主页', href: getHomePermalink() }, ...(parent ? [pare
     {
       !bodyHeading && (
         <Headline>
-          {title}
+          {indexTitle ? (
+            <span data-pagefind-meta="title" data-pagefind-body>
+              {title}
+            </span>
+          ) : (
+            title
+          )}
           <Fragment slot="subtitle">{description}</Fragment>
         </Headline>
       )

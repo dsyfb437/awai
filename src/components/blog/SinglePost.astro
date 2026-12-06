@@ -1,4 +1,5 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import PostMeta from '~/components/blog/PostMeta.astro';
 import PostTitleText from '~/components/blog/PostTitleText.astro';
 import PostCover from '~/components/blog/PostCover.astro';
@@ -17,6 +18,7 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const display = APP_BLOG.post;
 const showComments = post.commentsEnabled && commentsEnabled;
 ---
 
@@ -24,21 +26,16 @@ const showComments = post.commentsEnabled && commentsEnabled;
   <article>
     <header class="reading-column">
       <PostMeta {post} showTrail>
+        {display.showAuthor && post.author && <span data-post-author>{post.author}</span>}
         {
-          post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
+          display.showUpdated && post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
             <span>
               更新于 <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate)}</time>
             </span>
           )
         }
-        {post.readingTime && <span>{post.readingTime} 分钟阅读</span>}
-        {
-          showComments && (
-            <a class="underline-offset-4 hover:text-link hover:underline" href="#post-comments">
-              评论
-            </a>
-          )
-        }
+        {display.showReadingTime && post.readingTime && <span>{post.readingTime} 分钟阅读</span>}
+        {showComments && <a href="#post-comments">评论</a>}
       </PostMeta>
       <h1
         data-pagefind-body
@@ -56,7 +53,7 @@ const showComments = post.commentsEnabled && commentsEnabled;
         )
       }
       {
-        post.image ? (
+        display.showCover && post.image ? (
           <div class="relative mt-6 aspect-video overflow-hidden rounded-lg bg-current/5 sm:mt-8">
             <PostCover
               src={post.image}
@@ -79,20 +76,16 @@ const showComments = post.commentsEnabled && commentsEnabled;
         )
       }
     </header>
-    <PostBody headings={post.headings}><slot /></PostBody>
+    <PostBody headings={display.showToc ? post.headings : []} imageZoom={display.imageZoom}><slot /></PostBody>
     <div class="reading-column mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
       <PostTags tags={post.tags} />
-      <SocialShare url={url} text={post.title} class="ms-auto" />
+      {display.showShare && <SocialShare url={url} text={post.title} class="ms-auto" />}
     </div>
     {
       license.enable && (
         <p class="reading-column mt-3 text-sm text-muted" data-pagefind-ignore>
           本文采用{' '}
-          <a
-            class="underline underline-offset-4 hover:text-link"
-            rel="license"
-            href={post.licenseName ? post.licenseUrl : license.url}
-          >
+          <a class="underline underline-offset-4" rel="license" href={post.licenseName ? post.licenseUrl : license.url}>
             {post.licenseName || license.name}
           </a>{' '}
           许可协议。

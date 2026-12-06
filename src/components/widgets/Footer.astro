@@ -41,11 +41,7 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote, theme = 'li
             secondaryLinks.map(({ text, href }, index) => (
               <>
                 {index !== 0 ? ' · ' : ''}
-                <a
-                  class="text-muted hover:text-gray-700 dark:text-gray-400 hover:underline transition duration-150 ease-in-out"
-                  href={href}
-                  set:html={text}
-                />
+                <a class="text-muted dark:text-gray-400" href={href} set:html={text} />
               </>
             ))
           }
@@ -59,11 +55,7 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote, theme = 'li
               <ul class="text-sm">
                 {links.map(({ text, href, ariaLabel }) => (
                   <li class="mb-2">
-                    <a
-                      class="text-muted hover:text-gray-700 hover:underline dark:text-gray-400 transition duration-150 ease-in-out"
-                      href={href}
-                      aria-label={ariaLabel}
-                    >
+                    <a class="text-muted dark:text-gray-400" href={href} aria-label={ariaLabel}>
                       <Fragment set:html={text} />
                     </a>
                   </li>

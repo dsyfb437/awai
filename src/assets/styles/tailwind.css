@@ -9,7 +9,15 @@
 
 @custom-variant intersect (&:not([no-intersect]));
 
+@layer base {
+  :where(a[href], button):focus-visible {
+    outline: 2px solid var(--aw-color-link, currentColor);
+    outline-offset: 3px;
+  }
+}
+
 @theme {
+  --container-blog: 62rem;
   --color-primary: var(--aw-color-primary);
   --color-secondary: var(--aw-color-secondary);
   --color-accent: var(--aw-color-accent);
@@ -94,13 +102,10 @@
   box-shadow: none;
 }
 
-#header.expanded nav {
-  position: fixed;
-  top: 70px;
-  left: 0;
-  right: 0;
-  bottom: 70px !important;
-  padding: 0 5px;
+@media (width < 64rem) {
+  #header.expanded > div:last-child {
+    height: 100%;
+  }
 }
 
 .dropdown-menu {

@@ -26,7 +26,7 @@ const link = APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : ''
     >
       {
         link ? (
-          <a href={link} class="block w-fit max-w-full transition-colors hover:text-link focus-visible:text-link">
+          <a href={link} class="block w-fit max-w-full">
             <PostTitleText title={post.title} />
           </a>
         ) : (

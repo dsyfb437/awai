@@ -143,7 +143,7 @@ export async function fetchMemos(
   memosApiUrl: string,
   options?: { pageSize?: number; maxPages?: number; parent?: string }
 ): Promise<DynamicEntry[]> {
-  const cacheKey = `${memosApiUrl}:${options?.parent || ''}`;
+  const cacheKey = JSON.stringify([memosApiUrl, options?.parent, options?.pageSize, options?.maxPages]);
   const pending = pendingRequests.get(cacheKey);
   if (pending) return pending;
 

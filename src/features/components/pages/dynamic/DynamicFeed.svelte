@@ -27,6 +27,8 @@ interface MemosConfig {
 	enable: boolean;
 	apiUrl: string;
 	parent?: string;
+	pageSize?: number;
+	maxPages?: number;
 }
 
 interface Props {
@@ -287,7 +289,7 @@ onMount(() => {
 	const load = async () => {
 		try {
 			if (memos?.enable) {
-				entries = await fetchMemos(memos.apiUrl, { parent: memos.parent });
+				entries = await fetchMemos(memos.apiUrl, { parent: memos.parent, pageSize: memos.pageSize, maxPages: memos.maxPages });
 			} else {
 				const response = await fetch(source);
 				if (!response.ok) throw new Error(`HTTP ${response.status}`);

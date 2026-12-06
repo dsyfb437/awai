@@ -49,12 +49,46 @@ for (const file of [
 ]) {
   assert.ok(existsSync(path.join(root, file)), file);
 }
-for (const [setting, directory] of [
+for (const [setting, defaultDirectory] of [
   ['category', 'categories'],
   ['tag', 'tags'],
 ]) {
-  const enabled = apps?.blog?.[setting]?.isEnabled ?? true;
+  const settings = apps?.blog?.[setting];
+  const directory = settings?.pathname?.replace(/^\/+|\/+$/g, '') || defaultDirectory;
+  const enabled = settings?.isEnabled ?? true;
   assert.equal(existsSync(path.join(root, directory, 'index.html')), enabled, '索引页开关 ' + setting);
+}
+const guideDir = path.join(root, 'guide');
+if (existsSync(guideDir)) {
+  const index = readFileSync(path.join(guideDir, 'index.html'), 'utf8');
+  const chapters = readdirSync('docs/guide')
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => {
+      const source = readFileSync(path.join('docs/guide', name), 'utf8');
+      const metadata = load(source.split(/^---\s*$/m)[1]);
+      return { ...metadata, slug: name.slice(0, -3) };
+    })
+    .sort((a, b) => a.order - b.order);
+  assert.ok(chapters.length > 1 && new Set(chapters.map((chapter) => chapter.order)).size === chapters.length);
+  const chapterPath = (slug) => base + '/guide/' + slug + (config.trailingSlash ? '/' : '');
+  for (const [i, chapter] of chapters.entries()) {
+    assert.ok(index.includes('href="' + chapterPath(chapter.slug) + '"'), '手册入口 ' + chapter.slug);
+    const page = readFileSync(localFile(new URL(chapterPath(chapter.slug), origin).pathname), 'utf8');
+    assert.ok(
+      page.includes(chapter.title) && page.includes('data-pagefind-body') && page.includes('本文目录'),
+      chapter.slug
+    );
+    for (const [rel, neighbour] of [
+      ['prev', chapters[i - 1]],
+      ['next', chapters[i + 1]],
+    ]) {
+      const link = [...page.matchAll(/<a\s[^>]*>/g)].find(([tag]) => tag.includes('rel="' + rel + '"'));
+      if (neighbour)
+        assert.ok(link?.[0].includes('href="' + chapterPath(neighbour.slug) + '"'), chapter.slug + ' ' + rel);
+      else assert.equal(link, undefined, chapter.slug + ' ' + rel);
+    }
+    for (const anchor of chapter.aliases || []) assert.ok(index.includes('id="' + anchor + '"'), anchor);
+  }
 }
 const searchDir = path.join(root, 'pagefind');
 const searchEngines = readdirSync(searchDir).filter((name) => /^wasm\..+\.pagefind$/.test(name));

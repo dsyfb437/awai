@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import * as fs from 'node:fs';
 import { SITE } from 'astrowind:config';
+import { APP_BLOG } from 'astrowind:config';
 import { generateOgImages } from '~site/sections';
 const OG_FONT_FAMILY = 'Noto Sans SC';
 const siteRoot = process.cwd();
@@ -39,7 +40,7 @@ const loadOgFonts = (): FontDetails[] => {
 };
 
 export async function getStaticPaths() {
-  if (!generateOgImages) return [];
+  if (!generateOgImages || !APP_BLOG.isEnabled || !APP_BLOG.post.isEnabled) return [];
   return (await getCollection('posts', ({ data }) => !data.draft && !data.password)).map((post) => ({
     params: { slug: post.id + '.png' },
     props: { post },

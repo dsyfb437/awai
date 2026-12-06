@@ -30,16 +30,7 @@ const type = isCategory ? 'category' : 'tag';
             <span aria-hidden="true" class="me-0.5 text-current/65">
               #
             </span>
-            {!APP_BLOG[type].isEnabled ? (
-              tag.title
-            ) : (
-              <a
-                href={getPermalink(tag.title, type)}
-                class="underline-offset-4 hover:text-link hover:underline focus-visible:text-link"
-              >
-                {tag.title}
-              </a>
-            )}
+            {!APP_BLOG[type].isEnabled ? tag.title : <a href={getPermalink(tag.title, type)}>{tag.title}</a>}
           </li>
         ))}
       </ul>

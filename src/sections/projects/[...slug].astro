@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { sectionTitles } from '~site/sections';
 import Layout from '~/layouts/SectionLayout.astro';
 import { getPermalink } from '~/utils/permalinks';
 export async function getStaticPaths() {
@@ -16,7 +17,7 @@ const { Content } = await render(entry);
 const { title, description, link } = entry.data;
 ---
 
-<Layout {title} {description} parent={{ text: '项目', href: getPermalink('projects') }}
+<Layout {title} {description} parent={{ text: sectionTitles.projects, href: getPermalink('projects') }}
   ><article class="section-prose prose dark:prose-invert" data-pagefind-body>
     <Content />{
       link && (

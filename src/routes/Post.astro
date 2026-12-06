@@ -19,8 +19,6 @@ import RelatedPosts from '~/components/blog/RelatedPosts.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { SITE } from 'astrowind:config';
 
-export const prerender = true;
-
 export const getStaticPaths = (async () => {
   return await getStaticPathsBlogPost();
 }) satisfies GetStaticPaths;

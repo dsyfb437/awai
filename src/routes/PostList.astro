@@ -2,15 +2,14 @@
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import Layout from '~/layouts/PageLayout.astro';
+import BlogGrid from '~/components/blog/Grid.astro';
 import BlogList from '~/components/blog/List.astro';
 import Pagination from '~/components/blog/Pagination.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { getHomePermalink } from '~/utils/permalinks';
-import { SITE, METADATA } from 'astrowind:config';
+import { SITE, METADATA, APP_BLOG } from 'astrowind:config';
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
-
-export const prerender = true;
 
 export const getStaticPaths = (async ({ paginate }) => {
   return await getStaticPathsBlogList({ paginate });
@@ -20,6 +19,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
+const Listing = APP_BLOG.list.layout === 'grid' ? BlogGrid : BlogList;
 
 const pageLabel = `第 ${currentPage} 页`;
 
@@ -43,7 +43,7 @@ const metadata = {
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
   {currentPage > 1 && <Breadcrumbs bar items={[{ text: '主页', href: getHomePermalink() }, { text: pageLabel }]} />}
-  <section class="mx-auto max-w-[62rem] px-5 pt-10 pb-16 sm:px-8 sm:pt-16 lg:pt-20">
+  <section class="mx-auto max-w-blog px-5 pt-10 pb-16 sm:px-8 sm:pt-16 lg:pt-20">
     <header
       class="index-heading flex flex-col gap-2 pb-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:pb-6"
     >
@@ -53,12 +53,18 @@ const metadata = {
         {currentPage === 1 ? '文章' : pageLabel}
       </h1>
       {
-        currentPage === 1 && METADATA.description && (
+        currentPage === 1 && APP_BLOG.list.showDescription && METADATA.description && (
           <p class="max-w-prose text-sm leading-relaxed text-muted sm:text-end sm:text-base">{METADATA.description}</p>
         )
       }
     </header>
-    {page.data.length ? <BlogList posts={page.data} /> : <p class="py-10 text-muted">暂时还没有公开文章。</p>}
+    {
+      page.data.length ? (
+        <Listing posts={page.data} priorityFirstCover />
+      ) : (
+        <p class="py-10 text-muted">暂时还没有公开文章。</p>
+      )
+    }
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} prevText="上一页" nextText="下一页" />
   </section>
 </Layout>

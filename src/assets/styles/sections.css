@@ -56,9 +56,9 @@
 .section-filter:hover,
 .section-filter[aria-pressed='true'] {
   background: var(--btn-regular-bg);
-  color: var(--btn-content);
 }
 .section-filter[aria-pressed='true'] {
+  color: var(--btn-content);
   font-weight: 650;
 }
 .section-directory {
@@ -92,9 +92,6 @@
 }
 .section-entry strong {
   font-weight: 650;
-}
-.section-entry:hover strong {
-  color: var(--aw-color-primary);
 }
 .section-note {
   display: block;
@@ -183,10 +180,6 @@
   border-radius: 0;
   border-width: 0 0 1px;
   padding: 0.9rem 0.2rem;
-}
-.about-body .about-showcase a.tile-link:hover .tile-copy strong,
-.about-body .about-showcase .contest-links a:hover {
-  color: var(--aw-color-primary);
 }
 .about-body .about-showcase .tile-icon {
   border-radius: 0.5rem;
@@ -277,9 +270,6 @@
   color: var(--btn-content);
   filter: none;
   line-height: 1.45;
-}
-.collection-grid .media-item a:hover .bottom-0 h3 {
-  color: var(--aw-color-primary);
 }
 .collection-grid .media-item .bottom-0 :is(p, span) {
   color: var(--content-meta);

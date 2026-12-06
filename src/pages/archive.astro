@@ -1,9 +1,11 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
 import type { Post } from '~/types';
 
+const Entry = APP_BLOG.post.isEnabled ? 'a' : 'div';
 const byYear = new Map<string, Post[]>();
 const monthDay = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' });
 const yearFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', timeZone: 'Asia/Shanghai' });
@@ -18,7 +20,7 @@ for (const post of await fetchPosts()) {
   <aw-archive>
     <div data-filter hidden class="mb-8 flex items-baseline justify-between gap-4 text-sm">
       <p aria-live="polite" data-summary></p>
-      <a class="shrink-0 text-link hover:underline" href={getPermalink('/archive')}>全部文章</a>
+      <a class="shrink-0 text-link" href={getPermalink('/archive')}>全部文章</a>
     </div>
     {
       [...byYear].map(([year, posts]) => (
@@ -30,12 +32,15 @@ for (const post of await fetchPosts()) {
                 data-category={post.category?.title ?? ''}
                 data-tags={JSON.stringify(post.tags?.map((tag) => tag.title) ?? [])}
               >
-                <a class="flex items-baseline gap-5 py-3 hover:text-link" href={getPermalink(post.permalink, 'post')}>
+                <Entry
+                  class="flex items-baseline gap-5 py-3"
+                  href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
+                >
                   <time class="shrink-0 text-sm tabular-nums text-muted" datetime={post.publishDate.toISOString()}>
                     {monthDay.format(post.publishDate)}
                   </time>
                   <span class="font-medium">{post.title}</span>
-                </a>
+                </Entry>
               </li>
             ))}
           </ul>

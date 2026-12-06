@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { sectionTitles } from '~site/sections';
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
 import { getPermalink } from '~/utils/permalinks';
@@ -9,7 +10,7 @@ const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
 const statuses = [...new Set(items.map((p) => p.data.status))];
 ---
 
-<Layout title="项目"
+<Layout title={sectionTitles.projects}
   ><Filter label="搜索项目" choices={statuses.map((value) => ({ value, label: value }))} emptyText="没有匹配的项目。">
     <ul>
       {
@@ -24,9 +25,7 @@ const statuses = [...new Set(items.map((p) => p.data.status))];
                 {data.status} · {data.tags.join(' / ')}
               </p>
               <h2 class="mt-2 text-2xl font-bold">
-                <a class="hover:text-link" href={getPermalink('projects/' + id)}>
-                  {data.title}
-                </a>
+                <a href={getPermalink('projects/' + id)}>{data.title}</a>
               </h2>
               <p class="mt-2">{data.description}</p>
             </>

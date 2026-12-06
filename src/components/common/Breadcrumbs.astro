@@ -47,11 +47,7 @@ const schema = {
             <Icon name="tabler:chevron-right" class="h-3.5 w-3.5 shrink-0 opacity-60 rtl:rotate-180" />
           )}
           {href && index < items.length - 1 ? (
-            <a
-              href={href}
-              class="inline-flex items-center hover:text-primary hover:underline"
-              aria-label={icon ? text : undefined}
-            >
+            <a href={href} class="inline-flex items-center" aria-label={icon ? text : undefined}>
               {icon ? <Icon name={icon} class="h-4 w-4" /> : text}
             </a>
           ) : (

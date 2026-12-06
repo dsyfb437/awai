@@ -1,46 +1,51 @@
+# 填自己的正式域名。GitHub Pages 的工作流会在构建时读取 Pages 的实际域名和子路径。
 site:
   name: Awai
-  author: ''
+  author: '' # 站点作者，也是单篇文章没有填写 author 时的署名
   site: 'https://example.org'
-  base: '/'
+  base: '/' # 放在 example.org/notes/ 时填 /notes/
   trailingSlash: true
 
 metadata:
-  description: '用 Markdown 和 MDX 写作。'
-  robots:
-    index: true
-    follow: true
-  openGraph:
-    type: website
+  description: '用 Markdown 和 MDX 写作。' # 首页、搜索引擎摘要和订阅的默认简介
+  # 可选的浏览器标签标题格式；%s 会换成页面标题。默认使用「页面名 — 站名」。
+  # title: { default: 我的博客, template: '%s · 我的博客' }
+  robots: { index: true, follow: true }
+  openGraph: { type: website }
 
 i18n:
-  language: zh-CN
+  language: zh-CN # 页面语言和日期格式。内置界面文案是中文。
   textDirection: ltr
 
 apps:
   blog:
-    isEnabled: true
-    postsPerPage: 3
-    # build 在构建时为每篇文章选图，refresh 在读者每次刷新时向图床选图。
+    isEnabled: true # 关闭后不发布博客文章，首页引导到归档；独立栏目仍可使用
+    postsPerPage: 3 # 首页每页的文章数，填大于 0 的整数
+    # 没有显式封面时使用 site/services.ts 的图源。build 在构建时解析直链，
+    # refresh 在读者访问时请求图源。off 停用随机封面，仍可显示文章自己指定的图片。
     randomCoverMode: build
     post:
       isEnabled: true
-      permalink: '/posts/%slug%'
-      robots: { index: true }
+      permalink: '/posts/%slug%' # 也可用 /notes/%year%/%slug%，保留固定目录前缀
+      robots: { index: true, follow: true }
+      showAuthor: false # 适合多人写作，优先显示文章里的 author
+      showUpdated: true # updated 与发布日期不同时显示
+      showReadingTime: true
+      showCover: true # 只控制文章开头的封面
+      showToc: true # 有小节的文章显示目录，窄屏可折叠
+      imageZoom: true # 正文中独立的图片可点击放大
+      showShare: true # 文末的分享按钮
     list:
       isEnabled: true
-      pathname: '/'
-      robots: { index: true }
-    category:
-      isEnabled: true
-      pathname: categories
-      robots: { index: true }
-    tag:
-      isEnabled: true
-      pathname: tags
-      robots: { index: true }
-    isRelatedPostsEnabled: true
-    relatedPostsCount: 4
+      pathname: '/' # 换为 journal 后，首页会引导至 /journal/
+      layout: list # list 图文横排；grid 使用多列卡片，窄屏自动单列
+      showDescription: true # 首页标题旁显示 metadata.description
+      robots: { index: true, follow: true }
+    # 关闭索引后仍可给文章写分类和标签。索引名称用不含斜杠的英文路径段。
+    category: { isEnabled: true, pathname: categories, robots: { index: true } }
+    tag: { isEnabled: true, pathname: tags, robots: { index: true } }
+    isRelatedPostsEnabled: true # 按分类和共同标签在文末推荐文章
+    relatedPostsCount: 4 # 推荐数量上限；没有匹配项时不显示
 
 ui:
-  theme: system
+  theme: system # system 跟随系统；light、dark 指定初始模式；light:only、dark:only 固定模式

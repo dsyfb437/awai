@@ -5,13 +5,14 @@ import 'rehype-callouts/theme/github';
 
 interface Props {
   headings: MarkdownHeading[];
+  imageZoom?: boolean;
 }
 
 const headings = Astro.props.headings.filter((heading) => heading.slug);
 const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 ---
 
-<aw-post-body class="mt-6 sm:mt-9">
+<aw-post-body class="mt-6 sm:mt-9" data-zoom={Astro.props.imageZoom ?? true}>
   {
     headings.length > 0 && (
       <nav class="post-outline reading-column" aria-label="本文目录" data-pagefind-ignore>
@@ -137,11 +138,6 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     width: fit-content;
     padding-block: 0.45rem;
     overflow-wrap: anywhere;
-  }
-  .post-outline a:hover {
-    color: var(--aw-color-text-heading);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
   .post-outline a[aria-current='location'] {
     color: var(--aw-color-link, var(--aw-color-primary));
@@ -302,7 +298,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       const prose = this.querySelector<HTMLElement>('.post-prose')!;
       const outline = this.querySelector<HTMLElement>('.post-outline');
       this.syncOutline();
-      this.stopImages = enablePostImages(prose);
+      if (this.dataset.zoom === 'true') this.stopImages = enablePostImages(prose);
       if (outline) this.stopOutline = trackOutline(outline, prose);
       this.wide.addEventListener('change', this.syncOutline);
       this.addEventListener('click', this.onClick);

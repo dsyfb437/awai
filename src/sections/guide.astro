@@ -1,31 +1,24 @@
 ---
-import { Content, getHeadings } from '../../docs/guide.md';
 import { version } from '../../package.json';
 import Layout from '~/layouts/SectionLayout.astro';
-import PostBody from '~/components/blog/PostBody.astro';
 import { sectionTitles } from '~site/sections';
-import { findPostsByIds } from '~/utils/blog';
-import { getPermalink } from '~/utils/permalinks';
-
-const examples = await findPostsByIds(['markdown', 'markdown-extensions', 'comments', 'sealed']);
+import { chapters } from '~/utils/guide';
 ---
 
-<Layout title={sectionTitles.guide} description={`版本 ${version}`} fullWidth>
-  <PostBody headings={getHeadings()}><Content /></PostBody>
-  {
-    examples.length > 0 && (
-      <section class="mx-auto mt-12 max-w-3xl px-6" aria-label="文章示例">
-        <h2 class="section-subtitle">文章示例</h2>
-        <ul class="space-y-2">
-          {examples.map((post) => (
-            <li>
-              <a class="text-link hover:underline" href={getPermalink(post.permalink, 'post')}>
-                {post.title}
-              </a>
-            </li>
+<Layout title={sectionTitles.guide} description={`Awai · v${version}`}>
+  <ol class="divide-y divide-current/15" aria-label="使用手册">
+    {
+      chapters.map((chapter) => (
+        <li class="py-5">
+          {chapter.aliases?.map((anchor) => (
+            <span id={anchor} class="block scroll-mt-24" />
           ))}
-        </ul>
-      </section>
-    )
-  }
+          <a class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4" href={chapter.href}>
+            <h2 class="text-lg font-semibold">{chapter.title}</h2>
+            <p class="mt-1 text-sm leading-relaxed text-muted">{chapter.description}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
 </Layout>

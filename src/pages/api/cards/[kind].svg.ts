@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { publishedEntries } from '~/utils/blog';
 import { SITE } from 'astrowind:config';
 import { articleStats } from '~/utils/stats';
 import { enabledSections } from '~site/sections';
@@ -9,7 +9,7 @@ const escape = (text: string) =>
   text.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
 export async function GET({ params }: { params: { kind: string } }) {
   const writing = params.kind === 'writing';
-  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.password);
+  const posts = (await publishedEntries()).filter(({ data }) => !data.password);
   const stats = await articleStats();
   const categories = new Set(posts.map((p) => p.data.category).filter(Boolean));
   const series = new Set(posts.map((p) => p.data.series).filter(Boolean));

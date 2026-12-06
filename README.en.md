@@ -36,7 +36,7 @@ npm run dev
 
 Open the local address printed in the terminal. Add a Markdown or MDX file to `src/content/posts/` to write a post.
 
-For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. The navigation shows Posts, Archive and About. Switch back to `demo` to browse the examples. [Updating an existing blog (中文)](./docs/guide.md#更新主题)
+For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. The navigation shows Posts, Archive and About. Switch back to `demo` to browse the examples. [Updating an existing blog (中文)](./docs/guide/deployment.md#更新已有博客)
 
 | To change                                       | Edit                                       |
 | ----------------------------------------------- | ------------------------------------------ |

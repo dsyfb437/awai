@@ -5,10 +5,13 @@ import { profile, sectionTitles } from '~site/sections';
 import { getAsset, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
 import { articleStats } from '~/utils/stats';
 import { daysSinceSiteStart } from '~/features/utils/site-stats';
-const stats = await articleStats();
-const cards = profile.cards.filter(({ href }) => {
+const stats = profile.showStats !== false ? await articleStats() : null;
+const cards = profile.cards.flatMap((card) => {
+  const topic = taxonomyPages.find((page) => page.type === card.taxonomy);
+  if (topic) return topic.enabled ? [{ ...card, href: topic.path }] : [];
+  const { href } = card;
   const [pathname] = href.split(/[?#]/);
-  return !taxonomyPages.some((page) => !page.enabled && page.path === trimSlash(pathname));
+  return taxonomyPages.some((page) => !page.enabled && page.path === trimSlash(pathname)) ? [] : [card];
 });
 ---
 
@@ -26,7 +29,7 @@ const cards = profile.cards.filter(({ href }) => {
   </div>
   {
     cards.length > 0 && (
-      <div class="grid gap-4 sm:grid-cols-2 my-8">
+      <aw-profile-cards class="grid gap-4 sm:grid-cols-2 my-8">
         {cards.map((card) => (
           <a
             href={getPermalink(card.href)}
@@ -40,26 +43,28 @@ const cards = profile.cards.filter(({ href }) => {
             />
           </a>
         ))}
-      </div>
+      </aw-profile-cards>
     )
   }
-  <aw-article-stats
-    class="block section-row my-6 text-muted"
-    data-start={profile.founded}
-    data-zone={profile.timezone}
-    data-url={getAsset('api/site-stats.json')}
-  >
-    <span data-posts>{stats.posts}</span> 篇公开文章 · <span data-characters
-      >{stats.characters.toLocaleString('zh-CN')}</span
-    > 字{
-      profile.founded && (
-        <>
-          {' '}
-          · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
-        </>
-      )
-    }
-  </aw-article-stats>
+  {
+    stats && (
+      <aw-article-stats
+        class="block section-row my-6 text-muted"
+        data-start={profile.founded}
+        data-zone={profile.timezone}
+        data-url={getAsset('api/site-stats.json')}
+      >
+        <span data-posts>{stats.posts}</span> 篇公开文章 ·{' '}
+        <span data-characters>{stats.characters.toLocaleString('zh-CN')}</span> 字
+        {profile.founded && (
+          <>
+            {' '}
+            · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
+          </>
+        )}
+      </aw-article-stats>
+    )
+  }
   {
     profile.timeline.length > 0 && (
       <section>
@@ -96,9 +101,14 @@ const cards = profile.cards.filter(({ href }) => {
 <script>
   import { refreshBadge } from '~/utils/live-badge';
   import { daysSinceSiteStart } from '~/features/utils/site-stats';
+  class ProfileCards extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
+    }
+  }
+  if (!customElements.get('aw-profile-cards')) customElements.define('aw-profile-cards', ProfileCards);
   class ArticleStats extends HTMLElement {
     async connectedCallback() {
-      this.parentElement?.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
       const days = this.querySelector('[data-days]');
       const start = this.dataset.start;
       if (days && start) {

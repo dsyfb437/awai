@@ -4,7 +4,7 @@ import Layout from '~/layouts/SectionLayout.astro';
 import Feed from '~/features/components/pages/dynamic/DynamicFeed.svelte';
 import Gallery from '~/features/components/pages/dynamic/DynamicGallery.astro';
 import Comments from '~/features/components/pages/dynamic/DynamicInlineComments.astro';
-import { activity, profile } from '~site/sections';
+import { activity, profile, sectionTitles } from '~site/sections';
 import { commentsEnabled } from '~site/settings';
 import { labels } from '~/features/labels';
 import { getAsset, getPermalink } from '~/utils/permalinks';
@@ -12,7 +12,7 @@ import '~/features/styles/pages/dynamic.css';
 const source = activity.source || getAsset('api/dynamic.json');
 ---
 
-<Layout title={'动态'}>
+<Layout title={sectionTitles.dynamic}>
   <section class="page-shell memo-feed">
     <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto]">
       <label class="section-search"
@@ -42,7 +42,7 @@ const source = activity.source || getAsset('api/dynamic.json');
     <template data-dynamic-item-template>
       <article data-dynamic-entry class="section-row scroll-mt-20">
         <div class="mb-3 flex gap-3 flex-wrap items-baseline text-sm text-muted">
-          <a data-dynamic-permalink class="hover:text-link"><time data-dynamic-time></time></a>
+          <a data-dynamic-permalink><time data-dynamic-time></time></a>
           <span data-dynamic-location hidden><span data-dynamic-location-text></span></span>
           <span data-dynamic-pinned hidden>置顶</span>
         </div>

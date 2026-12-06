@@ -1,14 +1,15 @@
 ---
+import { sectionTitles } from '~site/sections';
 import Layout from '~/layouts/SectionLayout.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import { commentsEnabled } from '~site/settings';
 import { getPermalink } from '~/utils/permalinks';
 ---
 
-<Layout title="留言"
+<Layout title={sectionTitles.guestbook}
   >{
     commentsEnabled ? (
-      <Comments path={getPermalink('guestbook')} title="留言" />
+      <Comments path={getPermalink('guestbook')} title={sectionTitles.guestbook} />
     ) : (
       <p class="section-note">留言暂时关闭。</p>
     )

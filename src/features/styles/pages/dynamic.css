@@ -148,10 +148,6 @@ dynamic-feed {
   text-decoration: none;
 }
 
-.page-author:hover {
-  color: var(--primary);
-}
-
 .page-identity strong {
   display: block;
   overflow: hidden;
@@ -176,10 +172,6 @@ dynamic-feed {
   font-size: 0.78rem;
   line-height: 1.5;
   text-decoration: none;
-}
-
-.page-time:hover {
-  color: var(--primary);
 }
 
 .page-location {
@@ -668,10 +660,6 @@ dynamic-feed {
 :root.dark .page-author,
 :root.dark .page-content {
   color: rgb(255 255 255 / 90%);
-}
-
-:root.dark .page-author:hover {
-  color: var(--primary);
 }
 
 :root.dark .page-search input,

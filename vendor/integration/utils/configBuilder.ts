@@ -35,12 +35,19 @@ export interface I18NConfig {
 export interface AppBlogConfig {
   isEnabled: boolean;
   postsPerPage: number;
-  randomCoverMode: 'build' | 'refresh';
+  randomCoverMode: 'build' | 'refresh' | 'off';
   isRelatedPostsEnabled: boolean;
   relatedPostsCount: number;
   post: {
     isEnabled: boolean;
     permalink: string;
+    showAuthor: boolean;
+    showUpdated: boolean;
+    showReadingTime: boolean;
+    showCover: boolean;
+    showToc: boolean;
+    imageZoom: boolean;
+    showShare: boolean;
     robots: {
       index: boolean;
       follow: boolean;
@@ -48,6 +55,8 @@ export interface AppBlogConfig {
   };
   list: {
     isEnabled: boolean;
+    showDescription?: boolean;
+    layout: 'list' | 'grid';
     pathname: string;
     robots: {
       index: boolean;
@@ -140,7 +149,14 @@ const getAppBlog = (config: Config) => {
     relatedPostsCount: 4,
     post: {
       isEnabled: true,
-      permalink: '/blog/%slug%',
+      permalink: '/posts/%slug%',
+      showAuthor: false,
+      showUpdated: true,
+      showReadingTime: true,
+      showCover: true,
+      showToc: true,
+      imageZoom: true,
+      showShare: true,
       robots: {
         index: true,
         follow: true,
@@ -148,7 +164,9 @@ const getAppBlog = (config: Config) => {
     },
     list: {
       isEnabled: true,
-      pathname: 'blog',
+      showDescription: true,
+      layout: 'list',
+      pathname: '/',
       robots: {
         index: true,
         follow: true,
@@ -156,7 +174,7 @@ const getAppBlog = (config: Config) => {
     },
     category: {
       isEnabled: true,
-      pathname: 'category',
+      pathname: 'categories',
       robots: {
         index: true,
         follow: true,
@@ -164,7 +182,7 @@ const getAppBlog = (config: Config) => {
     },
     tag: {
       isEnabled: true,
-      pathname: 'tag',
+      pathname: 'tags',
       robots: {
         index: false,
         follow: true,

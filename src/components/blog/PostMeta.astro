@@ -31,13 +31,7 @@ const trail = showTrail
   {
     post.category && !(trail && categoryLink) && (
       <span class="border-e border-current/25 pe-3 font-semibold text-link">
-        {categoryLink ? (
-          <a href={categoryLink.href} class="underline-offset-4 hover:underline">
-            {post.category.title}
-          </a>
-        ) : (
-          post.category.title
-        )}
+        {categoryLink ? <a href={categoryLink.href}>{post.category.title}</a> : post.category.title}
       </span>
     )
   }

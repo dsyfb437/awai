@@ -1,12 +1,12 @@
 ---
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
-import { albums } from '~site/sections';
+import { albums, sectionTitles } from '~site/sections';
 import { getPermalink, getAsset } from '~/utils/permalinks';
 const tags = [...new Set(albums.flatMap((a) => a.tags))];
 ---
 
-<Layout title="相册" wide
+<Layout title={sectionTitles.gallery} wide
   ><Filter label="搜索相册" choices={tags.map((value) => ({ value, label: value }))} emptyText="没有匹配的相册。">
     <ul class="grid gap-7 sm:grid-cols-2">
       {
