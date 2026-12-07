@@ -1,6 +1,7 @@
 import { loadRenderers } from 'astro:container';
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
+import { getPostExcerpt } from './post-excerpt';
 import { getAsset, getHomePermalink, getPermalink } from './permalinks';
 import { postAuthor, postPath, publishedEntries } from './blog';
 import { getContainerRenderer as getMDXRenderer } from '@astrojs/mdx/container-renderer';
@@ -131,13 +132,14 @@ export async function renderFeedEntries(
   for (const post of posts) {
     const link = getPermalink(await postPath(post), 'post');
     const updated = post.data.updated ?? post.data.published;
+    const rendered = includeContent && !post.data.password ? await render(post) : undefined;
     const base: Omit<FeedEntry, 'content' | 'isPasswordProtected'> = {
       post,
       title: post.data.title,
       link,
       published: post.data.published,
       updated,
-      description: post.data.description || '',
+      description: await getPostExcerpt(post, rendered?.remarkPluginFrontmatter),
     };
     if (post.data.password) {
       entries.push({
@@ -148,12 +150,11 @@ export async function renderFeedEntries(
       continue;
     }
     // 摘要模式跳过正文渲染，仅保留描述，避免昂贵的 AstroContainer 开销
-    if (!includeContent) {
+    if (!rendered) {
       entries.push({ ...base, content: '', isPasswordProtected: false });
       continue;
     }
-    const { Content } = await render(post);
-    const rawContent = await container.renderToString(Content);
+    const rawContent = await container.renderToString(rendered.Content);
     const cleanedContent = stripInvalidXmlChars(stripKatexMathml(rawContent));
     entries.push({
       ...base,

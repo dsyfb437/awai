@@ -14,7 +14,9 @@ export interface Post {
   updateDate?: Date;
 
   title: string;
-  /** Optional summary of post content. */
+  /** Intro written by the author, shown under the article title. */
+  description?: string;
+  /** Summary for cards and metadata, taken from the body when the intro is empty. */
   excerpt?: string;
   image?: ImageMetadata | string;
   /** Remaining image providers for an automatic cover, in retry order. */

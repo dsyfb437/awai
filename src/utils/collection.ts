@@ -54,7 +54,10 @@ export function articleCollection(base: string, pattern: string | string[] = '**
       title: z.string(),
       published: z.coerce.date(),
       updated: z.coerce.date().optional(),
-      description: z.string().default(''),
+      description: z
+        .string()
+        .nullish()
+        .transform((value) => value?.trim() ?? ''),
       draft: z.boolean().default(false),
       comment: z.boolean().default(true),
       password: z.string().default(''),

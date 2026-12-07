@@ -46,9 +46,9 @@ const showComments = post.commentsEnabled && commentsEnabled;
         <PostTitleText title={post.title} />
       </h1>
       {
-        post.excerpt && (
+        post.description && (
           <p class="mt-3 max-w-prose text-[1.0625rem] leading-relaxed tracking-normal text-pretty wrap-anywhere text-muted sm:text-lg">
-            {post.excerpt}
+            {post.description}
           </p>
         )
       }

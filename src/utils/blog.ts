@@ -2,6 +2,7 @@ import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
+import { getPostExcerpt } from './post-excerpt';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { postRoutePrefix } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
@@ -90,7 +91,7 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     published: rawPublishDate,
     updated: rawUpdateDate,
     title,
-    description: excerpt,
+    description,
     image,
     imageAlt,
     tags: rawTags = [],
@@ -126,7 +127,8 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     updateDate: updateDate,
 
     title: title,
-    excerpt: excerpt,
+    description,
+    excerpt: await getPostExcerpt(post, remarkPluginFrontmatter),
     image: cover === 'api' ? apiCover : await localCover(post, cover),
     imageFallbacks: apiCover ? fallbacks : undefined,
     imageAlt: imageAlt,

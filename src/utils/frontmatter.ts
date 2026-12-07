@@ -1,7 +1,46 @@
 import getReadingTime from 'reading-time';
 import { toString } from 'mdast-util-to-string';
+import type { PhrasingContent, Root, RootContent } from 'mdast';
+import { truncateAtWord } from './text';
 import type { RehypePlugin, RemarkPlugin } from '@astrojs/markdown-remark';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+
+function inlineText(node: PhrasingContent): string {
+  switch (node.type) {
+    case 'text':
+    case 'inlineCode':
+    case 'inlineMath':
+      return node.value;
+    case 'break':
+      return ' ';
+    case 'link':
+    case 'linkReference':
+    case 'emphasis':
+    case 'strong':
+    case 'delete':
+      return node.children.map(inlineText).join('');
+    default:
+      return '';
+  }
+}
+
+function firstParagraph(node: Root | RootContent): string {
+  if (node.type === 'paragraph') return node.children.map(inlineText).join('').replace(/\s+/g, ' ').trim();
+  if (node.type === 'root' || node.type === 'blockquote' || node.type === 'list' || node.type === 'listItem') {
+    for (const child of node.children) {
+      const text = firstParagraph(child);
+      if (text) return text;
+    }
+  }
+  return '';
+}
+
+export const excerptRemarkPlugin: RemarkPlugin = () => (tree, file) => {
+  const frontmatter = file.data.astro?.frontmatter;
+  if (frontmatter && !frontmatter.password && !String(frontmatter.description ?? '').trim()) {
+    frontmatter.excerpt = truncateAtWord(firstParagraph(tree), 120);
+  }
+};
 
 export const readingTimeRemarkPlugin: RemarkPlugin = () => {
   return function (tree, file) {

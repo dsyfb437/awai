@@ -28,7 +28,12 @@ import { codeConfig } from './site/code';
 import siteSearch from './vendor/site-search';
 import { sectionRoutes } from './src/sections/routes';
 
-import { postHeadingLinks, readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import {
+  excerptRemarkPlugin,
+  postHeadingLinks,
+  readingTimeRemarkPlugin,
+  responsiveTablesRehypePlugin,
+} from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -163,7 +168,14 @@ export function defineTheme(options: ThemeOptions = {}) {
 
     markdown: {
       processor: unified({
-        remarkPlugins: [remarkDirective, parseDirectiveNode, readingTimeRemarkPlugin, remarkMath, remarkDisplayMath],
+        remarkPlugins: [
+          remarkDirective,
+          excerptRemarkPlugin,
+          parseDirectiveNode,
+          readingTimeRemarkPlugin,
+          remarkMath,
+          remarkDisplayMath,
+        ],
         // Collect readable heading labels before KaTeX expands formulas into MathML and HTML.
         rehypePlugins: [
           responsiveTablesRehypePlugin,

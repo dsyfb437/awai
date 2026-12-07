@@ -26,6 +26,8 @@ comment: false
 ---
 ```
 
+`description` 可以留空。文章列表和订阅会采用正文中第一个有文字的段落，超过 120 字时截短。密码文章只展示手写摘要。
+
 相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。`draft: true` 会把稿件排除在发布集合之外。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
 
 有口令的文章填 `password`，可再填 `passwordHint`。标题、摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
