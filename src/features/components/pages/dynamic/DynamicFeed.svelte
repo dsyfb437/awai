@@ -1,7 +1,7 @@
 <script lang="ts">
 import DOMPurify from "dompurify";
 import { onMount, tick } from "svelte";
-import ClientPagination from "~/features/components/common/ClientPagination.svelte";
+import Pagination from "~/components/common/Pagination.svelte";
 import { formatTimezoneOffset } from "~/features/utils/date-utils";
 import { fetchMemos } from "~/features/utils/memos-adapter";
 import { registerDynamicGallery } from "./dynamic-gallery";
@@ -347,7 +347,8 @@ onMount(() => {
 <div class="page-feed" bind:this={list}></div>
 
 {#if !loading && !failed}
-	<ClientPagination
+	<Pagination
+		label="动态分页"
 		totalItems={filtered.length}
 		{itemsPerPage}
 		{currentPage}

@@ -1,5 +1,5 @@
 <script lang="ts">
-import ClientPagination from "~/features/components/common/ClientPagination.svelte";
+import Pagination from "~/components/common/Pagination.svelte";
 import FilterControls from "~/features/components/common/FilterControls.svelte";
 import { labels } from "~/features/labels";
 import type { UserSubjectCollection } from "~/features/types/bangumi";
@@ -179,7 +179,8 @@ function goToPage(page: number) {
       {/each}
     </div>
 
-    <ClientPagination
+    <Pagination
+      label="番组分页"
       totalItems={filteredItems.length}
       itemsPerPage={itemsPerPage}
       currentPage={currentPage}

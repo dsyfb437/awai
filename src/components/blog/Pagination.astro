@@ -1,34 +1,21 @@
 ---
-import { Icon } from 'astro-icon/components';
+import type { Page } from 'astro';
+import PageNav from '~/components/common/Pagination.svelte';
 
-export interface Props {
-  prevUrl?: string;
-  nextUrl?: string;
-  prevText?: string;
-  nextText?: string;
+interface Props {
+  page: Pick<Page<unknown>, 'currentPage' | 'lastPage' | 'size' | 'total' | 'url'>;
 }
 
-// `prevUrl`/`nextUrl` come from Astro's `page.url` and already include `base`
-// and honour `trailingSlash`, so they must not go through `getPermalink()`
-// (that would prefix `base` a second time, see #629).
-const { prevUrl, nextUrl, prevText = 'Newer posts', nextText = 'Older posts' } = Astro.props;
+const { page } = Astro.props;
+const nav = {
+  currentPage: page.currentPage,
+  totalItems: page.total,
+  itemsPerPage: page.size,
+  label: '文章分页',
+  // Astro includes the deployed base and configured list path in these URLs.
+  firstUrl: page.url.first ?? page.url.current,
+  trailingSlash: (page.url.last ?? page.url.current).endsWith('/'),
+};
 ---
 
-{
-  (prevUrl || nextUrl) && (
-    <nav aria-label="文章分页" class="mt-3 flex items-center gap-6 text-sm font-medium text-muted">
-      {prevUrl && (
-        <a rel="prev" class="inline-flex min-h-11 items-center gap-2" href={prevUrl}>
-          <Icon name="tabler:arrow-left" class="size-4 rtl:rotate-180" aria-hidden="true" />
-          {prevText}
-        </a>
-      )}
-      {nextUrl && (
-        <a rel="next" class="ms-auto inline-flex min-h-11 items-center gap-2" href={nextUrl}>
-          {nextText}
-          <Icon name="tabler:arrow-right" class="size-4 rtl:rotate-180" aria-hidden="true" />
-        </a>
-      )}
-    </nav>
-  )
-}
+{page.lastPage > 7 ? <PageNav {...nav} client:visible /> : <PageNav {...nav} />}
