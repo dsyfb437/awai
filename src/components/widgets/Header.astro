@@ -6,6 +6,7 @@ import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
 import Button from '~/components/ui/Button.astro';
 
+import { SITE } from 'astrowind:config';
 import { publishedEntries } from '~/utils/blog';
 import { getAsset, getHomePermalink, getPermalink, trimSlash } from '~/utils/permalinks';
 import type { CallToAction } from '~/types';
@@ -51,7 +52,9 @@ const {
   position = 'center',
 } = Astro.props;
 
-const menuItemClass = 'flex min-h-11 w-full items-center rounded-md px-2 whitespace-nowrap hover:bg-current/5';
+const menuItemClass =
+  'flex min-h-11 items-center gap-1.5 rounded px-2 font-medium whitespace-nowrap hover:bg-current/5 max-lg:w-full';
+const toolClass = 'inline-grid size-11 shrink-0 place-items-center rounded-md text-heading hover:bg-current/5';
 
 const seriesPath = trimSlash(getPermalink('/series'));
 const isSeriesLink = (link: Link) => trimSlash(link.href ?? '') === seriesPath;
@@ -101,37 +104,21 @@ const persistKey = `header-${Array.from(
 
 <aw-header transition:persist={persistKey}>
   <header
-    class:list={[
-      { sticky: isSticky, relative: !isSticky, dark: isDark },
-      'top-0 z-40 flex-none mx-auto w-full border-b border-gray-50/0 transition-[opacity] ease-in-out',
-    ]}
+    class:list={[{ sticky: isSticky, relative: !isSticky, dark: isDark }, 'top-0 z-40 mx-auto w-full flex-none']}
     {...isSticky ? { 'data-aw-sticky-header': true } : {}}
     data-hide-on-scroll={hideOnScroll || undefined}
     {...id ? { id } : {}}
   >
-    <div class="absolute inset-0"></div>
+    <div class="absolute inset-0" data-nav-backdrop></div>
     <div
-      class:list={[
-        'relative mx-auto flex w-full flex-col px-5 py-2 text-default sm:px-8 lg:items-center lg:gap-x-5 lg:py-2.5',
-        position === 'center' ? 'lg:grid lg:grid-cols-[1fr_auto_1fr]' : 'lg:flex-row lg:justify-between',
-        !isFullWidth && 'max-w-blog',
-      ]}
+      class:list={['nav-bar relative mx-auto w-full px-5 sm:px-8', !isFullWidth && 'nav-shell']}
+      data-position={position}
     >
-      <div class:list={['flex shrink-0 justify-between', position === 'right' && 'lg:me-auto']}>
-        <a class="flex items-center" href={getHomePermalink()}>
-          <Logo />
-        </a>
-        <div class="flex items-center lg:hidden">
-          <ToggleMenu label="导航菜单" />
-        </div>
-      </div>
-      <nav
-        class="hidden min-h-0 flex-1 -mx-3 overflow-x-hidden overflow-y-auto px-1 py-2 lg:mx-0 lg:flex lg:flex-initial lg:items-center lg:justify-self-center lg:overflow-visible lg:p-0"
-        aria-label="主导航"
-      >
-        <ul
-          class="flex flex-col gap-1 text-lg font-medium lg:flex-row lg:flex-wrap lg:items-center lg:justify-center lg:gap-x-2 lg:text-[0.9375rem]"
-        >
+      <a class="brand flex min-h-11 min-w-0 items-center" href={getHomePermalink()} aria-label={`${SITE.name} 首页`}>
+        <Logo />
+      </a>
+      <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label="主导航">
+        <ul class="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-x-[clamp(.875rem,1.75vw,1.5rem)]">
           {
             links.map(({ text, href, icon, external, reload, links }, index) => (
               <li class={links?.length ? 'dropdown relative' : ''}>
@@ -144,12 +131,16 @@ const persistKey = `header-${Array.from(
                       class={menuItemClass}
                     >
                       {icon && <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />}
-                      {text}{' '}
-                      <Icon name="tabler:chevron-down" class="ms-auto size-3.5 shrink-0 opacity-60 lg:ms-1 lg:size-3" />
+                      {text}
+                      <Icon
+                        name="tabler:chevron-down"
+                        class="ms-auto size-4 shrink-0 opacity-55 lg:ms-0 lg:size-3"
+                        aria-hidden="true"
+                      />
                     </button>
                     <ul
                       id={`${id}-group-${index}`}
-                      class="dropdown-menu lg:backdrop-blur-md dark:lg:bg-slate-900 lg:border lg:border-gray-200/75 dark:lg:border-slate-700/60 rounded-lg lg:absolute ps-6 lg:p-1.5 font-medium lg:bg-white/95 lg:min-w-40 lg:shadow-lg"
+                      class="dropdown-menu ps-5 lg:absolute lg:z-10 lg:min-w-40 lg:rounded-lg lg:border lg:border-border lg:bg-page lg:p-1.5 lg:shadow-md"
                     >
                       {links.map(({ text: text2, href: href2, icon: itemIcon, external: newTab, reload: fullLoad }) => (
                         <li>
@@ -159,6 +150,7 @@ const persistKey = `header-${Array.from(
                               { 'aw-link-active': isActive(href2) },
                             ]}
                             href={href2}
+                            aria-current={isActive(href2) ? 'page' : undefined}
                             target={newTab ? '_blank' : undefined}
                             rel={newTab ? 'noopener noreferrer' : undefined}
                             data-astro-reload={fullLoad || undefined}
@@ -177,6 +169,7 @@ const persistKey = `header-${Array.from(
                   <a
                     class:list={[menuItemClass, { 'aw-link-active': isActive(href) }]}
                     href={href}
+                    aria-current={isActive(href) ? 'page' : undefined}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
                     data-astro-reload={reload || undefined}
@@ -191,51 +184,38 @@ const persistKey = `header-${Array.from(
           }
         </ul>
       </nav>
-      <div
-        class:list={[
-          'hidden shrink-0 items-center py-2 lg:flex lg:justify-self-end lg:py-0',
-          position === 'left' && 'lg:ms-auto',
-        ]}
-      >
-        <div class="items-center flex justify-between w-full lg:w-auto">
-          <div class="flex items-center gap-1">
-            {
-              showSearch && (
-                <a
-                  href={getPermalink('/search')}
-                  aria-label="搜索文章"
-                  class="text-muted rounded-lg p-2.5 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  <Icon name="tabler:search" class="size-5" />
-                </a>
-              )
-            }
-            {showToggleTheme && <ToggleTheme label="切换明暗模式" iconClass="w-6 h-6 lg:w-5 lg:h-5 lg:inline-block" />}
-            {
-              showRssFeed && (
-                <a
-                  class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center"
-                  aria-label="RSS Feed"
-                  href={getAsset('/rss.xml')}
-                >
-                  <Icon name="tabler:rss" class="w-5 h-5" />
-                </a>
-              )
-            }
-          </div>
-          {
-            actions?.length ? (
-              <span class="ml-4 rtl:ml-0 rtl:mr-4">
-                {actions.map((btnProps) => (
-                  <Button {...btnProps} class="ml-2 py-2.5 px-5.5 lg:px-6 font-semibold shadow-none text-sm w-auto" />
-                ))}
-              </span>
-            ) : (
-              ''
-            )
-          }
-        </div>
+      <div class="nav-tools flex items-center">
+        {
+          showSearch && (
+            <a href={getPermalink('/search')} aria-label="搜索文章" class={toolClass}>
+              <Icon name="tabler:search" class="size-5" aria-hidden="true" />
+            </a>
+          )
+        }
+        {showToggleTheme && <ToggleTheme class={toolClass} iconClass="size-5" />}
+        {
+          showRssFeed && (
+            <a aria-label="RSS Feed" href={getAsset('/rss.xml')} class={toolClass}>
+              <Icon name="tabler:rss" class="size-5" aria-hidden="true" />
+            </a>
+          )
+        }
       </div>
+      <div class="nav-toggle lg:hidden">
+        <ToggleMenu label="导航菜单" controls={`${id}-navigation`} class={`group ${toolClass}`}>
+          <Icon name="tabler:menu-2" class="size-5 group-[.expanded]:hidden" aria-hidden="true" />
+          <Icon name="tabler:x" class="hidden size-5 group-[.expanded]:block" aria-hidden="true" />
+        </ToggleMenu>
+      </div>
+      {
+        actions.length > 0 && (
+          <div class="nav-actions">
+            {actions.map((btnProps) => (
+              <Button {...btnProps} class="px-4 py-2 text-sm shadow-none" />
+            ))}
+          </div>
+        )
+      }
     </div>
   </header>
 </aw-header>
@@ -244,53 +224,147 @@ const persistKey = `header-${Array.from(
   aw-header {
     display: contents;
   }
+  .nav-shell {
+    box-sizing: content-box;
+    width: min(var(--container-blog, 62rem), calc(100% - 2.5rem));
+    padding-inline: 0;
+  }
+  @media (min-width: 40rem) {
+    .nav-shell {
+      width: min(var(--container-blog, 62rem), calc(100% - 4rem));
+    }
+  }
+  .nav-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'brand tools toggle' 'nav nav nav' 'actions actions actions';
+    align-items: center;
+    padding-block: 0.55rem;
+  }
+  .brand {
+    grid-area: brand;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .navigation {
+    grid-area: nav;
+    min-width: 0;
+  }
+  .brand :global(img) {
+    flex: none;
+  }
+  .nav-tools {
+    grid-area: tools;
+    justify-self: end;
+  }
+  .nav-toggle {
+    grid-area: toggle;
+  }
+  .nav-actions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (width < 64rem) {
+    .navigation {
+      align-self: stretch;
+      min-height: 0;
+      overflow-y: auto;
+      padding-block: 0.75rem;
+    }
+    header.expanded .nav-bar {
+      height: 100%;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    header:not(.expanded) .nav-actions {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    .nav-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'brand nav tools';
+      column-gap: clamp(1rem, 2vw, 2rem);
+      padding-block: 1rem;
+    }
+    .brand {
+      max-width: min(30vw, 22rem);
+    }
+    .nav-bar[data-position='center'] {
+      grid-template-columns: max-content minmax(0, 1fr) max-content;
+    }
+    .nav-bar[data-position='center'] .navigation > ul {
+      justify-content: center;
+    }
+    .nav-bar[data-position='right'] {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .nav-bar:has(.nav-actions) {
+      grid-template-areas: 'brand nav tools actions';
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      column-gap: 1.5rem;
+    }
+    .nav-bar[data-position='center']:has(.nav-actions) {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    }
+    .nav-bar[data-position='right']:has(.nav-actions) {
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+    }
+    .navigation {
+      font-size: 0.96875rem;
+    }
+  }
 </style>
 
 <script>
   class AwHeader extends HTMLElement {
     private events?: AbortController;
     private mql?: MediaQueryList;
-    private onPageLoad = () => {
-      this.updateActiveLinks();
-      this.closeOpenDropdown();
-    };
 
     connectedCallback() {
       this.events = new AbortController();
       const { signal } = this.events;
-      const header = this.querySelector<HTMLElement>('#header');
-      const toggle = this.querySelector<HTMLElement>('[data-aw-toggle-menu]');
-      const nav = this.querySelector<HTMLElement>('#header nav');
-      const lastChild = this.querySelector<HTMLElement>('#header > div > div:last-child');
+      const header = this.querySelector<HTMLElement>('header');
+      const toggle = this.querySelector<HTMLButtonElement>('[data-aw-toggle-menu]');
+      const nav = this.querySelector<HTMLElement>('nav');
 
-      // The header persists across view transitions (transition:persist), so
-      // the server-rendered `aw-link-active` class would go stale. Re-compute it
-      // on every navigation (astro:page-load fires on load and after each swap).
-      this.updateActiveLinks();
-      document.addEventListener('astro:page-load', this.onPageLoad, { signal });
-
-      const closeMenu = () => {
-        this.closeOpenDropdown();
-        toggle?.classList.remove('expanded');
-        toggle?.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('overflow-hidden');
-        header?.classList.remove('h-dvh', 'expanded', 'bg-page');
-        nav?.classList.add('hidden');
-        lastChild?.classList.add('hidden');
+      const setMenu = (expanded: boolean) => {
+        if (!expanded) this.closeOpenDropdown();
+        toggle?.classList.toggle('expanded', expanded);
+        toggle?.setAttribute('aria-expanded', String(expanded));
+        header?.classList.toggle('expanded', expanded);
+        header?.classList.toggle('h-dvh', expanded);
+        header?.classList.toggle('bg-page', expanded);
+        nav?.classList.toggle('hidden', !expanded);
+        document.body.classList.toggle('overflow-hidden', expanded);
       };
+      const closeMenu = () => setMenu(false);
+      this.updateActiveLinks();
+      document.addEventListener('astro:before-swap', closeMenu, { signal });
+      document.addEventListener('astro:page-load', () => this.updateActiveLinks(), { signal });
 
-      // Mobile menu toggle.
+      // Keep the icon tools available when the mobile menu is closed.
       toggle?.addEventListener(
         'click',
         () => {
-          const expanded = toggle.classList.toggle('expanded');
-          toggle.setAttribute('aria-expanded', String(expanded));
-          document.body.classList.toggle('overflow-hidden');
-          header?.classList.toggle('h-dvh');
-          header?.classList.toggle('expanded');
-          header?.classList.toggle('bg-page');
-          nav?.classList.toggle('hidden');
-          lastChild?.classList.toggle('hidden');
+          const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+          setMenu(expanded);
+          if (expanded) nav?.querySelector<HTMLElement>('button, a[href]')?.focus();
+        },
+        { signal }
+      );
+
+      this.addEventListener(
+        'focusout',
+        (event) => {
+          if (
+            header?.classList.contains('expanded') &&
+            event.relatedTarget &&
+            !this.contains(event.relatedTarget as Node)
+          ) {
+            closeMenu();
+          }
         },
         { signal }
       );
@@ -306,14 +380,32 @@ const persistKey = `header-${Array.from(
       const open = (selected?: HTMLButtonElement) => {
         for (const button of dropdowns) button.setAttribute('aria-expanded', String(button === selected));
       };
+      document.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (!nav?.contains(event.target as Node)) open();
+        },
+        { signal }
+      );
       for (const button of dropdowns) {
         const group = button.closest('li')!;
         button.addEventListener(
           'click',
           (event) => {
             // A mouse hover already opened this menu. Touch and keyboard toggle it explicitly.
-            const hoverClick = event.detail > 0 && matchMedia('(min-width: 64rem) and (hover: hover)').matches;
+            const hoverClick = event.detail > 0 && !this.mql?.matches && matchMedia('(hover: hover)').matches;
             open(hoverClick || button.getAttribute('aria-expanded') !== 'true' ? button : undefined);
+          },
+          { signal }
+        );
+        button.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              open(button);
+              group.querySelector<HTMLAnchorElement>('ul a')?.focus();
+            }
           },
           { signal }
         );
@@ -355,8 +447,8 @@ const persistKey = `header-${Array.from(
         { signal }
       );
 
-      // Close it when leaving the mobile/tablet breakpoint (desktop nav starts at `lg`).
-      this.mql = window.matchMedia('(max-width: 1023px)');
+      // Close it when leaving the mobile/tablet breakpoint (desktop nav starts at `md`).
+      this.mql = window.matchMedia('(width < 64rem)');
       this.mql.addEventListener('change', closeMenu, { signal });
 
       // Sticky header: toggle the `scroll` class past a small threshold.

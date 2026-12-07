@@ -15,7 +15,6 @@ export const headerData = {
     preset === 'minimal'
       ? [link('文章', '/'), link('归档', 'archive'), ...enabledSections.map((id) => link(sectionTitles[id], id))]
       : [
-          link('首页', '/'),
           {
             text: '文章',
             links: [
@@ -24,17 +23,16 @@ export const headerData = {
               link('系列', 'series'),
             ],
           },
-          ...group('社交', ['friends', 'guestbook']),
-          ...group('我的', ['dynamic', 'projects', 'gallery', 'bangumi', 'booknav']),
-          ...group('关于', ['about', 'sponsor']),
+          ...group('栏目', ['projects', 'dynamic', 'gallery', 'bangumi', 'booknav', 'friends', 'guestbook', 'sponsor']),
           ...(enabledSections.includes('guide') ? [link(sectionTitles.guide, 'guide')] : []),
+          ...(enabledSections.includes('about') ? [link('关于', 'about')] : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
   showSearch: true, // 右上角的站内搜索入口
   showToggleTheme: true, // 让读者手动切换明暗模式
   hideOnScroll: false, // 搭配 isSticky，向下滚动时收起导航
   isFullWidth: false, // 是否让导航内容占满可用宽度
-  position: 'center', // 桌面菜单的位置，可选 left、center、right
+  position: 'left', // 桌面菜单的位置，可选 left、center、right
 
   showRssFeed: false,
   isSticky: true,

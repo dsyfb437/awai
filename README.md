@@ -18,7 +18,7 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai 首页，文章标题左对齐，横向封面排在右侧，纯文字文章单独成行">
+    <img src="./docs/preview/desktop.webp" alt="Awai 首页，封面在左，标题和摘要在右，无封面的文章单独成行">
   </picture>
 </a>
 

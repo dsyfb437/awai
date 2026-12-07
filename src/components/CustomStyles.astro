@@ -6,6 +6,7 @@
 
 <style is:inline>
   :root {
+    color-scheme: light;
     --aw-font-sans: var(--font-inter);
     --aw-font-serif: var(--font-inter);
 
@@ -13,19 +14,22 @@
     --aw-color-secondary: rgb(1 84 207);
     --aw-color-accent: rgb(109 40 217);
 
-    --aw-color-text-heading: rgb(0 0 0);
-    --aw-color-text-default: rgb(16 16 16);
-    --aw-color-text-muted: rgb(16 16 16 / 66%);
-    --aw-color-bg-page: rgb(255 255 255);
+    --aw-color-text-heading: #302f2c;
+    --aw-color-text-default: #393833;
+    --aw-color-text-muted: #686660;
+    --aw-color-bg-page: #fff;
+    --aw-color-brand: #283e86;
 
-    --aw-color-bg-page-dark: rgb(8 9 10);
+    --aw-color-bg-page-dark: #181c29;
 
     ::selection {
-      background-color: lavender;
+      background-color: #dce5dc;
+      color: #252e28;
     }
   }
 
   .dark {
+    color-scheme: dark;
     --aw-font-sans: var(--font-inter);
     --aw-font-serif: var(--font-inter);
 
@@ -33,14 +37,15 @@
     --aw-color-secondary: rgb(1 84 207);
     --aw-color-accent: rgb(109 40 217);
 
-    --aw-color-text-heading: rgb(247, 248, 248);
-    --aw-color-text-default: rgb(229 236 246);
-    --aw-color-text-muted: rgb(229 236 246 / 66%);
-    --aw-color-bg-page: rgb(8 9 10);
+    --aw-color-text-heading: #ecedf5;
+    --aw-color-text-default: #dce0ec;
+    --aw-color-text-muted: #adb5c8;
+    --aw-color-bg-page: var(--aw-color-bg-page-dark);
+    --aw-color-brand: #b6c8ff;
 
     ::selection {
-      background-color: black;
-      color: snow;
+      background-color: #40544a;
+      color: #f5f5ed;
     }
   }
 </style>

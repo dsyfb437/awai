@@ -27,7 +27,7 @@ metadata:
 
 ## 首页与归档
 
-在 `apps.blog` 下改 `postsPerPage`。`list.layout` 填 `list` 是一行一篇，填 `grid` 会排成多列封面，手机上自动收为一列。`list.showDescription` 决定首页标题旁是否显示简介，订阅仍使用 `metadata.description`。
+在 `apps.blog` 下改 `postsPerPage`。`list.layout` 填 `list` 时一行一篇。桌面上封面在左，标题和摘要在右。手机上先显示横图，再显示文字。填 `grid` 可改为多列卡片。`list.showDescription` 决定文章列表标题下是否显示简介，订阅仍使用 `metadata.description`。
 
 ```yaml
 # site/config.yaml → apps.blog，合并到原有配置

@@ -2,8 +2,8 @@
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import Layout from '~/layouts/PageLayout.astro';
-import BlogGrid from '~/components/blog/Grid.astro';
 import BlogList from '~/components/blog/List.astro';
+import BlogGrid from '~/components/blog/Grid.astro';
 import Pagination from '~/components/blog/Pagination.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import { getHomePermalink } from '~/utils/permalinks';
@@ -19,7 +19,6 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
-const Listing = APP_BLOG.list.layout === 'grid' ? BlogGrid : BlogList;
 
 const pageLabel = `第 ${currentPage} 页`;
 
@@ -43,24 +42,18 @@ const metadata = {
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
   {currentPage > 1 && <Breadcrumbs bar items={[{ text: '主页', href: getHomePermalink() }, { text: pageLabel }]} />}
-  <section class="mx-auto max-w-blog px-5 pt-10 pb-16 sm:px-8 sm:pt-16 lg:pt-20">
-    <header
-      class="index-heading flex flex-col gap-2 pb-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:pb-6"
-    >
-      <h1
-        class="shrink-0 font-heading text-[clamp(2.25rem,1.7rem+2vw,3.35rem)] leading-tight font-bold tracking-tight text-heading"
-      >
-        {currentPage === 1 ? '文章' : pageLabel}
-      </h1>
-      {
-        currentPage === 1 && APP_BLOG.list.showDescription && METADATA.description && (
-          <p class="max-w-prose text-sm leading-relaxed text-muted sm:text-end sm:text-base">{METADATA.description}</p>
-        )
-      }
+  <section class="journal-index" aria-labelledby="journal-heading">
+    <header class:list={['journal-opening', currentPage > 1 && 'continuation']}>
+      <h1 id="journal-heading">{currentPage === 1 ? '文章' : pageLabel}</h1>
+      {currentPage === 1 && APP_BLOG.list.showDescription && METADATA.description && <p>{METADATA.description}</p>}
     </header>
     {
       page.data.length ? (
-        <Listing posts={page.data} priorityFirstCover />
+        APP_BLOG.list.layout === 'grid' ? (
+          <BlogGrid posts={page.data} priorityFirstCover />
+        ) : (
+          <BlogList posts={page.data} />
+        )
       ) : (
         <p class="py-10 text-muted">暂时还没有公开文章。</p>
       )
@@ -70,16 +63,32 @@ const metadata = {
 </Layout>
 
 <style>
-  .index-heading {
-    position: relative;
-    border-block-end: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  .journal-index {
+    width: min(var(--container-blog, 62rem), calc(100% - 2.5rem));
+    margin-inline: auto;
+    padding-bottom: 3rem;
   }
-  .index-heading::after {
-    content: '';
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-end: -1px;
-    inline-size: 2.5rem;
-    border-block-end: 2px solid var(--aw-color-link, var(--aw-color-primary));
+  @media (min-width: 40rem) {
+    .journal-index {
+      width: min(var(--container-blog, 62rem), calc(100% - 4rem));
+    }
+  }
+  .journal-opening {
+    padding-block: clamp(4.25rem, 8vw, 7rem) clamp(2.5rem, 4.5vw, 4rem);
+  }
+  .journal-opening.continuation {
+    padding-block-start: 1.5rem;
+  }
+  .journal-opening h1 {
+    color: var(--aw-color-text-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.18;
+  }
+  .journal-opening p {
+    margin-top: 0.5rem;
+    color: var(--aw-color-text-muted);
   }
 </style>

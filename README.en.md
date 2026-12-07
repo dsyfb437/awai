@@ -12,7 +12,7 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai’s home page with left-aligned titles, landscape covers on the right, and a text-only post">
+    <img src="./docs/preview/desktop.webp" alt="Awai home page with landscape covers on the left, titles and excerpts on the right, and a text-only post">
   </picture>
 </a>
 

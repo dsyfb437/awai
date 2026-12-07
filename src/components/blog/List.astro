@@ -4,18 +4,27 @@ import type { Post } from '~/types';
 
 export interface Props {
   posts: Array<Post>;
+  showCovers?: boolean;
 }
 
-const { posts } = Astro.props;
-const firstCover = posts.findIndex((post) => post.image);
+const { posts, showCovers = true } = Astro.props;
+const firstCover = showCovers ? posts.findIndex((post) => post.image) : -1;
 ---
 
-<ul class="divide-y divide-current/12 border-b border-current/12">
+<ul class="journal-list">
   {
     posts.map((post, index) => (
-      <li class="py-7 sm:py-9">
-        <Item post={post} priority={index === firstCover} />
+      <li>
+        <Item post={post} showCover={showCovers} priority={index === firstCover} />
       </li>
     ))
   }
 </ul>
+
+<style>
+  .journal-list {
+    display: grid;
+    row-gap: clamp(3.5rem, 5.8vw, 5rem);
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+</style>

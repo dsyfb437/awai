@@ -86,25 +86,40 @@
   @apply btn border-none shadow-none text-muted hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
 }
 
-/* Sticky header: solid page background on phones, translucent page background with blur on desktop. */
-#header.scroll > div:first-child {
-  @apply bg-page lg:backdrop-blur-md;
-  box-shadow: 0 0.375rem 1.5rem 0 rgb(140 152 164 / 13%);
+/* The resting header is transparent. A soft veil keeps links readable as content scrolls underneath. */
+[data-nav-backdrop] {
+  pointer-events: none;
+  opacity: 0;
+  background-color: color-mix(in srgb, var(--aw-color-bg-page) 94%, transparent);
 }
-@media (width >= 64rem) {
-  #header.scroll > div:first-child {
-    background-color: color-mix(in srgb, var(--aw-color-bg-page) 90%, transparent);
+aw-header header.scroll [data-nav-backdrop] {
+  opacity: 1;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  aw-header header.scroll:not(.expanded) [data-nav-backdrop] {
+    inset-block-end: -0.75rem;
+    background-color: color-mix(in srgb, var(--aw-color-bg-page) 76%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 0.75rem), transparent);
   }
 }
-.dark #header.scroll > div:first-child,
-#header.scroll.dark > div:first-child {
-  @apply border-b border-gray-500/20;
-  box-shadow: none;
+aw-header header.expanded [data-nav-backdrop] {
+  background-color: var(--aw-color-bg-page);
+  opacity: 1;
 }
-
-@media (width < 64rem) {
-  #header.expanded > div:last-child {
-    height: 100%;
+@media (prefers-reduced-motion: no-preference) {
+  [data-nav-backdrop] {
+    transition: opacity 160ms ease-out;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  aw-header header.scroll:not(.expanded) [data-nav-backdrop] {
+    inset-block-end: 0;
+    background-color: var(--aw-color-bg-page);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    mask-image: none;
   }
 }
 

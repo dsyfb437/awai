@@ -3,33 +3,25 @@ import { UI } from 'astrowind:config';
 ---
 
 <script is:inline define:vars={{ defaultTheme: UI.theme || 'system' }}>
-  // Single source of truth for *applying* the color theme.
-  //
-  // This runs inline in the <head> so the `.dark` class is set before first
-  // paint (anti-FOUC — it must not be deferred/bundled). It also registers an
-  // `astro:after-swap` listener so the theme is re-applied on client-side
-  // navigations with <ClientRouter />. Toggling the theme is owned by the
-  // <aw-theme-toggle> custom element (see ToggleTheme.astro).
-  function applyTheme(theme) {
-    document.documentElement.classList[theme === 'dark' ? 'add' : 'remove']('dark');
-  }
-
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   function resolveTheme() {
-    if ((defaultTheme && defaultTheme.endsWith(':only')) || (!localStorage.theme && defaultTheme !== 'system')) {
-      return defaultTheme.replace(':only', '');
-    }
-    if (
-      localStorage.theme === 'dark' ||
-      (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      return 'dark';
-    }
-    return 'light';
+    if (defaultTheme.endsWith(':only')) return defaultTheme.replace(':only', '');
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (defaultTheme === 'system') return systemDark.matches ? 'dark' : 'light';
+    return defaultTheme;
   }
 
-  applyTheme(resolveTheme());
+  function syncTheme() {
+    const dark = resolveTheme() === 'dark';
+    const classes = document.documentElement.classList;
+    if (classes.contains('dark') === dark) return;
+    classes.toggle('dark', dark);
+    document.dispatchEvent(new Event('aw:theme-change'));
+  }
 
-  // `document` persists across view transitions, so this listener (registered
-  // once on first load) keeps re-applying the theme on every navigation.
-  document.addEventListener('astro:after-swap', () => applyTheme(resolveTheme()));
+  // Resolve before first paint and when Astro restores the root element's classes.
+  syncTheme();
+  document.addEventListener('astro:after-swap', syncTheme);
+  if (defaultTheme === 'system') systemDark.addEventListener('change', syncTheme);
 </script>

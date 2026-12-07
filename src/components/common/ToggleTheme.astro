@@ -7,19 +7,19 @@ export interface Props {
   label?: string;
   class?: string;
   iconClass?: string;
-  /** Icon shown in light mode (it invites to switch to dark). */
+  /** Icon representing the current light appearance. */
   iconName?: string;
   /** Icon shown in dark mode. */
   iconNameDark?: string;
 }
 
 const {
-  label = 'Toggle between Dark and Light mode',
+  label = '深色模式',
   class:
     className = 'text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center',
   iconClass = 'w-6 h-6',
-  iconName = 'tabler:moon',
-  iconNameDark = 'tabler:sun',
+  iconName = 'tabler:sun',
+  iconNameDark = 'tabler:moon',
 } = Astro.props;
 ---
 
@@ -27,7 +27,7 @@ const {
   !(UI.theme && UI.theme.endsWith(':only')) && (
     <aw-theme-toggle>
       <button type="button" class={className} aria-label={label} data-aw-toggle-color-scheme>
-        <span class:list={['relative block', iconClass]}>
+        <span class:list={['relative block', iconClass]} aria-hidden="true">
           <Icon
             name={iconName}
             class="absolute inset-0 h-full w-full transition-[opacity,transform] duration-200 motion-reduce:transition-none [html.dark_&]:-rotate-90 [html.dark_&]:scale-0 [html.dark_&]:opacity-0"
@@ -50,14 +50,29 @@ const {
 
 <script>
   class AwThemeToggle extends HTMLElement {
+    private syncButton = () => {
+      const button = this.querySelector('button');
+      if (!button) return;
+      const dark = document.documentElement.classList.contains('dark');
+      button.setAttribute('aria-pressed', String(dark));
+      button.title = dark ? '切换到浅色模式' : '切换到深色模式';
+    };
+
+    private toggleTheme = () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.theme = dark ? 'dark' : 'light';
+      document.dispatchEvent(new Event('aw:theme-change'));
+    };
+
     connectedCallback() {
-      this.querySelector('[data-aw-toggle-color-scheme]')?.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.theme = isDark ? 'dark' : 'light';
-        // Let the reveal-on-scroll controller drop its stagger delay so the
-        // theme change doesn't flicker mid-animation (see REF #643).
-        document.dispatchEvent(new CustomEvent('aw:theme-change'));
-      });
+      this.addEventListener('click', this.toggleTheme);
+      document.addEventListener('aw:theme-change', this.syncButton);
+      this.syncButton();
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener('click', this.toggleTheme);
+      document.removeEventListener('aw:theme-change', this.syncButton);
     }
   }
 
