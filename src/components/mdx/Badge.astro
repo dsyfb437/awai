@@ -1,0 +1,10 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+interface Props {
+  type?: 'default' | 'tip' | 'note' | 'important' | 'warning' | 'caution';
+  class?: string;
+}
+const { type = 'default', class: className } = Astro.props;
+---
+
+<span class:list={[APP_BLOG.post.mdxComponents && 'mdx-accent mdx-badge', className]} data-type={type}><slot /></span>

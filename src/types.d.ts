@@ -5,6 +5,9 @@ import type { HTMLAttributes } from 'astro/types';
 export type PostLink = Pick<Post, 'title' | 'permalink'>;
 
 export interface Post {
+  /** Source relative to the posts directory. Used to match file-based Wiki links. */
+  sourcePath?: string;
+  hasWikiLinks?: boolean;
   /** Unique ID identifying the post. */
   id: string;
   /** URL-friendly slug derived from the post name. */

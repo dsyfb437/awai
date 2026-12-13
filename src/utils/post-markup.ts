@@ -1,7 +1,14 @@
+import type {} from 'mdast-util-mdx';
 import type { RehypePlugin, RemarkPlugin } from '@astrojs/markdown-remark';
 import type { Blockquote, Paragraph, PhrasingContent, RootContent } from 'mdast';
 import { h } from 'hastscript';
-import { visit } from 'unist-util-visit';
+import { SKIP, visit } from 'unist-util-visit';
+
+declare module 'mdast' {
+  interface ParagraphData {
+    wikiCard?: boolean;
+  }
+}
 
 export function isArticle(path: string) {
   return /(?:^|\/)src\/content\/posts\//.test(path.replaceAll('\\', '/'));
@@ -173,3 +180,88 @@ export const codeGroups =
       }
     });
   };
+
+// Leave resolution until all entries have been loaded. This also works for
+// forward references and circular links without rendering the target's body.
+export const wikiLinks: RemarkPlugin = () => (tree, file) => {
+  if (!isArticle(file.path)) return;
+  // Markdown represents inline HTML as separate opening and closing tokens.
+  // In MDX the corresponding elements have children and can be skipped below.
+  let rawDepth = 0;
+  visit(tree, (node, index, parent) => {
+    if (node.type === 'paragraph') rawDepth = 0;
+    if (node.type === 'html') {
+      const tag = node.value.match(/^<([/]?)(?:a|code|pre|script|style)(?:\s[^>]*)?>$/i);
+      if (tag && !node.value.endsWith('/>')) rawDepth = Math.max(0, rawDepth + (tag[1] ? -1 : 1));
+      return;
+    }
+    if (rawDepth) return;
+    if (
+      node.type === 'link' ||
+      node.type === 'linkReference' ||
+      ('name' in node && ['a', 'pre', 'code', 'script', 'style'].includes(String(node.name)))
+    )
+      return SKIP;
+    if (node.type !== 'text' || !node.value.includes('[[') || !parent || index === undefined) return;
+    const result: PhrasingContent[] = [];
+    const start = node.position?.start.offset;
+    const source = start == null ? '' : String(file.value ?? '').slice(start, node.position?.end.offset);
+    let cursor = 0;
+    let sourceCursor = 0;
+    for (const match of node.value.matchAll(/!?\[\[([^[\]\n]+)\]\]/g)) {
+      const [token, raw] = match;
+      const offset = source.indexOf(token, sourceCursor);
+      if (offset !== -1) sourceCursor = offset + token.length;
+      if (token[0] === '!' || (offset > 0 && source[offset - 1] === '\\')) continue;
+      const [destination, ...rest] = raw.split('|');
+      if (!destination.trim() || destination.trim() === '#') continue;
+      const label = rest.join('|').trim() || destination.trim().replace(/^#/, '');
+      const card =
+        parent.type === 'paragraph' &&
+        parent.children.length === 1 &&
+        token === node.value.trim() &&
+        !destination.includes('#');
+      if (card) parent.data = { ...parent.data, wikiCard: true };
+      if (match.index > cursor) result.push({ type: 'text', value: node.value.slice(cursor, match.index) });
+      result.push({
+        type: 'emphasis',
+        data: {
+          hName: 'aw-ref',
+          hProperties: { 'data-wiki': (card ? 'c' : 'i') + Buffer.from(raw).toString('base64url') },
+        },
+        children: [{ type: 'text', value: label }],
+      });
+      cursor = match.index + token.length;
+    }
+    if (!cursor) return;
+    if (cursor < node.value.length) result.push({ type: 'text', value: node.value.slice(cursor) });
+    parent.children.splice(index, 1, ...result);
+    return index + result.length;
+  });
+};
+
+// Firefly used a hydrated Svelte component. Remove the old directive only
+// for our own named export, never for a user's unrelated TabGroup.
+export const mdxTabs: RemarkPlugin = () => (tree, file) => {
+  if (!isArticle(file.path)) return;
+  const names = new Set<string>();
+  for (const node of tree.children) {
+    if (node.type !== 'mdxjsEsm') continue;
+    for (const statement of node.data?.estree?.body ?? []) {
+      if (
+        statement.type !== 'ImportDeclaration' ||
+        !['@/components/firefly-mdx', '~/components/awai-mdx'].includes(String(statement.source.value))
+      )
+        continue;
+      for (const item of statement.specifiers) {
+        if (item.type === 'ImportSpecifier' && item.imported.type === 'Identifier' && item.imported.name === 'TabGroup')
+          names.add(item.local.name);
+      }
+    }
+  }
+  if (!names.size) return;
+  visit(tree, (node) => {
+    if (node.type !== 'mdxJsxFlowElement' || !node.name || !names.has(node.name)) return;
+    node.attributes = node.attributes.filter((attr) => attr.type !== 'mdxJsxAttribute' || attr.name !== 'client:load');
+  });
+};

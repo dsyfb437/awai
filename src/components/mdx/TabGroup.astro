@@ -1,0 +1,42 @@
+---
+import { parseFragment } from 'parse5';
+import { APP_BLOG } from 'astrowind:config';
+interface Props {
+  labels: string[];
+}
+const { labels } = Astro.props;
+const html = await Astro.slots.render('default');
+// Split on real top-level elements, never on a regex over nested HTML.
+// Preserve Astro's original strings, including scripts and hydration markers.
+const blocks = parseFragment(html, { sourceCodeLocationInfo: true }).childNodes.filter(
+  (node) => 'tagName' in node && !['script', 'style', 'link'].includes(node.tagName)
+);
+const valid =
+  Array.isArray(labels) &&
+  labels.length > 1 &&
+  blocks.length === labels.length &&
+  labels.every((name) => typeof name === 'string' && name.trim());
+const Tag = APP_BLOG.post.mdxComponents ? 'aw-code-group' : 'div';
+---
+
+{
+  valid ? (
+    <Tag data-mdx-tabs>
+      {blocks.map((block, i) => (
+        <div>
+          <p>
+            <strong>{labels[i]}</strong>
+          </p>
+          <Fragment
+            set:html={html.slice(
+              i ? block.sourceCodeLocation?.startOffset : 0,
+              blocks[i + 1]?.sourceCodeLocation?.startOffset
+            )}
+          />
+        </div>
+      ))}
+    </Tag>
+  ) : (
+    <Fragment set:html={html} />
+  )
+}

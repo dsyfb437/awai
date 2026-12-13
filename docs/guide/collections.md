@@ -1,7 +1,7 @@
 ---
 title: 动态与番组收藏
 description: 用 Markdown 写动态，或接入 Memos、JSON 和自己的番组计划账号。
-order: 5
+order: 6
 ---
 
 ## 用文件写动态

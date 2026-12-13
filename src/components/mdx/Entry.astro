@@ -1,0 +1,43 @@
+---
+import { Icon } from 'astro-icon/components';
+import { APP_BLOG } from 'astrowind:config';
+
+const icons = {
+  star: 'star',
+  rocket: 'rocket',
+  git: 'git-branch',
+  flag: 'flag',
+  book: 'book',
+  heart: 'heart',
+  zap: 'bolt',
+  bug: 'bug',
+  tag: 'tag',
+  calendar: 'calendar',
+  code: 'code',
+  edit: 'edit',
+} as const;
+
+interface Props {
+  date?: string;
+  title?: string;
+  icon?: keyof typeof icons;
+  type?: 'default' | 'tip' | 'note' | 'important' | 'warning' | 'caution';
+}
+const { title, date, type = 'default', icon } = Astro.props;
+const symbol = icon && Object.hasOwn(icons, icon) ? icons[icon] : undefined;
+---
+
+<li class:list={[APP_BLOG.post.mdxComponents && 'mdx-accent mdx-entry']} data-type={type}>
+  {
+    APP_BLOG.post.mdxComponents && (
+      <span class="mdx-marker" aria-hidden="true">
+        {symbol && <Icon name={'tabler:' + symbol} />}
+      </span>
+    )
+  }
+  <div>
+    {date && <div class="mdx-date">{date}</div>}
+    {title && <strong class="mdx-title">{title}</strong>}
+    <div class="mdx-body"><slot /></div>
+  </div>
+</li>

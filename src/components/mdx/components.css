@@ -1,0 +1,138 @@
+.post-prose .mdx-accent {
+  --ink: var(--aw-color-text-heading);
+}
+.post-prose .mdx-accent[data-type='tip'] {
+  --ink: light-dark(#047655, #6ed5ad);
+}
+.post-prose .mdx-accent[data-type='note'] {
+  --ink: light-dark(#2257ad, #9ec7ff);
+}
+.post-prose .mdx-accent[data-type='important'] {
+  --ink: light-dark(#7443b8, #cbb4fa);
+}
+.post-prose .mdx-accent[data-type='warning'] {
+  --ink: light-dark(#90510c, #ffce80);
+}
+.post-prose .mdx-accent[data-type='caution'] {
+  --ink: light-dark(#b1324e, #ffacb6);
+}
+
+.post-prose .mdx-badge {
+  display: inline-block;
+  vertical-align: 0.08em;
+  color: var(--ink);
+  font-size: 0.82em;
+  font-weight: 600;
+  padding: 0.04em 0.5em;
+  line-height: 1.6;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.post-prose .mdx-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.6em;
+  counter-reset: mdx-number;
+}
+.post-prose .mdx-entry {
+  counter-increment: mdx-number;
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr);
+  gap: 0.95rem;
+  position: relative;
+  margin: 0;
+  padding: 0 0 1.4rem;
+}
+.post-prose .mdx-entry:last-child {
+  padding-bottom: 0;
+}
+.post-prose .mdx-entry:not(:last-child)::before {
+  position: absolute;
+  content: '';
+  inset: 2.3rem auto 0.2rem 0.9rem;
+  border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+.post-prose .mdx-marker {
+  display: grid;
+  place-items: center;
+  margin-top: 0.12rem;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  font-weight: 650;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border-radius: 50%;
+}
+.post-prose .mdx-steps > .mdx-entry > .mdx-marker:empty::before {
+  content: counter(mdx-number);
+}
+.post-prose .mdx-timeline > .mdx-entry > .mdx-marker:empty {
+  background: none;
+}
+.post-prose .mdx-timeline > .mdx-entry > .mdx-marker:empty::before {
+  content: '';
+  width: 0.58rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+.post-prose .mdx-entry .mdx-date {
+  color: var(--aw-color-text-muted);
+  font-size: 0.85rem;
+  line-height: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.post-prose :is(.mdx-entry, .mdx-showcase-item) > div > .mdx-body > :first-child,
+.post-prose .mdx-showcase-item > .mdx-body > :first-child {
+  margin-top: 0.3em;
+}
+.post-prose :is(.mdx-entry, .mdx-showcase-item) .mdx-body > :last-child {
+  margin-bottom: 0;
+}
+.post-prose .mdx-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--item-width)), 1fr));
+  gap: 0.85rem;
+  margin-block: 1.6em;
+}
+.post-prose :is(.mdx-showcase-item, .mdx-github) {
+  display: block;
+  min-inline-size: 0;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 0.8rem;
+  padding: 1rem 1.15rem;
+}
+.post-prose .mdx-showcase-item[data-wide] {
+  grid-column: 1/-1;
+}
+.post-prose .mdx-showcase-item > strong > a,
+.post-prose .mdx-github > a {
+  color: var(--aw-color-text-heading);
+  font-weight: 650;
+  text-decoration: none;
+}
+.post-prose .mdx-showcase-item > strong > a::after,
+.post-prose .mdx-github > a::after {
+  content: ' ↗';
+  font-weight: 400;
+  color: var(--aw-color-text-muted);
+}
+.post-prose .mdx-showcase-item .mdx-description,
+.post-prose .mdx-github dt {
+  color: var(--aw-color-text-muted);
+  font-size: 0.9rem;
+}
+.post-prose .mdx-github dl:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 0.55em;
+}
+.post-prose .mdx-github dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

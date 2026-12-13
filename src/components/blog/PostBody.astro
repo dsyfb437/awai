@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
 import 'rehype-callouts/theme/github';
+import './post-extensions.css';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -402,6 +403,14 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   import { refreshBadge } from '~/utils/live-badge';
 
   class PostBody extends HTMLElement {
+    private loadProfiles = () => {
+      if (this.querySelector('aw-github-profile[data-user]')) {
+        void import('./post-github').catch(() => {
+          /* Keep the profile link if the module is unavailable. */
+        });
+      }
+    };
+
     private wide = matchMedia('(min-width: 72rem)');
     private timer?: number;
     private stopImages?: () => void;
@@ -436,6 +445,8 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       const prose = this.querySelector<HTMLElement>('.post-prose')!;
       const outline = this.querySelector<HTMLElement>('.post-outline');
       this.syncOutline();
+      this.loadProfiles();
+      document.addEventListener('password:decrypted', this.loadProfiles);
       if (this.dataset.spoilers === 'true') this.stopSpoilers = enableSpoilers(prose);
       if (this.dataset.zoom === 'true') this.stopImages = enablePostImages(prose);
       if (outline) this.stopOutline = trackOutline(outline, prose);
@@ -444,6 +455,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       this.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
     }
     disconnectedCallback() {
+      document.removeEventListener('password:decrypted', this.loadProfiles);
       this.stopSpoilers?.();
       this.stopImages?.();
       this.stopOutline?.();

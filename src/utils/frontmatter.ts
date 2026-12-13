@@ -30,6 +30,7 @@ function firstParagraph(node: Root | RootContent): string {
   // Tab labels aren't a useful summary for a post that opens with code.
   if (node.type === 'blockquote' && node.data && 'codeSamples' in node.data) return '';
   if (node.type === 'paragraph') {
+    if (node.data?.wikiCard) return '';
     // Don't give away a hidden answer, or leave half a sentence in the excerpt.
     let hasSpoilers = false;
     visit(node, (child) => {

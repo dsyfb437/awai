@@ -18,6 +18,7 @@ export function enablePostImages(prose: HTMLElement) {
       const link = document.createElement('a');
       link.href = src;
       link.dataset.postImage = '';
+      if (image.closest('.post-mermaid')) link.dataset.type = 'image';
       link.dataset.astroReload = '';
       link.dataset.astroPrefetch = 'false';
       link.setAttribute('aria-haspopup', 'dialog');
@@ -49,7 +50,13 @@ export function enablePostImages(prose: HTMLElement) {
     opening = true;
     try {
       const { openViewer } = await import('./post-image-viewer');
-      if (prose.isConnected) viewer = openViewer(Array.from(prose.querySelectorAll<HTMLAnchorElement>(selector)), link);
+      if (!prose.isConnected) return;
+      // Keep diagrams out of photo galleries and skip hidden themes / inactive MDX tabs.
+      const diagram = Boolean(link.closest('.post-mermaid'));
+      const images = Array.from(prose.querySelectorAll<HTMLAnchorElement>(selector)).filter(
+        (item) => Boolean(item.closest('.post-mermaid')) === diagram && item.getClientRects().length > 0
+      );
+      if (images.includes(link)) viewer = openViewer(images, link);
     } catch {
       if (prose.isConnected) window.location.assign(link.href);
     } finally {

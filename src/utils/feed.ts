@@ -8,6 +8,7 @@ import { postAuthor, postPath, publishedEntries } from './blog';
 import { getContainerRenderer as getMDXRenderer } from '@astrojs/mdx/container-renderer';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { wikiContent } from './wiki-content';
 import sanitizeHtml from 'sanitize-html';
 
 /**
@@ -156,7 +157,12 @@ export async function renderFeedEntries(
       entries.push({ ...base, content: '', isPasswordProtected: false });
       continue;
     }
-    const rawContent = await container.renderToString(rendered.Content);
+    const renderedHtml = await wikiContent(await container.renderToString(rendered.Content), false);
+    // Readers strip theme CSS. Link to the diagram instead of shipping two embedded images.
+    const rawContent = renderedHtml.replace(
+      /<figure\b[^>]*\bid="(aw-mermaid-\d+)"[^>]*>[\s\S]*?<\/figure>/gi,
+      (_, id) => '<a href="#' + id + '">在原文查看图表</a>'
+    );
     const cleanedContent = stripInvalidXmlChars(stripKatexMathml(rawContent));
     // Feed readers discard CSS. Keep the prompt instead of exposing hidden text.
     const feedContent = APP_BLOG.post.spoilers

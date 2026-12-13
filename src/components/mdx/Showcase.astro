@@ -1,0 +1,13 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+interface Props {
+  columns?: 1 | 2 | 3 | 4;
+  class?: string;
+}
+const { columns = 3, class: className } = Astro.props;
+const size = { 1: '100%', 2: '16rem', 3: '11rem', 4: '8rem' }[columns] ?? '11rem';
+---
+
+<div class:list={[APP_BLOG.post.mdxComponents && 'mdx-showcase', className]} style={{ '--item-width': size }}>
+  <slot />
+</div>

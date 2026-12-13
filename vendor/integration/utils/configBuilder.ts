@@ -56,6 +56,11 @@ export interface AppBlogConfig {
     codeGroups: boolean;
     spoilers: boolean;
     githubCards: boolean;
+    wikiLinks: boolean;
+    postCards: boolean;
+    mermaid: boolean;
+    mdxComponents: boolean;
+    githubUser: string;
     showNavigation: boolean;
     showSeries: boolean;
     showSourceLink: boolean;
@@ -180,6 +185,11 @@ const getAppBlog = (config: Config) => {
       codeGroups: true,
       spoilers: true,
       githubCards: true,
+      wikiLinks: true,
+      postCards: true,
+      mermaid: true,
+      mdxComponents: true,
+      githubUser: '',
       showNavigation: true,
       showSeries: true,
       showSourceLink: true,
@@ -225,6 +235,12 @@ const getAppBlog = (config: Config) => {
     if (typeof _default.post[key] === 'boolean' && typeof blog.post[key] !== 'boolean') {
       throw new Error('apps.blog.post.' + key + ' 请填写 true 或 false，不要加引号');
     }
+  }
+  if (
+    typeof blog.post.githubUser !== 'string' ||
+    (blog.post.githubUser && !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(blog.post.githubUser))
+  ) {
+    throw new Error('apps.blog.post.githubUser 请填写 GitHub 用户名，或留空字符串');
   }
   if (
     !Array.isArray(blog.post.noReferrerDomains) ||

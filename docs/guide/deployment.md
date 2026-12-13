@@ -1,7 +1,7 @@
 ---
 title: 部署、检查与升级
 description: 把博客发布到根域名或子目录，检查成品，再给已有博客升级。
-order: 7
+order: 8
 aliases: [发布到静态托管, 更新主题]
 ---
 
@@ -40,15 +40,22 @@ npm run preview
 git switch -c update-awai
 git remote add awai https://github.com/dsyfb437/awai.git
 git fetch awai --tags
-git diff --name-status v0.1.0-beta.7 v0.1.0-beta.8
+git diff --name-status v0.1.0-beta.9 v0.1.0-beta.10
 ```
 
-`git remote add` 只需做一次。上面以从 beta.7 升到 beta.8 为例。若只想合入一个文件的修改，先查看该文件，再应用差异：
+`git remote add` 只需做一次。上面以从 beta.9 升到 beta.10 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
 
 ```sh
-git diff --binary --output=.git/awai-update.patch v0.1.0-beta.7 v0.1.0-beta.8 -- src/assets/styles/tailwind.css
+git diff --binary --output=.git/awai-update.patch v0.1.0-beta.9 v0.1.0-beta.10 -- site/config.yaml
 git apply --3way .git/awai-update.patch
 ```
+
+### 从 beta.9 升到 beta.10
+
+1. 保留自己的文章和站点设置。合入 `package.json`、`package-lock.json`、`astro.config.ts`、`tsconfig.json`、`src/`、`vendor/` 和 `scripts/` 的修改，运行 `npm ci`。Mermaid 用的渲染器随项目安装，无需另起服务。
+2. 在 `site/config.yaml` 的 `apps.blog.post` 下对照 `wikiLinks`、`postCards`、`mermaid`、`mdxComponents` 和 `githubUser`。四个开关默认打开，用户名默认留空。原文中要保留双层方括号或 Mermaid 源码时，先关闭对应开关。
+3. 如果以前给 `@` 配过别名，把 `@/components/firefly-mdx` 这条具体的路径放在它前面。从旧版搬来的 `GithubStats` 需要指定 `user` 或配置 `githubUser`，只读取公开资料。原先的等级和提交次数不会一并迁移。
+4. 参考《Wiki 链接、图表与 MDX 组件》插入一个小节链接、一张文章卡、一个图表和一组页签。运行 `npm run check`、`npm run build`、`npm run check:demo`。打开预览，检查卡片目标、明暗图和全文订阅。部署到子目录时再核对一次链接前缀。
 
 ### 从 beta.8 升到 beta.9
 

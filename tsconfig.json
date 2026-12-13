@@ -5,6 +5,7 @@
     "baseUrl": ".",
     "paths": {
       "~/*": ["src/*"],
+      "@/components/firefly-mdx": ["src/components/awai-mdx.ts"],
       "~site/*": ["site/*"],
       "~posts/*": ["src/content/posts/*"]
     }

@@ -1,0 +1,13 @@
+---
+import { wikiContent } from '~/utils/wiki-content';
+import type { Post } from '~/types';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+// Resolve before the surrounding protection component encrypts this slot.
+const content = post.hasWikiLinks ? await wikiContent(await Astro.slots.render('default')) : undefined;
+---
+
+{content === undefined ? <slot /> : <Fragment set:html={content} />}

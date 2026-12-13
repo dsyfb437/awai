@@ -1,0 +1,31 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+interface Props {
+  user?: string;
+  title?: string;
+  compact?: boolean;
+  class?: string;
+}
+const { user = APP_BLOG.post.githubUser, title, compact, class: className } = Astro.props;
+const valid = typeof user === 'string' && /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(user);
+const enabled = APP_BLOG.post.mdxComponents;
+---
+
+{
+  valid && (
+    <aw-github-profile
+      class:list={[enabled && 'mdx-github not-prose', className]}
+      data-user={enabled ? user : undefined}
+      data-compact={compact || undefined}
+    >
+      <a
+        href={'https://github.com/' + user}
+        rel="noopener noreferrer"
+        target={APP_BLOG.post.externalLinksNewTab ? '_blank' : undefined}
+      >
+        {title || 'GitHub · @' + user}
+      </a>
+      {enabled && <dl hidden />}
+    </aw-github-profile>
+  )
+}

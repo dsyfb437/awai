@@ -1,0 +1,42 @@
+---
+import { APP_BLOG, SITE } from 'astrowind:config';
+interface Props {
+  title: string;
+  href?: string;
+  desc?: string;
+  wide?: boolean;
+  class?: string;
+}
+const { title, href, desc, wide, class: className } = Astro.props;
+const base = (SITE.base ?? '/').replace(/^\/+|\/+$/g, '');
+const prefix = base ? '/' + base : '';
+const path = href?.trim();
+const external = path && /^https?:\/\//i.test(path);
+const internal = path && /^\/(?![\\/])/.test(path);
+const link =
+  path && (external || internal || /^(?:#|\.{1,2}\/|mailto:)/.test(path))
+    ? internal && prefix && path.split(/[?#]/, 1)[0] !== prefix && !path.startsWith(prefix + '/')
+      ? prefix + path
+      : path
+    : undefined;
+---
+
+<div class:list={[APP_BLOG.post.mdxComponents && 'mdx-showcase-item', className]} data-wide={wide || undefined}>
+  <strong
+    >{
+      link ? (
+        <a
+          href={link}
+          target={external && APP_BLOG.post.externalLinksNewTab ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+        >
+          {title}
+        </a>
+      ) : (
+        title
+      )
+    }</strong
+  >
+  {desc && <div class="mdx-description">{desc}</div>}
+  <div class="mdx-body"><slot /></div>
+</div>

@@ -5,6 +5,7 @@ import merge from 'lodash.merge';
 import type { ImageMetadata } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Protected from '~site/components/Protected.astro';
+import PostContent from '~/components/blog/PostContent.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
 import ToBlogLink from '~/components/blog/ToBlogLink.astro';
 
@@ -94,10 +95,14 @@ const articleSchema = {
       post.Content &&
         (post.protection ? (
           <Protected {...post.protection} slug={post.id}>
-            <post.Content />
+            <PostContent post={post}>
+              <post.Content />
+            </PostContent>
           </Protected>
         ) : (
-          <post.Content />
+          <PostContent post={post}>
+            <post.Content />
+          </PostContent>
         ))
     }
   </SinglePost>

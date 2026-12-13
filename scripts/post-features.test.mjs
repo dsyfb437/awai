@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import buildConfig from '../vendor/integration/utils/configBuilder.ts';
 import { listOrder, withPostLinks } from '../src/utils/post-navigation.ts';
-import { codeGroups, imageGrids, articleResources, repositoryLinks } from '../src/utils/post-markup.ts';
+import { indexWikiPosts, resolveWikiLinks } from '../src/utils/wiki-links.ts';
+import { mermaidDiagrams } from '../src/utils/mermaid.ts';
+import {
+  wikiLinks,
+  mdxTabs,
+  codeGroups,
+  imageGrids,
+  articleResources,
+  repositoryLinks,
+} from '../src/utils/post-markup.ts';
 
 const options = { showNavigation: true, showSeries: true };
 const article = { path: 'src/content/posts/example.md' };
@@ -154,4 +164,170 @@ test('代码组可切换或平铺，保留代码节点，标签不能吞掉正�
   const outside = root(head, first, second, end);
   codeGroups(true)()(outside, { path: 'docs/guide/writing.md' });
   assert.equal(outside.children[0], head);
+});
+
+test('旧站可沿用默认写作扩展，开关类型和用户名配置有误时拒绝构建', () => {
+  const post = (overrides) => buildConfig({ apps: { blog: { post: overrides } } }).APP_BLOG.post;
+  const defaults = post({});
+  for (const key of ['wikiLinks', 'postCards', 'mermaid', 'mdxComponents']) {
+    assert.equal(defaults[key], true);
+    assert.equal(post({ [key]: false })[key], false);
+    assert.throws(
+      () => post({ [key]: 'false' }),
+      (error) => error.message.includes('apps.blog.post.' + key)
+    );
+  }
+  assert.equal(defaults.githubUser, '');
+  assert.equal(post({ githubUser: 'example-user' }).githubUser, 'example-user');
+  assert.throws(() => post({ githubUser: '../x' }), /githubUser/);
+});
+
+test('Wiki 链接用发布集合解析，优先 slug，重名、草稿和路径越界不生成链接', () => {
+  const post = { id: 'hello', sourcePath: 'books/diary.md', title: '台灯', publishDate: new Date('2026-11-21') };
+  const sameName = { ...post, id: 'other', sourcePath: 'other/diary.mdx', title: '扉页' };
+  const find = indexWikiPosts([
+    post,
+    sameName,
+    { ...post, id: 'hidden', sourcePath: 'hidden.md', title: '草稿', draft: true },
+  ]);
+  for (const name of ['hello', '台灯', 'books/diary.md', '/posts/books/diary', './books/diary'])
+    assert.equal(find(name), post);
+  for (const name of ['../hello', 'diary', 'hidden', '草稿', 'https://example.org', 'javascript:hello', ''])
+    assert.equal(find(name), undefined);
+  const collision = { ...sameName, id: 'books/diary' };
+  assert.equal(indexWikiPosts([post, collision])('books/diary'), collision);
+  assert.equal(indexWikiPosts([post, { ...sameName, title: '台灯' }])('台灯'), undefined);
+});
+
+function renderRef(value, settings) {
+  const tree = root(paragraph(text(value)));
+  wikiLinks()(tree, article);
+  const marked = tree.children[0].children.find((child) => child.data?.hName === 'aw-ref');
+  if (!marked) return value;
+  const encoded = marked.data.hProperties['data-wiki'];
+  return resolveWikiLinks('<aw-ref data-wiki="' + encoded + '">label</aw-ref>', settings);
+}
+
+test('Wiki 小节、独立卡片、别名、封面和加密目标分别处理', () => {
+  const target = {
+    id: 'memo',
+    sourcePath: 'notes/memo.md',
+    title: '六月 & 七月',
+    publishDate: new Date('2025-01-01'),
+    excerpt: '文章摘要',
+    image: { src: '/base/img.jpg' },
+    imageFallbacks: ['https://covers.example.org/other.jpg'],
+    category: { title: '旅行' },
+    tags: [{ title: '海边' }],
+  };
+  const sealed = {
+    ...target,
+    id: 'locked',
+    sourcePath: 'locked.md',
+    title: '日记',
+    protection: { password: 'secret' },
+  };
+  const options = { find: indexWikiPosts([target, sealed]), url: (post) => '/base/log/' + post.id + '/', cards: true };
+  const card = renderRef('[[notes/memo|memo]]', options);
+  for (const part of ['post-reference', '/base/log/memo/', '六月', '文章摘要', '/base/img.jpg', '旅行', '#海边'])
+    assert.ok(card.includes(part), part);
+  assert.match(card, /data-cover-fallbacks="https:\/\/covers\.example\.org\/other\.jpg"/);
+  assert.match(renderRef('[[memo|那年夏天]]', options), /<strong>那年夏天<\/strong>/);
+  assert.equal(renderRef('[[memo|引用]]', { ...options, cards: false }), '<a href="/base/log/memo/">引用</a>');
+  assert.equal(renderRef('在[[memo#Day 1|第一天]]', options), '<a href="/base/log/memo/#day-1">第一天</a>');
+  assert.equal(renderRef('[[#行程]]', options), '<a href="#行程">行程</a>');
+  assert.equal(renderRef('[[missing|无此文]]', options), '无此文');
+  assert.equal(renderRef('![[memo]]', options), '![[memo]]');
+  assert.doesNotMatch(renderRef('[[locked]]', options), /文章摘要|img\.jpg|covers\.example|secret/);
+  assert.doesNotMatch(renderRef('[[memo|<script>]]', options), /<script>/);
+  assert.equal(renderRef('[[memo|别名]]', { ...options, url: () => 'javascript:alert(1)' }), '别名');
+});
+
+test('Wiki 链接不接管普通链接、代码、转义文本和文档示例', () => {
+  const tree = root(
+    paragraph(
+      text('见 [[a]] 及 [[b]]。'),
+      { type: 'link', url: '/ok', children: [text('[[a]]')] },
+      { type: 'inlineCode', value: '[[b]]' }
+    )
+  );
+  const outside = structuredClone(tree);
+  wikiLinks()(outside, { path: 'docs/guide/extensions.md' });
+  assert.deepEqual(outside, tree);
+  wikiLinks()(tree, article);
+  const items = tree.children[0].children;
+  assert.equal(items.filter((x) => x.data?.hName === 'aw-ref').length, 2);
+  assert.equal(items.at(-2).children[0].value, '[[a]]');
+  assert.equal(items.at(-1).value, '[[b]]');
+  const escaped = root(paragraph({ ...text('[[a]]'), position: { start: { offset: 0 }, end: { offset: 6 } } }));
+  wikiLinks()(escaped, { ...article, value: '\\[[a]]' });
+  assert.equal(escaped.children[0].children[0].type, 'text');
+});
+
+test('HTML 手写链接和代码内部不嵌套 Wiki 链接，闭合后照常解析', () => {
+  const html = (value) => ({ type: 'html', value });
+  const tree = root(
+    paragraph(
+      html('<a href="/old">'),
+      { type: 'strong', children: [text('[[inside]]')] },
+      html('</a>'),
+      html('<code>'),
+      text('[[code]]'),
+      html('</code>'),
+      text('读 [[outside]]')
+    )
+  );
+  wikiLinks()(tree, article);
+  const items = tree.children[0].children;
+  assert.equal(items[1].children[0].value, '[[inside]]');
+  assert.equal(items[4].value, '[[code]]');
+  assert.equal(items.at(-1).data.hName, 'aw-ref');
+});
+
+test('只移除兼容入口 TabGroup 的旧 client:load 指令', () => {
+  const group = (name) => ({
+    type: 'mdxJsxFlowElement',
+    name,
+    attributes: [
+      { type: 'mdxJsxAttribute', name: 'labels' },
+      { type: 'mdxJsxAttribute', name: 'client:load' },
+    ],
+    children: [],
+  });
+  const declaration = {
+    type: 'ImportDeclaration',
+    source: { value: '@/components/firefly-mdx' },
+    specifiers: [
+      { type: 'ImportSpecifier', imported: { type: 'Identifier', name: 'TabGroup' }, local: { name: 'Tabs' } },
+    ],
+  };
+  const tree = root({ type: 'mdxjsEsm', data: { estree: { body: [declaration] } } }, group('Tabs'), group('TabGroup'));
+  mdxTabs()(tree, article);
+  assert.deepEqual(
+    tree.children[1].attributes.map((a) => a.name),
+    ['labels']
+  );
+  assert.equal(tree.children[2].attributes.length, 2);
+});
+
+test('Mermaid 构建时生成两套可独立显示的 SVG，语法错误保留原始代码', async (t) => {
+  const ok = { type: 'code', lang: 'mermaid', value: 'flowchart LR\n  accTitle: 这是一张图\n  A[草稿] --> B[发布]' };
+  const invalid = { type: 'code', lang: 'mermaid', value: 'PRIVATE_MARKER_INVALID' };
+  const tree = root(ok, invalid, { ...ok, lang: 'js' });
+  const warn = t.mock.method(console, 'warn', () => {});
+  await mermaidDiagrams()(tree, { ...article, basename: 'hello.mdx' });
+  const figure = tree.children[0].data;
+  assert.equal(figure.hName, 'figure');
+  assert.equal(figure.hChildren.length, 2);
+  const images = figure.hChildren.map((span) => span.children[0].properties);
+  assert.notEqual(images[0].src, images[1].src);
+  for (const img of images) {
+    assert.equal(img.alt, '这是一张图');
+    assert.match(img.src, /^data:image\/svg\+xml;base64,/);
+    assert.match(Buffer.from(img.src.split(',')[1], 'base64').toString('utf8'), /<svg\b[^>]*viewBox=/);
+  }
+  assert.equal(tree.children[1], invalid);
+  assert.equal(tree.children[2].type, 'code');
+  assert.equal(warn.mock.callCount(), 1);
+  assert.ok(!String(warn.mock.calls[0].arguments).includes('PRIVATE_MARKER_INVALID'));
 });

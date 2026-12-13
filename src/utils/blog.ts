@@ -122,6 +122,8 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
 
   return {
     id: id,
+    sourcePath: post.filePath?.replaceAll('\\', '/').split('src/content/posts/').at(-1),
+    hasWikiLinks: APP_BLOG.post.wikiLinks && post.body?.includes('[['),
     slug: slug,
     permalink: await postPath(post),
 

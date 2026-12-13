@@ -77,6 +77,8 @@ comment: false
 
 这三个开关在 `site/config.yaml → apps.blog.post`，默认都打开。可在演示站的《Markdown 扩展写法》里查看效果。
 
+要链接到另一篇文章、画流程图，或在 MDX 里写步骤与时间线，见下一篇《Wiki 链接、图表与 MDX 组件》。
+
 ## 公式和代码
 
 行内公式用 `$x^2$`，独立公式用成对的 `$$` 单独成行。要在正文里用 Astro 组件，把后缀改成 `.mdx`，在文章信息后 `import` 组件即可。可直接对照 `src/content/posts/examples/markdown-extensions.mdx`。

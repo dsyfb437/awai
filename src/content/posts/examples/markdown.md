@@ -2,6 +2,7 @@
 title: Markdown 排版
 slug: markdown
 published: 2026-12-05
+updated: 2026-12-14
 description: 从一段引用到一张插图，对照 Markdown 源码看排版。
 category: 写作
 tags: [Markdown, 排版]
@@ -22,6 +23,8 @@ imageAlt: 窗边摊开的一本笔记本
 ### 小节链接
 
 二级、三级标题会出现在本文目录里。点标题旁的井号可以复制这一节的地址，在另一篇文章里也能直接链接到[下面的表格](#表格)。
+
+要把两张图并排放，见[[markdown-extensions#并排放两张图|下一篇的例子]]。
 
 ## 列表
 

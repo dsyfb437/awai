@@ -10,7 +10,8 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import remarkDirective from 'remark-directive';
-import { codeGroups, imageGrids, articleResources, repositoryLinks } from './src/utils/post-markup';
+import { mdxTabs, wikiLinks, codeGroups, imageGrids, articleResources, repositoryLinks } from './src/utils/post-markup';
+import { mermaidDiagrams } from './src/utils/mermaid';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeCallouts from 'rehype-callouts';
@@ -59,6 +60,7 @@ export function defineTheme(options: ThemeOptions = {}) {
   const config = path.join(profile, 'config.yaml');
   const settings = readThemeConfig(config);
   const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
+    '@/components/firefly-mdx': path.join(__dirname, 'src/components/awai-mdx.ts'),
     '~site': profile,
     '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
     '~': path.join(__dirname, 'src'),
@@ -175,8 +177,11 @@ export function defineTheme(options: ThemeOptions = {}) {
       processor: unified({
         remarkPlugins: [
           remarkDirective,
+          mdxTabs,
           ...(settings.APP_BLOG.post.imageGrids ? [imageGrids] : []),
           codeGroups(settings.APP_BLOG.post.codeGroups),
+          ...(settings.APP_BLOG.post.wikiLinks ? [wikiLinks] : []),
+          ...(settings.APP_BLOG.post.mermaid ? [mermaidDiagrams] : []),
           excerptRemarkPlugin,
           parseDirectiveNode,
           readingTimeRemarkPlugin,

@@ -10,6 +10,7 @@ series: 写作指南
 seriesOrder: 2
 ---
 
+import { Badge, Steps, StepItem, Timeline, TimelineItem, TabGroup, Showcase, ShowcaseItem, GithubStats } from '~/components/awai-mdx';
 import ReadingPreview from '~/components/examples/ReadingPreview.astro';
 
 ## 提示框
@@ -87,6 +88,22 @@ figcaption {
 
 要让某个代码块一直展开，在语言名后加 `nocollapse`。全站的行数和配色在 `site/code.ts`。
 
+## 链接到另一篇文章
+
+这里的 `[[markdown#表格|表格写法]]` 会直接跳到[[markdown#表格|表格写法]]。如果想让读者先看看那篇文章的摘要，就把 `[[markdown]]` 单独放一段。
+
+[[markdown]]
+
+## 用 Mermaid 画流程图
+
+下面的图由一个 `mermaid` 代码块生成。切换页面的明暗模式，图表也会一起切换。
+
+```mermaid
+flowchart LR
+  accTitle: 从草稿到发布
+  A[写草稿] --> B[本地预览] --> C[发布]
+```
+
 ## 并排放两张图
 
 用 `[grid]` 和 `[/grid]` 把图片围起来，每张图占一行。点开第一张图，还可以直接翻到第二张。
@@ -130,3 +147,50 @@ import ReadingPreview from '~/components/examples/ReadingPreview.astro';
 
 <ReadingPreview>在这里写要试读的文字。</ReadingPreview>
 ```
+
+### 写一篇游记
+
+<Badge type="tip">出发前</Badge> 先记下车次和住处。路上的事用手机随手记，照片回家再挑。
+
+<Steps>
+  <StepItem title="整理照片">
+    按拍摄时间排好，挑出能串起这一天的几张。
+  </StepItem>
+  <StepItem title="补上图注">
+    过几年再看，可能已经想不起照片里的那条街叫什么了。
+  </StepItem>
+</Steps>
+
+行程只有两站，用时间线就够了。
+
+<Timeline>
+  <TimelineItem date="09:20" title="到站" icon="flag">
+    下车的时候还在下雨。
+  </TimelineItem>
+  <TimelineItem date="17:40" title="河边" icon="book" type="note">
+    回车站的路上，在桥下的旧书摊买了本书。
+  </TimelineItem>
+</Timeline>
+
+### 对照两种写法
+
+<TabGroup labels={['Markdown', 'MDX']}>
+
+```markdown nobadge
+**出发前** 记下车次和住处。
+```
+
+```mdx nobadge
+<Badge type="tip">出发前</Badge> 记下车次和住处。
+```
+
+</TabGroup>
+
+### 放几个链接
+
+<Showcase columns={2}>
+  <ShowcaseItem title="文章归档" href="/archive/" desc="按时间翻一翻之前的文章。" />
+  <ShowcaseItem title="Astro 文档" href="https://docs.astro.build/zh-cn/guides/markdown-content/" desc="查看 Markdown 和 MDX 的写法。" />
+</Showcase>
+
+<GithubStats user="withastro" title="Astro on GitHub" compact />

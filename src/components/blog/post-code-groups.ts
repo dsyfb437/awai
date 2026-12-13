@@ -10,7 +10,7 @@ class CodeGroup extends HTMLElement {
 
     const list = document.createElement('div');
     list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', '代码示例');
+    list.setAttribute('aria-label', this.hasAttribute('data-mdx-tabs') ? '内容切换' : '代码示例');
     const prefix = 'aw-code-' + ++nextGroup + '-';
     const tabs = panels.map((panel, i) => {
       const tab = document.createElement('button');

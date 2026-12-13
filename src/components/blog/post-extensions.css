@@ -1,0 +1,83 @@
+.post-prose a.post-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1.6em;
+  padding: 1rem 1.15rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 0.8rem;
+}
+.post-prose a.post-reference:hover {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+.post-reference .reference-copy {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.post-reference .reference-copy strong {
+  color: var(--aw-color-text-heading);
+  font-size: 1.08rem;
+}
+.post-reference .reference-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.92rem;
+}
+.post-reference .reference-copy .reference-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  color: var(--aw-color-text-muted);
+  font-size: 0.8rem;
+}
+.post-prose .post-reference img {
+  margin: 0;
+  inline-size: min(29%, 9.5rem);
+  aspect-ratio: 3 / 2;
+  flex: none;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+@media (max-width: 30rem) {
+  .post-prose a.post-reference {
+    align-items: start;
+    gap: 0.7rem;
+    padding: 0.9rem;
+  }
+  .post-reference .reference-meta span:not(:first-child) {
+    display: none;
+  }
+  .post-prose .post-reference img {
+    aspect-ratio: 1;
+  }
+}
+
+.post-prose .post-mermaid {
+  scroll-margin-top: 6rem;
+  text-align: center;
+  margin-block: 1.8em;
+}
+.post-prose .post-mermaid :is(span, a) {
+  display: block;
+}
+.post-prose .post-mermaid a[data-post-image] {
+  margin-inline: auto;
+}
+.post-prose .post-mermaid img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin: 0 auto;
+}
+html.dark .post-prose .post-mermaid .diagram-light,
+html:not(.dark) .post-prose .post-mermaid .diagram-dark {
+  display: none;
+}

@@ -1,7 +1,7 @@
 ---
 title: 评论、访问统计与订阅
 description: 接入 Twikoo、Giscus 和 Umami，检查读者能否留言和订阅。
-order: 6
+order: 7
 aliases: [接入服务]
 ---
 

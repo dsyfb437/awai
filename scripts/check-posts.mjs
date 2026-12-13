@@ -78,9 +78,18 @@ for (const [index, { id, password }] of articles.entries()) {
     );
   }
   const groups = html.matchAll(/<aw-code-group(?:\s[^>]*)?>([\s\S]*?)<\/aw-code-group>/gi);
-  for (const [, group] of groups) {
-    assert.notEqual(display.codeGroups, false, href + ' 已关闭代码分组');
-    assert.ok((group.match(/<pre\b/gi) ?? []).length >= 2, href + ' 代码页签需要至少两段代码');
+  assert.ok(!html.includes('<aw-ref '), href + ' 有未处理的 Wiki 链接');
+  if (display.postCards === false || display.wikiLinks === false)
+    assert.ok(!/<a\b[^>]*\bpost-reference\b/.test(html), href + ' 文章卡片未关闭');
+  if (display.mermaid === false) assert.ok(!/<figure\b[^>]*\bpost-mermaid\b/.test(html), href + ' Mermaid 未关闭');
+  for (const [element, group] of groups) {
+    if (element.slice(0, element.indexOf('>')).includes('data-mdx-tabs')) {
+      assert.notEqual(display.mdxComponents, false, href + ' 已关闭 MDX 组件');
+      assert.ok((group.match(/<div><p><strong>/gi) ?? []).length >= 2, href + ' MDX 页签需要至少两段内容');
+    } else {
+      assert.notEqual(display.codeGroups, false, href + ' 已关闭代码分组');
+      assert.ok((group.match(/<pre\b/gi) ?? []).length >= 2, href + ' 代码页签需要至少两段代码');
+    }
     assert.ok(!/<div\b[^>]*\sdata-inactive[=>\s]/.test(group), href + ' 无脚本模式须能阅读所有代码');
   }
   const noindex = /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)/i.test(

@@ -1,0 +1,5 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+---
+
+<ul class:list={[APP_BLOG.post.mdxComponents && 'mdx-list mdx-timeline']}><slot /></ul>
