@@ -1,4 +1,6 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
+
 interface Props {
   service: string;
   path: string;
@@ -9,7 +11,13 @@ const { service, path, url } = Astro.props;
 const http = /^https?:\/\//i.test(service);
 ---
 
-<aw-post-views data-service={http ? service : undefined} data-path={path} data-href={String(url)} hidden>
+<aw-post-views
+  data-timeout={http ? APP_BLOG.post.viewTimeoutMs : undefined}
+  data-service={http ? service : undefined}
+  data-path={path}
+  data-href={String(url)}
+  hidden
+>
   <span id={http ? undefined : 'twikoo_visitors'}></span> 次阅读
 </aw-post-views>
 
@@ -37,7 +45,7 @@ const http = /^https?:\/\//i.test(service);
       }
       this.controller = new AbortController();
       const controller = this.controller;
-      const timer = window.setTimeout(() => controller.abort(), 5000);
+      const timer = window.setTimeout(() => controller.abort(), Number(this.dataset.timeout));
       try {
         const response = await fetch(service, {
           method: 'POST',

@@ -35,8 +35,12 @@ apps:
       showReadingTime: true
       showWordCount: true # 单篇字数，和关于页的统计口径一致
       showViews: true # 启用 Twikoo 后显示阅读量。未配置服务或请求失败时自动隐藏
+      viewTimeoutMs: 12000 # 等待 Twikoo 阅读量的毫秒数，超时后隐藏，不重试
       outdatedAfterDays: 30 # 从 updated 或 published 起算，满多少天提示内容可能过时。0 关闭
       imageCaptions: true # 用正文中独立图片的 alt 作图注，不影响放大
+      externalLinksNewTab: false # 仅控制正文 HTTP(S) 外链。锚点、本站地址、已有 target 保持原样
+      noReferrerDomains: [] # 正文图片不发送来源的域名，支持 example.org 和 '*.example.org'
+      codeGroups: true # 将 ::: code-group 中的多段代码显示为页签。关闭后按原顺序平铺
       imageGrids: true # [grid] 与 [/grid] 之间的图片自动分列
       spoilers: true # :spoiler[文字] 或 <spoiler>文字</spoiler>，点击或用键盘展开
       githubCards: true # ::github{repo="owner/name"} 生成静态仓库卡。关闭后保留普通链接

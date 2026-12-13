@@ -293,6 +293,49 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     margin-block: 1.5em;
     min-width: 0;
   }
+  .post-prose :global(aw-code-group) {
+    display: block;
+    margin-block: 1.5em;
+    min-inline-size: 0;
+  }
+  .post-prose :global(aw-code-group > [role='tablist']) {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-block: 0.25rem;
+    scrollbar-width: thin;
+  }
+  .post-prose :global(aw-code-group [role='tab']) {
+    flex: none;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.5rem;
+    color: var(--aw-color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    font-weight: 600;
+  }
+  .post-prose :global(aw-code-group [role='tab']:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+  .post-prose :global(aw-code-group [role='tab'][aria-selected='true']) {
+    background: color-mix(in srgb, var(--aw-color-text-heading) 9%, transparent);
+    color: var(--aw-color-text-heading);
+  }
+  @media not print {
+    .post-prose :global(aw-code-group > [data-inactive]),
+    .post-prose :global(aw-code-group > [role='tabpanel'] > p:first-child) {
+      display: none;
+    }
+  }
+  .post-prose :global(aw-code-group > [role='tabpanel'] .expressive-code) {
+    margin-block: 0.4rem 0;
+  }
+  @media print {
+    .post-prose :global(aw-code-group > [role='tablist']) {
+      display: none;
+    }
+  }
   .post-prose :global(details.ec-section > summary) {
     min-block-size: 2.75rem;
   }
@@ -351,6 +394,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 </style>
 
 <script>
+  import './post-code-groups';
   import { enableSpoilers } from './post-spoilers';
   import { enablePostImages } from './post-images';
   import { trackOutline } from './post-outline';

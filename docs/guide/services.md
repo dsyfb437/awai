@@ -43,9 +43,11 @@ export const giscus = {
 
 在 `site/services.ts` 填好 `twikoo.envId`，并把 `twikoo` 保留在 `commentOrder` 中。确认 `site/config.yaml` 的 `apps.blog.post.showViews` 为 `true`。只想保留评论时把它改成 `false`，无需撤掉 Twikoo。
 
-- 服务地址是 HTTPS 网址时，打开文章就发起一次计数请求。滚到评论区再加载评论，不重复计数。请求失败或超过 5 秒时隐藏数字。
+- 服务地址是 HTTPS 网址时，打开文章就发起一次计数请求。滚到评论区再加载评论，不重复计数。请求失败或超时会隐藏数字，不会自动重试。
 - 使用云开发环境 ID 时，由 Twikoo 的脚本计数。滚到评论区并打开 Twikoo 后才会显示。
 - 只用 Giscus、浏览器演示留言、单篇设置 `comment: false` 或有口令时不计数。本机 `localhost`、`127.0.0.1` 预览也不展示数字。
+
+HTTPS 计数默认最多等 12 秒，正文会先显示。若服务首次启动较慢，在 `site/config.yaml` 的 `apps.blog.post` 下调整 `viewTimeoutMs`。单位为毫秒，例如 `15000` 表示 15 秒。这个设置不影响评论加载和云开发脚本。
 
 在正式域名打开一篇文章，即可在标题上方核对。阅读量与评论使用同一条文章路径，包含部署子目录，去掉末尾斜杠。更换固定链接前先检查旧数据对应的路径。Umami 的统计独立于这个数字。
 

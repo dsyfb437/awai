@@ -47,9 +47,13 @@ export interface AppBlogConfig {
     showReadingTime: boolean;
     showWordCount: boolean;
     showViews: boolean;
+    viewTimeoutMs: number;
     outdatedAfterDays: number;
     imageCaptions: boolean;
+    externalLinksNewTab: boolean;
+    noReferrerDomains: string[];
     imageGrids: boolean;
+    codeGroups: boolean;
     spoilers: boolean;
     githubCards: boolean;
     showNavigation: boolean;
@@ -167,9 +171,13 @@ const getAppBlog = (config: Config) => {
       showReadingTime: true,
       showWordCount: true,
       showViews: true,
+      viewTimeoutMs: 12000,
       outdatedAfterDays: 30,
       imageCaptions: true,
+      externalLinksNewTab: false,
+      noReferrerDomains: [],
       imageGrids: true,
+      codeGroups: true,
       spoilers: true,
       githubCards: true,
       showNavigation: true,
@@ -213,6 +221,26 @@ const getAppBlog = (config: Config) => {
   };
 
   const blog = merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
+  for (const key of Object.keys(_default.post) as (keyof typeof _default.post)[]) {
+    if (typeof _default.post[key] === 'boolean' && typeof blog.post[key] !== 'boolean') {
+      throw new Error('apps.blog.post.' + key + ' 请填写 true 或 false，不要加引号');
+    }
+  }
+  if (
+    !Array.isArray(blog.post.noReferrerDomains) ||
+    !blog.post.noReferrerDomains.every(
+      (item) => typeof item === 'string' && /^(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(item)
+    )
+  ) {
+    throw new Error("apps.blog.post.noReferrerDomains 请填写域名数组，例如 ['example.org', '*.example.org']");
+  }
+  if (
+    !Number.isSafeInteger(blog.post.viewTimeoutMs) ||
+    blog.post.viewTimeoutMs < 1 ||
+    blog.post.viewTimeoutMs > 2147483647
+  ) {
+    throw new Error('apps.blog.post.viewTimeoutMs 请填写 1 至 2147483647 之间的整数，单位为毫秒');
+  }
   if (!Number.isSafeInteger(blog.post.outdatedAfterDays) || blog.post.outdatedAfterDays < 0) {
     throw new Error('apps.blog.post.outdatedAfterDays 请填写非负整数，0 表示关闭');
   }

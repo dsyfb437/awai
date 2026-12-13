@@ -71,6 +71,18 @@ for (const [index, { id, password }] of articles.entries()) {
     assert.equal(counter, undefined, href + ' 不应请求阅读量');
   }
   if (counter) assert.ok(counter.includes('data-path="' + href.replace(/\/$/, '') + '"'), href + ' 计数路径不符');
+  if (counter?.includes('data-service=')) {
+    assert.ok(
+      counter.includes('data-timeout="' + (display.viewTimeoutMs ?? 12000) + '"'),
+      href + ' 阅读量等待时间与配置不符'
+    );
+  }
+  const groups = html.matchAll(/<aw-code-group(?:\s[^>]*)?>([\s\S]*?)<\/aw-code-group>/gi);
+  for (const [, group] of groups) {
+    assert.notEqual(display.codeGroups, false, href + ' 已关闭代码分组');
+    assert.ok((group.match(/<pre\b/gi) ?? []).length >= 2, href + ' 代码页签需要至少两段代码');
+    assert.ok(!/<div\b[^>]*\sdata-inactive[=>\s]/.test(group), href + ' 无脚本模式须能阅读所有代码');
+  }
   const noindex = /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)/i.test(
     html.split('</head>', 1)[0]
   );

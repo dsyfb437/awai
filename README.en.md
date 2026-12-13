@@ -21,7 +21,7 @@
 
 ## Features
 
-- Write math, callouts and collapsible code blocks, or embed a component in MDX. [Writing examples](https://azusaaa.com/awai/posts/markdown-extensions/)
+- Add math and callouts, group code samples in tabs, collapse long snippets or embed components in MDX. [Writing examples](https://azusaaa.com/awai/posts/markdown-extensions/)
 - Browse by tag, category or series. Full-text search links directly to the matching heading. [Try section search](https://azusaaa.com/awai/search/?q=MDX)
 - Add captions from image alt text, show a series index and link to adjacent posts. [Post settings](./docs/guide/writing.md) cover character counts, Twikoo views and stale post notices.
 - Enable a project index, photo gallery, activity feed or guestbook individually. Publish full posts or summaries through RSS and Atom.

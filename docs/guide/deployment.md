@@ -50,6 +50,12 @@ git diff --binary --output=.git/awai-update.patch v0.1.0-beta.7 v0.1.0-beta.8 --
 git apply --3way .git/awai-update.patch
 ```
 
+### 从 beta.8 升到 beta.9
+
+1. 更新 `astro.config.ts`、`src/`、`vendor/` 及 `scripts/` 下的文章检查脚本。保留自己的文章、站点配置和媒体文件。此版没有新增依赖。
+2. 在 `site/config.yaml` 的 `apps.blog.post` 下对照 `codeGroups`、`externalLinksNewTab`、`noReferrerDomains` 和 `viewTimeoutMs`。不填也能构建。代码分组默认打开，外链默认在当前窗口打开，图片域名列表为空，Twikoo 阅读量最多等 12 秒。
+3. 按《写作、封面与文章页》里「代码分组」的例子插入两条命令。构建后先切换页签，再检查全文订阅里两条命令是否都在。开启外链新窗口后，点一下文章内的目录和站外链接，确认只有后者打开新标签页。
+
 ### 从 beta.7 升到 beta.8
 
 1. 保留自己的 `src/content/` 和 `public/`。先在分支里合入主题更新，逐项对照 `site/`。若沿用旧的 `site/collections.ts`，注意项目集合现在使用 `projectCollection`。旧的单网址写法仍然可用。

@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import remarkDirective from 'remark-directive';
-import { imageGrids, publicImages, repositoryLinks } from './src/utils/post-markup';
+import { codeGroups, imageGrids, articleResources, repositoryLinks } from './src/utils/post-markup';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeCallouts from 'rehype-callouts';
@@ -176,6 +176,7 @@ export function defineTheme(options: ThemeOptions = {}) {
         remarkPlugins: [
           remarkDirective,
           ...(settings.APP_BLOG.post.imageGrids ? [imageGrids] : []),
+          codeGroups(settings.APP_BLOG.post.codeGroups),
           excerptRemarkPlugin,
           parseDirectiveNode,
           readingTimeRemarkPlugin,
@@ -187,8 +188,13 @@ export function defineTheme(options: ThemeOptions = {}) {
           responsiveTablesRehypePlugin,
           rehypeHeadingIds,
           postHeadingLinks,
-          publicImages(settings.SITE.base),
           repositoryLinks(settings.APP_BLOG.post.githubCards),
+          articleResources({
+            base: settings.SITE.base,
+            site: settings.SITE.site,
+            externalLinksNewTab: settings.APP_BLOG.post.externalLinksNewTab,
+            noReferrerDomains: settings.APP_BLOG.post.noReferrerDomains,
+          }),
           ...(settings.APP_BLOG.post.imageCaptions ? [postImageCaptions] : []),
           [
             rehypeCallouts,

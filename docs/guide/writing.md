@@ -83,21 +83,61 @@ comment: false
 
 代码块的围栏后面写语言名。`site/code.ts` 的 `lightTheme`、`darkTheme` 选配色，`showLineNumbers`、`showCopyButton` 控制行号与复制。`pluginCollapsible` 默认满 15 行折叠，露出前 8 行；改 `lineThreshold`、`previewLines` 即可调整。`defaultCollapsed: false` 会让代码块初始展开。单个代码块可以写成下面几种开头：
 
-| 围栏后的内容              | 用途                        |
-| ------------------------- | --------------------------- |
-| `ts title="index.ts" {3}` | 显示文件名并高亮第 3 行     |
-| `ts nocollapse`           | 这段代码跳过自动折叠        |
-| `ts collapse={4-10}`      | 指定第 4 到 10 行为折叠范围 |
+| 围栏后的内容              | 用途                               |
+| ------------------------- | ---------------------------------- |
+| `ts title="index.ts" {3}` | 显示文件名并高亮第 3 行            |
+| `ts nobadge`              | 隐藏代码块的语言名，保留手写文件名 |
+| `ts nocollapse`           | 这段代码跳过自动折叠               |
+| `ts collapse={4-10}`      | 指定第 4 到 10 行为折叠范围        |
+
+## 代码分组
+
+同一条命令有几种写法时，可以把它们并排放在页签里。`labels` 里的名称用英文逗号分开，与下面的代码块一一对应。开头和结尾的 `:::` 各占一行，`code-group` 前面有一个空格。
+
+````markdown
+::: code-group labels=[npm, pnpm]
+
+```sh
+npm run dev
+```
+
+```sh
+pnpm dev
+```
+
+:::
+````
+
+页签下方不重复显示语言名，手写的文件名仍会保留。点选页签，或者用左右方向键切换。`Home` 和 `End` 跳到首尾。至少放两段代码，标签数量不对或中间夹了普通段落时，原文会照常显示。关闭 `apps.blog.post.codeGroups` 后，每段代码上方保留名称。关闭 JavaScript、打印页面或用阅读器看全文时，也能读到每一段。
+
+## 外链和图片来源
+
+在 `site/config.yaml` 找到 `apps.blog.post`，按需调整以下两项。默认不改变链接的打开方式，也不限制图片来源。
+
+```yaml
+apps:
+  blog:
+    post:
+      externalLinksNewTab: true
+      noReferrerDomains: ['images.example.org', '*.example.net']
+```
+
+- `externalLinksNewTab` 让正文里的站外 HTTP 和 HTTPS 链接在新标签页打开。站内地址、页内锚点、邮件地址和已经指定 `target` 的链接保持原样。
+- `noReferrerDomains` 让浏览器请求指定站点的图片时不发送来源页面地址。只填域名，不带协议或路径。`'*.example.net'` 能匹配 `img.example.net`，不含 `example.net` 本身。通配符要加引号。恢复默认时填 `[]`。
 
 ## 调整文章页
 
-以下字段都在 `site/config.yaml → apps.blog.post`。署名默认关闭，打开时先取文章的 `author`，再取站点作者。
+以下字段都在 `site/config.yaml → apps.blog.post`。开关用 `true` 或 `false`，不要加引号。署名默认关闭，打开时先取文章的 `author`，再取站点作者。
 
 | 配置                                           | 控制的位置                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
 | `showAuthor`、`showUpdated`、`showReadingTime` | 标题上方的署名、修改日期和预计阅读时长                             |
 | `showWordCount`                                | 标题上方的字数。与关于页一样，排除代码后按汉字和英文字母计数       |
 | `showViews`                                    | 从 Twikoo 读取的文章阅读量。未接入服务时自动隐藏                   |
+| `viewTimeoutMs`                                | 等待 Twikoo HTTPS 阅读量的毫秒数，默认 `12000`，超时不重试         |
+| `codeGroups`                                   | 代码分组页签，默认开启。关闭后保留所有示例                         |
+| `externalLinksNewTab`                          | 正文外链在新标签页打开，默认关闭                                   |
+| `noReferrerDomains`                            | 不发送来源地址的正文图片域名，默认 `[]`                            |
 | `outdatedAfterDays`                            | 旧文提示的天数，默认为 `30`。填 `0` 关闭                           |
 | `imageCaptions`                                | 独立图片的图注，与放大功能分别设置                                 |
 | `showNavigation`                               | 上一篇通向更早的文章，下一篇通向更新的文章。没有相邻文章的一侧留空 |

@@ -35,6 +35,7 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
         const { language, metaOptions, props } = codeBlock;
         if (
           expressiveCodeConfig.pluginLanguageBadge?.enable &&
+          !metaOptions.getBoolean('nobadge') &&
           language &&
           !['plaintext', 'text', 'txt'].includes(language)
         ) {
