@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
 import 'rehype-callouts/theme/github';
 
@@ -12,7 +13,7 @@ const headings = Astro.props.headings.filter((heading) => heading.slug);
 const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 ---
 
-<aw-post-body class="mt-6 sm:mt-9" data-zoom={Astro.props.imageZoom ?? true}>
+<aw-post-body class="mt-6 sm:mt-9" data-zoom={Astro.props.imageZoom ?? true} data-spoilers={APP_BLOG.post.spoilers}>
   {
     headings.length > 0 && (
       <nav class="post-outline reading-column" aria-label="本文目录" data-pagefind-ignore>
@@ -152,6 +153,97 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     border-radius: 1px;
     background: currentColor;
   }
+  .post-prose :global(.post-image-grid) {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1.75em;
+    align-items: start;
+  }
+  .post-prose :global(.post-image-grid > :is(p, figure)) {
+    min-width: 0;
+    margin: 0;
+  }
+  .post-prose :global(.post-image-grid img) {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  @media (min-width: 32rem) {
+    .post-prose :global(.post-image-grid:not([data-columns='1'])) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 44rem) {
+    .post-prose :global(.post-image-grid[data-columns='3']) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .post-prose :global(.post-image-grid[data-columns='4']) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .post-prose :global(a.post-repository) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(100%, 30rem);
+    margin-block: 1.5em;
+    padding: 0.9rem 1.15rem;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .post-prose :global(a.post-repository:hover) {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+  .post-prose :global(.post-repository > span:first-child) {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .post-prose :global(.post-repository strong) {
+    font-size: 1.05rem;
+  }
+  .post-prose :global(.post-repository small) {
+    font-size: 0.8rem;
+    opacity: 0.78;
+  }
+  aw-post-body[data-spoilers='true'] :global(spoiler) {
+    cursor: pointer;
+    padding-inline: 0.2em;
+    border-radius: 0.25em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  aw-post-body[data-spoilers='true'] :global(spoiler:is([aria-expanded='false'], :not([aria-expanded]):not(:hover))) {
+    background: var(--aw-color-text-muted, #737783);
+    color: transparent;
+    user-select: none;
+  }
+  aw-post-body[data-spoilers='true'] :global(spoiler[aria-expanded='false'] > span) {
+    visibility: hidden;
+  }
+  .post-prose :global(spoiler:focus-visible) {
+    outline: 2px solid var(--aw-color-primary, #2864cb);
+    outline-offset: 3px;
+  }
+  .post-prose :global(.post-figure) {
+    margin-block: 1.75em;
+    text-align: center;
+  }
+  .post-prose :global(.post-figure :is(img, [data-post-image])) {
+    margin: 0 auto;
+  }
+  .post-prose :global(.post-figure figcaption) {
+    margin-top: 0.65rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
   .post-prose :global([data-post-image]) {
     display: block;
     width: fit-content;
@@ -259,6 +351,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 </style>
 
 <script>
+  import { enableSpoilers } from './post-spoilers';
   import { enablePostImages } from './post-images';
   import { trackOutline } from './post-outline';
 
@@ -268,6 +361,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     private wide = matchMedia('(min-width: 72rem)');
     private timer?: number;
     private stopImages?: () => void;
+    private stopSpoilers?: () => void;
     private stopOutline?: () => void;
     private syncOutline = () => {
       const details = this.querySelector<HTMLDetailsElement>('.post-outline details');
@@ -298,6 +392,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       const prose = this.querySelector<HTMLElement>('.post-prose')!;
       const outline = this.querySelector<HTMLElement>('.post-outline');
       this.syncOutline();
+      if (this.dataset.spoilers === 'true') this.stopSpoilers = enableSpoilers(prose);
       if (this.dataset.zoom === 'true') this.stopImages = enablePostImages(prose);
       if (outline) this.stopOutline = trackOutline(outline, prose);
       this.wide.addEventListener('change', this.syncOutline);
@@ -305,6 +400,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       this.querySelectorAll<HTMLElement>('[data-live-badge]').forEach(refreshBadge);
     }
     disconnectedCallback() {
+      this.stopSpoilers?.();
       this.stopImages?.();
       this.stopOutline?.();
       this.wide.removeEventListener('change', this.syncOutline);

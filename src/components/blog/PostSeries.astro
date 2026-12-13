@@ -1,0 +1,37 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Post } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+
+interface Props {
+  post: Post;
+}
+
+const { series, permalink, seriesPosts = [] } = Astro.props.post;
+const index = seriesPosts.findIndex((entry) => entry.permalink === permalink);
+---
+
+<details class="group reading-column mt-6 text-sm leading-relaxed wrap-anywhere" data-pagefind-ignore>
+  <summary
+    class="flex w-fit max-w-full cursor-pointer list-none items-center gap-2 font-medium text-heading [&::-webkit-details-marker]:hidden"
+  >
+    <Icon name="tabler:books" class="size-4 shrink-0" aria-hidden="true" />
+    <span> 系列 · {series} <span class="ms-1 font-normal text-muted">({index + 1} / {seriesPosts.length})</span></span>
+    <Icon name="tabler:chevron-down" class="size-4 shrink-0 text-muted group-open:rotate-180" aria-hidden="true" />
+  </summary>
+  <ol class="ms-5 mt-3 list-decimal space-y-2 text-muted marker:tabular-nums">
+    {
+      seriesPosts.map((entry, i) => (
+        <li>
+          {i === index ? (
+            <span class="font-semibold text-heading" aria-current="page">
+              {entry.title}
+            </span>
+          ) : (
+            <a href={getPermalink(entry.permalink, 'post')}>{entry.title}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</details>

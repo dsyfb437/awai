@@ -15,6 +15,7 @@ export const commentServices = [...new Set(commentOrder)].filter((service) =>
     : Boolean(giscus.repo && giscus.repoId && giscus.category && giscus.categoryId)
 );
 export const commentsEnabled = commentServices.length > 0 || demoComments;
+export const postViewService = commentServices.includes('twikoo') ? twikoo.envId.trim() : '';
 
 export function coverSources(cover: string, id: string): string[] {
   if (cover !== 'api') return [];

@@ -179,6 +179,12 @@ aw-header header.expanded [data-nav-backdrop] {
 .prose :where(code):not(:where(pre *))::after {
   content: none;
 }
+/* The code theme can arrive after Astro swaps the document. Keep long
+   lines inside their own scroller during the transition, too. */
+:where(.expressive-code pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
 .prose :where(pre.astro-code) {
   border: 1px solid color-mix(in oklab, var(--aw-color-text-default) 12%, transparent);
 }

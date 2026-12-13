@@ -1,6 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { sectionTitles } from '~site/sections';
+import ProjectLinks from '~/components/blog/ProjectLinks.astro';
+import ProjectImage from '~/components/blog/ProjectImage.astro';
 import Layout from '~/layouts/SectionLayout.astro';
 import { getPermalink } from '~/utils/permalinks';
 export async function getStaticPaths() {
@@ -14,17 +16,13 @@ interface Props {
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const { title, description, link } = entry.data;
+const { title, description, link, image, lang } = entry.data;
 ---
 
-<Layout {title} {description} parent={{ text: sectionTitles.projects, href: getPermalink('projects') }}
-  ><article class="section-prose prose dark:prose-invert" data-pagefind-body>
-    <Content />{
-      link && (
-        <p>
-          <a href={link}>项目地址</a>
-        </p>
-      )
-    }
-  </article></Layout
->
+<Layout {title} {description} parent={{ text: sectionTitles.projects, href: getPermalink('projects') }}>
+  <article data-pagefind-body lang={lang || undefined}>
+    {image && <ProjectImage {image} {title} />}
+    <div class="section-prose prose dark:prose-invert"><Content /></div>
+    <ProjectLinks links={link} />
+  </article>
+</Layout>

@@ -35,6 +35,7 @@ export interface I18NConfig {
 export interface AppBlogConfig {
   isEnabled: boolean;
   postsPerPage: number;
+  feed: { contentMode: 'full' | 'summary' };
   randomCoverMode: 'build' | 'refresh' | 'off';
   isRelatedPostsEnabled: boolean;
   relatedPostsCount: number;
@@ -44,6 +45,16 @@ export interface AppBlogConfig {
     showAuthor: boolean;
     showUpdated: boolean;
     showReadingTime: boolean;
+    showWordCount: boolean;
+    showViews: boolean;
+    outdatedAfterDays: number;
+    imageCaptions: boolean;
+    imageGrids: boolean;
+    spoilers: boolean;
+    githubCards: boolean;
+    showNavigation: boolean;
+    showSeries: boolean;
+    showSourceLink: boolean;
     showCover: boolean;
     showToc: boolean;
     imageZoom: boolean;
@@ -145,6 +156,7 @@ const getAppBlog = (config: Config) => {
     isEnabled: false,
     postsPerPage: 6,
     randomCoverMode: 'build',
+    feed: { contentMode: 'full' },
     isRelatedPostsEnabled: false,
     relatedPostsCount: 4,
     post: {
@@ -153,6 +165,16 @@ const getAppBlog = (config: Config) => {
       showAuthor: false,
       showUpdated: true,
       showReadingTime: true,
+      showWordCount: true,
+      showViews: true,
+      outdatedAfterDays: 30,
+      imageCaptions: true,
+      imageGrids: true,
+      spoilers: true,
+      githubCards: true,
+      showNavigation: true,
+      showSeries: true,
+      showSourceLink: true,
       showCover: true,
       showToc: true,
       imageZoom: true,
@@ -190,7 +212,14 @@ const getAppBlog = (config: Config) => {
     },
   };
 
-  return merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
+  const blog = merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
+  if (!Number.isSafeInteger(blog.post.outdatedAfterDays) || blog.post.outdatedAfterDays < 0) {
+    throw new Error('apps.blog.post.outdatedAfterDays 请填写非负整数，0 表示关闭');
+  }
+  if (!['full', 'summary'].includes(blog.feed.contentMode)) {
+    throw new Error('apps.blog.feed.contentMode 请填写 full 或 summary');
+  }
+  return blog;
 };
 
 const getUI = (config: Config) => {

@@ -9,12 +9,13 @@ import type { MetaData } from '~/types';
 
 export interface Props {
   metadata?: MetaData;
+  lang?: string;
 }
 
 const { metadata } = Astro.props;
 ---
 
-<Layout metadata={metadata}>
+<Layout metadata={metadata} lang={Astro.props.lang}>
   <slot name="head" slot="head" />
   {
     /*

@@ -1,0 +1,68 @@
+---
+interface Props {
+  service: string;
+  path: string;
+  url: string | URL;
+}
+
+const { service, path, url } = Astro.props;
+const http = /^https?:\/\//i.test(service);
+---
+
+<aw-post-views data-service={http ? service : undefined} data-path={path} data-href={String(url)} hidden>
+  <span id={http ? undefined : 'twikoo_visitors'}></span> 次阅读
+</aw-post-views>
+
+<script>
+  // The HTTP endpoint increments and returns the counter in one call. In that
+  // case omit the SDK's magic id, so opening the lazy comments cannot count twice.
+  class PostViews extends HTMLElement {
+    private controller?: AbortController;
+    private observer?: MutationObserver;
+
+    async connectedCallback() {
+      if (['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(location.hostname)) return;
+      const output = this.querySelector('span');
+      if (!output || this.controller || this.observer) return;
+      const { service, path, href } = this.dataset;
+      if (!service) {
+        // CloudBase requires Twikoo's authenticated SDK. Use its built-in counter.
+        const update = () => {
+          this.hidden = !/^\d+$/.test(output.textContent.trim());
+        };
+        this.observer = new MutationObserver(update);
+        this.observer.observe(output, { childList: true, subtree: true, characterData: true });
+        update();
+        return;
+      }
+      this.controller = new AbortController();
+      const controller = this.controller;
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch(service, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'COUNTER_GET', envId: service, url: path, href, title: document.title }),
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const body = await response.json();
+        const result = body.result ?? body;
+        if (controller.signal.aborted || !this.isConnected || (result.code != null && result.code !== 0)) return;
+        if (!Number.isSafeInteger(result.time) || result.time < 0) return;
+        output.textContent = result.time.toLocaleString('zh-CN');
+        this.hidden = false;
+      } catch {
+        // A blocked or unavailable counter must not affect reading or invent a zero.
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.observer?.disconnect();
+    }
+  }
+  if (!customElements.get('aw-post-views')) customElements.define('aw-post-views', PostViews);
+</script>

@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
 import { getPostExcerpt } from './post-excerpt';
+import { listOrder, withPostLinks } from './post-navigation';
+import { countPostCharacters } from '~/features/utils/site-stats';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { postRoutePrefix } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
@@ -151,7 +153,12 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     headings: data.password ? [] : headings,
     // or 'content' in case you consume from API
 
-    readingTime: remarkPluginFrontmatter?.readingTime,
+    readingTime: data.password ? undefined : remarkPluginFrontmatter?.readingTime,
+    wordCount: !data.password && APP_BLOG.post.showWordCount ? countPostCharacters(post.body) : undefined,
+    outdatedAfterDays: data.outdatedAfterDays ?? APP_BLOG.post.outdatedAfterDays,
+    pinned: data.pinned,
+    lang: data.lang || undefined,
+    sourceLink: data.sourceLink || undefined,
   };
 };
 
@@ -169,7 +176,9 @@ const load = async function (): Promise<Array<Post>> {
   const posts = await publishedEntries(false);
   const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
 
-  return (await Promise.all(normalizedPosts)).sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf());
+  return (await Promise.all(normalizedPosts)).sort(
+    (a, b) => b.publishDate.valueOf() - a.publishDate.valueOf() || a.id.localeCompare(b.id, 'en')
+  );
 };
 
 let postsPromise: Promise<Post[]> | undefined;
@@ -239,7 +248,7 @@ export const findLatestPosts = async ({ count }: { count?: number }): Promise<Ar
 /** */
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  return paginate(await fetchPosts(), {
+  return paginate(listOrder(await fetchPosts()), {
     pageSize: blogPostsPerPage,
   });
 };
@@ -247,7 +256,7 @@ export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateF
 /** */
 export const getStaticPathsBlogPost = async () => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  return (await fetchPosts()).flatMap((post) => ({
+  return withPostLinks(await fetchPosts(), APP_BLOG.post).map((post) => ({
     params: {
       slug: post.permalink.slice(postRoutePrefix(APP_BLOG.post.permalink).length + 1),
     },

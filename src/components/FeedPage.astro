@@ -1,4 +1,5 @@
 ---
+import { APP_BLOG } from 'astrowind:config';
 import Layout from '~/layouts/SectionLayout.astro';
 import { getAsset } from '~/utils/permalinks';
 interface Props {
@@ -10,6 +11,6 @@ const path = getAsset(feed + '.xml');
 ---
 
 <Layout title={label + ' 订阅'}>
-  <p>把下面的地址添加到阅读器，即可收到新文章的全文。</p>
+  <p>把下面的地址添加到阅读器，即可收到新文章的{APP_BLOG.feed.contentMode === 'full' ? '全文' : '摘要'}。</p>
   <a class="mt-4 inline-block text-link underline underline-offset-4" href={path}>{new URL(path, Astro.site).href}</a>
 </Layout>

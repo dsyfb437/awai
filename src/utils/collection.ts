@@ -60,6 +60,11 @@ export function articleCollection(base: string, pattern: string | string[] = '**
         .transform((value) => value?.trim() ?? ''),
       draft: z.boolean().default(false),
       comment: z.boolean().default(true),
+      pinned: z.boolean().default(false),
+      lang: z.string().trim().optional(),
+      sourceLink: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
+      outdatedAfterDays: z.number().int().nonnegative().optional(),
+      imageCaptions: z.boolean().optional(),
       password: z.string().default(''),
       passwordHint: z.string().default(''),
       image: z.string().nullish(),
@@ -73,5 +78,38 @@ export function articleCollection(base: string, pattern: string | string[] = '**
       licenseUrl: z.string().optional(),
       metadata: metadataDefinition(),
     }),
+  });
+}
+
+// Keep the single-URL shorthand while accepting labelled links from Firefly.
+const projectUrl = z.union([z.url({ protocol: /^(?:https?|mailto)$/ }), z.string().regex(/^\/(?![\\/])[^\s\\]*$/)]);
+
+export function projectCollection(base: string) {
+  return defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base }),
+    schema: ({ image }) =>
+      z.object({
+        title: z.string(),
+        description: z.string().default(''),
+        published: z.coerce.date(),
+        order: z.number().optional(),
+        lang: z.string().trim().optional(),
+        image: z.union([z.string().regex(/^(?:$|\/|https?:\/\/)/i), image()]).optional(),
+        status: z.string().default('进行中'),
+        tags: z.array(z.string()).default([]),
+        draft: z.boolean().default(false),
+        link: z
+          .union([
+            projectUrl.transform((value) => [{ label: '项目地址', value, icon: '' }]),
+            z.array(
+              z.object({
+                label: z.string().trim().min(1),
+                icon: z.string().default(''),
+                value: projectUrl,
+              })
+            ),
+          ])
+          .default([]),
+      }),
   });
 }

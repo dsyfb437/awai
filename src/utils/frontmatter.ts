@@ -1,6 +1,8 @@
 import getReadingTime from 'reading-time';
+import { visit } from 'unist-util-visit';
 import { toString } from 'mdast-util-to-string';
 import type { PhrasingContent, Root, RootContent } from 'mdast';
+import { isArticle } from './post-markup';
 import { truncateAtWord } from './text';
 import type { RehypePlugin, RemarkPlugin } from '@astrojs/markdown-remark';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
@@ -25,7 +27,17 @@ function inlineText(node: PhrasingContent): string {
 }
 
 function firstParagraph(node: Root | RootContent): string {
-  if (node.type === 'paragraph') return node.children.map(inlineText).join('').replace(/\s+/g, ' ').trim();
+  if (node.type === 'paragraph') {
+    // Don't give away a hidden answer, or leave half a sentence in the excerpt.
+    let hasSpoilers = false;
+    visit(node, (child) => {
+      if ((child.type === 'html' && /<spoiler\b/i.test(child.value)) || ('name' in child && child.name === 'spoiler')) {
+        hasSpoilers = true;
+      }
+    });
+    if (hasSpoilers) return '';
+    return node.children.map(inlineText).join('').replace(/\s+/g, ' ').trim();
+  }
   if (node.type === 'root' || node.type === 'blockquote' || node.type === 'list' || node.type === 'listItem') {
     for (const child of node.children) {
       const text = firstParagraph(child);
@@ -89,6 +101,45 @@ export const postHeadingLinks: RehypePlugin = () => {
     content: [],
   });
   return (tree, file) => {
-    if (/(?:^|\/)src\/content\/posts\//.test(file.path.replaceAll('\\', '/'))) addLinks(tree);
+    if (isArticle(file.path)) addLinks(tree);
   };
+};
+
+// Only replace a whole image paragraph. Inline icons, image links, custom cards
+// and hand-written figures keep their original markup and accessible alt text.
+export const postImageCaptions: RehypePlugin = () => (tree, file) => {
+  if (!isArticle(file.path)) return;
+  if (file.data.astro?.frontmatter?.imageCaptions === false) return;
+
+  visit(tree, 'element', (node, index, parent) => {
+    if (node.tagName !== 'p' || node.children.length !== 1 || !parent || index === undefined) return;
+    const image = node.children[0];
+    if (image.type !== 'element' || image.tagName !== 'img') return;
+    const alt = image.properties.alt;
+    if (typeof alt !== 'string' || !alt.trim()) return;
+    if (
+      parent.type !== 'root' &&
+      !(
+        parent.type === 'element' &&
+        (['li', 'blockquote'].includes(parent.tagName) ||
+          (Array.isArray(parent.properties.className) && parent.properties.className.includes('post-image-grid')))
+      )
+    )
+      return;
+
+    // A raw HTML container split by blank lines is a sibling in Markdown's HAST.
+    let i = index - 1;
+    while (i >= 0 && parent.children[i].type === 'text') i--;
+    const before: { type: string; value?: string } | undefined = parent.children[i];
+    if (before?.type === 'raw' && /<figure\b|\bdata-live-badge\b/i.test(before.value ?? '')) return;
+
+    node.tagName = 'figure';
+    node.properties.className = ['post-figure'];
+    node.children.push({
+      type: 'element',
+      tagName: 'figcaption',
+      properties: {},
+      children: [{ type: 'text', value: alt.trim() }],
+    });
+  });
 };

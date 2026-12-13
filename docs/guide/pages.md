@@ -55,6 +55,19 @@ link: https://example.org/notebook
 
 打开 `/projects/` 按状态筛选，再点进 `/projects/notebook/`。`link` 可省略，`status` 可以填写自己的状态名。`draft: true` 的项目不发布。
 
+有多个地址时，直接把上面的 `link` 一行换成列表。旧版的单个网址仍然可用。
+
+```yaml
+link:
+  - label: 源码
+    icon: fa7-brands:github
+    value: https://github.com/dsyfb437/awai
+  - label: 使用手册
+    value: /guide/
+```
+
+`value` 可以是 HTTPS 网址、`mailto:` 地址或以 `/` 开头的站内路径。站内路径会自动加上部署子目录。`icon` 可以省略，找不到图标时只显示文字。封面用 `image`，可填写文章旁的相对路径、`public/` 下的站点路径或图片网址。需要手动排序时加 `order`，数值大的在前，未填时放在已排序的项目后面。
+
 ## 建一本相册
 
 先把照片放进 `public/media/`，再往 `albums` 加一项。第一张是列表封面，`alt` 同时用作照片说明。

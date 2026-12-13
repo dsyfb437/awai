@@ -1,0 +1,55 @@
+---
+import type { Post } from '~/types';
+
+interface Props {
+  post: Post;
+}
+
+const { updateDate, publishDate, outdatedAfterDays = 0 } = Astro.props.post;
+const modified = (updateDate ?? publishDate).getTime();
+const elapsed = Math.floor((Date.now() - modified) / 86_400_000);
+---
+
+<aw-post-age
+  data-modified={modified}
+  data-days={outdatedAfterDays}
+  class="reading-column mt-6 border-s-2 border-current/25 ps-3 text-sm leading-relaxed text-muted"
+  role="note"
+  data-pagefind-ignore
+  hidden={elapsed < outdatedAfterDays ? true : undefined}
+>
+  距{updateDate ? '上次更新' : '发布'}已过 <span>{elapsed}</span> 天，文中部分内容可能已过时。
+</aw-post-age>
+
+<style>
+  aw-post-age:not([hidden]) {
+    display: block;
+  }
+</style>
+
+<script>
+  // Re-evaluate on each visit, even when the HTML was built before the cutoff.
+  class PostAge extends HTMLElement {
+    private timer?: number;
+
+    connectedCallback() {
+      const modified = Number(this.dataset.modified);
+      const threshold = Number(this.dataset.days);
+      const day = 86_400_000;
+      const refresh = () => {
+        const elapsed = Date.now() - modified;
+        const days = Math.floor(elapsed / day);
+        this.hidden = days < threshold;
+        const label = this.querySelector('span');
+        if (label) label.textContent = String(days);
+        this.timer = window.setTimeout(refresh, (days + 1) * day - elapsed);
+      };
+      refresh();
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.timer);
+    }
+  }
+  if (!customElements.get('aw-post-age')) customElements.define('aw-post-age', PostAge);
+</script>

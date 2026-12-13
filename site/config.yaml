@@ -24,6 +24,8 @@ apps:
     # 没有显式封面时使用 site/services.ts 的图源。build 在构建时解析直链，
     # refresh 在读者访问时请求图源。off 停用随机封面，仍可显示文章自己指定的图片。
     randomCoverMode: build
+    feed:
+      contentMode: full # RSS 和 Atom 共用，full 推送全文，summary 只推送摘要
     post:
       isEnabled: true
       permalink: '/posts/%slug%' # 也可用 /notes/%year%/%slug%，保留固定目录前缀
@@ -31,6 +33,16 @@ apps:
       showAuthor: false # 适合多人写作，优先显示文章里的 author
       showUpdated: true # updated 与发布日期不同时显示
       showReadingTime: true
+      showWordCount: true # 单篇字数，和关于页的统计口径一致
+      showViews: true # 启用 Twikoo 后显示阅读量。未配置服务或请求失败时自动隐藏
+      outdatedAfterDays: 30 # 从 updated 或 published 起算，满多少天提示内容可能过时。0 关闭
+      imageCaptions: true # 用正文中独立图片的 alt 作图注，不影响放大
+      imageGrids: true # [grid] 与 [/grid] 之间的图片自动分列
+      spoilers: true # :spoiler[文字] 或 <spoiler>文字</spoiler>，点击或用键盘展开
+      githubCards: true # ::github{repo="owner/name"} 生成静态仓库卡。关闭后保留普通链接
+      showNavigation: true # 文末按发布时间链接到上一篇和下一篇
+      showSeries: true # 同系列有多篇文章时显示可折叠目录
+      showSourceLink: true # 文末显示 frontmatter 的 sourceLink 原文链接
       showCover: true # 只控制文章开头的封面
       showToc: true # 有小节的文章显示目录，窄屏可折叠
       imageZoom: true # 正文中独立的图片可点击放大

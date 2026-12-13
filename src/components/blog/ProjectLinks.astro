@@ -1,0 +1,42 @@
+---
+import { getAsset } from '~/utils/permalinks';
+import Icon from '~site/components/Icon.astro';
+import icons from 'virtual:astro-icon';
+
+interface Props {
+  links: { label: string; value: string; icon?: string }[];
+}
+
+const { links } = Astro.props;
+function projectHref(value: string) {
+  if (!value.startsWith('/')) return value;
+  const href = getAsset(value);
+  return value.endsWith('/') && !href.endsWith('/') ? href + '/' : href;
+}
+
+function hasIcon(name: string) {
+  const [set, item] = name.includes(':') ? name.split(':') : ['local', name];
+  const pack = icons[set];
+  return pack && (Object.hasOwn(pack.icons, item) || Object.hasOwn(pack.aliases ?? {}, item));
+}
+---
+
+{
+  links.length > 0 && (
+    <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-3" data-project-links>
+      {links.map(({ label, value, icon }) => (
+        <li>
+          <a
+            class="inline-flex items-center gap-1.5 text-link"
+            href={projectHref(value)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {icon && hasIcon(icon) && <Icon name={icon} class="size-4" aria-hidden="true" />}
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

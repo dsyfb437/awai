@@ -35,7 +35,11 @@ const headingId = 'title-' + post.id;
       )
     }
     <div class="copy">
-      <h2 id={headingId}><PostTitleText title={post.title} /></h2>
+      <h2 id={headingId}>
+        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}<PostTitleText
+          title={post.title}
+        />
+      </h2>
       {post.excerpt && <p>{post.excerpt}</p>}
     </div>
   </Entry>

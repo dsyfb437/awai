@@ -2,6 +2,8 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { ImageMetadata, MarkdownHeading } from 'astro';
 import type { HTMLAttributes } from 'astro/types';
 
+export type PostLink = Pick<Post, 'title' | 'permalink'>;
+
 export interface Post {
   /** Unique ID identifying the post. */
   id: string;
@@ -44,6 +46,14 @@ export interface Post {
 
   /** Estimated reading time in minutes. */
   readingTime?: number;
+  wordCount?: number;
+  outdatedAfterDays?: number;
+  pinned?: boolean;
+  lang?: string;
+  sourceLink?: string;
+  previous?: PostLink;
+  next?: PostLink;
+  seriesPosts?: PostLink[];
 }
 
 export interface Taxonomy {

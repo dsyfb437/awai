@@ -16,7 +16,7 @@ npm run check:demo
 npm run preview
 ```
 
-`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、订阅、索引和文章统计。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
+`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、订阅、索引和文章统计。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
 
 ## GitHub Pages
 
@@ -40,17 +40,22 @@ npm run preview
 git switch -c update-awai
 git remote add awai https://github.com/dsyfb437/awai.git
 git fetch awai --tags
-git diff --name-status v0.1.0-beta.6 v0.1.0-beta.7
+git diff --name-status v0.1.0-beta.7 v0.1.0-beta.8
 ```
 
-`git remote add` 只需做一次。上面以从 beta.6 升到 beta.7 为例。若只想合入一个文件的修改，先查看该文件，再应用差异：
+`git remote add` 只需做一次。上面以从 beta.7 升到 beta.8 为例。若只想合入一个文件的修改，先查看该文件，再应用差异：
 
 ```sh
-git diff --binary --output=.git/awai-update.patch v0.1.0-beta.6 v0.1.0-beta.7 -- src/components/blog/PostBody.astro
+git diff --binary --output=.git/awai-update.patch v0.1.0-beta.7 v0.1.0-beta.8 -- src/assets/styles/tailwind.css
 git apply --3way .git/awai-update.patch
 ```
 
-完整升级时需要一并对照配置、组件和依赖。保留自己的 `site/` 设置、`src/content/` 稿件和 `public/` 资源，把新增字段合进相应文件。beta.7 的分篇文档在 `docs/guide/`；启用 `guide` 时，需要把这些 Markdown 和对应路由一起更新。若依赖有变化，重新运行 `npm ci`，再执行本篇开头的四条命令。
+### 从 beta.7 升到 beta.8
+
+1. 保留自己的 `src/content/` 和 `public/`。先在分支里合入主题更新，逐项对照 `site/`。若沿用旧的 `site/collections.ts`，注意项目集合现在使用 `projectCollection`。旧的单网址写法仍然可用。
+2. 检查 `site/settings.ts` 的 `postViewService`、`site/config.yaml` 的 `apps.blog.post` 和 `apps.blog.feed`。已有 Twikoo 服务但不准备计数，可先把 `showViews` 设为 `false`。不需要旧文提示可设 `outdatedAfterDays: 0`。
+3. 连同 `astro.config.ts`、`vendor/`、`src/` 和 `scripts/check-posts.mjs` 一起更新。文章页的图注在构建阶段生成，只复制页面模板不会生效。将 `scripts/post-features.test.mjs` 和 `package.json` 中的 `test:posts`、`check:demo` 命令一起更新。重新运行 `npm ci`。
+4. 按本篇开头的步骤构建和检查。找一篇带插图的旧文章，确认图注和旧文提示，再从页末打开相邻文章。若配置了子目录，核对地址中只有一份目录前缀。
 
 ## 常见问题
 

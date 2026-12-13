@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
   <a href="https://azusaaa.com/awai/guide/">使用文档</a> ·
+  <a href="https://astro.build/themes/details/awai/">Astro 主题目录</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
   <a href="./README.en.md" lang="en">English</a>
 </p>
@@ -29,9 +30,9 @@
 ## 功能
 
 - **写作**　Markdown、MDX、数学公式、提示框、代码高亮与折叠。[试试扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)
-- **阅读**　文章目录、小节链接、图片放大、明暗切换。全文搜索可以直接跳到命中的一节。[试试小节搜索](https://azusaaa.com/awai/search/?q=%E9%95%BF%E4%BB%A3%E7%A0%81%E6%8A%98%E5%8F%A0)
+- **阅读**　文章目录、小节链接、图注与图片放大、系列目录和上一篇／下一篇。[文章页设置](./docs/guide/writing.md)说明了字数、阅读量和旧文提示的开关。全文搜索可以直接跳到命中的一节。[试试小节搜索](https://azusaaa.com/awai/search/?q=%E9%95%BF%E4%BB%A3%E7%A0%81%E6%8A%98%E5%8F%A0)
 - **栏目**　归档、分类、标签和系列。项目、相册、动态、友链等栏目可以单独开关。[全部功能](./docs/features.md)
-- **订阅与评论**　自带 RSS 和 Atom。评论可接 Twikoo 或 Giscus，演示站的留言只保存在当前浏览器。
+- **订阅与评论**　RSS 和 Atom 可选全文或摘要。评论可接 Twikoo 或 Giscus，演示站的留言只保存在当前浏览器。
 
 ## 快速开始
 

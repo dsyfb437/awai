@@ -1,0 +1,71 @@
+---
+import type { Post } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+import PostTitleText from './PostTitleText.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { previous, next } = Astro.props.post;
+---
+
+{
+  (previous || next) && (
+    <nav
+      class="reading-column grid gap-5 pt-8 sm:grid-cols-2 sm:gap-10"
+      aria-label="按发布时间翻篇"
+      data-post-navigation
+      data-pagefind-ignore
+    >
+      {previous && (
+        <a href={getPermalink(previous.permalink, 'post')} rel="prev">
+          <span class="block text-sm text-muted">
+            <span class="me-1" aria-hidden="true">
+              ←
+            </span>
+            上一篇
+          </span>
+          <span class="mt-1 block font-semibold text-balance text-heading wrap-anywhere">
+            <PostTitleText title={previous.title} />
+          </span>
+        </a>
+      )}
+      {next && (
+        <a class="text-end sm:col-start-2" href={getPermalink(next.permalink, 'post')} rel="next">
+          <span class="block text-sm text-muted">
+            下一篇
+            <span class="ms-1" aria-hidden="true">
+              →
+            </span>
+          </span>
+          <span class="mt-1 block font-semibold text-balance text-heading wrap-anywhere">
+            <PostTitleText title={next.title} />
+          </span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  nav a {
+    display: block;
+    min-width: 0;
+    text-decoration: none;
+  }
+  nav a > span:first-child > span {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a > span:first-child > span {
+      transition: transform 160ms ease;
+    }
+    a[rel='prev']:hover > span:first-child > span {
+      transform: translateX(-0.2em);
+    }
+    a[rel='next']:hover > span:first-child > span {
+      transform: translateX(0.2em);
+    }
+  }
+</style>

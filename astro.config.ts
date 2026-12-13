@@ -5,11 +5,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 
-import sitemap from '@astrojs/sitemap';
+import { siteMapIntegrations } from './src/utils/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import remarkDirective from 'remark-directive';
+import { imageGrids, publicImages, repositoryLinks } from './src/utils/post-markup';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeCallouts from 'rehype-callouts';
@@ -22,7 +23,7 @@ import icon from 'astro-icon';
 import compress from 'astro-compress';
 import type { AstroIntegration } from 'astro';
 
-import astrowind from './vendor/integration';
+import astrowind, { readThemeConfig } from './vendor/integration';
 import type { InlineConfig } from 'vite';
 import { codeConfig } from './site/code';
 import siteSearch from './vendor/site-search';
@@ -31,6 +32,7 @@ import { sectionRoutes } from './src/sections/routes';
 import {
   excerptRemarkPlugin,
   postHeadingLinks,
+  postImageCaptions,
   readingTimeRemarkPlugin,
   responsiveTablesRehypePlugin,
 } from './src/utils/frontmatter';
@@ -54,6 +56,8 @@ interface ThemeOptions {
 }
 export function defineTheme(options: ThemeOptions = {}) {
   const profile = options.profile ?? path.join(__dirname, 'site');
+  const config = path.join(profile, 'config.yaml');
+  const settings = readThemeConfig(config);
   const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
     '~site': profile,
     '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
@@ -87,10 +91,11 @@ export function defineTheme(options: ThemeOptions = {}) {
     ],
 
     integrations: [
-      sitemap({ filter: options.sitemapFilter }),
+      ...siteMapIntegrations(options.sitemapFilter),
       // Expressive Code reads the deployment base when its setup hook runs.
       astrowind({
-        config: path.join(profile, 'config.yaml'),
+        config,
+        settings,
       }),
       expressiveCode(createPostCodeOptions(options.code ?? codeConfig)),
       mdx(),
@@ -143,7 +148,7 @@ export function defineTheme(options: ThemeOptions = {}) {
       }),
 
       ...(options.extra ?? []),
-      siteSearch(),
+      siteSearch(settings.APP_BLOG.post.spoilers),
     ],
 
     image: {
@@ -170,6 +175,7 @@ export function defineTheme(options: ThemeOptions = {}) {
       processor: unified({
         remarkPlugins: [
           remarkDirective,
+          ...(settings.APP_BLOG.post.imageGrids ? [imageGrids] : []),
           excerptRemarkPlugin,
           parseDirectiveNode,
           readingTimeRemarkPlugin,
@@ -181,6 +187,9 @@ export function defineTheme(options: ThemeOptions = {}) {
           responsiveTablesRehypePlugin,
           rehypeHeadingIds,
           postHeadingLinks,
+          publicImages(settings.SITE.base),
+          repositoryLinks(settings.APP_BLOG.post.githubCards),
+          ...(settings.APP_BLOG.post.imageCaptions ? [postImageCaptions] : []),
           [
             rehypeCallouts,
             {

@@ -39,6 +39,16 @@ export const giscus = {
 
 两种服务都启用时，`commentOrder` 排在前面的服务默认打开。只用 Giscus 可填 `['giscus']`。两种都关闭时，也可以在 `site/sections.ts` 关掉 `demoComments`。某篇文章单独关评论，就在它的 frontmatter 写 `comment: false`。口令文章自动关闭评论。
 
+## 在文章上方显示阅读量
+
+在 `site/services.ts` 填好 `twikoo.envId`，并把 `twikoo` 保留在 `commentOrder` 中。确认 `site/config.yaml` 的 `apps.blog.post.showViews` 为 `true`。只想保留评论时把它改成 `false`，无需撤掉 Twikoo。
+
+- 服务地址是 HTTPS 网址时，打开文章就发起一次计数请求。滚到评论区再加载评论，不重复计数。请求失败或超过 5 秒时隐藏数字。
+- 使用云开发环境 ID 时，由 Twikoo 的脚本计数。滚到评论区并打开 Twikoo 后才会显示。
+- 只用 Giscus、浏览器演示留言、单篇设置 `comment: false` 或有口令时不计数。本机 `localhost`、`127.0.0.1` 预览也不展示数字。
+
+在正式域名打开一篇文章，即可在标题上方核对。阅读量与评论使用同一条文章路径，包含部署子目录，去掉末尾斜杠。更换固定链接前先检查旧数据对应的路径。Umami 的统计独立于这个数字。
+
 ## 接入 Umami
 
 在自己的 Umami 后台添加网站，填写正式域名并打开跟踪代码。把脚本标签的 `src` 复制到 `scriptUrl`，把 `data-website-id` 复制到 `websiteId`。
@@ -57,4 +67,15 @@ export const umami = {
 
 `/rss/` 和 `/atom/` 是订阅说明。阅读器要添加的是 `/rss.xml` 或 `/atom.xml`；重新部署后，阅读器下次抓取就会收到新内容。草稿与口令文章的正文不会进入全文订阅。
 
-站点地图在 `/sitemap-index.xml`。`site/sections.ts` 的 `generateOgImages` 决定是否在构建时生成文章分享图。打开文章的页面源代码，找 `og:image`，复制地址即可检查社交平台将使用的图片。
+默认推送全文。要让阅读器只收到摘要，在 `site/config.yaml` 的 `apps.blog` 下修改 `feed`，然后重新构建。
+
+```yaml
+apps:
+  blog:
+    feed:
+      contentMode: summary
+```
+
+`summary` 使用文章的 `description`，没写时采用自动摘要。改回 `full` 即可恢复全文。在产物里检查 `rss.xml` 的 `content:encoded` 和 `atom.xml` 的 `content`，选摘要时这两段都不输出。
+
+站点地图在 `/sitemap-index.xml`。标为 `noindex` 的页面会从地图中排除。`site/sections.ts` 的 `generateOgImages` 决定是否在构建时生成文章分享图。打开文章的页面源代码，找 `og:image`，复制地址即可检查社交平台将使用的图片。

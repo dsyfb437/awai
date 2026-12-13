@@ -3,26 +3,13 @@ import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
-import type { Post } from '~/types';
+import { groupSeries } from '~/utils/post-navigation';
 
 const Entry = APP_BLOG.post.isEnabled ? 'a' : 'span';
-const groups = new Map<string, Post[]>();
-for (const post of await fetchPosts()) {
-  if (!post.series) continue;
-  if (!groups.has(post.series)) groups.set(post.series, []);
-  groups.get(post.series)!.push(post);
-}
+const groups = groupSeries(await fetchPosts());
 const series = [...groups].sort(
   ([a, postsA], [b, postsB]) => postsB.length - postsA.length || a.localeCompare(b, 'zh-CN')
 );
-for (const [, posts] of series) {
-  posts.sort(
-    (a, b) =>
-      (a.seriesOrder ?? Infinity) - (b.seriesOrder ?? Infinity) ||
-      b.publishDate.valueOf() - a.publishDate.valueOf() ||
-      a.title.localeCompare(b.title, 'zh-CN')
-  );
-}
 ---
 
 <IndexLayout title="系列">

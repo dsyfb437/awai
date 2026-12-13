@@ -42,6 +42,7 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
       image && 'mt-4',
     ]}
   >
+    {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}
     {
       link ? (
         <a class="block w-fit max-w-full" href={link}>

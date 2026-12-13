@@ -2,7 +2,7 @@
 title: Markdown 扩展写法
 slug: markdown-extensions
 published: 2026-12-04
-updated: 2026-12-05
+updated: 2026-12-14
 description: 在文章里写提示框、高亮一行代码，或用 MDX 嵌入组件。
 category: 写作
 tags: [Markdown, MDX]
@@ -66,6 +66,36 @@ figcaption {
 ```
 
 要让某个代码块一直展开，在语言名后加 `nocollapse`。全站的行数和配色在 `site/code.ts`。
+
+## 并排放两张图
+
+用 `[grid]` 和 `[/grid]` 把图片围起来，每张图占一行。点开第一张图，还可以直接翻到第二张。
+
+```markdown
+[grid]
+![窗边的笔记本](/media/notebook.webp)
+![傍晚的街道](/media/evening.webp)
+[/grid]
+```
+
+[grid]
+![窗边的笔记本](/media/notebook.webp)
+![傍晚的街道](/media/evening.webp)
+[/grid]
+
+## 隐藏剧透
+
+写读书笔记时，可以把结局放进 `:spoiler[...]` 里。点一下展开，再点一下收起。
+
+:spoiler[寄给未来的信，第二天就退回来了。]
+
+## 链接到仓库
+
+```markdown
+::github{repo="dsyfb437/awai" description="Awai 主题的源码和使用手册"}
+```
+
+::github{repo="dsyfb437/awai" description="Awai 主题的源码和使用手册"}
 
 ## 在 MDX 中使用组件
 

@@ -1,3 +1,4 @@
+import { APP_BLOG } from 'astrowind:config';
 import { loadRenderers } from 'astro:container';
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
@@ -126,8 +127,9 @@ export async function renderFeedEntries(
   opts: { includeContent?: boolean; site?: URL } = {}
 ): Promise<FeedEntry[]> {
   const { includeContent = true, site } = opts;
-  const renderers = await loadRenderers([getMDXRenderer(), getSvelteRenderer()]);
-  const container = await AstroContainer.create({ renderers });
+  const container = includeContent
+    ? await AstroContainer.create({ renderers: await loadRenderers([getMDXRenderer(), getSvelteRenderer()]) })
+    : undefined;
   const entries: FeedEntry[] = [];
   for (const post of posts) {
     const link = getPermalink(await postPath(post), 'post');
@@ -150,16 +152,20 @@ export async function renderFeedEntries(
       continue;
     }
     // 摘要模式跳过正文渲染，仅保留描述，避免昂贵的 AstroContainer 开销
-    if (!rendered) {
+    if (!rendered || !container) {
       entries.push({ ...base, content: '', isPasswordProtected: false });
       continue;
     }
     const rawContent = await container.renderToString(rendered.Content);
     const cleanedContent = stripInvalidXmlChars(stripKatexMathml(rawContent));
+    // Feed readers discard CSS. Keep the prompt instead of exposing hidden text.
+    const feedContent = APP_BLOG.post.spoilers
+      ? cleanedContent.replace(/<spoiler\b[^>]*>[\s\S]*?<\/spoiler>/gi, '（剧透请到原文展开）')
+      : cleanedContent;
     entries.push({
       ...base,
       content: collapseFeedWhitespace(
-        sanitizeHtml(cleanedContent, {
+        sanitizeHtml(feedContent, {
           allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
           // 正文里有站内绝对路径的图片；阅读器没有 base URL，补成完整地址
           ...(site
@@ -252,11 +258,12 @@ ${entryXml}
 }
 
 let builtEntries: Promise<FeedEntry[]> | undefined;
-export function fullFeed(site: URL) {
+export const includeFeedContent = APP_BLOG.feed.contentMode === 'full';
+export function feedEntries(site: URL) {
   const load = async () => {
     const posts = await publishedEntries();
     posts.sort((a, b) => +b.data.published - +a.data.published);
-    return renderFeedEntries(posts, { includeContent: true, site });
+    return renderFeedEntries(posts, { includeContent: includeFeedContent, site });
   };
   if (import.meta.env.DEV) return load();
   return (builtEntries ??= load());

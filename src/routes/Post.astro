@@ -17,7 +17,7 @@ import type { MetaData } from '~/types';
 import 'katex/dist/katex.min.css';
 import RelatedPosts from '~/components/blog/RelatedPosts.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import { SITE } from 'astrowind:config';
+import { SITE, I18N } from 'astrowind:config';
 
 export const getStaticPaths = (async () => {
   return await getStaticPathsBlogPost();
@@ -41,6 +41,7 @@ const metadata = merge(
     },
     openGraph: {
       type: 'article',
+      ...(post.lang ? { locale: post.lang } : {}),
       article: {
         publishedTime: post.publishDate.toISOString(),
         modifiedTime: (post.updateDate ?? post.publishDate).toISOString(),
@@ -63,6 +64,9 @@ const metadata = merge(
   { ...(post?.metadata ? { ...post.metadata, canonical: post.metadata?.canonical || url } : {}) }
 ) as MetaData;
 
+// A per-post metadata override must not opt a protected page back into indexing.
+if (post.protection) metadata.robots = { ...metadata.robots, index: false };
+
 const imageUrl = typeof image === 'string' ? image : image?.src;
 
 // Article structured data. The breadcrumb trail below carries its own BreadcrumbList.
@@ -70,6 +74,7 @@ const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.title,
+  inLanguage: post.lang || I18N.language,
   description: post.excerpt,
   datePublished: post.publishDate.toISOString(),
   dateModified: (post.updateDate ?? post.publishDate).toISOString(),
@@ -82,7 +87,7 @@ const articleSchema = {
 };
 ---
 
-<Layout metadata={metadata}>
+<Layout metadata={metadata} lang={post.lang}>
   <StructuredData slot="head" schema={articleSchema} />
   <SinglePost post={{ ...post, image: image }} url={url}>
     {

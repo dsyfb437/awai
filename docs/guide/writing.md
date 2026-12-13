@@ -1,6 +1,6 @@
 ---
 title: 写作、封面与文章页
-description: 配置文章信息、系列、正文目录、代码折叠和随机封面。
+description: 设置置顶、上下篇、字数、图注和旧文提示，按需调整目录与封面。
 order: 3
 ---
 
@@ -28,9 +28,13 @@ comment: false
 
 `description` 可以留空。文章列表和订阅会采用正文中第一个有文字的段落，超过 120 字时截短。密码文章只展示手写摘要。
 
-相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。`draft: true` 会把稿件排除在发布集合之外。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
+`pinned: true` 把文章放到首页列表最前面。多篇置顶时，先显示发布时间较晚的文章。归档、订阅和文末翻篇仍按发布时间排序。
 
-有口令的文章填 `password`，可再填 `passwordHint`。标题、摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
+`lang: ja` 会为这一页标注日语，导航等界面文字保持原样。转载时可填 `sourceLink: https://example.org/original`，页末会给出原文链接。若还要指定搜索引擎使用的规范地址，另填 `metadata.canonical`。
+
+相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。省略序号的排在最后，同序号按日期从新到旧排列。至少两篇时，正文前会出现一份可展开的系列目录。`draft: true` 会把稿件排除在发布集合之外。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
+
+有口令的文章填 `password`，可再填 `passwordHint`。页面不进入站点地图，不显示字数、阅读量或旧文提示。标题、手写摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
 
 ## 正文、代码和小节
 
@@ -46,6 +50,35 @@ comment: false
 :::
 ```
 
+图下的「窗边的书桌」取自方括号里的替代文字。只有独占一段的图片才生成图注。行内图片、带链接的图片、空替代文字和已经写在 `<figure>` 里的图片保持原样。若只想保留读屏用的文字，给这一篇加 `imageCaptions: false`。不必删掉替代文字。
+
+## 组图、剧透和 GitHub 仓库
+
+两张图要并排放时，把它们写在 `[grid]` 和 `[/grid]` 之间，一行一张。也可以用空行隔开。桌面上最多四列，窄屏会减少列数。混入正文或漏写结束标记时保留原文，防止旁边的文字被吞掉。
+
+```markdown
+[grid]
+![窗边的笔记本](/media/notebook.webp)
+![傍晚的街道](/media/evening.webp)
+[/grid]
+```
+
+`/media/notebook.webp` 对应 `public/media/notebook.webp`。部署到子目录时，主题会给 Markdown 图片补上目录前缀。文章旁边的图片仍可写相对路径。
+
+```markdown
+谜底是 :spoiler[这段文字需要点开才看得到]。
+
+::github{repo="dsyfb437/awai" description="Awai 主题的源码和使用手册"}
+```
+
+- `imageGrids` 控制组图。图注、图片放大和分列可以分开设置。
+- `spoilers` 控制剧透遮罩，也兼容 `<spoiler>文字</spoiler>`。用鼠标、触屏或键盘的回车和空格都能展开和收起。开启时搜索跳过剧透，全文订阅提示读者在原文展开。内容仍在网页源码里，私密信息请勿使用此写法。
+- `githubCards` 控制仓库卡。`repo` 填 `所有者/仓库名`，`description` 可以省略。卡片只显示你写的内容，不访问 GitHub API。关闭卡片时仍会保留普通链接。
+
+这三个开关在 `site/config.yaml → apps.blog.post`，默认都打开。可在演示站的《Markdown 扩展写法》里查看效果。
+
+## 公式和代码
+
 行内公式用 `$x^2$`，独立公式用成对的 `$$` 单独成行。要在正文里用 Astro 组件，把后缀改成 `.mdx`，在文章信息后 `import` 组件即可。可直接对照 `src/content/posts/examples/markdown-extensions.mdx`。
 
 代码块的围栏后面写语言名。`site/code.ts` 的 `lightTheme`、`darkTheme` 选配色，`showLineNumbers`、`showCopyButton` 控制行号与复制。`pluginCollapsible` 默认满 15 行折叠，露出前 8 行；改 `lineThreshold`、`previewLines` 即可调整。`defaultCollapsed: false` 会让代码块初始展开。单个代码块可以写成下面几种开头：
@@ -60,13 +93,37 @@ comment: false
 
 以下字段都在 `site/config.yaml → apps.blog.post`。署名默认关闭，打开时先取文章的 `author`，再取站点作者。
 
-| 配置                                           | 控制的位置                             |
-| ---------------------------------------------- | -------------------------------------- |
-| `showAuthor`、`showUpdated`、`showReadingTime` | 标题上方的署名、修改日期和预计阅读时长 |
-| `showCover`                                    | 标题下方的封面，首页缩略图可继续展示   |
-| `showToc`                                      | 正文目录，关闭后标题本身的链接仍可用   |
-| `imageZoom`                                    | 正文图片查看器                         |
-| `showShare`                                    | 文末分享按钮                           |
+| 配置                                           | 控制的位置                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| `showAuthor`、`showUpdated`、`showReadingTime` | 标题上方的署名、修改日期和预计阅读时长                             |
+| `showWordCount`                                | 标题上方的字数。与关于页一样，排除代码后按汉字和英文字母计数       |
+| `showViews`                                    | 从 Twikoo 读取的文章阅读量。未接入服务时自动隐藏                   |
+| `outdatedAfterDays`                            | 旧文提示的天数，默认为 `30`。填 `0` 关闭                           |
+| `imageCaptions`                                | 独立图片的图注，与放大功能分别设置                                 |
+| `showNavigation`                               | 上一篇通向更早的文章，下一篇通向更新的文章。没有相邻文章的一侧留空 |
+| `showSeries`                                   | 正文前的系列目录，关闭后仍能从系列页查找文章                       |
+| `showSourceLink`                               | 有 `sourceLink` 时显示原文地址                                     |
+| `showCover`                                    | 标题下方的封面，首页缩略图可继续展示                               |
+| `showToc`                                      | 正文目录，关闭后标题本身的链接仍可用                               |
+| `imageZoom`                                    | 正文图片查看器                                                     |
+| `showShare`                                    | 文末分享按钮                                                       |
+
+字数、阅读量、图注、上下篇、系列目录和原文链接默认开启。比如要保留上下篇和字数，关掉图注、系列目录、原文链接、阅读量和时效提示，可按下面的层级改原有字段，其他设置不动。
+
+```yaml
+apps:
+  blog:
+    post:
+      showNavigation: true
+      showWordCount: true
+      showViews: false
+      outdatedAfterDays: 0
+      imageCaptions: false
+      showSeries: false
+      showSourceLink: false
+```
+
+旧文提示从 `updated` 算起，没填就用 `published`。满指定天数后显示，访问时会重新计算，无须每天构建。可以只在某篇教程的开头写 `outdatedAfterDays: 90`，或给游记填 `outdatedAfterDays: 0`。这里要填非负整数。图注的全站开关关掉后，单篇也不会再生成图注。
 
 同级的 `apps.blog.isRelatedPostsEnabled` 和 `relatedPostsCount` 控制相关文章，优先选同分类和有共同标签的稿件。没有匹配时，文末会直接结束。
 

@@ -5,7 +5,7 @@ import sirv from 'sirv';
 import type { AstroIntegration } from 'astro';
 import { close, createIndex } from 'pagefind';
 
-export default function siteSearch(): AstroIntegration {
+export default function siteSearch(hideSpoilers: boolean): AstroIntegration {
   return {
     name: 'site-search',
     hooks: {
@@ -15,7 +15,9 @@ export default function siteSearch(): AstroIntegration {
       },
       'astro:build:done': async ({ dir }) => {
         const root = fileURLToPath(dir);
-        const { index, errors } = await createIndex({ excludeSelectors: ['.katex', '[data-pagefind-ignore]'] });
+        const excludeSelectors = ['.katex', '[data-pagefind-ignore]'];
+        if (hideSpoilers) excludeSelectors.push('spoiler');
+        const { index, errors } = await createIndex({ excludeSelectors });
         try {
           if (!index) throw new Error(errors.join('\n'));
           const added = await index.addDirectory({ path: root });
