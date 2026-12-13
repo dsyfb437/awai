@@ -27,7 +27,8 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
 <script>
   class LockedPost extends HTMLElement {
     connectedCallback() {
-      const form = this.querySelector('form')!;
+      const form = this.querySelector('form');
+      if (!form) return;
       form.onsubmit = async (event) => {
         event.preventDefault();
         const input = form.elements.namedItem('password') as HTMLInputElement;
@@ -49,7 +50,21 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
             ['decrypt']
           );
           const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(16, 28) }, key, bytes.slice(28));
+          if (!this.isConnected || !this.contains(form)) return;
           this.innerHTML = new TextDecoder().decode(plain);
+          // Scripts inserted with innerHTML are inert. On a direct visit, the
+          // copy handler may exist only inside the locked article. Activate
+          // only Expressive Code's local module, never arbitrary post scripts.
+          for (const source of this.querySelectorAll<HTMLScriptElement>(
+            '.expressive-code > script[type="module"][src]'
+          )) {
+            if (!source.src.startsWith(location.origin + '/') || !/\/_astro\/ec\.[\w-]+\.js$/.test(source.src))
+              continue;
+            const module = document.createElement('script');
+            module.type = 'module';
+            module.src = source.src;
+            source.replaceWith(module);
+          }
           document.dispatchEvent(new Event('password:decrypted'));
         } catch {
           status.textContent = '口令不对，再试一次。';
