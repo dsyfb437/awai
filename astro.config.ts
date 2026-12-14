@@ -33,7 +33,7 @@ import astrowind, { readThemeConfig } from './vendor/integration';
 import type { InlineConfig } from 'vite';
 import { codeConfig } from './site/code';
 import siteSearch from './vendor/site-search';
-import { sectionRoutes } from './src/sections/routes';
+import { articleRoutes, sectionRoutes } from './src/sections/routes';
 
 import {
   excerptRemarkPlugin,
@@ -58,7 +58,8 @@ interface ThemeOptions {
   extra?: AstroIntegration[];
   sitemapFilter?: (url: string) => boolean;
   aliases?: Record<string, string>;
-  code?: typeof codeConfig;
+  defaultAuthor?: string;
+  code?: typeof codeConfig & { compactFold?: boolean };
 }
 export function defineTheme(options: ThemeOptions = {}) {
   const profile = options.profile ?? path.join(__dirname, 'site');
@@ -68,6 +69,7 @@ export function defineTheme(options: ThemeOptions = {}) {
   const cacheDir = options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode);
   const config = path.join(profile, 'config.yaml');
   const settings = readThemeConfig(config);
+  if (!settings.SITE.author?.trim() && options.defaultAuthor) settings.SITE.author = options.defaultAuthor.trim();
   const english = /^en(?:-|$)/i.test(settings.I18N.language);
   const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
     '@/components/firefly-mdx': path.join(__dirname, 'src/components/awai-mdx.ts'),
@@ -76,8 +78,8 @@ export function defineTheme(options: ThemeOptions = {}) {
     ),
     '~site': profile,
     '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
-    '~': path.join(__dirname, 'src'),
     ...options.aliases,
+    '~': path.join(__dirname, 'src'),
   };
   return defineConfig({
     publicDir: options.publicDir ?? './public',
@@ -165,6 +167,7 @@ export function defineTheme(options: ThemeOptions = {}) {
         Logger: 1,
       }),
 
+      articleRoutes(__dirname, settings.APP_BLOG),
       ...(options.extra ?? []),
       siteSearch(settings.APP_BLOG.post.spoilers),
       localFonts(profile, settings.UI.fonts),

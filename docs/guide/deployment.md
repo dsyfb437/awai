@@ -7,7 +7,9 @@ aliases: [发布到静态托管, 更新主题]
 
 ## 先构建一次
 
-在有 `package.json` 的目录运行：
+项目路径尽量不要含 `#`。在 Windows 上，升级脚本能处理这样的路径，但 Vite 在读取 `astro.config.ts` 时可能失败。
+
+在有 `package.json` 的目录运行下面的命令。
 
 ```sh
 npm run check
@@ -16,7 +18,7 @@ npm run check:demo
 npm run preview
 ```
 
-`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、手册小节、订阅、索引和文章统计。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
+`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、手册小节、订阅、索引和文章统计。用 `npm run test:upgrade` 单独测试升级和回退。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
 
 ## GitHub Pages
 
@@ -34,21 +36,60 @@ npm run preview
 
 ## 更新已有博客
 
-先提交自己的改动，在单独的升级分支操作。从[发行记录](https://github.com/dsyfb437/awai/releases)找到目前使用的版本与目标版本。模板仓库可能没有共同的提交历史，可以按版本查看差异。
+先在博客根目录运行下面的命令。这里的 Git 只用来读取 [Awai 发布标签](https://github.com/dsyfb437/awai/releases)，用模板创建的仓库和解压得到的目录都能升级。
 
 ```sh
-git switch -c update-awai
-git remote add awai https://github.com/dsyfb437/awai.git
-git fetch awai --tags
-git diff --name-status v0.1.0-beta.11 v0.1.0-beta.12
+npm run theme:check
 ```
 
-`git remote add` 只需做一次。上面以从 beta.11 升到 beta.12 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
+第一行会列出当前版本和目标版本。后面用 `+`、`~`、`-` 标出会新增、修改和删除的文件。检查不会改动博客。使用 beta 版时，检查会包含新的 beta 标签。进入正式版后默认只跟随正式版。
+
+### 安装更新
+
+先保存手头的工作，停掉本地预览。可以给项目做一次备份，或把改动提交到自己的分支。指定刚看过的版本，就能确保安装的版本与检查时一致。下面以 beta.13 为例。
 
 ```sh
-git diff --binary --output=.git/awai-update.patch v0.1.0-beta.11 v0.1.0-beta.12 -- site/config.yaml
-git apply --3way .git/awai-update.patch
+npm run theme:update -- v0.1.0-beta.13
+npm ci
+npm run build
+npm run preview
 ```
+
+省略 `-- v0.1.0-beta.13` 会选择当前最新版本。`theme:check` 也接受同样的版本参数。刷新首页、打开一篇文章，确认菜单、图片、订阅和评论都正常，再按原来的方式发布。升级命令只改本地源码，不会替你提交或推送。
+
+- 文章、动态和随文图片放在 `src/content/`，其他静态文件放在 `public/`。这两处和 `site/`、`.env`、`.github/`、文档都由你维护。新版的配置示例有变化时，检查结果会列出文件名，可以打开版本对比链接按需补上。
+- 升级范围包括 `src/` 中的主题代码、`vendor/`、`scripts/`、许可文件、根目录的 Astro、TypeScript、ESLint、Prettier 配置和两份 npm 清单。只处理发布标签之间有变动的文件。自己加的文件会保留，除非它和新版新增的文件同名且内容不同，这时会提示冲突。
+- 不要手改 `package.json` 的 `version`。升级时用它找到原版，再把原版、本地文件和目标版本逐个比较。改过的包名、主页、作者等项目资料可以保留。自行修改过脚本、依赖或锁文件中的依赖树时，需要手动核对。其他文件两边都有改动时，整次更新都会停在写入之前。
+
+### 遇到冲突
+
+例如你改了 `src/components/widgets/Footer.astro`，新版也改了它。先把自己的版本复制到站点目录外，打开检查结果里的版本对比链接，把该文件恢复成当前发布版的内容，或换成目标版本的原文件。重新运行检查和升级，再按需合回定制。页脚链接可以放在 `site/navigation.ts`，这样下次升级时就不必再合并这些链接。
+
+### 回到上一版
+
+```sh
+npm run theme:rollback
+npm ci
+npm run build
+```
+
+回退读取最近一次成功升级前的本机备份，恢复源码时不用联网。安装依赖时可能需要网络。升级后新写的文章会保留。如果又改了需要还原的主题文件，先把改动另存，恢复到升级后的内容再执行回退。升级中断时也可以用回退命令恢复。
+
+备份按项目的绝对路径分开保存，升级成功时会打印路径。切换电脑、移动项目或清理本地状态目录前，请另存备份。Windows 默认放在 `%LOCALAPPDATA%/awai/`，其他系统默认放在 `~/.local/state/awai/`。设置过 `XDG_STATE_HOME` 时优先使用该目录。
+
+### 从 beta.12 升到 beta.13
+
+旧版还没有这三个 npm 命令。先把带升级脚本的版本下载到博客旁边，在原博客根目录运行下面的命令。已经下载过对应版本的话，也可以直接使用它的 `scripts/upgrade.mjs`。
+
+```sh
+git clone --depth 1 --branch v0.1.0-beta.13 https://github.com/dsyfb437/awai.git ../awai-updater
+node ../awai-updater/scripts/upgrade.mjs check v0.1.0-beta.13
+node ../awai-updater/scripts/upgrade.mjs apply v0.1.0-beta.13
+npm ci
+npm run build
+```
+
+这次升级把栏目接口和 404 页移到 `src/sections/`，文章列表和正文路由统一从站点配置读取。默认网址没有变化。确认升级完成前请保留旁边的脚本，必要时可用 `node ../awai-updater/scripts/upgrade.mjs rollback`。以后在博客里运行 `npm run theme:check` 即可。更早版本还需对照下面各版的配置变化。
 
 ### 从 beta.11 升到 beta.12
 

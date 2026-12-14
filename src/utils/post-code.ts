@@ -11,7 +11,6 @@ import type { codeConfig } from '../../site/code';
 
 const languageNames: Record<string, string> = { cpp: 'C++', sh: 'Shell', bash: 'Bash' };
 
-pluginCollapsibleSectionsTexts.addLocale('zh', { collapsedLines: '展开 {lineCount} 行代码' });
 pluginFramesTexts.addLocale('zh', {
   copyButtonTooltip: '复制代码',
   copyButtonCopied: '已复制',
@@ -46,7 +45,15 @@ const iconNames: Record<string, string> = {
   sql: 'postgresql',
 };
 
-export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, languageIcons = true, english = false) {
+export function createPostCodeOptions(
+  expressiveCodeConfig: typeof codeConfig & { compactFold?: boolean },
+  languageIcons = true,
+  english = false
+) {
+  const compact = expressiveCodeConfig.compactFold;
+  pluginCollapsibleSectionsTexts.addLocale('zh', {
+    collapsedLines: compact ? '展开 {lineCount} 行' : '展开 {lineCount} 行代码',
+  });
   const folding = expressiveCodeConfig.pluginCollapsible;
   const postCode = definePlugin({
     name: 'Blog code blocks',
@@ -59,9 +66,44 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, l
         vertical-align:-.17em;
         background: currentColor;
       }
-    details.ec-section.github[open] > summary { display: block; }
+    pre:has(summary.fold-toggle) { container-type: inline-size; }
+    .ec-section summary.fold-toggle, details.ec-section[open] > summary.fold-toggle {
+      position: sticky;
+      inset-inline-start: 0;
+      inline-size: 100cqi;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-block-size: 2.5rem;
+      margin-block-start: .5rem;
+      color: color-mix(in srgb, var(--ec-codeFg) 78%, var(--ec-codeBg));
+      font: 500 .8125rem/1.4 var(--aw-font-sans, system-ui), sans-serif;
+    }
+    .ec-section summary.fold-toggle::before, .ec-section summary.fold-toggle::after {
+      content: '';
+      flex: 1 1 0;
+      max-inline-size: 3rem;
+      margin-inline: .35rem;
+      border-block-start: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .fold-toggle .fold-chevron {
+      inline-size: .45rem;
+      block-size: .45rem;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-.12rem) rotate(45deg);
+    }
+    .fold-toggle .fold-less, details[open] > .fold-toggle .fold-more { display: none; }
+    details[open] > .fold-toggle .fold-less { display: inline; }
+    details[open] > .fold-toggle .fold-chevron { transform: translateY(.12rem) rotate(225deg); }
+    .ec-section summary.fold-toggle:hover { color: var(--ec-codeFg); }
+    .ec-section summary.fold-toggle:focus-visible { outline: 2px solid var(--ec-focusBrd); outline-offset: -3px; }
+    @media (pointer: coarse) { .ec-section summary.fold-toggle { min-block-size: 2.75rem; } }
+    details.ec-section.github[open] > summary:not(.fold-toggle) { display: block; }
     details.ec-section.github .fold-open-label,
-    details.ec-section.github[open] > summary :is(.expand, .text) { display: none; }
+    details.ec-section.github[open] > summary:not(.fold-toggle) :is(.expand, .text) { display: none; }
     details.ec-section.github[open] > summary :is(.collapse, .fold-open-label) {
       display: inline-block;
       visibility: visible;
@@ -85,6 +127,7 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, l
         const lines = codeBlock.getLines().length;
         if (lines > folding.previewLines && (lines >= folding.lineThreshold || metaOptions.getBoolean('collapse'))) {
           props.collapse = `${folding.previewLines + 1}-${lines}`;
+          if (compact) props.collapseStyle = 'collapsible-end';
           props.collapsePreserveIndent = false;
         }
       },
@@ -103,10 +146,23 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, l
           }
         addClassName(renderData.groupAst, 'not-prose');
         // Keep the native summary operable and named in both states, including without JS.
-        for (const details of selectAll('details.ec-section.github', renderData.groupAst)) {
+        for (const details of selectAll(
+          compact ? 'details.ec-section, .ec-section > details' : 'details.ec-section.github',
+          renderData.groupAst
+        )) {
           if (folding?.defaultCollapsed === false) details.properties.open = true;
           const summary = select('summary', details);
-          if (summary) {
+          if (compact) {
+            const label = summary && select('.text', summary);
+            if (!summary || !label) continue;
+            addClassName(summary, 'fold-toggle');
+            summary.properties.dataPagefindIgnore = true;
+            summary.children = [
+              h('span.fold-chevron', { ariaHidden: 'true' }),
+              h('span.fold-more', label.children),
+              h('span.fold-less', english ? 'Collapse code' : '收起代码'),
+            ];
+          } else if (summary) {
             summary.properties.dataPagefindIgnore = true;
             select('.code', summary)?.children.push(h('span.fold-open-label', english ? 'Collapse code' : '收起代码'));
           }
@@ -135,17 +191,19 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, l
       removeCommentsWhenCopyingTerminalFrames: false,
     },
     styleOverrides: {
-      borderRadius: '0.6rem',
+      borderRadius: compact ? '0.75rem' : '0.6rem',
       codeFontSize: '0.875rem',
       codeLineHeight: '1.5rem',
-      collapsibleSections: {
-        closedPaddingBlock: '0.55rem',
-        closedFontFamily: 'system-ui, sans-serif',
-        closedFontSize: '0.8125rem',
-        closedLineHeight: '1.5rem',
-        closedBackgroundColor: 'color-mix(in srgb, var(--aw-color-text-default) 5%, transparent)',
-        closedTextColor: 'var(--aw-color-text-muted)',
-      },
+      collapsibleSections: compact
+        ? { closedBackgroundColor: 'transparent', openBackgroundColorCollapsible: 'transparent' }
+        : {
+            closedPaddingBlock: '0.55rem',
+            closedFontFamily: 'system-ui, sans-serif',
+            closedFontSize: '0.8125rem',
+            closedLineHeight: '1.5rem',
+            closedBackgroundColor: 'color-mix(in srgb, var(--aw-color-text-default) 5%, transparent)',
+            closedTextColor: 'var(--aw-color-text-muted)',
+          },
     },
   });
 }

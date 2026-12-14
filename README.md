@@ -57,6 +57,12 @@ npm run dev
 | 关于、项目、相册等可选栏目   | [site/sections.ts](./site/sections.ts)     |
 | 评论、统计和随机封面服务     | [site/services.ts](./site/services.ts)     |
 
+## 升级
+
+在博客目录运行 `npm run theme:check` 查看版本和文件差异。用 `npm run theme:update` 更新，再运行 `npm ci` 和 `npm run build`。需要回到上一版时运行 `npm run theme:rollback`，重新安装依赖并构建。
+
+文章、`site/` 和 `public/` 会保留。遇到主题文件冲突会先停下来。[旧版首次升级和冲突处理](./docs/guide/deployment.md#更新已有博客)
+
 ## 部署
 
 **GitHub Pages**　在仓库的 **Settings → Pages** 把 **Source** 设为 **GitHub Actions**，然后推送到 `main`。也可以在 **Actions → Deploy to GitHub Pages** 手动运行。工作流会读取 Pages 分配的域名和路径。

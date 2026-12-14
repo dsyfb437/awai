@@ -10,6 +10,8 @@ interface Props {
   title: string;
   robots?: { index?: boolean; follow?: boolean };
   description?: string;
+  showDescription?: boolean;
+  indexContent?: boolean;
   wide?: boolean;
   fullWidth?: boolean;
   bodyHeading?: boolean;
@@ -19,6 +21,8 @@ interface Props {
 const {
   title,
   description,
+  showDescription = true,
+  indexContent = false,
   robots,
   wide = false,
   fullWidth = false,
@@ -32,6 +36,7 @@ const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(pa
 <Layout metadata={{ title, description, robots }}>
   <Breadcrumbs bar items={crumbs} />
   <section
+    data-pagefind-body={indexContent ? '' : undefined}
     class:list={[
       'site-section mx-auto py-12 sm:py-16 lg:py-20',
       !fullWidth && ['px-6', wide ? 'max-w-5xl' : 'max-w-3xl'],
@@ -47,7 +52,7 @@ const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(pa
           ) : (
             title
           )}
-          <Fragment slot="subtitle">{description}</Fragment>
+          <Fragment slot="subtitle">{showDescription && description}</Fragment>
         </Headline>
       )
     }

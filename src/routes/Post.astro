@@ -89,7 +89,10 @@ const articleSchema = {
 ---
 
 <Layout metadata={metadata} lang={post.lang}>
-  <StructuredData slot="head" schema={articleSchema} />
+  <Fragment slot="head">
+    {post.author && <meta name="author" content={post.author} />}
+    <StructuredData schema={articleSchema} />
+  </Fragment>
   <SinglePost post={{ ...post, image: image }} url={url}>
     {
       post.Content &&

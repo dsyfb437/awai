@@ -39,6 +39,10 @@ export default ({
           base: SITE.base,
 
           trailingSlash: SITE.trailingSlash ? 'always' : 'never',
+          // Astro normalizes this route before the integration sets trailingSlash.
+          image: {
+            endpoint: { route: config.image.endpoint.route.replace(/\/+$/, '') + (SITE.trailingSlash ? '/' : '') },
+          },
 
           vite: {
             plugins: [

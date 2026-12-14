@@ -1,25 +1,15 @@
 import path from 'node:path';
-import configBuilder, { type Config } from '../../vendor/integration/utils/configBuilder';
-import loadConfig from '../../vendor/integration/utils/loadConfig';
+import type configBuilder from '../../vendor/integration/utils/configBuilder';
 import { postRoutePrefix } from '../utils/blog-routes';
 import type { AstroIntegration } from 'astro';
 import { commentsEnabled } from '../../site/settings';
 import { activity, enabledSections, type Section } from '../../site/sections';
 
-export function sectionRoutes(root: string): AstroIntegration {
-  const routes: Partial<Record<Section, string[]>> = {
-    guide: ['guide', 'guide/[chapter]'],
-    projects: ['projects', 'projects/[...slug]'],
-    gallery: ['gallery', 'gallery/[album]'],
-    dynamic: ['dynamic', 'dynamic/comments', 'api/dynamic.json'],
-  };
-  const shared: Record<string, string> = { friends: 'directory', booknav: 'directory' };
+export function articleRoutes(root: string, blog: ReturnType<typeof configBuilder>['APP_BLOG']): AstroIntegration {
   return {
-    name: 'blog-sections',
+    name: 'awai-articles',
     hooks: {
-      'astro:config:setup': async ({ injectRoute }) => {
-        const config = (await loadConfig(path.join(root, 'site/config.yaml'))) as Config;
-        const { APP_BLOG: blog } = configBuilder(config);
+      'astro:config:setup': ({ injectRoute }) => {
         const listPath = blog.list.pathname.split('/').filter(Boolean).join('/');
         const hasList = blog.isEnabled && blog.list.isEnabled;
         if (hasList)
@@ -34,6 +24,32 @@ export function sectionRoutes(root: string): AstroIntegration {
             pattern: '/' + postRoutePrefix(blog.post.permalink) + '/[...slug]',
             entrypoint: path.join(root, 'src/routes/Post.astro'),
           });
+      },
+    },
+  };
+}
+
+export function sectionRoutes(root: string): AstroIntegration {
+  const routes: Partial<Record<Section, string[]>> = {
+    guide: ['guide', 'guide/[chapter]'],
+    projects: ['projects', 'projects/[...slug]'],
+    gallery: ['gallery', 'gallery/[album]'],
+    dynamic: ['dynamic', 'dynamic/comments', 'api/dynamic.json'],
+  };
+  const shared: Record<string, string> = { friends: 'directory', booknav: 'directory' };
+  return {
+    name: 'blog-sections',
+    hooks: {
+      'astro:config:setup': ({ injectRoute }) => {
+        for (const endpoint of [
+          'api/allPostMeta.json',
+          'api/site-stats.json',
+          'api/cards/[kind].svg',
+          'llms.txt',
+          'og/[...slug]',
+        ])
+          injectRoute({ pattern: '/' + endpoint, entrypoint: path.join(root, 'src/sections', endpoint + '.ts') });
+        injectRoute({ pattern: '/404', entrypoint: path.join(root, 'src/sections/404.astro') });
         for (const section of enabledSections) {
           for (const pattern of routes[section] ?? [section]) {
             if (pattern === 'dynamic/comments' && (!activity.showComments || !commentsEnabled)) continue;

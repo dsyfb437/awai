@@ -2,7 +2,7 @@ import { ui } from '~/utils/ui';
 export function enablePostImages(prose: HTMLElement) {
   const selector = 'a[data-post-image]';
   let opening = false;
-  let viewer: ReturnType<typeof import('./post-image-viewer').openViewer>;
+  let viewer: ReturnType<typeof import('~/components/blog/post-image-viewer').openViewer>;
 
   function prepare() {
     for (const image of prose.querySelectorAll('img')) {
@@ -53,7 +53,7 @@ export function enablePostImages(prose: HTMLElement) {
     if (opening) return;
     opening = true;
     try {
-      const { openViewer } = await import('./post-image-viewer');
+      const { openViewer } = await import('~/components/blog/post-image-viewer');
       if (!prose.isConnected) return;
       // Keep diagrams out of photo galleries and skip hidden themes / inactive MDX tabs.
       const diagram = Boolean(link.closest('.post-mermaid'));

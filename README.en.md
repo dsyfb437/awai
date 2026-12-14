@@ -40,7 +40,13 @@ npm run dev
 
 Open the local address printed in the terminal. Add a Markdown or MDX file to `src/content/posts/` to write a post.
 
-For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. Set `i18n.language` in `site/config.yaml` to `en` for English controls. The starter shows Posts, Archive and About. Your own writing and custom menu labels stay in their original language. Switch back to `demo` to browse the examples. [Updating an existing blog (中文)](./docs/guide/deployment.md#更新已有博客)
+For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. Set `i18n.language` in `site/config.yaml` to `en` for English controls. The starter shows Posts, Archive and About. Your own writing and custom menu labels stay in their original language. Switch back to `demo` to browse the examples.
+
+## Updating Awai
+
+Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.13` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
+
+Awai leaves `src/content/`, `public/`, and `site/` alone. If both you and Awai changed a theme file, the update stops before writing files. For beta.12 or earlier, run the new [upgrade script](./scripts/upgrade.mjs) from your existing blog directory with `node ../awai-updater/scripts/upgrade.mjs check`, then replace `check` with `apply`. [Upgrade guide (中文)](./docs/guide/deployment.md#更新已有博客)
 
 | To change                                         | Edit                                       |
 | ------------------------------------------------- | ------------------------------------------ |
