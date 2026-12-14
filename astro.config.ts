@@ -21,6 +21,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import pythonAdmonitions from 'remark-admonition-to-blockquote-callout';
 import rehypeCallouts from 'rehype-callouts';
+import { calloutOptions } from './src/utils/callout-options';
 import expressiveCode from 'astro-expressive-code';
 import { createPostCodeOptions } from './src/utils/post-code';
 import { parseDirectiveNode } from './src/utils/remark-directive-rehype.js';
@@ -227,22 +228,7 @@ export function defineTheme(options: ThemeOptions = {}) {
             noReferrerDomains: settings.APP_BLOG.post.noReferrerDomains,
           }),
           ...(settings.APP_BLOG.post.imageCaptions ? [postImageCaptions] : []),
-          [
-            rehypeCallouts,
-            {
-              theme: settings.APP_BLOG.post.calloutTheme,
-              callouts: english
-                ? {}
-                : {
-                    note: { title: '备注' },
-                    tip: { title: '提示' },
-                    important: { title: '重要' },
-                    warning: { title: '警告' },
-                    caution: { title: '注意' },
-                  },
-              tags: { titleIconTagName: 'span', titleTextTagName: 'span', foldIconTagName: 'span' },
-            },
-          ],
+          [rehypeCallouts, calloutOptions(settings.APP_BLOG.post.calloutTheme, english)],
           rehypeKatex,
         ],
       }),

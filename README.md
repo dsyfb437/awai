@@ -25,7 +25,7 @@
 
 [文章页预览](./docs/preview/article.webp) · [手机端预览](./docs/preview/mobile.webp)
 
-[安装与第一篇文章](./docs/guide/getting-started.md) · [首页与导航](./docs/guide/site-and-navigation.md) · [全部八篇使用手册](./docs/guide.md)
+[安装与第一篇文章](./docs/guide/getting-started.md) · [配置速查](./docs/guide/reference.md) · [排版预览](./docs/guide/preview.md) · [使用手册](./docs/guide.md) · [1.0 计划](./ROADMAP.md)
 
 ## 功能
 

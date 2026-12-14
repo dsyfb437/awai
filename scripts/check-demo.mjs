@@ -4,6 +4,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { load } from 'js-yaml';
 import { checkOutput } from '../src/utils/release-checks.ts';
+import { calloutThemes } from '../src/utils/callout-options.ts';
 const root = path.resolve('dist');
 const { site: config, apps } = load(readFileSync('site/config.yaml', 'utf8'));
 const prefix = '/' + (config.base || '').split('/').filter(Boolean).join('/');
@@ -52,7 +53,7 @@ if (existsSync(guideDir)) {
     .map((name) => {
       const source = readFileSync(path.join('docs/guide', name), 'utf8');
       const metadata = load(source.split(/^---\s*$/m)[1]);
-      return { ...metadata, slug: name.slice(0, -3) };
+      return { ...metadata, source, slug: name.slice(0, -3) };
     })
     .sort((a, b) => a.order - b.order);
   assert.ok(chapters.length > 1 && new Set(chapters.map((chapter) => chapter.order)).size === chapters.length);
@@ -64,6 +65,21 @@ if (existsSync(guideDir)) {
       page.includes(chapter.title) && page.includes('data-pagefind-body') && page.includes('post-outline'),
       chapter.slug
     );
+    assert.equal(page.includes('<aw-reference '), chapter.tool === 'reference', chapter.slug);
+    assert.equal(page.includes('<aw-appearance '), chapter.tool === 'preview', chapter.slug);
+    if (chapter.tool === 'reference') {
+      const keys = [...chapter.source.matchAll(/^\|\s*`([\w.]+)`\s*\|/gm)].map((match) => match[1]);
+      const links = [...page.matchAll(/<tr\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
+      assert.deepEqual(links, keys, '每个配置项应有对应的静态锚点');
+      for (const key of keys) assert.ok(page.includes('href="#' + key + '"'), key);
+    }
+    if (chapter.tool === 'preview') {
+      for (const layout of ['list', 'grid', 'columns']) assert.ok(page.includes('value="' + layout + '"'), layout);
+      for (const theme of calloutThemes) {
+        assert.ok(page.includes('value="' + theme + '"'), theme);
+        assert.ok(page.includes('data-sample-' + theme + '-callout="tip"'), theme);
+      }
+    }
     for (const [rel, neighbour] of [
       ['prev', chapters[i - 1]],
       ['next', chapters[i + 1]],

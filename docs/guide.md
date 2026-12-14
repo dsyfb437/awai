@@ -12,3 +12,5 @@
 | [动态与番组收藏](./guide/collections.md)            | 本地动态、Memos、JSON 和 Bangumi              |
 | [评论、访问统计与订阅](./guide/services.md)         | 五种评论服务、阅读量、海报、Umami、订阅       |
 | [部署、检查与升级](./guide/deployment.md)           | GitHub Pages、Cloudflare Pages、Vercel 与升级 |
+| [配置速查](./guide/reference.md)                    | 配置名、模板值、省略时的行为和所在文件        |
+| [排版预览](./guide/preview.md)                      | 三种首页布局与四种提示框的设置                |

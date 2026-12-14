@@ -1,4 +1,5 @@
 import merge from 'lodash.merge';
+import { calloutThemes } from '../../../src/utils/callout-options.ts';
 import { sitePreset, type Preset } from './presets.ts';
 import { checkKeys, checkSiteAddress } from './config-keys.ts';
 import { postRoutePrefix } from '../../../src/utils/blog-routes.ts';
@@ -71,7 +72,7 @@ export interface AppBlogConfig {
     plantuml: boolean;
     diagramControls: boolean;
     pythonAdmonitions: boolean;
-    calloutTheme: 'github' | 'obsidian' | 'vitepress' | 'docusaurus';
+    calloutTheme: (typeof calloutThemes)[number];
     codeLanguageIcons: boolean;
     mdxComponents: boolean;
     githubUser: string;
@@ -359,7 +360,7 @@ const getAppBlog = (config: Config) => {
   for (const key of ['relatedPostsCount', 'randomPostsCount'] as const) {
     if (!Number.isSafeInteger(blog[key]) || blog[key] < 0) throw new Error('apps.blog.' + key + ' 须为非负整数');
   }
-  if (!['github', 'obsidian', 'vitepress', 'docusaurus'].includes(blog.post.calloutTheme)) {
+  if (!calloutThemes.includes(blog.post.calloutTheme)) {
     throw new Error('apps.blog.post.calloutTheme 请选择 github、obsidian、vitepress 或 docusaurus');
   }
   if (

@@ -26,7 +26,7 @@ site:
 | `dynamic`、`bangumi`   | `/dynamic/`、`/bangumi/`   | `activity`、`bangumi`                    |
 | `guide`                | `/guide/`                  | `docs/guide/` 中的系列文章               |
 
-移除栏目键也会停用该栏目的详情页。用 `group` 生成的菜单会跟着调整；手工写的外链或正文链接需要自行更新。
+向导里没有 `guide`，要在自己的博客里发布这份手册，可以手动把它写进 `sections`。移除栏目键也会停用该栏目的详情页。用 `group` 生成的菜单会跟着调整，手工写的外链或正文链接需要自行更新。
 
 ## 关于页的介绍、卡片和统计
 
@@ -110,4 +110,4 @@ https://example.org/images/winter.webp 雪后的街道
 
 需要另写一段介绍时，在 `src/content/spec/` 新建对应文件。`about.md` 放在开场和资料卡之间，`friends.md` 放在友链列表下方，`guestbook.md` 放在留言区之前。文件也可以用 `.mdx`，同名时优先用 MDX。它们随所在栏目显示，不会单独生成文章。
 
-要开放留言，在 `site.sections` 加入 `guestbook`，再配置 Twikoo 或 Giscus。没有配置服务时，`demoComments` 决定显示本浏览器的演示留言，还是显示「留言暂时关闭」。
+要开放留言，在 `site.sections` 加入 `guestbook`，再[接入评论服务](services.md#选择评论服务)。Twikoo、Giscus、Waline、Artalk 和 Disqus 都可以。没有配置服务时，`demoComments` 决定显示本浏览器的演示留言，还是显示「留言暂时关闭」。

@@ -288,12 +288,12 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   .post-prose :global(.heading-permalink)::before {
     content: '#';
   }
-  .post-prose :global(.callout) {
+  .post-prose :global(:is(.callout, .sample-callout)) {
     margin-block: 1.5em;
     border-radius: 0 0.5rem 0.5rem 0;
     background: color-mix(in srgb, var(--rc-color-light, currentColor) 5%, transparent);
   }
-  .post-prose :global(.callout-title) {
+  .post-prose :global(:is(.callout-title, .sample-callout-title)) {
     align-items: center;
     min-height: 2rem;
     line-height: 1.5;

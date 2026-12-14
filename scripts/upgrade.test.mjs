@@ -90,6 +90,24 @@ test('tags use numeric beta order, and stable sites stay on stable by default', 
   assert.throws(() => selectRelease(tags, 'v1.0.0'));
 });
 
+test('candidates follow betas, stable releases follow candidates and explicit pins are respected', () => {
+  const beta = 'v1.0.0-beta.18';
+  const rc = 'v1.0.0-rc.1';
+  const tags = new Set([from, beta, rc, 'v1.0.0-rc.01', 'v1.0.0-rc', 'v1.0.0-pre.5']);
+  assert.equal(selectRelease(tags, from), rc);
+  assert.equal(selectRelease(tags, beta, '1.0.0-rc.1'), rc);
+  assert.throws(() => selectRelease(tags, rc, beta), /降级/);
+  assert.throws(() => selectRelease(tags, rc, '1.0.0-rc.01'), /无法识别/);
+  tags.add('v1.0.0-rc.10').add('v1.0.0-rc.2').add('v1.1.0-beta.1');
+  assert.equal(selectRelease(tags, rc), 'v1.0.0-rc.10');
+  assert.equal(selectRelease(tags, beta, 'v1.0.0-rc.2'), 'v1.0.0-rc.2');
+  tags.add('v1.0.0');
+  assert.equal(selectRelease(tags, rc), 'v1.0.0');
+  tags.add('v1.1.0-rc.1');
+  assert.equal(selectRelease(tags, 'v1.0.0'), 'v1.0.0');
+  assert.equal(selectRelease(tags, 'v1.0.0', '1.1.0-rc.1'), 'v1.1.0-rc.1');
+});
+
 test('check is read-only, preserves personal files, and rollback restores exact CRLF bytes offline', (t) => {
   const { root, stateBase, base, upstream, run, put, read } = fixture(t);
   const personal = [

@@ -9,24 +9,27 @@ import type { Post } from '~/types';
 import { findImage } from '~/utils/images';
 import { getPermalink } from '~/utils/permalinks';
 
+export type ListEntry = Pick<Post, 'id' | 'title'> & Partial<Post>;
 interface Props {
-  post: Post;
+  post: ListEntry;
   priority?: boolean;
   showCover?: boolean;
+  preview?: boolean;
 }
-const { post, priority = false, showCover = true } = Astro.props;
+const { post, priority = false, showCover = true, preview = false } = Astro.props;
 const image = showCover ? await findImage(post.image) : undefined;
-const href = APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined;
+const href = !preview && APP_BLOG.post.isEnabled && post.permalink ? getPermalink(post.permalink, 'post') : undefined;
 const Entry = href ? 'a' : 'div';
 const headingId = 'title-' + post.id;
 const display = APP_BLOG.list;
 const tags = post.tags?.slice(0, display.tagCount) ?? [];
 const showMetadata =
-  display.showDate ||
-  (display.showCategory && post.category) ||
-  tags.length ||
-  (display.showWordCount && post.wordCount !== undefined) ||
-  (display.showReadingTime && post.readingTime);
+  !preview &&
+  (display.showDate ||
+    (display.showCategory && post.category) ||
+    tags.length ||
+    (display.showWordCount && post.wordCount !== undefined) ||
+    (display.showReadingTime && post.readingTime));
 const grid = display.layout !== 'list' || display.allowLayoutSwitch;
 const mobileGrid =
   ['grid', 'columns'].includes(display.mobileLayout) ||
@@ -84,7 +87,7 @@ const sizes = [
       {
         Boolean(showMetadata) && (
           <div class="entry-meta">
-            {display.showDate && (
+            {display.showDate && post.publishDate && (
               <time datetime={post.publishDate.toISOString()}>
                 {getFormattedDate(post.publishDate, post.publishDay)}
               </time>

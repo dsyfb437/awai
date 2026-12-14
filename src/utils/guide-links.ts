@@ -1,4 +1,5 @@
 import type { RehypePlugin } from '@astrojs/markdown-remark';
+import { h } from 'hastscript';
 import { visit } from 'unist-util-visit';
 
 // Keep chapter links readable on GitHub. Only the rendered handbook uses site routes.
@@ -6,8 +7,27 @@ export const guideLinks =
   ({ base = '/', trailingSlash }: { base?: string; trailingSlash?: boolean }): RehypePlugin =>
   () =>
   (tree, file) => {
-    if (!/(?:^|\/)docs\/guide\/[^/]+\.md$/.test(file.path.replaceAll('\\', '/'))) return;
+    const source = file.path.replaceAll('\\', '/');
+    if (!/(?:^|\/)docs\/guide\/[^/]+\.md$/.test(source)) return;
+    const reference = source.endsWith('/reference.md');
     visit(tree, 'element', (node) => {
+      // Keep the Markdown table usable on GitHub. Each YAML key is also a
+      // linkable address on the site, even when JavaScript is disabled.
+      if (reference && node.tagName === 'tr') {
+        const cell = node.children.find((child) => child.type === 'element' && child.tagName === 'td');
+        if (cell?.type !== 'element') return;
+        const code = cell.children[0];
+        const key = code?.type === 'element' && code.tagName === 'code' && code.children[0];
+        if (!key || key.type !== 'text' || !/^(?:site|metadata|i18n|ui|apps)\.\w+(?:\.\w+)*$/.test(key.value)) return;
+        const offset = key.value.lastIndexOf('.') + 1;
+        const prefix = key.value.slice(0, offset);
+        node.properties.id = key.value;
+        cell.children = [
+          h('a', { href: '#' + key.value, title: '定位到 ' + key.value }, [
+            h('code', [h('span', prefix), key.value.slice(offset)]),
+          ]),
+        ];
+      }
       const href = node.properties.href;
       if (node.tagName !== 'a' || typeof href !== 'string') return;
       const chapter = href.match(/^(?:\.\/)?([a-z0-9-]+)\.md([?#].*)?$/i);

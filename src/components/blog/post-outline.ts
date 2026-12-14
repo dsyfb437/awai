@@ -12,15 +12,18 @@ export function trackOutline(outline: HTMLElement, prose: HTMLElement) {
 
   function update() {
     frame = 0;
-    let next = sections[0].link;
+    let next: HTMLAnchorElement | undefined;
     for (const { heading, link } of sections) {
+      if (heading.hidden) continue;
+      next ??= link;
       if (heading.getBoundingClientRect().top > readingLine) break;
       next = link;
     }
     if (next === active) return;
     active?.removeAttribute('aria-current');
-    next.setAttribute('aria-current', 'location');
     active = next;
+    if (!next) return;
+    next.setAttribute('aria-current', 'location');
 
     if (outline.scrollHeight > outline.clientHeight) {
       const item = next.getBoundingClientRect();

@@ -1,10 +1,11 @@
 # 功能索引
 
-适用于 `0.1.0-beta.15`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+适用于 `0.1.0-beta.16`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
 
 | 功能                                                        | 演示入口                                                                                                    |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | 初始化与空站                                                | [第一次建站](guide/getting-started.md#从空博客开始)，运行 `npm run setup`，或编辑 `site/config.yaml`        |
+| 查找设置与试排                                              | [按名称或用途查配置](guide/reference.md) · [切换首页布局和提示框，复制对应的 YAML](guide/preview.md)        |
 | 发布前检查与主题升级                                        | [检查配置、文章和站内引用](guide/deployment.md#发布前检查) · [升级和回退](guide/deployment.md#更新已有博客) |
 | 目录、小节链接、图像放大、表格、行内与独立公式              | `/posts/markdown/`                                                                                          |
 | Wiki 链接、站内文章卡片、Mermaid、PlantUML 与 9 个 MDX 组件 | [写法与开关](guide/extensions.md)，在 `/posts/markdown-extensions/` 看效果                                  |

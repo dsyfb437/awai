@@ -1,15 +1,43 @@
 ---
 import { ui } from '~/utils/ui';
 import { version } from '../../package.json';
+import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import { sectionTitles } from '~/utils/section-labels';
 import { chapters } from '~/utils/guide';
+const tools = chapters.filter((chapter) => chapter.tool);
+const lessons = chapters.filter((chapter) => !chapter.tool);
 ---
 
 <Layout title={sectionTitles.guide} description={`Awai · v${version}`}>
+  {
+    tools.length > 0 && (
+      <nav
+        class="mb-2 grid gap-x-8 gap-y-4 border-b border-current/15 pb-6 sm:grid-cols-2"
+        aria-label={ui('查找和预览设置', 'Settings and previews')}
+      >
+        {tools.map((chapter) => (
+          <a class="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4" href={chapter.href}>
+            {chapter.aliases?.map((anchor) => (
+              <span id={anchor} class="block scroll-mt-24" />
+            ))}
+            <h2 class="flex items-center gap-2 text-lg font-semibold">
+              <Icon
+                name={chapter.tool === 'reference' ? 'tabler:search' : 'tabler:layout-grid'}
+                class="size-5 text-link"
+                aria-hidden="true"
+              />
+              {chapter.title}
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-muted">{chapter.description}</p>
+          </a>
+        ))}
+      </nav>
+    )
+  }
   <ol class="divide-y divide-current/15" aria-label={ui('使用手册', 'Theme guide')}>
     {
-      chapters.map((chapter) => (
+      lessons.map((chapter) => (
         <li class="py-5">
           {chapter.aliases?.map((anchor) => (
             <span id={anchor} class="block scroll-mt-24" />

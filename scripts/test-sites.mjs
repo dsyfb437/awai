@@ -165,6 +165,16 @@ function checkStart() {
   assert.equal(count(dist), 1);
   assert.equal(read(dir, story), article);
   assert.notEqual(own, config);
+  // A site that opts in to hosting the manual can have fewer public posts
+  // than the demo. Render handbook titles in place of any private content.
+  write(dir, 'site/config.yaml', read(dir, 'site/config.yaml').replace('sections: []', 'sections: [guide]'));
+  write(dir, 'src/content/posts/hidden.md', article.replace('title: 清晨的车站', 'draft: true\ntitle: 尚未发表的游记'));
+  dist = build(dir);
+  const preview = read(dist, 'guide/preview/index.html');
+  assert.match(preview, /公开文章不足三篇/);
+  assert.match(preview, /id="title-getting-started"/);
+  assert.doesNotMatch(preview, /尚未发表的游记|title-first-note|title-markdown-extensions/);
+  assert.doesNotMatch(read(dist, 'index.html'), /<aw-(?:appearance|reference)\b/);
   console.log('项目单独搜索、个人稿件、隐藏草稿和关闭栏目通过');
 }
 
@@ -186,8 +196,18 @@ async function checkUpgrade() {
     settings,
     read(dir, settings).replace('name: Awai', 'name: 旧博客').replace('https://example.org', 'https://old.awai.cn')
   );
-  const switcher = 'site/preset.ts';
-  write(dir, switcher, read(dir, switcher).replace("= 'demo';", "= 'minimal';"));
+  const hasSetup = existsSync(join(dir, 'scripts/setup.mjs'));
+  if (hasSetup) {
+    run(dir, 'scripts/setup.mjs', '--yes', '--sections', 'about');
+    // The wizard excludes the optional manual. Enable the old copy in YAML to
+    // verify that the upgraded renderer also works without the new chapters.
+    write(dir, settings, read(dir, settings).replace('sections: [about]', 'sections: [guide, about]'));
+    const manual = 'docs/guide/getting-started.md';
+    write(dir, manual, read(dir, manual) + '\n\n这是旧博客自己补充的说明。\n');
+  } else {
+    const switcher = 'site/preset.ts';
+    write(dir, switcher, read(dir, switcher).replace("= 'demo';", "= 'minimal';"));
+  }
   write(dir, story, article);
   write(dir, 'public/note.txt', 'keep me');
   write(dir, '.env', 'AWAI_LOCAL_TEST=1\n');
@@ -211,6 +231,12 @@ async function checkUpgrade() {
     if (/^(site\/|src\/content\/|public\/|docs\/|\.env$)/.test(key)) assert.equal(after.get(key), value, key);
   const dist = build(dir);
   assert.match(read(dist, 'index.html'), /旧博客/);
+  if (hasSetup) {
+    assert.match(read(dist, 'guide/getting-started/index.html'), /旧博客自己补充的说明/);
+    for (const slug of ['reference', 'preview']) {
+      assert.equal(existsSync(join(dist, 'guide', slug, 'index.html')), base.has('docs/guide/' + slug + '.md'), slug);
+    }
+  }
   assert.deepEqual(
     json(dist, 'api/allPostMeta.json').map((x) => x.id),
     ['first-note']

@@ -17,7 +17,7 @@
   </picture>
 </a>
 
-[Article preview](./docs/preview/article.webp) · [Mobile preview](./docs/preview/mobile.webp)
+[Article preview](./docs/preview/article.webp) · [Mobile preview](./docs/preview/mobile.webp) · [Settings (中文)](./docs/guide/reference.md) · [Layout options (中文)](./docs/guide/preview.md) · [1.0 roadmap (中文)](./ROADMAP.md)
 
 ## Features
 
@@ -56,7 +56,7 @@ Edit the matching keys and leave the other settings in place. Restart the dev se
 
 ## Updating Awai
 
-Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.15` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
+Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin the version you reviewed, append its tag to both commands, for example `-- v0.1.0-beta.16`. Release candidates skip newer betas. Stable installations skip all prereleases. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
 
 Awai leaves `src/content/`, `public/`, and `site/` alone. If both you and Awai changed a theme file, the update stops before writing files. For beta.12 or earlier, run the new [upgrade script](./scripts/upgrade.mjs) from your existing blog directory with `node ../awai-updater/scripts/upgrade.mjs check`, then replace `check` with `apply`. [Upgrade guide (中文)](./docs/guide/deployment.md#更新已有博客)
 

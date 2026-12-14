@@ -6,6 +6,7 @@ interface GuideFrontmatter {
   description: string;
   order: number;
   aliases?: string[];
+  tool?: 'reference' | 'preview';
 }
 
 const files = import.meta.glob<MarkdownInstance<GuideFrontmatter>>('../../docs/guide/*.md', { eager: true });

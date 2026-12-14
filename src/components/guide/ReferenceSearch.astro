@@ -1,0 +1,230 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<aw-reference class="not-prose" data-pagefind-ignore hidden>
+  <label>
+    <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
+    <input
+      type="search"
+      placeholder="搜索设置，比如封面、评论、showToc"
+      aria-label="筛选配置项"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <span aria-live="polite" aria-atomic="true"></span>
+  </label>
+  <p hidden>没有匹配的设置。试试更短的名字，或查找功能所在的文件。</p>
+</aw-reference>
+
+<script>
+  class ReferenceSearch extends HTMLElement {
+    private events?: AbortController;
+    connectedCallback() {
+      const article = this.parentElement!;
+      const outline = this.closest('aw-post-body')?.querySelector('.post-outline');
+      const input = this.querySelector('input')!;
+      const total = this.querySelector('span')!;
+      const empty = this.querySelector('p')!;
+      const groups = Array.from(article.querySelectorAll<HTMLElement>(':scope > h2'))
+        .map((section) => {
+          const table = section.nextElementSibling as HTMLElement;
+          const item = Array.from(outline?.querySelectorAll('a') ?? []).find(
+            (a) => decodeURIComponent(a.hash.slice(1)) === section.id
+          )?.parentElement;
+          const rows = Array.from(table?.querySelectorAll<HTMLTableRowElement>('tbody tr') ?? []).map((row) => ({
+            row,
+            text: (section.textContent + ' ' + row.textContent).toLowerCase(),
+          }));
+          return { section, table, item, rows };
+        })
+        .filter((group) => group.rows.length);
+      if (!groups.length) return;
+
+      const filter = () => {
+        const q = input.value.trim().toLowerCase();
+        const terms = q.split(/\s+/);
+        let count = 0;
+        for (const { section, table, item, rows } of groups) {
+          let hits = 0;
+          for (const { row, text } of rows) {
+            row.hidden = !terms.every((word) => text.includes(word));
+            if (!row.hidden) hits++;
+          }
+          section.hidden = table.hidden = !hits;
+          if (item) item.hidden = !hits;
+          count += hits;
+        }
+        total.textContent = q ? count + ' 条' : '';
+        empty.hidden = count > 0;
+        outline?.toggleAttribute('hidden', count === 0);
+        this.toggleAttribute('data-filtered', Boolean(q));
+      };
+      this.events = new AbortController();
+      const { signal } = this.events;
+      input.addEventListener('input', filter, { signal });
+      input.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && !event.isComposing && input.value) {
+            event.preventDefault();
+            input.value = '';
+            filter();
+          }
+        },
+        { signal }
+      );
+      window.addEventListener(
+        'hashchange',
+        () => {
+          let id = location.hash.slice(1);
+          try {
+            id = decodeURIComponent(id);
+          } catch {
+            return;
+          }
+          const target = document.getElementById(id);
+          if (target?.hidden && article.contains(target)) {
+            input.value = '';
+            filter();
+            target.scrollIntoView();
+          }
+        },
+        { signal }
+      );
+      filter();
+      this.hidden = false;
+    }
+    disconnectedCallback() {
+      this.events?.abort();
+    }
+  }
+  if (!customElements.get('aw-reference')) customElements.define('aw-reference', ReferenceSearch);
+</script>
+<style>
+  aw-reference:not([hidden]) {
+    display: block;
+  }
+  label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.2rem 0.25rem;
+    color: var(--aw-color-text-muted);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  }
+  label:focus-within {
+    border-color: var(--aw-color-link);
+    box-shadow: 0 1px var(--aw-color-link);
+  }
+  input[type='search']:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    color: var(--aw-color-text-heading);
+    font-size: 1rem;
+    outline: none;
+  }
+  span {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  p {
+    color: var(--aw-color-text-muted);
+    margin-top: 1.25rem;
+  }
+  aw-reference[data-filtered] ~ :global(p) {
+    display: none;
+  }
+  aw-reference ~ :global(div table) {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+  aw-reference ~ :global(div :is(td, th)) {
+    padding: 0.85rem 0.5rem;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  aw-reference ~ :global(div :is(td, th):first-child) {
+    width: 32%;
+    padding-inline-start: 0;
+  }
+  aw-reference ~ :global(div :is(td, th):nth-child(2)) {
+    width: 21%;
+  }
+  aw-reference ~ :global(div :is(td, th):last-child) {
+    padding-inline-end: 0;
+  }
+  aw-reference ~ :global(div tr[id]) {
+    scroll-margin-top: 6rem;
+  }
+  aw-reference ~ :global(div tr:target) {
+    background: color-mix(in srgb, var(--aw-color-link) 9%, transparent);
+  }
+  aw-reference ~ :global(div td:first-child a) {
+    color: var(--aw-color-text-heading);
+    text-decoration: none;
+  }
+  aw-reference ~ :global(div td:first-child code) {
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  aw-reference ~ :global(div td:first-child code span) {
+    display: inline-block;
+    max-width: 100%;
+    font-weight: 400;
+    font-size: 0.81rem;
+    color: var(--aw-color-text-muted);
+  }
+  aw-reference ~ :global(div td code) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  @media (max-width: 43rem) {
+    aw-reference ~ :global(div table) {
+      display: block;
+    }
+    aw-reference ~ :global(div tbody) {
+      display: block;
+    }
+    aw-reference ~ :global(div thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    aw-reference ~ :global(div tr:not([hidden])) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(42%);
+      gap: 0.5rem;
+      align-items: end;
+      padding-block: 1rem;
+    }
+    aw-reference ~ :global(div tbody tr td:nth-child(n)) {
+      width: auto;
+      padding: 0;
+    }
+    aw-reference ~ :global(div td:nth-child(2)) {
+      text-align: end;
+    }
+    aw-reference ~ :global(div tr[id] td:nth-child(2)::before) {
+      content: '模板值 ';
+      font-size: 0.8rem;
+      color: var(--aw-color-text-muted);
+    }
+    aw-reference ~ :global(div td:last-child) {
+      grid-column: 1/-1;
+    }
+  }
+</style>

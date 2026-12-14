@@ -29,12 +29,15 @@ const managed = new Set([
   '.prettierignore',
   'LICENSE.md',
 ]);
-const versionPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.(0|[1-9]\d*))?$/;
+const versionPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta|rc)\.(0|[1-9]\d*))?$/;
 
 function version(tag) {
   const parts = versionPattern.exec(tag);
   if (!parts) throw new Error('无法识别 Awai 版本 ' + tag);
-  return parts.slice(1).map((n) => (n === undefined ? Infinity : Number(n)));
+  // This script can be run from a source archive before npm ci.
+  const [, major, minor, patch, channel, serial] = parts;
+  const rank = channel === 'beta' ? 0 : channel === 'rc' ? 1 : 2;
+  return [Number(major), Number(minor), Number(patch), rank, Number(serial ?? 0)];
 }
 
 function compare(a, b) {
@@ -53,9 +56,9 @@ export function selectRelease(tags, current, target) {
     if (compare(next, current) < 0) throw new Error('升级不能降级，请使用 rollback 回退上一次更新。');
     return next;
   }
-  const beta = version(current)[3] !== Infinity;
+  const minimumRank = version(current)[3];
   return [...tags.keys()]
-    .filter((t) => versionPattern.test(t) && (beta || !t.includes('-')))
+    .filter((t) => versionPattern.test(t) && version(t)[3] >= minimumRank)
     .reduce((a, b) => (compare(a, b) > 0 ? a : b), current);
 }
 

@@ -31,7 +31,8 @@ jobs:
         if: github.repository == 'dsyfb437/awai'
         shell: bash
         run: |
-          base=v0.1.0-beta.14
+          npm run test:guide
+          base=v0.1.0-beta.15
           git fetch --no-tags --depth=1 origin "refs/tags/$base"
           previous=$(mktemp -d)
           git archive FETCH_HEAD | tar -xf - -C "$previous"

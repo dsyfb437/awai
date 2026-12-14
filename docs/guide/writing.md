@@ -86,6 +86,8 @@ comment: false
 
 ## 提示框
 
+[用同一段话比较四种提示框](preview.md#提示框)，或直接查看[提示框和代码的配置项](reference.md#提示框代码与图表)。
+
 `:::note`、`> [!NOTE]` 都能用。从 Python-Markdown 或 Material for MkDocs 搬文章时，保留正文前面的四个空格。
 
 ```markdown

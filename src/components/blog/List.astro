@@ -4,19 +4,18 @@ import { APP_BLOG } from 'astrowind:config';
 import LayoutSwitch from './LayoutSwitch.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
-import Item from '~/components/blog/ListItem.astro';
+import Item, { type ListEntry } from '~/components/blog/ListItem.astro';
 import type { Post } from '~/types';
 
-export interface Props {
-  posts: Array<Post>;
+export type Props = ({ preview?: false; posts: Post[] } | { preview: true; posts: ListEntry[] }) & {
   showCovers?: boolean;
-}
+};
 
 const options = APP_BLOG.list;
-const { posts, showCovers = options.showCovers } = Astro.props;
+const { posts, showCovers = options.showCovers, preview = false } = Astro.props;
 const firstCover = showCovers ? posts.findIndex((post) => post.image) : -1;
 const categories =
-  options.showCategoryBar && APP_BLOG.category.isEnabled
+  !preview && options.showCategoryBar && APP_BLOG.category.isEnabled
     ? [...new Set((await fetchPosts()).map((item) => item.category?.title || ui('未分类', 'Uncategorized')))]
     : [];
 const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mobileLayout;
@@ -24,13 +23,13 @@ const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mob
 
 <div
   class="journal"
-  data-layout={options.layout}
-  data-mobile={mobile}
-  data-side={options.coverPosition}
+  data-layout={preview ? 'list' : options.layout}
+  data-mobile={preview ? 'list' : mobile}
+  data-side={preview ? 'left' : options.coverPosition}
   data-compact={options.mobileLayout === 'list' || options.allowLayoutSwitch ? '' : undefined}
 >
   {
-    (categories.length > 0 || options.allowLayoutSwitch) && (
+    !preview && (categories.length > 0 || options.allowLayoutSwitch) && (
       <div class="list-tools">
         {categories.length > 0 && (
           <nav class="category-bar" aria-label={ui('按分类浏览', 'Browse by category')}>
@@ -49,7 +48,7 @@ const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mob
     {
       posts.map((post, index) => (
         <li>
-          <Item post={post} showCover={showCovers} priority={index === firstCover} />
+          <Item post={post} showCover={showCovers} priority={!preview && index === firstCover} {preview} />
         </li>
       ))
     }
