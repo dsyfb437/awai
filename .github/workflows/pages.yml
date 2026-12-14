@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           npm run test:guide
-          base=v0.1.0-beta.17
+          base=v0.1.0-beta.18
           git fetch --no-tags --depth=1 origin "refs/tags/$base"
           previous=$(mktemp -d)
           git archive FETCH_HEAD | tar -xf - -C "$previous"

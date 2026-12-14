@@ -18,3 +18,4 @@
 | [从 Hexo 迁移](./guide/from-hexo.md)                | 日期、分类与文章资源目录                      |
 | [从 Firefly 迁移](./guide/from-firefly.md)          | 口令文章、系列和提示框                        |
 | [从 Fuwari 迁移](./guide/from-fuwari.md)            | 文件夹文章、封面和跨文链接                    |
+| [1.0 兼容范围](./guide/compatibility.md)            | 升级路径、运行环境、文章字段和公开网址        |

@@ -1,0 +1,36 @@
+name: 使用中遇到问题
+description: 安装、升级、迁移、构建或阅读时出现异常。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请用几行临时写的文字复现问题，隐去密钥、邮箱、评论配置和私人路径。请勿上传草稿、口令文章、整个站点或 .env 文件。
+  - type: input
+    id: version
+    attributes:
+      label: Awai 版本
+      description: 见 package.json 中的 version。升级问题请写明原版本和目标版本。
+      placeholder: 0.1.0-beta.18 → 1.0.0-rc.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 构建问题写系统、Node.js 与 npm 版本。显示问题写设备和浏览器版本。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 怎样复现
+      description: 从哪一步开始，改了哪几项配置，执行了什么命令？如果在跟手册操作，可以附上章节名和卡住的那一步。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期望看到什么，实际发生了什么
+      description: 网址有变化时，请给出隐去域名后的路径。构建失败时附上第一条报错及相关的几行日志。
+    validations:
+      required: true

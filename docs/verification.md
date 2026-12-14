@@ -1,5 +1,37 @@
 # 版本验证记录
 
+## [1.0 RC1](https://github.com/dsyfb437/awai/tree/v1.0.0-rc.1)
+
+### 新建一个博客
+
+按[安装手册](guide/getting-started.md)从空目录试装。使用 `npm ci` 和交互式 `npm run setup`，填自己的域名，选择 `0`。在 `npm run dev` 下检查空首页和归档，运行 `npm run new-post -- hello "第一篇文章"`，再用 `npm run dev:drafts` 打开草稿和草稿列表。
+
+- 保持 `draft: true` 构建，公开文章数为 0。只在草稿预览时能访问 `/__drafts/hello/`。
+- 改成 `draft: false` 后再构建，首页、文章页、RSS、Atom 和站点地图都指向 `/posts/hello/`。`npm run preview` 下访问 `/__drafts/` 返回 404。
+- 这是维护者按步骤完成的试装。外部用户首次使用和手机真机测试仍待反馈。
+
+### 回归与升级
+
+在未改动的候选版源码里执行以下命令。把 beta.18 的源码解压到旁边的 `awai-beta18` 目录，用于最后一步。`test:guide` 要在把模板网址换成正式域名之前运行。
+
+```sh
+npm ci
+npm run check
+npm run test:guide
+npm run test:sites -- ../awai-beta18
+```
+
+`test:guide` 对照 `scripts/config-v1.yaml` 检查 91 项配置名和省略时的行为，并检查配置速查、排版预览与升级器的版本选择。`test:sites` 用独立目录构建新站、子目录站和从三个来源迁移的站点，验证升级、冲突处理和回退。另有两篇 MDX 旧文分别使用 Awai 和 Firefly 的入口，检查九个组件、文章字段、默认地址、两种订阅、搜索索引、口令正文和草稿。
+
+旧博客用两条路径试升。其一从 beta.15 经 beta.18 升到 RC1，其二从 beta.18 直升。保留本地站名、菜单、文章、资源、手册和项目资料。故意修改 `package.json` 的脚本时，升级应在写入前停止。解除冲突后更新，断开升级器的 Git 访问，回退并逐文件比较哈希。重新安装依赖时仍可能需要网络。
+
+### 托管环境
+
+| 环境                     | 验证范围                                                                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub Pages             | [项目站点](https://azusaaa.com/awai/)使用 `/awai/` 子目录，另有根目录博客。构建和发布结果见 [Pages 工作流](https://github.com/dsyfb437/awai/actions/workflows/pages.yml)。 |
+| Cloudflare Pages、Vercel | 分别用 `pages.dev`、`vercel.app` 格式的测试域名，本地执行 `npm run doctor -- --production`。检查 `dist/` 中的规范地址、订阅和站点地图，未向这两个平台部署。                |
+
 ## beta.18
 
 在默认演示站运行 `npm run build` 和 `npm run preview -- --host 127.0.0.1`。另开终端，安装测试用的浏览器。平常写博客不用装它们。

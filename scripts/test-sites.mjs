@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { sectionNames } from '../vendor/integration/utils/presets.ts';
 import { migrate } from './migrate.mjs';
 import { makeSource } from './migration/fixtures.mjs';
@@ -186,6 +187,121 @@ function checkStart() {
   console.log('项目单独搜索、个人稿件、隐藏草稿和关闭栏目通过');
 }
 
+// Build a small reader-owned site. Older URLs and imports should keep working
+// even when the demo articles, the default navigation or the CSS change.
+function checkCompatibility() {
+  const dir = copySite(root, '1.x 旧文');
+  run(dir, 'scripts/setup.mjs', '--yes', '--url', 'https://journal.awai.cn/notes/', '--sections', 'none');
+  const components = `
+<Badge type="tip">途中</Badge>
+
+<Steps><StepItem title="出发">带上车票</StepItem></Steps>
+
+<Timeline><TimelineItem date="09:20" title="到达">雨还没停</TimelineItem></Timeline>
+
+<TabGroup labels={['去程', '回程']}>
+  <p>走到书摊</p>
+  <p>坐车回家</p>
+</TabGroup>
+
+<Showcase><ShowcaseItem title="文章归档" href="/archive/" /></Showcase>
+
+<GithubStats user="withastro" compact />
+`;
+  for (const [slug, entry] of [
+    ['morning', '~/components/awai-mdx'],
+    ['evening', '@/components/firefly-mdx'],
+  ]) {
+    write(
+      dir,
+      'src/content/posts/source-' + slug + '.mdx',
+      `---
+title: 车站 · ${slug}
+slug: ${slug}
+published: 2026-01-01T00:30:00+08:00
+updated: 2026-01-02
+description: 海边的早班车
+draft: false
+comment: false
+pinned: true
+lang: zh-CN
+sourceLink: https://example.org/journal/
+outdatedAfterDays: 0
+imageCaptions: false
+image: /favicon.svg
+imageAlt: 站台
+category: 旅行
+tags: [火车]
+series: 乘车记
+seriesOrder: ${slug === 'morning' ? 1 : 2}
+author: 小林
+licenseName: CC0
+licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+metadata:
+  description: 从车站到海边
+---
+
+import { Badge, Steps, StepItem, Timeline, TimelineItem, TabGroup, Showcase, ShowcaseItem, GithubStats } from '${entry}';
+${components}`
+    );
+  }
+  write(dir, story, article.replace('title:', 'draft: true\ntitle:').replace('旅途从这里开始', 'AWAI_UNPUBLISHED'));
+  write(
+    dir,
+    'src/content/posts/locked.md',
+    article
+      .replace('title:', 'password: temporary-key\npasswordHint: 月台\ntitle:')
+      .replace('旅途从这里开始', 'AWAI_LOCKED_BODY')
+  );
+  const dist = build(dir);
+  for (const path of ['', 'archive/', 'search/', 'series/', 'categories/', 'tags/', 'rss/', 'atom/']) {
+    assert.ok(existsSync(join(dist, path, 'index.html')), path);
+  }
+  assert.equal(json(dist, 'api/site-stats.json').posts, 2);
+  // Protected articles expose their titles, but never index the body.
+  assert.equal(count(dist), 3);
+  const fragments = readdirSync(join(dist, 'pagefind/fragment')).map((name) =>
+    gunzipSync(readFileSync(join(dist, 'pagefind/fragment', name)))
+      .toString()
+      .replaceAll('\u200b', '')
+  );
+  assert.ok(fragments.some((text) => text.includes('/posts/locked/') && text.includes('清晨的车站')));
+  assert.doesNotMatch(fragments.join('\n'), /AWAI_UNPUBLISHED|AWAI_LOCKED_BODY|temporary-key|first-note/);
+  const posts = json(dist, 'api/allPostMeta.json');
+  for (const slug of ['morning', 'evening']) {
+    const url = 'https://journal.awai.cn/notes/posts/' + slug + '/';
+    const html = read(dist, 'posts/' + slug + '/index.html');
+    for (const text of [
+      url,
+      '从车站到海边',
+      '乘车记',
+      '途中',
+      '带上车票',
+      '雨还没停',
+      '走到书摊',
+      '坐车回家',
+      '文章归档',
+      'https://github.com/withastro',
+    ]) {
+      assert.ok(html.includes(text), slug + ' · ' + text);
+    }
+    const post = posts.find((item) => item.id === slug);
+    assert.equal(post.published, Date.parse('2026-01-01T00:30:00+08:00'));
+    assert.equal(post.category, '旅行');
+    assert.equal(post.description, '海边的早班车');
+    for (const file of ['atom.xml', 'rss.xml', 'sitemap-0.xml'])
+      assert.ok(read(dist, file).includes(url), file + ' · ' + url);
+  }
+  assert.ok(!existsSync(join(dist, 'posts/first-note')));
+  assert.match(read(dist, 'posts/locked/index.html'), /data-cipher=/);
+  assert.doesNotMatch(read(dist, 'sitemap-0.xml'), /\/posts\/locked\//);
+  for (const [name, content] of files(dist)) {
+    if (/\.(?:html|xml|json|txt)$/.test(name))
+      assert.doesNotMatch(content.toString(), /AWAI_UNPUBLISHED|AWAI_LOCKED_BODY|temporary-key/, name);
+  }
+  console.log('1.x 文章字段、两组 MDX 入口、默认网址、草稿和口令文章通过');
+}
+
 async function checkMigrations() {
   const dir = copySite(root, '迁移站');
   run(dir, 'scripts/setup.mjs', '--yes', '--url', 'https://blog.awai.cn/notes/', '--sections', 'none');
@@ -246,6 +362,13 @@ async function checkUpgrade() {
   // Use the *previous* updater to apply, and the installed one to roll back.
   const url = pathToFileURL(join(dir, 'scripts/upgrade.mjs')).href;
   const old = await import(url);
+  const manifest = json(dir, 'package.json');
+  manifest.scripts.custom = 'echo local';
+  write(dir, 'package.json', JSON.stringify(manifest));
+  const edited = hashes(dir);
+  assert.throws(() => old.runUpgrade({ ...options, action: 'apply' }), /未写入[\s\S]*package\.json/);
+  assert.deepEqual(hashes(dir), edited);
+  write(dir, 'package.json', base.get('package.json'));
   const report = old.runUpgrade({ ...options, action: 'check' });
   assert.deepEqual(report.conflicts, []);
   assert.ok(report.changes.length > 0);
@@ -267,11 +390,12 @@ async function checkUpgrade() {
     ['first-note']
   );
   const current = await import(url + '?installed');
-  current.runUpgrade({ ...options, action: 'rollback' });
+  current.runUpgrade({ ...options, action: 'rollback', reader: () => assert.fail('离线回退不能依赖远程标签') });
   assert.deepEqual(hashes(dir), before);
   console.log(from + ' → ' + next + ' → ' + from + '，配置、文章、静态资源和回退通过');
 }
 try {
+  checkCompatibility();
   checkStart();
   await checkMigrations();
   if (previous) await checkUpgrade();

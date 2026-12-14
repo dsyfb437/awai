@@ -1,6 +1,6 @@
 # Awai 1.0 计划
 
-起点是 [v0.1.0-beta.15](https://github.com/dsyfb437/awai/releases/tag/v0.1.0-beta.15)。下面按交付顺序列出计划。达到验收条件后再发布，每版的测试方法记在[验证记录](docs/verification.md)里。
+目前是 [v1.0.0-rc.1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1)。beta.16 至 beta.18 的工作已合入候选版，接下来收集首次安装和旧站升级遇到的问题。见[兼容范围](docs/guide/compatibility.md)、[更新记录](CHANGELOG.md)和[验证记录](docs/verification.md)。
 
 1.0 要让第一次用 Awai 的人能独立建站，也让已经写过几年的博客能保住文章地址、评论和自己的修改。默认首页继续以文章为主。相册、动态、评论、统计等按需开启。
 
@@ -32,7 +32,7 @@
 
 - 冻结配置名、文章字段、内置组件入口和默认网址。列出支持的 Node.js 版本、浏览器与升级起点。此后只修缺陷，必要时发下一轮候选版。
 - 从空目录按公开手册建站。在有自定义配置的 beta.15 和最近一版 beta 上分别演练升级、冲突处理和离线回退。旧工具若不认识 RC，先升级到支持它的 beta。
-- 用候选版构建演示站和实际博客副本。对 GitHub Pages、Cloudflare Pages、Vercel 分别记录实测范围，区分本地构建与已部署。请首次使用者按手册试装，记录卡住的步骤。
+- 用候选版构建演示站和实际博客副本。对 GitHub Pages、Cloudflare Pages、Vercel 分别记录实测范围，区分本地构建与已部署。首次试装时如果有哪一步做不下去，可以[记录复现步骤](https://github.com/dsyfb437/awai/issues/new/choose)。外部试装反馈留待正式版前复核。
 
 **验收**　不存在已知的稿件丢失、草稿公开、无法构建、主要页面不可访问、升级覆盖个人改动或回退失败。其他未修问题、影响范围和临时处理办法写进发行说明。测试记录能对应到具体提交。
 

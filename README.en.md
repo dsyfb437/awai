@@ -58,7 +58,9 @@ Moving from Hexo, Firefly or Fuwari? Run `npm run migrate -- --from hexo --sourc
 
 ## Updating Awai
 
-Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin the version you reviewed, append its tag to both commands, for example `-- v0.1.0-beta.16`. Release candidates skip newer betas. Stable installations skip all prereleases. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
+[Awai 1.0 RC1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1) is a release candidate. On beta.13 through beta.15, update to `v0.1.0-beta.18` first. The older updater cannot read RC tags. From beta.16 onward you can go straight to RC1. Keep a separate backup before a two-step update, since rollback restores only the last step.
+
+Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin the version you reviewed, append its tag to both commands, for example `-- v1.0.0-rc.1`. Release candidates skip newer betas. Stable installations skip all prereleases. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
 
 Awai leaves `src/content/`, `public/`, and `site/` alone. If both you and Awai changed a theme file, the update stops before writing files. For beta.12 or earlier, run the new [upgrade script](./scripts/upgrade.mjs) from your existing blog directory with `node ../awai-updater/scripts/upgrade.mjs check`, then replace `check` with `apply`. [Upgrade guide (中文)](./docs/guide/deployment.md#更新已有博客)
 

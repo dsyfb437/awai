@@ -33,17 +33,7 @@ test('every starter YAML field has one reference row with its actual value and f
     '配置速查与 site/config.yaml 的键名不一致'
   );
 
-  const base = build({});
-  const omitted = new Map(
-    flatten({
-      site: { ...base.SITE, ...sitePreset() },
-      i18n: base.I18N,
-      ui: base.UI,
-      metadata: base.METADATA,
-      apps: { blog: base.APP_BLOG },
-      analytics: base.ANALYTICS,
-    })
-  );
+  const omitted = defaults();
   for (const [key, value] of entries) {
     const { value: documented, help } = rows.get(key);
     assert.deepEqual(documented, value, '模板值已变化 ' + key);
@@ -54,6 +44,30 @@ test('every starter YAML field has one reference row with its actual value and f
         ? '省略时未设置。'
         : '省略时为 `' + dump(fallback, { flowLevel: 0, lineWidth: -1 }).trim() + '`。';
     assert.equal(help.match(/省略时[^。]*。/)?.[0], note, '省略时的行为已变化 ' + key);
+  }
+});
+
+function defaults() {
+  const base = build({});
+  return new Map(
+    flatten({
+      site: { ...base.SITE, ...sitePreset() },
+      i18n: base.I18N,
+      ui: base.UI,
+      metadata: base.METADATA,
+      apps: { blog: base.APP_BLOG },
+      analytics: base.ANALYTICS,
+    })
+  );
+}
+
+test('1.x still accepts the original configuration keys with their documented defaults', () => {
+  const keys = new Map(flatten(template));
+  const omitted = defaults();
+  const baseline = load(readFileSync('scripts/config-v1.yaml', 'utf8'));
+  for (const [key, { fallback }] of Object.entries(baseline)) {
+    assert.ok(keys.has(key), '找不到旧配置名 ' + key);
+    assert.deepEqual(omitted.get(key), fallback, '改变了旧站省略配置时的行为 ' + key);
   }
 });
 

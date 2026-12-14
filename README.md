@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases"><img alt="GitHub 发行版本（含 beta）" src="https://img.shields.io/github/v/release/dsyfb437/awai?include_prereleases&amp;label=release"></a>
+  <a href="https://github.com/dsyfb437/awai/releases"><img alt="GitHub 发行版本（含预发布）" src="https://img.shields.io/github/v/release/dsyfb437/awai?include_prereleases&amp;label=release"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -26,6 +26,8 @@
 [文章页预览](./docs/preview/article.webp) · [手机端预览](./docs/preview/mobile.webp)
 
 [安装与第一篇文章](./docs/guide/getting-started.md) · [配置速查](./docs/guide/reference.md) · [排版预览](./docs/guide/preview.md) · [使用手册](./docs/guide.md) · [1.0 计划](./ROADMAP.md)
+
+当前是 [1.0 RC1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1)。从 beta 升级前，先看[兼容范围](./docs/guide/compatibility.md)和[更新记录](./CHANGELOG.md)。
 
 ## 功能
 
@@ -61,6 +63,8 @@ npm run dev
 从 [Hexo](./docs/guide/from-hexo.md)、[Firefly](./docs/guide/from-firefly.md) 或 [Fuwari](./docs/guide/from-fuwari.md) 搬文章，可以先做一次[只读预检](./docs/guide/migration.md)，核对旧网址、草稿和附件。
 
 ## 升级
+
+beta.13 到 beta.15 先升级到 `v0.1.0-beta.18`，再安装 `v1.0.0-rc.1`。beta.16 起可以直接安装 RC1。[分版本命令](./docs/guide/deployment.md#从-beta-试用-rc1)
 
 在博客目录运行 `npm run theme:check` 查看版本和文件差异。用 `npm run theme:update` 更新，再运行 `npm ci` 和 `npm run build`。需要回到上一版时运行 `npm run theme:rollback`，重新安装依赖并构建。
 
