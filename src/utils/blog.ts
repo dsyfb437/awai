@@ -9,21 +9,7 @@ import { countPostCharacters } from '~/features/utils/site-stats';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { postRoutePrefix } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
-import type { ImageMetadata } from 'astro';
 import { getAsset, cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
-
-const coverFiles = import.meta.glob<{ default: ImageMetadata }>('~posts/**/*.{png,jpg,jpeg,webp,avif,gif,svg}');
-async function localCover(post: CollectionEntry<'posts'>, value: string) {
-  if (value.startsWith('/') && !value.startsWith('//')) return getAsset(value);
-  if (!value.startsWith('./') && !value.startsWith('../')) return value;
-  const path = post.filePath?.replaceAll('\\', '/');
-  const relative = path?.split('src/content/posts/').at(-1);
-  const base = new URL(relative ?? post.id, 'file:///');
-  const cover = decodeURIComponent(new URL(value, base).pathname);
-  const key = Object.keys(coverFiles).find((key) => key.endsWith('/src/content/posts' + cover));
-  if (!key) throw new Error('Missing cover for ' + post.id + ': ' + value);
-  return (await coverFiles[key]()).default;
-}
 
 const generatePermalink = async ({
   id,
@@ -136,7 +122,10 @@ export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise
     title: title,
     description,
     excerpt: await getPostExcerpt(post, remarkPluginFrontmatter),
-    image: cover === 'api' ? apiCover : await localCover(post, cover),
+    image:
+      cover === 'api'
+        ? apiCover
+        : (data.localCover ?? (cover.startsWith('/') && !cover.startsWith('//') ? getAsset(cover) : cover)),
     imageFallbacks: apiCover ? fallbacks : undefined,
     imageAlt: imageAlt,
     imagePlaceholder:

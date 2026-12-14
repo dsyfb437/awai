@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import buildConfig from '../vendor/integration/utils/configBuilder.ts';
 import { guideLinks } from '../src/utils/guide-links.ts';
+import { publishedContent } from '../src/utils/published-content.ts';
 import { emailLinks } from '../src/utils/email-links.ts';
 import { eligiblePosts, rankPosts } from '../src/utils/post-recommendations.ts';
 import { listOrder, withPostLinks } from '../src/utils/post-navigation.ts';
@@ -22,6 +23,30 @@ const paragraph = (...children) => ({ type: 'paragraph', children });
 const text = (value) => ({ type: 'text', value });
 const image = (alt) => ({ type: 'image', url: './' + alt + '.webp', alt });
 const root = (...children) => ({ type: 'root', children });
+
+test('构建前移除草稿的图片和 MDX 导入，保留本机预览、公开文章和口令文章', async () => {
+  const loader = publishedContent({
+    name: 'fixture',
+    async load({ store }) {
+      for (const [id, data] of [
+        ['private', { draft: true }],
+        ['public', { draft: false }],
+        ['locked', { password: 'demo' }],
+      ]) {
+        store.set(id, { data, assetImports: [id + '.png'], deferredRender: true });
+      }
+    },
+  });
+  const store = new Map([['cached', { data: { draft: true }, assetImports: ['cached.png'] }]]);
+  await loader.load({ store, watcher: {} });
+  assert.deepEqual([...store.keys()], ['cached', 'private', 'public', 'locked']);
+  await loader.load({ store });
+  assert.deepEqual([...store.keys()], ['public', 'locked']);
+  assert.deepEqual(
+    [...store.values()].flatMap((entry) => entry.assetImports),
+    ['public.png', 'locked.png']
+  );
+});
 
 test('首页置顶、时间顺序和系列编号彼此独立', () => {
   const posts = [3, 2, 1].map((n) =>

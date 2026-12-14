@@ -56,7 +56,8 @@ git apply --3way .git/awai-update.patch
 2. 在 [首页与归档](site-and-navigation.md#首页与归档) 选择列表样式。保留原来的 `list.layout` 即可继续使用列表或网格。分类栏、访客切换和年份折叠默认关闭。
 3. [相关文章](writing.md#相关文章与随机推荐) 默认按 `smart` 排序。习惯以前的顺序可以填 `relatedPostsMode: taxonomy`。`randomPostsCount: 0` 保持随机推荐关闭。
 4. 沿用老配置时，缺省的 `post.githubCardStats` 和 `post.emailProtection` 都是关闭的。需要仓库数据或邮箱编码时，在 `apps.blog.post` 加上对应的 `true`。随新版本提供的演示配置已打开这两项。
-5. 友链头像、相册目录、番组过滤等字段要和 `site/sections.ts` 的类型声明一起合入。先用 `npm run dev:drafts` 确认草稿，再用正式构建检查 `dist/` 中没有 `__drafts/`。
+5. 友链头像、相册目录、番组过滤等字段要和 `site/sections.ts` 的类型声明一起合入。
+6. 同步 `site/collections.ts`、`src/utils/collection.ts`、`src/utils/published-content.ts` 和 `src/utils/blog.ts`。自定义集合保留原来的目录和文件匹配规则。运行 `npm run dev:drafts` 确认草稿，再用正式构建检查 `dist/` 中没有 `__drafts/` 和草稿独占的配图。
 
 ### 从 beta.9 升到 beta.10
 
