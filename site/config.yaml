@@ -1,6 +1,11 @@
 # 填自己的正式域名。GitHub Pages 的工作流会在构建时读取 Pages 的实际域名和子路径。
 site:
   name: Awai
+  preset: demo # 改为 minimal 使用自己的内容。demo 保留完整演示站，随时可以切回
+  # minimal 下按顺序开放栏目。只要文章和归档可填 []。栏目内容在 site/sections.ts 中设置
+  # about 关于、projects 项目、dynamic 动态、gallery 相册、friends 友链、booknav 书签
+  # guestbook 留言、sponsor 支持、bangumi 番组计划、guide 主题文档
+  sections: [about]
   author: '' # 站点作者，也是单篇文章没有填写 author 时的署名
   site: 'https://example.org'
   base: '/' # 放在 example.org/notes/ 时填 /notes/

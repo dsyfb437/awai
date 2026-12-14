@@ -21,46 +21,52 @@ const groups = [...new Set(items.map((item) => item.group))];
 ---
 
 <Layout {title} wide>
-  <Filter
-    label={ui('搜索', 'Search ') + title}
-    choices={groups.map((value) => ({ value, label: value }))}
-    emptyText={ui('没有匹配的条目。', 'No matching entries.')}
-  >
-    <ul class="section-directory">
-      {
-        items.map((item) => (
-          <li
-            data-search-item={[item.title, item.description, item.url].join(' ')}
-            data-tags={JSON.stringify([item.group])}
-          >
-            <a class="section-entry" href={item.url} target="_blank" rel="noreferrer">
-              <>
-                <span class="section-avatar" aria-hidden="true">
-                  {Array.from(item.title)[0]}
-                  {item.avatar && (
-                    <img
-                      src={/^https?:/.test(item.avatar) ? item.avatar : getAsset(item.avatar)}
-                      alt=""
-                      loading="lazy"
-                      referrerpolicy="no-referrer"
-                      width="48"
-                      height="48"
-                    />
-                  )}
-                </span>
-                <span>
-                  <>
-                    <strong>{item.title}</strong>
-                    <span class="section-note">{item.description}</span>
-                  </>
-                </span>
-              </>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Filter>
+  {
+    items.length === 0 ? (
+      <p class="section-empty">
+        {key === 'friends' ? ui('还没有添加友链。', 'No links yet.') : ui('还没有收藏书签。', 'No bookmarks yet.')}
+      </p>
+    ) : (
+      <Filter
+        label={ui('搜索', 'Search ') + title}
+        choices={groups.map((value) => ({ value, label: value }))}
+        emptyText={ui('没有匹配的条目。', 'No matching entries.')}
+      >
+        <ul class="section-directory">
+          {items.map((item) => (
+            <li
+              data-search-item={[item.title, item.description, item.url].join(' ')}
+              data-tags={JSON.stringify([item.group])}
+            >
+              <a class="section-entry" href={item.url} target="_blank" rel="noreferrer">
+                <>
+                  <span class="section-avatar" aria-hidden="true">
+                    {Array.from(item.title)[0]}
+                    {item.avatar && (
+                      <img
+                        src={/^https?:/.test(item.avatar) ? item.avatar : getAsset(item.avatar)}
+                        alt=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        width="48"
+                        height="48"
+                      />
+                    )}
+                  </span>
+                  <span>
+                    <>
+                      <strong>{item.title}</strong>
+                      <span class="section-note">{item.description}</span>
+                    </>
+                  </span>
+                </>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Filter>
+    )
+  }
   {key === 'friends' && <SectionNote name="friends" />}
   {key === 'friends' && commentsEnabled && <Comments path={getPermalink('friends')} {title} lazy />}
 </Layout>

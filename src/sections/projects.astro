@@ -15,29 +15,33 @@ const statuses = [...new Set(items.map((p) => p.data.status).filter(Boolean))];
 ---
 
 <Layout title={sectionTitles.projects}
-  ><Filter
-    label={ui('搜索项目', 'Search projects')}
-    choices={statuses.map((value) => ({ value, label: value }))}
-    emptyText={ui('没有匹配的项目。', 'No matching projects.')}
-  >
-    <ul>
-      {
-        items.map(({ id, data }) => (
-          <li
-            class="section-row"
-            data-search-item={[data.title, data.description, ...data.tags].join(' ')}
-            data-tags={JSON.stringify([data.status])}
-          >
-            <>
-              <p class="section-note">{[data.status, data.tags.join(' / ')].filter(Boolean).join(' · ')}</p>
-              <h2 class="mt-2 text-2xl font-bold">
-                <a href={getPermalink('projects/' + id)}>{data.title}</a>
-              </h2>
-              {data.description && <p class="mt-2">{data.description}</p>}
-            </>
-          </li>
-        ))
-      }
-    </ul>
-  </Filter></Layout
+  >{
+    items.length === 0 ? (
+      <p class="section-empty">{ui('还没有公开的项目。', 'No projects yet.')}</p>
+    ) : (
+      <Filter
+        label={ui('搜索项目', 'Search projects')}
+        choices={statuses.map((value) => ({ value, label: value }))}
+        emptyText={ui('没有匹配的项目。', 'No matching projects.')}
+      >
+        <ul>
+          {items.map(({ id, data }) => (
+            <li
+              class="section-row"
+              data-search-item={[data.title, data.description, ...data.tags].join(' ')}
+              data-tags={JSON.stringify([data.status])}
+            >
+              <>
+                <p class="section-note">{[data.status, data.tags.join(' / ')].filter(Boolean).join(' · ')}</p>
+                <h2 class="mt-2 text-2xl font-bold">
+                  <a href={getPermalink('projects/' + id)}>{data.title}</a>
+                </h2>
+                {data.description && <p class="mt-2">{data.description}</p>}
+              </>
+            </li>
+          ))}
+        </ul>
+      </Filter>
+    )
+  }</Layout
 >

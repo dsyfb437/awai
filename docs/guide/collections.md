@@ -8,7 +8,7 @@ order: 6
 
 运行 `npm run new-dynamic -- "读完了今年的第一本书。"`，会在 `src/content/dynamic/` 下按时间新建一份草稿。用 `npm run dev:drafts` 检查内容。写好后把 `draft` 设为 `false`。
 
-在 `site/sections.ts` 启用 `dynamic`。保留 `activity.source: ''` 和 `activity.memos.enable: false`，新建 `src/content/dynamic/winter.md`。
+在 `site/config.yaml` 的 `site.sections` 里加入 `dynamic`。打开 `site/sections.ts`，保留 `activity.source: ''` 和 `activity.memos.enable: false`，新建 `src/content/dynamic/winter.md`。
 
 ```markdown
 ---
@@ -40,7 +40,7 @@ memos: {
 
 ## 接入番组计划
 
-在 `enabledSections` 加入 `bangumi`。到番组计划个人主页，取 `/user/` 后的用户名或数字 ID，写进 `bangumi.userId`。留空时会使用随主题附带的样本。
+在 `site.sections` 加入 `bangumi`。到番组计划个人主页，取 `/user/` 后的用户名或数字 ID，写进 `bangumi.userId`。留空时个人站显示空书架，只有 `demo` 预设会展示样本。
 
 ```ts
 // site/sections.ts 中 bangumi 的相应字段

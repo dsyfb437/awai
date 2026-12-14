@@ -1,4 +1,5 @@
 ---
+slug: docs
 published: 2026-12-05T00:15:00+08:00
 pinned: true
 ---

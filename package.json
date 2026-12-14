@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "0.1.0-beta.14",
+  "version": "0.1.0-beta.15",
   "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -13,6 +13,9 @@
     "node": ">=22.22.3"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "test:setup": "node --test scripts/setup.test.mjs",
+    "test:sites": "node scripts/test-sites.mjs",
     "theme:check": "node scripts/upgrade.mjs check",
     "theme:update": "node scripts/upgrade.mjs apply",
     "theme:rollback": "node scripts/upgrade.mjs rollback",
@@ -35,7 +38,7 @@
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
-    "check:demo": "npm run test:doctor && npm run test:upgrade && npm run test:posts && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
+    "check:demo": "npm run test:setup && npm run test:doctor && npm run test:upgrade && npm run test:posts && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",
@@ -98,6 +101,7 @@
     "eslint-plugin-astro": "^3.1.0",
     "globals": "^17.9.0",
     "js-yaml": "^4.3.2",
+    "yaml": "2.9.0",
     "mdast-util-mdx": "3.0.0",
     "mdast-util-to-string": "^4.0.0",
     "prettier": "^3.9.6",
@@ -123,7 +127,7 @@
     "remark-admonition-to-blockquote-callout": "1.0.0"
   },
   "overrides": {
-    "yaml": ">=2.8.3",
+    "yaml": "$yaml",
     "astro-compress": {
       "sharp": "^0.35.3",
       "svgo": "^4.1.0"

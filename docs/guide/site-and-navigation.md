@@ -13,6 +13,8 @@ aliases: [配置站点]
 site:
   name: 窗边
   author: 小林
+  preset: minimal
+  sections: [about, projects]
   site: 'https://example.org'
   base: '/'
   trailingSlash: true
@@ -25,7 +27,7 @@ metadata:
 
 `name` 用在导航和浏览器标题，`author` 用作默认署名。换域名时也要更新 `site`，因为文章的规范网址、订阅链接和分享图都从这里生成。放在 `https://example.org/notes/` 时，`site` 仍填域名，`base` 填 `/notes/`。仓库自带的 Pages 工作流会在部署时填入实际值。
 
-`timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。旧版配置未填写时用 UTC。关于页的建站天数仍使用 `site/sections.ts` 的 `profile.timezone`。
+`timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。旧版配置未填写时用 UTC。新模板的建站天数和动态默认跟随这个时区。要单独指定，在 `site/sections.ts` 改 `profile.timezone`。
 
 如果博客部署在域名根目录，而 `/wiki/` 是另一份独立部署，可以写 `hostedPaths: ['/wiki/']`。这样[发布前检查](deployment.md#发布前检查)会跳过这个子目录。普通博客保留空数组即可。这个选项只影响检查，跳转和部署仍需自己配置。
 
@@ -73,7 +75,7 @@ const links = [
 ];
 ```
 
-可以把示例的数组放进当前预设的 `headerData.links`。`group(...)` 返回数组，放进菜单时写 `...group(...)`。栏目要先在 `site/sections.ts` 启用。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
+可以把示例的数组放进当前预设的 `headerData.links`。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
 
 页脚用 `footerData.socialLinks`。例如把「主题源码」换成自己的 GitHub，修改该项的 `href` 和 `ariaLabel`，图标可保留 `tabler:brand-github`。RSS、Atom 和 Sitemap 用的是 `getAsset`，部署到子目录也会生成正确地址。
 

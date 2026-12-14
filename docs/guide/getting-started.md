@@ -1,6 +1,6 @@
 ---
 title: 安装与第一篇文章
-description: 把演示站跑起来，再切到空博客，发表自己的第一篇文章。
+description: 用向导建站，预览草稿，发表自己的第一篇文章。
 order: 1
 aliases: [本地预览, 写第一篇文章]
 ---
@@ -9,24 +9,53 @@ aliases: [本地预览, 写第一篇文章]
 
 在 [GitHub 仓库](https://github.com/dsyfb437/awai)点 **Use this template → Create a new repository**，把新仓库克隆到本地。只想看看效果，也可以从[发行页](https://github.com/dsyfb437/awai/releases)下载源码，解压后进入有 `package.json` 的目录。
 
-用 `node -v` 看一下 Node.js 版本。主题需要 22.22.3 或更高版本，演示站使用 Node.js 24。在这个目录运行：
+用 `node -v` 看一下 Node.js 版本。主题需要 22.22.3 或更高版本，推荐 Node.js 24。打开含有 `package.json` 的目录，运行下面两条命令。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开终端打印的本地地址。默认的 `demo` 预设附带五篇文章、相册、动态和留言示例，第一次预览用不到外部账号。
+打开终端打印的本地地址。默认的 `demo` 预设附带五篇文章、项目、相册、动态和留言示例。预览完按 Ctrl+C 停掉开发服务。只想搭自己的站，装好依赖就可以直接看下一节。
 
 ## 从空博客开始
 
-打开 `site/preset.ts`，把最后的值改为 `'minimal'`，然后重启 `npm run dev`。
-
-```ts title="site/preset.ts"
-export const preset: 'demo' | 'minimal' = 'minimal';
+```sh
+npm run setup
+npm run dev
 ```
 
-首页现在应该是空的，导航保留文章、归档和关于。`src/content/posts/examples/` 里的示例仍然可以当写作参考。你写在 `src/content/posts/` 其他位置的稿件，在两种预设下都能发表。
+向导会依次问站名、署名、简介、网址和栏目。最后一步输入 `y` 保存，直接回车会取消。
+
+- 署名会用在没有单独写作者的文章上。署名和简介都可以留空。
+- 有正式网址就填完整地址。填 `https://example.org/notes/` 时，向导会把域名和 `/notes/` 分开保存。请换成自己的域名。用仓库自带的 GitHub Pages 工作流时，网址也可以先留空。
+- 栏目可以输入编号或键名。比如 `about,projects` 保留关于和项目，`0` 只留文章和归档两个主导航入口。[完整栏目表](pages.md#开放要用的栏目)
+
+确认后向导只改 `site/config.yaml`，原文件会备份到 `.astro/setup/`。终端会显示备份路径。要撤回这次设置，先停掉开发服务，把那份 YAML 复制回 `site/config.yaml` 即可。`.astro/` 是本机缓存，长期保留的配置另行保存。
+
+### 手动修改
+
+在 `site/config.yaml` 里找到 `site` 下的同名字段，保留其余设置。
+
+```yaml
+site:
+  name: 窗边
+  author: 小林
+  preset: minimal
+  sections: [about, projects]
+```
+
+`minimal` 下只展示自己的内容。三个目录 `src/content/posts/`、`src/content/projects/`、`src/content/dynamic/` 各自的 `examples/` 都留给示例。新稿写在它们外面。第一次启用项目或动态时，即使还没写内容也能打开栏目页。
+
+想再看一遍演示，把 `site.preset` 改为 `demo`，重启开发服务。再改回 `minimal` 时，自己的栏目列表仍然保留。`demo` 也会收录自己的公开稿件，发布前记得切回来。全文检索使用构建产物，切换后运行 `npm run doctor` 重建索引。
+
+### 只看改动
+
+```sh
+npm run setup -- --name "窗边" --sections about,projects --dry-run
+```
+
+`--dry-run` 只打印计划。把它换成 `--yes` 会直接保存并切到 `minimal`，其他未指定的值保持原样。用 `npm run setup -- --help` 查看全部参数。多行值、锚点或自定义结构请手动修改。已有旧版站点先看[升级说明](deployment.md#更新已有博客)。
 
 ## 先在本地看草稿
 

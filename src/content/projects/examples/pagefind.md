@@ -1,4 +1,5 @@
 ---
+slug: pagefind
 title: Pagefind
 description: 演示站所用的静态全文搜索工具。
 published: 2026-12-02

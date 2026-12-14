@@ -5,20 +5,27 @@ import { support, enabledSections, sectionTitles } from '~/utils/section-labels'
 import { getPermalink } from '~/utils/permalinks';
 ---
 
-<Layout title={sectionTitles.sponsor}
-  ><p>{support.description}</p><ul class="my-5 flex gap-4 text-link">
-    {
-      support.methods.map((method) => (
-        <li>
-          <a href={method.href}>{method.name}</a>
-        </li>
-      ))
-    }{
-      enabledSections.includes('guestbook') && (
-        <li>
-          <a href={getPermalink('guestbook')}>{ui('去留言', 'Sign the guestbook')}</a>
-        </li>
-      )
-    }
-  </ul></Layout
->
+<Layout title={sectionTitles.sponsor}>
+  {support.description && <p>{support.description}</p>}
+  {
+    support.methods.length === 0 && !support.description && !enabledSections.includes('guestbook') && (
+      <p class="section-empty">{ui('暂未开放赞助。', 'Sponsorship is currently closed.')}</p>
+    )
+  }
+  {
+    (support.methods.length > 0 || enabledSections.includes('guestbook')) && (
+      <ul class="my-5 flex gap-4 text-link">
+        {support.methods.map((method) => (
+          <li>
+            <a href={method.href}>{method.name}</a>
+          </li>
+        ))}
+        {enabledSections.includes('guestbook') && (
+          <li>
+            <a href={getPermalink('guestbook')}>{ui('去留言', 'Sign the guestbook')}</a>
+          </li>
+        )}
+      </ul>
+    )
+  }
+</Layout>

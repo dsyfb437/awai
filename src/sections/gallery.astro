@@ -10,33 +10,37 @@ const tags = [...new Set(albums.flatMap((a) => a.tags))];
 ---
 
 <Layout title={sectionTitles.gallery} wide
-  ><Filter
-    label={ui('搜索相册', 'Search albums')}
-    choices={tags.map((value) => ({ value, label: value }))}
-    emptyText={ui('没有匹配的相册。', 'No matching albums.')}
-  >
-    <ul class="grid gap-7 sm:grid-cols-2">
-      {
-        albums.map((a) => (
-          <li data-search-item={[a.title, ...a.tags].join(' ')} data-tags={JSON.stringify(a.tags)}>
-            <a href={getPermalink('gallery/' + a.slug)}>
-              {a.photos[0] && (
-                <img
-                  src={/^https?:/.test(a.photos[0].src) ? a.photos[0].src : getAsset(a.photos[0].src)}
-                  alt={a.photos[0].alt}
-                  width="800"
-                  height="450"
-                  class="w-full aspect-video object-cover rounded-lg"
-                />
-              )}
-              <h2 class="mt-4 text-xl font-bold">{a.title}</h2>
-              <p class="section-note">
-                {a.date} · {a.photos.length} {ui('张', a.photos.length === 1 ? 'photo' : 'photos')}
-              </p>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Filter></Layout
+  >{
+    albums.length === 0 ? (
+      <p class="section-empty">{ui('还没有相册。', 'No albums yet.')}</p>
+    ) : (
+      <Filter
+        label={ui('搜索相册', 'Search albums')}
+        choices={tags.map((value) => ({ value, label: value }))}
+        emptyText={ui('没有匹配的相册。', 'No matching albums.')}
+      >
+        <ul class="grid gap-7 sm:grid-cols-2">
+          {albums.map((a) => (
+            <li data-search-item={[a.title, ...a.tags].join(' ')} data-tags={JSON.stringify(a.tags)}>
+              <a href={getPermalink('gallery/' + a.slug)}>
+                {a.photos[0] && (
+                  <img
+                    src={/^https?:/.test(a.photos[0].src) ? a.photos[0].src : getAsset(a.photos[0].src)}
+                    alt={a.photos[0].alt}
+                    width="800"
+                    height="450"
+                    class="w-full aspect-video object-cover rounded-lg"
+                  />
+                )}
+                <h2 class="mt-4 text-xl font-bold">{a.title}</h2>
+                <p class="section-note">
+                  {a.date} · {a.photos.length} {ui('张', a.photos.length === 1 ? 'photo' : 'photos')}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Filter>
+    )
+  }</Layout
 >

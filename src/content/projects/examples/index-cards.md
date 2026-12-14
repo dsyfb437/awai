@@ -1,4 +1,5 @@
 ---
+slug: index-cards
 title: Awai
 description: 基于 AstroWind 的中文博客主题，也是本站使用的主题。
 published: 2026-12-02

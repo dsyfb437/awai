@@ -6,7 +6,15 @@ order: 5
 
 ## 开放要用的栏目
 
-打开 `site/sections.ts`，`enabledSections` 列出要构建的页面。比如使用 `minimal` 预设，只开放关于、项目和相册，把三元表达式里的 `? ['about']` 改成 `? ['about', 'projects', 'gallery']`。改完重启开发服务或重新构建。
+在 `site/config.yaml` 中把 `site.preset` 设为 `minimal`，再编辑 `site.sections`。比如只开放关于、项目和相册，可以这样写。改完重启开发服务或重新构建。
+
+```yaml
+site:
+  preset: minimal
+  sections: [about, projects, gallery]
+```
+
+填 `sections: []` 可以关闭全部可选栏目。栏目内的个人资料、相册、友链等在 `site/sections.ts` 里填写。没有内容时，栏目页会先留空，添加第一条内容后再出现搜索和筛选。
 
 | 栏目键                 | 入口                       | 内容放在哪里                             |
 | ---------------------- | -------------------------- | ---------------------------------------- |
@@ -24,7 +32,7 @@ order: 5
 
 `profile.introduction` 是开场文字，`contactEmail` 填上后会显示邮件链接。`timeline` 接收 `{ date, text }` 数组，按写入的顺序展示。用 `[]` 可以收起时间线或资料卡。
 
-把卡面存成 `public/media/profile.webp`，将下面的对象加入 `profile.cards`。使用 `minimal` 时，要改当前预设下原本为空的那一边。
+把卡面存成 `public/media/profile.webp`，将下面的对象加入 `profile.cards`。
 
 ```ts
 { title: '我的 GitHub', href: 'https://github.com/你的用户名', image: 'media/profile.webp' }
@@ -36,7 +44,7 @@ order: 5
 
 ## 添加项目
 
-新建 `src/content/projects/notebook.md`。标题和摘要出现在列表，正文构成项目详情页。
+新建 `src/content/projects/notebook.md`。请把顶层 `examples/` 留给演示站。标题和摘要出现在列表，正文构成项目详情页。
 
 ```markdown
 ---
@@ -102,4 +110,4 @@ https://example.org/images/winter.webp 雪后的街道
 
 需要另写一段介绍时，在 `src/content/spec/` 新建对应文件。`about.md` 放在开场和资料卡之间，`friends.md` 放在友链列表下方，`guestbook.md` 放在留言区之前。文件也可以用 `.mdx`，同名时优先用 MDX。它们随所在栏目显示，不会单独生成文章。
 
-要开放留言，在 `enabledSections` 加入 `guestbook`，再配置 Twikoo 或 Giscus。没有配置服务时，`demoComments` 决定显示本浏览器的演示留言，还是显示「留言暂时关闭」。
+要开放留言，在 `site.sections` 加入 `guestbook`，再配置 Twikoo 或 Giscus。没有配置服务时，`demoComments` 决定显示本浏览器的演示留言，还是显示「留言暂时关闭」。

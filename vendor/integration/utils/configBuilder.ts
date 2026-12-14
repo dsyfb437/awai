@@ -1,4 +1,5 @@
 import merge from 'lodash.merge';
+import { sitePreset, type Preset } from './presets.ts';
 import { checkKeys, checkSiteAddress } from './config-keys.ts';
 import { postRoutePrefix } from '../../../src/utils/blog-routes.ts';
 
@@ -15,7 +16,7 @@ export type Config = {
   analytics?: unknown;
 };
 
-export interface SiteConfig {
+export interface SiteConfig extends Preset {
   author?: string;
   name: string;
   timeZone: string;
@@ -156,7 +157,8 @@ const getSite = (config: Config) => {
     googleSiteVerificationId: '',
   };
 
-  checkKeys(config?.site, { ..._default, author: '' }, 'site');
+  checkKeys(config?.site, { ..._default, author: '', preset: '', sections: [] }, 'site');
+  sitePreset(config?.site);
   const value = merge({}, _default, config?.site ?? {}) as SiteConfig;
   checkSiteAddress(value.site, value.base);
   if (

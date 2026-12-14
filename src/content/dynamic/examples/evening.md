@@ -1,4 +1,5 @@
 ---
+slug: evening
 published: 2026-12-03T17:25:00+08:00
 ---
 

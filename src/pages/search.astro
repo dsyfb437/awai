@@ -28,7 +28,8 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
     </form>
     <script type="application/json" is:inline set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
     <p class="my-5 text-sm text-muted" role="status" aria-live="polite"></p>
-    <ul></ul>
+    {/* Without a single body marker Pagefind falls back to indexing every menu and footer. */}
+    <ul data-pagefind-body={posts.length ? undefined : ''}></ul>
     <template>
       <li class="section-row">
         <a class="block wrap-anywhere text-lg font-semibold"></a>
@@ -126,9 +127,21 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
     return matches;
   }
 
+  async function loadSearch(url: string, hasPosts: boolean): Promise<Pagefind | null> {
+    if (!hasPosts) {
+      // Project pages or the guide can still be searchable without any posts.
+      // Pagefind itself rejects an index with no languages.
+      const response = await fetch(new URL('pagefind-entry.json', new URL(url, location.href)));
+      if (!response.ok) throw new Error('Search index unavailable');
+      const entry = await response.json();
+      if (!Object.keys(entry.languages).length) return null;
+    }
+    return import(/* @vite-ignore */ url);
+  }
+
   class SiteSearch extends HTMLElement {
     private revision = 0;
-    private index?: Promise<Pagefind>;
+    private index?: Promise<Pagefind | null>;
     private timer?: number;
     private listeners?: AbortController;
 
@@ -154,10 +167,12 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
         let pages: IndexedPage[] = [];
         let unavailable = false;
         try {
-          this.index ??= import(/* @vite-ignore */ this.dataset.index!);
-          const index = await this.index!,
-            found = await index.search(query);
-          pages = await Promise.all(found.results.map((result) => result.data()));
+          this.index ??= loadSearch(this.dataset.index!, catalog.size > 0);
+          const index = await this.index;
+          if (index) {
+            const found = await index.search(query);
+            pages = await Promise.all(found.results.map((result) => result.data()));
+          }
         } catch {
           unavailable = true;
           this.index = undefined;

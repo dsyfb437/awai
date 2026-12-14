@@ -40,21 +40,33 @@ npm run dev
 
 Open the local address printed in the terminal. Add a Markdown or MDX file to `src/content/posts/` to write a post.
 
-For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. Set `i18n.language` in `site/config.yaml` to `en` for English controls. The starter shows Posts, Archive and About. Your own writing and custom menu labels stay in their original language. Switch back to `demo` to browse the examples.
+Run `npm run setup` before starting the dev server to set your name, site URL, description and optional pages. The wizard prompts in Chinese. You can also edit [site/config.yaml](./site/config.yaml) directly.
+
+```yaml
+site:
+  name: My journal
+  author: Alex
+  preset: minimal
+  sections: [about, projects]
+i18n:
+  language: en
+```
+
+Edit the matching keys and leave the other settings in place. Restart the dev server after switching presets. The `minimal` preset excludes the top-level `examples/` folders in posts, projects and updates. To see the examples again, switch to `demo`. Existing blogs keep their own site files when updating. The wizard only runs on sites with the new configuration.
 
 ## Updating Awai
 
-Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.14` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
+Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.15` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
 
 Awai leaves `src/content/`, `public/`, and `site/` alone. If both you and Awai changed a theme file, the update stops before writing files. For beta.12 or earlier, run the new [upgrade script](./scripts/upgrade.mjs) from your existing blog directory with `node ../awai-updater/scripts/upgrade.mjs check`, then replace `check` with `apply`. [Upgrade guide (中文)](./docs/guide/deployment.md#更新已有博客)
 
-| To change                                         | Edit                                       |
-| ------------------------------------------------- | ------------------------------------------ |
-| Site name, domain, language, fonts and pagination | [site/config.yaml](./site/config.yaml)     |
-| Navigation and footer links                       | [site/navigation.ts](./site/navigation.ts) |
-| Link colors and reading width                     | [site/site.css](./site/site.css)           |
-| Optional pages and their content                  | [site/sections.ts](./site/sections.ts)     |
-| Comment providers, analytics and cover services   | [site/services.ts](./site/services.ts)     |
+| To change                                                        | Edit                                       |
+| ---------------------------------------------------------------- | ------------------------------------------ |
+| Site name, domain, enabled pages, language, fonts and pagination | [site/config.yaml](./site/config.yaml)     |
+| Navigation and footer links                                      | [site/navigation.ts](./site/navigation.ts) |
+| Link colors and reading width                                    | [site/site.css](./site/site.css)           |
+| Content of optional pages                                        | [site/sections.ts](./site/sections.ts)     |
+| Comment providers, analytics and cover services                  | [site/services.ts](./site/services.ts)     |
 
 Create a draft with `npm run new-post -- hello "My first post"`. Run `npm run dev:drafts` and open the local draft URL printed in the terminal. Change `draft` to `false` when the post is ready. Keep unpublished sources out of public repositories.
 
@@ -66,7 +78,7 @@ Set `site.timeZone` in `site/config.yaml` for dated permalinks, archive entries 
 
 For **GitHub Pages**, select **GitHub Actions** in **Settings → Pages**, then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow uses the site's Pages URL and base path.
 
-For another static host, set your origin and base path in `site/config.yaml`, run `npm run doctor -- --production`, and publish `dist/`. Use `npm run preview` to check the production build locally.
+For [Cloudflare Pages](./docs/guide/deployment.md#cloudflare-pages), [Vercel](./docs/guide/deployment.md#vercel) or another static host, set your origin and base path in `site/config.yaml`, run `npm run doctor -- --production`, and publish `dist/`. Use `npm run preview` to check the production build locally.
 
 ## Credits and license
 

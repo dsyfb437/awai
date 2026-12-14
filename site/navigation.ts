@@ -17,7 +17,10 @@ export const headerData = {
       ? [
           link(ui('文章', 'Posts'), '/'),
           link(ui('归档', 'Archive'), 'archive'),
-          ...enabledSections.map((id) => link(sectionTitles[id], id)),
+          // 栏目多时收进一个菜单，窄屏上也不会把站名和操作按钮挤到下一行。
+          ...(enabledSections.length > 3
+            ? group(ui('栏目', 'Explore'), enabledSections)
+            : enabledSections.map((id) => link(sectionTitles[id], id))),
         ]
       : [
           {

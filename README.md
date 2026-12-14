@@ -42,20 +42,21 @@
 
 ```sh
 npm ci
+npm run setup
 npm run dev
 ```
 
 打开终端给出的预览地址。用 `npm run new-post -- hello "第一篇文章"` 新建草稿，再用 `npm run dev:drafts` [预览草稿](./docs/guide/getting-started.md#先在本地看草稿)。写好后把 `draft` 设为 `false`，文章就会出现在首页。
 
-想从空博客开始，把 [site/preset.ts](./site/preset.ts) 改为 `minimal` 并重启预览。主导航只留文章、归档和关于。`demo` 可以随时切回。[更新已有博客](./docs/guide/deployment.md#更新已有博客)
+`npm run setup` 会询问站名、署名、简介、网址和栏目，保存前可以检查一遍。只想看演示站就跳过这一步。以后在 [site/config.yaml](./site/config.yaml) 里改 `site.preset`，`minimal` 用自己的内容，`demo` 可以查看示例。[已有博客如何更新](./docs/guide/deployment.md#更新已有博客)
 
-| 想改什么                     | 在哪里改                                   |
-| ---------------------------- | ------------------------------------------ |
-| 站名、域名、语言、字体、分页 | [site/config.yaml](./site/config.yaml)     |
-| 导航和页脚链接               | [site/navigation.ts](./site/navigation.ts) |
-| 链接颜色、正文宽度           | [site/site.css](./site/site.css)           |
-| 关于、项目、相册等可选栏目   | [site/sections.ts](./site/sections.ts)     |
-| 评论、统计和随机封面服务     | [site/services.ts](./site/services.ts)     |
+| 想改什么                               | 在哪里改                                   |
+| -------------------------------------- | ------------------------------------------ |
+| 站名、域名、栏目开关、语言、字体、分页 | [site/config.yaml](./site/config.yaml)     |
+| 导航和页脚链接                         | [site/navigation.ts](./site/navigation.ts) |
+| 链接颜色、正文宽度                     | [site/site.css](./site/site.css)           |
+| 关于、相册、友链等栏目的内容           | [site/sections.ts](./site/sections.ts)     |
+| 评论、统计和随机封面服务               | [site/services.ts](./site/services.ts)     |
 
 ## 升级
 
@@ -69,7 +70,7 @@ npm run dev
 
 **GitHub Pages**　在仓库的 **Settings → Pages** 把 **Source** 设为 **GitHub Actions**，然后推送到 `main`。也可以在 **Actions → Deploy to GitHub Pages** 手动运行。工作流会读取 Pages 分配的域名和路径。
 
-**其他静态托管**　在 `site/config.yaml` 填好域名和路径，运行 `npm run doctor -- --production`，通过后上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide/deployment.md)
+**[Cloudflare Pages](./docs/guide/deployment.md#cloudflare-pages) 和 [Vercel](./docs/guide/deployment.md#vercel)**　在 `site/config.yaml` 填好域名和路径，运行 `npm run doctor -- --production`，通过后上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide/deployment.md)
 
 ## 致谢与许可
 

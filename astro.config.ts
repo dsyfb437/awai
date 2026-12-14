@@ -171,7 +171,7 @@ export function defineTheme(options: ThemeOptions = {}) {
 
       articleRoutes(__dirname, settings.APP_BLOG),
       ...(options.extra ?? []),
-      siteSearch(settings.APP_BLOG.post.spoilers),
+      siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
       localFonts(profile, settings.UI.fonts),
       releaseChecks(settings.SITE.hostedPaths),
     ],

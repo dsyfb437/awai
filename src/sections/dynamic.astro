@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
@@ -11,47 +12,63 @@ import { labels } from '~/features/labels';
 import { getAsset, getPermalink } from '~/utils/permalinks';
 import '~/features/styles/pages/dynamic.css';
 const source = activity.source || getAsset('api/dynamic.json');
+const empty =
+  !activity.source && !activity.memos?.enable && !(await getCollection('dynamic', ({ data }) => !data.draft)).length;
 ---
 
 <Layout title={sectionTitles.dynamic}>
-  <section class="page-shell memo-feed">
-    <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto]">
-      <label class="section-search"
-        ><Icon name="tabler:search" class="size-5" aria-hidden="true" /><input
-          type="search"
-          data-dynamic-search
-          placeholder={ui('搜索动态', 'Search updates')}
-          aria-label={ui('搜索动态', 'Search updates')}
-        /></label
-      >
-      <select class="section-select" data-year-select aria-label={ui('年份', 'Year')}
-        ><option value="all">{labels.dynamicAllYears}</option></select
-      >
-    </div>
-    <Feed
-      client:load
-      {source}
-      itemsPerPage={Math.max(1, activity.itemsPerPage ?? 10)}
-      showComments={activity.showComments && commentsEnabled}
-      emptyText={labels.dynamicEmpty}
-      noResultsText={labels.dynamicNoResults}
-      loadingText={labels.dynamicLoading}
-      allYearsText={labels.dynamicAllYears}
-      timezone={profile.timezone || 'UTC'}
-      memos={activity.memos}
-    />
-    <template data-dynamic-item-template>
-      <article data-dynamic-entry class="section-row scroll-mt-20">
-        <div class="mb-3 flex gap-3 flex-wrap items-baseline text-sm text-muted">
-          <a data-dynamic-permalink><time data-dynamic-time></time></a>
-          <span data-dynamic-location hidden><span data-dynamic-location-text></span></span>
-          <span data-dynamic-pinned hidden>{ui('置顶', 'Pinned')}</span>
+  {
+    empty ? (
+      <p class="section-empty">{labels.dynamicEmpty}</p>
+    ) : (
+      <section class="page-shell memo-feed">
+        <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label class="section-search">
+            <>
+              <Icon name="tabler:search" class="size-5" aria-hidden="true" />
+              <input
+                type="search"
+                data-dynamic-search
+                placeholder={ui('搜索动态', 'Search updates')}
+                aria-label={ui('搜索动态', 'Search updates')}
+              />
+            </>
+          </label>
+          <select class="section-select" data-year-select aria-label={ui('年份', 'Year')}>
+            <option value="all">{labels.dynamicAllYears}</option>
+          </select>
         </div>
-        <div class="section-prose prose dark:prose-invert" data-dynamic-content></div>
-        <Gallery sourceId="dynamic-template-content" />{
-          activity.showComments && commentsEnabled && <Comments src={getPermalink('dynamic/comments')} />
-        }
-      </article>
-    </template>
-  </section>
+        <Feed
+          client:load
+          {source}
+          itemsPerPage={Math.max(1, activity.itemsPerPage ?? 10)}
+          showComments={activity.showComments && commentsEnabled}
+          emptyText={labels.dynamicEmpty}
+          noResultsText={labels.dynamicNoResults}
+          loadingText={labels.dynamicLoading}
+          allYearsText={labels.dynamicAllYears}
+          timezone={profile.timezone || 'UTC'}
+          memos={activity.memos}
+        />
+        <template data-dynamic-item-template>
+          <article data-dynamic-entry class="section-row scroll-mt-20">
+            <div class="mb-3 flex gap-3 flex-wrap items-baseline text-sm text-muted">
+              <a data-dynamic-permalink>
+                <time data-dynamic-time />
+              </a>
+              <span data-dynamic-location hidden>
+                <span data-dynamic-location-text />
+              </span>
+              <span data-dynamic-pinned hidden>
+                {ui('置顶', 'Pinned')}
+              </span>
+            </div>
+            <div class="section-prose prose dark:prose-invert" data-dynamic-content />
+            <Gallery sourceId="dynamic-template-content" />
+            {activity.showComments && commentsEnabled && <Comments src={getPermalink('dynamic/comments')} />}
+          </article>
+        </template>
+      </section>
+    )
+  }
 </Layout>

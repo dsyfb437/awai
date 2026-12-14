@@ -105,9 +105,9 @@ export function articleCollection(base: string, pattern: string | string[] = '**
 // Keep the single-URL shorthand while accepting labelled links from Firefly.
 const projectUrl = z.union([z.url({ protocol: /^(?:https?|mailto)$/ }), z.string().regex(/^\/(?![\\/])[^\s\\]*$/)]);
 
-export function projectCollection(base: string) {
+export function projectCollection(base: string, pattern: string | string[] = '**/*.{md,mdx}') {
   return defineCollection({
-    loader: publishedContent(glob({ pattern: '**/*.{md,mdx}', base })),
+    loader: publishedContent(glob({ pattern, base })),
     schema: ({ image }) =>
       z.object({
         title: z.string(),
@@ -135,9 +135,9 @@ export function projectCollection(base: string) {
   });
 }
 
-export function dynamicCollection(base: string) {
+export function dynamicCollection(base: string, pattern: string | string[] = '**/*.md') {
   return defineCollection({
-    loader: publishedContent(glob({ pattern: '**/*.md', base })),
+    loader: publishedContent(glob({ pattern, base })),
     schema: z.object({
       published: z.coerce.date(),
       pinned: z.boolean().default(false),

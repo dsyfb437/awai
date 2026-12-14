@@ -1,17 +1,26 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import sirv from 'sirv';
 import type { AstroIntegration } from 'astro';
 import { close, createIndex } from 'pagefind';
 
-export default function siteSearch(hideSpoilers: boolean): AstroIntegration {
+import type { Preset } from './integration/utils/presets';
+
+export default function siteSearch(hideSpoilers: boolean, site: Preset): AstroIntegration {
+  const version = site.preset && JSON.stringify([site.preset, site.sections]);
   return {
     name: 'site-search',
     hooks: {
       'astro:server:setup': ({ server }) => {
         // Reuse the last production index during local editing. Titles always come from live Markdown.
-        server.middlewares.use('/pagefind', sirv(join(process.cwd(), 'dist', 'pagefind'), { dev: true }));
+        const dir = join(process.cwd(), 'dist', 'pagefind');
+        const serve = sirv(dir, { dev: true });
+        server.middlewares.use('/pagefind', async (req, res, next) => {
+          // A demo index must never show sample matches after switching to a personal site.
+          if (version && (await readFile(join(dir, 'awai.json'), 'utf8').catch(() => '')) !== version) return next();
+          serve(req, res, next);
+        });
       },
       'astro:build:done': async ({ dir }) => {
         const root = fileURLToPath(dir);
@@ -30,6 +39,7 @@ export default function siteSearch(hideSpoilers: boolean): AstroIntegration {
             await mkdir(dirname(destination), { recursive: true });
             await writeFile(destination, file.content);
           }
+          if (version) await writeFile(join(root, 'pagefind', 'awai.json'), version);
         } finally {
           await close();
         }
