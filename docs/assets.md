@@ -22,6 +22,8 @@
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。
 - [排版预览](./preview/layouts.webp)展示首页布局选择器和生成的 YAML。[在线试排](https://azusaaa.com/awai/guide/preview/)可以使用相同的示例文章切换三种布局。
 
+[分享图](./preview/awai.png)用的是海边列车插画和导航栏里的图标。仓库和演示站共用这张图。演示站在部署时设置，复制模板建站时不会套用。想换成自己的图片，见[首页分享图](guide/site-and-navigation.md#首页分享图)。
+
 ## 其他资源
 
 AstroWind 和 Firefly 的代码声明见根目录与 `licenses/`。图片查看器使用按需加载的 [PhotoSwipe](https://photoswipe.com/getting-started/)。Inter 和用于生成中文分享图的 Noto Sans SC 使用 SIL OFL。番组示例链接到作品页，条目配图使用本演示的本地图片。

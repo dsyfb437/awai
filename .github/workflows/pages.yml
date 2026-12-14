@@ -47,11 +47,18 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
+          import { posix } from 'node:path';
           import yaml from 'js-yaml';
           const file = 'site/config.yaml';
           const config = yaml.load(fs.readFileSync(file, 'utf8'));
           config.site.site = new URL(process.env.PAGES_ORIGIN).origin;
           config.site.base = process.env.PAGES_BASE || '/';
+          // Only the upstream demo uses Awai's own social preview.
+          if (process.env.GITHUB_REPOSITORY === 'dsyfb437/awai' && config.site.preset === 'demo') {
+            fs.copyFileSync('docs/preview/awai.png', 'public/awai.png');
+            const url = posix.join('/', config.site.base, 'awai.png');
+            config.metadata.openGraph.images = [{ url, width: 1280, height: 640 }];
+          }
           fs.writeFileSync(file, yaml.dump(config));
           JS
       - run: npm run doctor -- --production

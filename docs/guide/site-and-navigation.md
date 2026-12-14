@@ -39,6 +39,24 @@ metadata:
 
 如果博客部署在域名根目录，而 `/wiki/` 是另一份独立部署，可以写 `hostedPaths: ['/wiki/']`。这样[发布前检查](deployment.md#发布前检查)会跳过这个子目录。普通博客保留空数组即可。这个选项只影响检查，跳转和部署仍需自己配置。
 
+### 首页分享图
+
+把图片放在 `public/share.png`，在 `site/config.yaml` 里找到 `metadata.openGraph`，改成下面这样。宽高填图片的实际像素。
+
+```yaml
+metadata:
+  openGraph:
+    type: website
+    images:
+      - url: /share.png
+        width: 1280
+        height: 640
+```
+
+这里填的是图片的公开路径。如果博客放在 `https://example.org/notes/`，就写 `/notes/share.png`。只改 `openGraph` 这一项，保留原来的 `description` 和 `robots`。
+
+可以在构建后的 `dist/index.html` 里搜 `og:image`，打开里面的网址确认图片能正常显示。文章有自己的分享图时，优先用文章那张。
+
 ## 首页与归档
 
 可以先[比较列表、网格和分栏](preview.md)。只想查某一项时，见[首页布局的默认设置](reference.md#首页布局)。
