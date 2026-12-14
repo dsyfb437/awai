@@ -69,25 +69,17 @@ export const readingTimeRemarkPlugin: RemarkPlugin = () => {
 };
 
 export const responsiveTablesRehypePlugin: RehypePlugin = () => {
-  return function (tree) {
-    if (!tree.children) return;
-
-    for (let i = 0; i < tree.children.length; i++) {
-      const child = tree.children[i];
-
-      if (child.type === 'element' && child.tagName === 'table') {
-        tree.children[i] = {
-          type: 'element',
-          tagName: 'div',
-          properties: {
-            style: 'overflow:auto',
-          },
-          children: [child],
-        };
-
-        i++;
-      }
-    }
+  return (tree) => {
+    // Tables may also live inside a blockquote, a list or a callout.
+    visit(tree, 'element', (child, index, parent) => {
+      if (child.tagName !== 'table' || !parent || index === undefined) return;
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['aw-table-scroll'], style: 'overflow:auto' },
+        children: [child],
+      };
+    });
   };
 };
 

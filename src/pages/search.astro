@@ -15,6 +15,12 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
 
 <Layout title={ui('搜索', 'Search')}>
   <aw-search data-index={getAsset('/pagefind/pagefind.js')}>
+    <noscript>
+      <p class="text-muted">
+        {ui('全文搜索需要启用 JavaScript。', 'Full-text search requires JavaScript.')}
+        <a class="text-link" href={getPermalink('/archive')}>{ui('浏览归档', 'Browse the archive')}</a>
+      </p>
+    </noscript>
     <form method="get" action={getPermalink('/search')} role="search" class="section-search">
       <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
       <input
@@ -44,6 +50,13 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
     </template>
   </aw-search>
 </Layout>
+<style>
+  @media (scripting: none) {
+    .section-search {
+      display: none;
+    }
+  }
+</style>
 <script>
   import { ui } from '~/utils/ui';
   interface PageSummary {
@@ -95,7 +108,7 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
     }
 
     // The Chinese index may match an English identifier on just one letter.
-    const identifier = /^[a-z0-9_]+$/i.test(query) ? query.toLowerCase() : '';
+    const identifier = /^[a-z0-9_]+(?:[.-][a-z0-9_]+)*$/i.test(query) ? query.toLowerCase() : '';
     for (const page of pages) {
       const url = new URL(page.url, location.origin);
       if (url.origin !== location.origin) continue;
@@ -156,6 +169,8 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
       this.listeners = new AbortController();
       const options = { signal: this.listeners.signal };
       const search = async () => {
+        clearTimeout(this.timer);
+        this.timer = undefined;
         const query = input.value.trim(),
           ticket = ++this.revision;
         list.replaceChildren();
@@ -223,28 +238,47 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
         else url.searchParams.delete('q');
         history.replaceState(history.state, '', url);
       };
+      const submit = () => {
+        syncUrl();
+        void search();
+      };
+      this.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.isComposing || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+          if (event.key === 'Escape') {
+            if (event.target !== input) input.focus();
+            else if (input.value) {
+              input.value = '';
+              submit();
+            } else return;
+            event.preventDefault();
+          } else if (event.key === 'ArrowDown' && event.target === input && this.timer === undefined) {
+            const first = list.querySelector('a');
+            if (first) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        },
+        options
+      );
       form.addEventListener(
         'submit',
         (event) => {
           event.preventDefault();
-          clearTimeout(this.timer);
-          syncUrl();
-          void search();
+          submit();
         },
         options
       );
-      input.addEventListener(
-        'input',
-        () => {
-          ++this.revision;
-          clearTimeout(this.timer);
-          this.timer = window.setTimeout(() => {
-            syncUrl();
-            void search();
-          }, 160);
-        },
-        options
-      );
+      const schedule = (event: Event) => {
+        ++this.revision;
+        clearTimeout(this.timer);
+        if (event instanceof InputEvent && event.isComposing) return;
+        this.timer = window.setTimeout(submit, 160);
+      };
+      input.addEventListener('input', schedule, options);
+      input.addEventListener('compositionend', schedule, options);
       document.addEventListener(
         'astro:page-load',
         () => {

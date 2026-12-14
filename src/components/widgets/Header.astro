@@ -320,6 +320,35 @@ const persistKey = `header-${Array.from(
       font-size: 0.96875rem;
     }
   }
+  @media (scripting: none) {
+    header {
+      position: relative;
+    }
+    header .nav-bar,
+    header .nav-bar:has(.nav-actions) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'brand tools' 'nav nav' 'actions actions';
+    }
+    .nav-toggle,
+    .nav-tools :global([data-aw-toggle-color-scheme]),
+    .dropdown > button {
+      display: none;
+    }
+    .navigation,
+    header:not(.expanded) .nav-actions {
+      display: block;
+      padding-block: 0.25rem;
+    }
+    .navigation > ul {
+      flex-flow: row wrap;
+      gap: 0 0.5rem;
+      align-items: center;
+    }
+    .dropdown,
+    .dropdown-menu {
+      display: contents;
+    }
+  }
 </style>
 
 <script>
@@ -452,7 +481,7 @@ const persistKey = `header-${Array.from(
         { signal }
       );
 
-      // Close it when leaving the mobile/tablet breakpoint (desktop nav starts at `md`).
+      // The desktop navigation starts at lg.
       this.mql = window.matchMedia('(width < 64rem)');
       this.mql.addEventListener('change', closeMenu, { signal });
 

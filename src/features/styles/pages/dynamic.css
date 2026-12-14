@@ -612,7 +612,7 @@ dynamic-feed {
 
 @media (prefers-reduced-motion: reduce) {
   .page-loading-spinner {
-    animation-duration: 1.5s;
+    animation: none;
   }
 }
 

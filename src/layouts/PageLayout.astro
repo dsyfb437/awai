@@ -4,6 +4,7 @@ import Header from '~/components/widgets/Header.astro';
 import Footer from '~/components/widgets/Footer.astro';
 
 import { headerData, footerData } from '~site/navigation';
+import { ui } from '~/utils/ui';
 
 import type { MetaData } from '~/types';
 
@@ -17,6 +18,7 @@ const { metadata } = Astro.props;
 
 <Layout metadata={metadata} lang={Astro.props.lang}>
   <slot name="head" slot="head" />
+  <a href="#aw-main" class="skip-link">{ui('跳至正文', 'Skip to content')}</a>
   {
     /*
     Slot fallbacks are rendered explicitly. With `<slot name="x">fallback</slot>`
@@ -28,8 +30,24 @@ const { metadata } = Astro.props;
   }
   <slot name="announcement" />
   {Astro.slots.has('header') ? <slot name="header" /> : <Header {...headerData} />}
-  <main class="flex-1">
+  <main id="aw-main" tabindex="-1" class="flex-1 scroll-mt-20 outline-none">
     <slot />
   </main>
   {Astro.slots.has('footer') ? <slot name="footer" /> : <Footer {...footerData} />}
 </Layout>
+
+<style>
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 1rem;
+    z-index: 100;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--aw-color-bg-page);
+    color: var(--aw-color-text-default);
+  }
+  .skip-link:not(:focus) {
+    transform: translateY(calc(-100% - 2rem));
+  }
+</style>

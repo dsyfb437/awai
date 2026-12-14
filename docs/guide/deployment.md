@@ -125,6 +125,10 @@ npm run build
 
 备份按项目的绝对路径分开保存，升级成功时会打印路径。切换电脑、移动项目或清理本地状态目录前，请另存备份。Windows 默认放在 `%LOCALAPPDATA%/awai/`，其他系统默认放在 `~/.local/state/awai/`。设置过 `XDG_STATE_HOME` 时优先使用该目录。
 
+### 从 beta.17 升到 beta.18
+
+配置、文章和地址不用改。自定义样式里如果直接选中正文里的 `table`，要留意引用、列表里的表格也有了 `.aw-table-scroll` 外层。用键盘检查一下自己的焦点样式和长代码块。
+
 ### 从 beta.16 升到 beta.17
 
 运行更新命令后用 `npm ci` 安装锁定的依赖。已经在用 Awai 的博客不需要执行 `migrate`。从其他博客搬文章时再按[迁移步骤](./migration.md)操作。

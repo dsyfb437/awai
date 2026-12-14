@@ -1,0 +1,164 @@
+// Run against a local, built demo. Playwright lives in the maintainer's
+// test environment, so installing Awai does not download browser binaries.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const local = new URL(process.argv[2] ?? 'http://127.0.0.1:4321/');
+if (local.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(local.hostname)) {
+  throw new Error('请提供本地演示站网址。');
+}
+if (!local.pathname.endsWith('/')) local.pathname += '/';
+const { chromium, firefox, webkit } = createRequire(new URL('../.astro/browser/package.json', import.meta.url))(
+  'playwright-core'
+);
+const engines = { chromium, firefox, webkit };
+const origin = local.origin;
+const url = (path) => new URL(path, local).href;
+const viewport = (width) => ({ width, height: width === 640 ? 420 : 840 });
+const focus = (page, selector) => page.waitForSelector(selector + ':focus', { state: 'attached' });
+const noOverflow = async (page) => {
+  const size = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  assert.ok(size[1] <= size[0] + 1, page.url() + ' ' + size.join(' → '));
+};
+
+async function probe(browser, enabled) {
+  const context = await browser.newContext({
+    viewport: viewport(320),
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+    javaScriptEnabled: enabled,
+    serviceWorkers: 'block',
+    locale: 'zh-CN',
+  });
+  const failed = new Set();
+  // Keep this test offline, including clipboard writes and profile lookups.
+  await context.route('**/*', async (route) => {
+    const target = new URL(route.request().url());
+    if (target.origin === origin) return route.continue();
+    failed.add('外部请求 ' + target.hostname);
+    await route.abort();
+  });
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async () => {
+          throw new Error('Clipboard unavailable');
+        },
+      },
+    });
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(7000);
+  page.on('pageerror', (e) => failed.add(e.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) failed.add(response.status() + ' ' + response.url());
+  });
+  const go = async (path) => {
+    await page.goto(url(path), { waitUntil: 'load' });
+    if (enabled) await page.evaluate(() => document.fonts.ready.then(() => true));
+    await noOverflow(page);
+  };
+  const first = (css) => page.locator(css).first();
+  const press = (css, key = 'Enter') => first(css).press(key);
+  const visible = (css) => first(css).waitFor({ state: 'visible' });
+  const hidden = (css) => first(css).waitFor({ state: 'hidden' });
+  try {
+    if (!enabled) {
+      await go('posts/markdown/');
+      await visible('header nav a[href*="archive"]');
+      await visible('.post-prose h2');
+      await press('.post-outline summary');
+      await visible('.post-outline a');
+      await go('search/');
+      await visible('aw-search a[href*="archive"]');
+      await hidden('aw-search input');
+      assert.deepEqual([...failed], []);
+      return;
+    }
+    await go('');
+    await press('.skip-link');
+    await focus(page, '#aw-main');
+    const menu = '[data-aw-toggle-menu]';
+    const group = 'header nav button[aria-controls]';
+    await press(menu);
+    await visible(group);
+    await press(group, 'ArrowDown');
+    await focus(page, 'header nav .dropdown-menu a');
+    await page.keyboard.press('Escape');
+    await focus(page, group);
+    await page.keyboard.press('Escape');
+    await focus(page, menu);
+    await hidden('header nav');
+    const scheme = '[data-aw-toggle-color-scheme]';
+    assert.ok(await page.locator('html.dark').count());
+    await press(scheme);
+    await visible('html:not(.dark)');
+
+    await go('posts/markdown/');
+    const outline = '.post-outline summary';
+    await press(outline);
+    await press('.post-outline a', 'Escape');
+    await focus(page, outline);
+    await hidden('.post-outline a');
+    await press(outline);
+    await press('.post-outline a');
+    await focus(page, '.post-prose :target');
+    await hidden('.post-outline a');
+    const picture = 'a[data-post-image]';
+    await press(picture);
+    await visible('.pswp');
+    await page.keyboard.press('Escape');
+    await hidden('.pswp');
+    await focus(page, picture);
+
+    const poster = 'aw-share-poster > button';
+    await press(poster);
+    const download = 'aw-share-poster dialog[open] a[download]';
+    await visible(download);
+    assert.equal(await first(download).getAttribute('download'), 'markdown.png');
+    assert.ok((await first(download).getAttribute('href')).startsWith('blob:'));
+    await noOverflow(page);
+    await page.keyboard.press('Escape');
+    await hidden('aw-share-poster dialog');
+    await focus(page, poster);
+    await press('aw-social-share button');
+    await focus(page, 'aw-social-share input');
+    assert.match(await first('aw-social-share input').inputValue(), /\/posts\/markdown\/?$/);
+
+    await go('search/');
+    const input = 'aw-search input';
+    await first(input).fill('showToc');
+    await visible('aw-search .section-row a');
+    await press(input, 'ArrowDown');
+    await focus(page, 'aw-search .section-row a');
+    await page.keyboard.press('Escape');
+    await focus(page, input);
+    await page.keyboard.press('Escape');
+    await hidden('aw-search .section-row');
+    assert.equal(new URL(page.url()).search, '');
+    await first(input).fill('no-match-987zx654');
+    await page.getByText('没有找到相关结果。').waitFor();
+    await first(input).fill('site.timeZone');
+    await visible('aw-search .section-row a[href*="/guide/"]');
+
+    for (const width of [320, 640, 1152, 1440]) {
+      await page.setViewportSize(viewport(width));
+      for (const path of ['', 'archive/', 'posts/markdown/', 'guide/reference/', 'guide/preview/', 'gallery/'])
+        await go(path);
+    }
+    assert.deepEqual([...failed], []);
+  } finally {
+    await context.close();
+  }
+}
+
+for (const [engine, type] of Object.entries(engines)) {
+  const channel = engine === 'chromium' ? process.env.AWAI_CHROMIUM_CHANNEL : undefined;
+  const browser = await type.launch({ channel });
+  try {
+    for (const enabled of [true, false]) await probe(browser, enabled);
+    console.log(engine, browser.version(), '通过');
+  } finally {
+    await browser.close();
+  }
+}

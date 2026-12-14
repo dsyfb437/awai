@@ -62,6 +62,29 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     margin-block: 1.1em;
     text-wrap: pretty;
   }
+  .post-prose :global(.aw-table-scroll table) {
+    overflow-wrap: normal;
+  }
+  .post-prose :global(.aw-table-scroll th) {
+    white-space: nowrap;
+  }
+  .post-prose :global(.katex-display),
+  .post-prose :global(:not(.katex-display) > .katex) {
+    max-inline-size: 100%;
+    overflow: auto;
+    padding-block: 0.12em;
+  }
+  .post-prose :global(.katex-display > .katex) {
+    min-inline-size: max-content;
+  }
+  .post-prose :global(:not(.katex-display) > .katex) {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .post-prose :global(:is(pre, .aw-table-scroll, .katex, .katex-display):focus-visible) {
+    outline: 2px solid var(--aw-color-link, currentColor);
+    outline-offset: -2px;
+  }
   .post-prose :global(code:not(pre *, .not-prose *)) {
     display: inline-block;
     max-inline-size: 100%;
@@ -412,6 +435,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
   import { enableSpoilers } from './post-spoilers';
   import { enablePostImages } from './post-images';
   import { trackOutline } from './post-outline';
+  import { focusOverflow } from './post-overflow';
 
   import { refreshBadge } from '~/utils/live-badge';
 
@@ -442,6 +466,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     };
     private stopSpoilers?: () => void;
     private stopOutline?: () => void;
+    private stopOverflow?: () => void;
     private syncOutline = () => {
       const details = this.querySelector<HTMLDetailsElement>('.post-outline details');
       if (details) details.open = this.wide.matches;
@@ -451,7 +476,16 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!link) return;
-      if (link.closest('.post-outline') && !this.wide.matches) link.closest('details')?.removeAttribute('open');
+      if (link.closest('.post-outline')) {
+        if (!this.wide.matches) link.closest('details')?.removeAttribute('open');
+        // Closing a disclosure hides its link. Keep keyboard navigation at
+        // the destination and let the browser perform its native hash jump.
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (heading) {
+          if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
       if (!link.classList.contains('heading-permalink')) return;
 
       const status = this.querySelector<HTMLElement>('[role="status"]')!;
@@ -473,6 +507,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     connectedCallback() {
       const prose = this.querySelector<HTMLElement>('.post-prose')!;
       const outline = this.querySelector<HTMLElement>('.post-outline');
+      this.stopOverflow = focusOverflow(prose);
       this.syncOutline();
       this.loadProfiles();
       document.addEventListener('password:decrypted', this.loadProfiles);
@@ -493,6 +528,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       this.diagrams.clear();
       this.stopImages?.();
       this.stopOutline?.();
+      this.stopOverflow?.();
       this.wide.removeEventListener('change', this.syncOutline);
       this.removeEventListener('click', this.onClick);
       clearTimeout(this.timer);

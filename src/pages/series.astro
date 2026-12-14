@@ -17,7 +17,7 @@ const series = [...groups].sort(
   {series.length === 0 && <p class="text-center text-muted">{ui('暂时还没有系列文章。', 'No series yet.')}</p>}
   {
     series.map(([name, posts]) => (
-      <section class="mb-10">
+      <section class="mb-10 wrap-anywhere">
         <h2 class="mb-3 text-2xl font-semibold tracking-tight">{name}</h2>
         <ol class="list-decimal divide-y divide-gray-200 ps-6 dark:divide-slate-700">
           {posts.map((post) => (

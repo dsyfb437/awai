@@ -6,6 +6,14 @@ export function trackOutline(outline: HTMLElement, prose: HTMLElement) {
   });
   if (!sections.length) return;
 
+  const details = outline.querySelector('details');
+  function close(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !details?.open) return;
+    details.open = false;
+    details.querySelector('summary')?.focus();
+  }
+  outline.addEventListener('keydown', close);
+
   let active: HTMLAnchorElement | undefined;
   let frame = 0;
   let readingLine = 0;
@@ -48,6 +56,7 @@ export function trackOutline(outline: HTMLElement, prose: HTMLElement) {
   resize();
   return () => {
     observer.disconnect();
+    outline.removeEventListener('keydown', close);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', resize);
     cancelAnimationFrame(frame);

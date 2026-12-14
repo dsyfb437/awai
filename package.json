@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "0.1.0-beta.17",
+  "version": "0.1.0-beta.18",
   "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -18,6 +18,7 @@
     "test:migrate": "node --test scripts/migrate.test.mjs",
     "test:setup": "node --test scripts/setup.test.mjs",
     "test:sites": "node scripts/test-sites.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
     "test:guide": "node --test scripts/guide.test.mjs scripts/release-tags.test.mjs",
     "theme:check": "node scripts/upgrade.mjs check",
     "theme:update": "node scripts/upgrade.mjs apply",

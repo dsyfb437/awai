@@ -117,6 +117,7 @@ function checkStart() {
   assert.deepEqual(json(dist, 'api/allPostMeta.json'), []);
   assert.deepEqual(json(dist, 'api/dynamic.json'), []);
   assert.equal(count(dist), 0, '空站不应索引导航、页脚或示例');
+  assert.match(read(dist, 'archive/index.html'), /暂时还没有文章/);
   for (const key of [
     'projects',
     'gallery',
@@ -171,7 +172,12 @@ function checkStart() {
   // than the demo. Render handbook titles in place of any private content.
   write(dir, 'site/config.yaml', read(dir, 'site/config.yaml').replace('sections: []', 'sections: [guide]'));
   write(dir, 'src/content/posts/hidden.md', article.replace('title: 清晨的车站', 'draft: true\ntitle: 尚未发表的游记'));
+  const table = '| A | B |\n| --- | --- |\n| 1 | 2 |';
+  write(dir, story, article + '\n' + table + '\n\n> ' + table.replaceAll('\n', '\n> ') + '\n');
   dist = build(dir);
+  const post = read(dist, 'posts/first-note/index.html');
+  assert.equal(post.match(/class="aw-table-scroll"/g)?.length, 2);
+  assert.match(post, /href="#aw-main"/);
   const preview = read(dist, 'guide/preview/index.html');
   assert.match(preview, /公开文章不足三篇/);
   assert.match(preview, /id="title-getting-started"/);

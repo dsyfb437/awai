@@ -16,7 +16,7 @@ export function showImages(images: Slide[], index: number) {
       height: element.naturalHeight || element.height || 1,
     })),
     index,
-    showHideAnimationType: 'fade',
+    showHideAnimationType: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'fade',
     closeTitle: ui('关闭', 'Close'),
     zoomTitle: ui('缩放', 'Zoom'),
     arrowPrevTitle: ui('上一张', 'Previous image'),
