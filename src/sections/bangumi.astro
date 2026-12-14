@@ -9,7 +9,9 @@ import type { UserSubjectCollection } from '~/features/types/bangumi';
 const username = settings?.userId?.trim();
 const apiUrl = settings?.apiUrl || 'https://api.bangumi.one';
 const subjectBaseUrl = settings?.subjectBaseUrl || 'https://bgm.tv/subject/';
-const nsfw = 'hide';
+const nsfw = settings.nsfw ?? 'hide';
+if (!['hide', 'blur', 'off'].includes(nsfw))
+  throw new Error('site/sections.ts 中 bangumi.nsfw 只能填 hide、blur 或 off。');
 const categories = settings.categories;
 const categoryOrder = settings?.categoryOrder ?? [];
 const pagination = settings.pagination ?? { limit: 50, delay: 50, maxTotal: 1000 };

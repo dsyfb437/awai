@@ -10,8 +10,8 @@
   const { lastPage, fallbackUrl, onJump }: Props = $props();
   const label = '跳到指定页';
   let editing = $state(false);
-  let input: HTMLInputElement;
-  let trigger: HTMLButtonElement | HTMLAnchorElement;
+  let input = $state<HTMLInputElement>();
+  let trigger = $state<HTMLButtonElement | HTMLAnchorElement>();
 
   async function open(event: MouseEvent) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -29,7 +29,7 @@
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    const value = input.value.trim();
+    const value = input?.value.trim() ?? '';
     if (!/^\d+$/.test(value)) return;
     void close();
     onJump(Math.max(1, Math.min(lastPage, Number(value))));

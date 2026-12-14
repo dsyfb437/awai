@@ -113,7 +113,7 @@ export const imageGrids: RemarkPlugin = () => (tree, file) => {
 // A repository should remain usable with JavaScript disabled and without
 // contacting the GitHub API. Only form links from plain owner/repository names.
 export const repositoryLinks =
-  (cards: boolean): RehypePlugin =>
+  (cards: boolean, stats = false): RehypePlugin =>
   () =>
   (tree, file) => {
     if (!isArticle(file.path)) return;
@@ -131,7 +131,14 @@ export const repositoryLinks =
       }
       const description = String(node.properties.description ?? '').trim();
       parent.children[index] = h('a.post-repository', { href }, [
-        h('span', [h('small', 'GitHub'), h('strong', repo), ...(description ? [h('span', description)] : [])]),
+        h('span', [
+          h('small', 'GitHub'),
+          h('strong', repo),
+          ...(description ? [h('span', description)] : []),
+          ...(stats
+            ? [h('aw-repo-stats', { hidden: true, dataRepo: repo, ...(description ? { dataDescribed: '' } : {}) })]
+            : []),
+        ]),
         h('span', { ariaHidden: 'true' }, '↗'),
       ]);
     });

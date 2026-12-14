@@ -205,6 +205,12 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     font-size: 0.9rem;
     line-height: 1.5;
   }
+  .post-prose :global(aw-repo-stats:not([hidden])) {
+    display: grid;
+    gap: 0.45rem;
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+  }
   .post-prose :global(.post-repository strong) {
     font-size: 1.05rem;
   }
@@ -404,7 +410,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 
   class PostBody extends HTMLElement {
     private loadProfiles = () => {
-      if (this.querySelector('aw-github-profile[data-user]')) {
+      if (this.querySelector('aw-github-profile[data-user], aw-repo-stats[data-repo]')) {
         void import('./post-github').catch(() => {
           /* Keep the profile link if the module is unavailable. */
         });

@@ -1,8 +1,10 @@
 ---
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
-import { albums, sectionTitles } from '~site/sections';
+import { sectionTitles } from '~site/sections';
+import { getAlbums } from '~/utils/albums';
 import { getPermalink, getAsset } from '~/utils/permalinks';
+const albums = await getAlbums();
 const tags = [...new Set(albums.flatMap((a) => a.tags))];
 ---
 

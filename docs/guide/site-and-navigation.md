@@ -27,7 +27,7 @@ metadata:
 
 ## 首页与归档
 
-在 `apps.blog` 下改 `postsPerPage`。`list.layout` 填 `list` 时一行一篇。桌面上封面在左，标题和摘要在右。手机上先显示横图，再显示文字。填 `grid` 可改为多列卡片。`list.showDescription` 决定文章列表标题下是否显示简介，订阅仍使用 `metadata.description`。
+默认的 `list` 每行一篇，宽屏左图右文，手机上先显示横图。`grid` 把两篇文章的顶部对齐。带图和纯文字的文章交替出现时，也可以试试 `columns`，按从上到下、从左到右的顺序分两栏，减少空白。
 
 ```yaml
 # site/config.yaml → apps.blog，合并到原有配置
@@ -35,9 +35,21 @@ postsPerPage: 6
 list:
   isEnabled: true
   pathname: '/'
-  layout: grid
-  showDescription: false
+  layout: columns
+  mobileLayout: list
+  allowLayoutSwitch: true
+  coverPosition: right
+  descriptionLines: 2
+  showCategoryBar: true
+  collapsibleArchive: true
 ```
+
+- `mobileLayout` 在宽度小于 `48rem` 时生效。`inherit` 沿用桌面设置，显式选 `list` 可以让手机也用横排小图。小于 `36rem` 时网格和分栏会自动改成一列。
+- `allowLayoutSwitch` 在列表上方放三个按钮。浏览器分别记录宽屏和窄屏的选择。没有脚本时按配置排版。
+- `showCovers` 控制列表封面。`coverPosition` 设为 `left` 或 `right` 调整横排时的图文位置。`coverPlaceholder` 打开时，构建会为本地照片生成内嵌的小预览图。远程图片不额外取图。文章页封面单独用 `post.showCover` 控制。
+- `showDescription` 控制首页标题下的站点简介。`descriptionLines` 限制每篇摘要显示的行数，`0` 表示不截断。完整摘要仍用于订阅。
+- 在列表里显示日期、分类、字数和阅读时长，分别打开 `showDate`、`showCategory`、`showWordCount` 和 `showReadingTime`。字数还需要 `post.showWordCount`。`tagCount: 2` 最多显示两个标签，`0` 隐藏标签。`showLock` 控制口令标记。
+- `showCategoryBar` 显示全站分类链接，点击后到归档筛选。`collapsibleArchive` 按年份折叠归档，先展开最新一年。带着分类或标签进入时，所有匹配的年份都会展开。
 
 分类和标签各有独立开关 `category.isEnabled`、`tag.isEnabled`。关掉后，菜单会移除对应索引，文章里仍能显示分类名和标签名。`category.pathname` 和 `tag.pathname` 可以改成不同的单段路径，避开 `about`、`search` 等已有页面。归档里的分类与标签筛选仍在 `/archive/`。
 

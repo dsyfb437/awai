@@ -73,7 +73,8 @@ comment: false
 
 - `imageGrids` 控制组图。图注、图片放大和分列可以分开设置。
 - `spoilers` 控制剧透遮罩，也兼容 `<spoiler>文字</spoiler>`。用鼠标、触屏或键盘的回车和空格都能展开和收起。开启时搜索跳过剧透，全文订阅提示读者在原文展开。内容仍在网页源码里，私密信息请勿使用此写法。
-- `githubCards` 控制仓库卡。`repo` 填 `所有者/仓库名`，`description` 可以省略。卡片只显示你写的内容，不访问 GitHub API。关闭卡片时仍会保留普通链接。
+- `githubCards` 控制仓库卡。`repo` 填 `所有者/仓库名`，关闭卡片时仍保留普通链接。
+- `githubCardStats: true` 允许浏览器在卡片接近视口时请求 GitHub 的公开接口，显示语言、Stars、Forks 和许可证。填了 `description` 就用自己的文字。接口限流或断网时，链接和手写简介仍在。希望卡片完全静态时，改为 `false`。MDX 的 `GithubStats` 是单独的用户资料组件。
 
 这三个开关在 `site/config.yaml → apps.blog.post`，默认都打开。可在演示站的《Markdown 扩展写法》里查看效果。
 
@@ -111,6 +112,12 @@ pnpm dev
 ````
 
 页签下方不重复显示语言名，手写的文件名仍会保留。点选页签，或者用左右方向键切换。`Home` 和 `End` 跳到首尾。至少放两段代码，标签数量不对或中间夹了普通段落时，原文会照常显示。关闭 `apps.blog.post.codeGroups` 后，每段代码上方保留名称。关闭 JavaScript、打印页面或用阅读器看全文时，也能读到每一段。
+
+## 邮箱链接
+
+在 `apps.blog.post` 打开 `emailProtection: true`，然后在正文里写 `[写信给我](mailto:hello@example.org)`，也可以在 `site/sections.ts` 里填 `profile.contactEmail`。
+
+生成页面时把链接编码，打开页面时由浏览器还原。没有脚本时能看到 `hello [at] example.org`。这个设置只能挡住简单的地址抓取，不能隐藏私密信息。纯文本、代码块或手填摘要里的地址仍按原样显示。
 
 ## 外链和图片来源
 
@@ -167,7 +174,20 @@ apps:
 
 旧文提示从 `updated` 算起，没填就用 `published`。满指定天数后显示，访问时会重新计算，无须每天构建。可以只在某篇教程的开头写 `outdatedAfterDays: 90`，或给游记填 `outdatedAfterDays: 0`。这里要填非负整数。图注的全站开关关掉后，单篇也不会再生成图注。
 
-同级的 `apps.blog.isRelatedPostsEnabled` 和 `relatedPostsCount` 控制相关文章，优先选同分类和有共同标签的稿件。没有匹配时，文末会直接结束。
+## 相关文章与随机推荐
+
+下面这些字段放在 `apps.blog` 下，和 `post` 同级。
+
+```yaml
+isRelatedPostsEnabled: true
+relatedPostsCount: 4
+relatedPostsMode: smart
+randomPostsCount: 0
+```
+
+`smart` 先找同分类、标签或标题有交集的文章。分数接近时，近期文章更靠前。`taxonomy` 只算分类和共同标签。`relatedPostsCount` 是上限，没有匹配时不显示这个栏目。
+
+想在文末再放两篇随机文章，把 `randomPostsCount` 改成 `2`。两组推荐都会跳过当前文章、口令文章和草稿。随机推荐还会跳过上面已经选中的文章。构建时先选一批候选，浏览器打开页面时再从中抽取。关掉 JavaScript 也能读到构建时选好的链接。
 
 ## 三种封面来源
 
@@ -175,4 +195,4 @@ apps:
 - 全站共用：把文件放进 `public/media/`，写 `image: /media/desk.webp`。也可直接填写 HTTPS 图片网址。
 - 随机图：把图片服务公开地址写进 `site/services.ts` 的 `randomCoverProviders` 数组。未填 `image` 的文章才会取图，数组为空就只排文字。多个地址按顺序用作备用。
 
-`apps.blog.randomCoverMode: build` 会在构建时尝试解析第一家图源的直链；`refresh` 在访问时请求图源，是否每次得到不同图片取决于图源的缓存。想保留已填的图源、暂时关掉随机图，可改为 `off`。要验证自己的设置，可以打开一篇有封面和一篇没有封面的文章，再回首页比较。
+`apps.blog.randomCoverMode: build` 会在构建时尝试解析第一家图源的直链；`refresh` 在访问时请求图源，是否每次得到不同图片取决于图源的缓存。想保留已填的图源、暂时关掉随机图，可改为 `off`。开发预览会让浏览器直接请求图源。要检查构建时解析出的直链，运行 `npm run build` 和 `npm run preview`。

@@ -84,8 +84,22 @@ link:
 
 在 `/gallery/winter/` 点照片可放大，桌面端可用方向键翻页。给相册添加 `password` 和 `hint` 可启用详情页口令。列表封面和静态图片网址仍然公开，只放适合公开的照片。
 
+也可以按目录收图。新建 `public/gallery/winter/`，往里放 JPG、PNG、WebP、AVIF 或 GIF。把上面那一项的 `photos` 换成 `scan: true`。文件名用作说明，名为 `cover.webp` 等的封面排在前面，其余按文件名排序。同时写了 `photos` 时，手填照片排在自动收集的照片前面。
+
+外部照片可以在同一目录的 `urls.txt` 中列出。每行写一条 HTTPS 网址，后面可以加空格和说明。空行、以 `#` 开头的注释和重复网址会跳过。构建不会下载这些图片。
+
+```txt
+https://example.org/images/winter.webp 雪后的街道
+```
+
+`public/` 下的文件会随站点一起发布，`urls.txt` 也在其中。不要写私有链接或带访问凭证的网址。
+
 ## 友链、书签、留言与支持
 
 `directory.friends`、`directory.booknav` 每一项填 `title`、`url`、`description`、`group`。同组的条目可一起筛选。`support.description` 是支持页说明，`support.methods` 中每一项填 `name` 和 `href`。
+
+给条目加上 `avatar: 'media/icon.webp'` 就能显示头像或书签图标，也可以填 HTTPS 网址。图片失效时回到首字。`weight` 越大越靠前，默认是 `0`。`hidden: true` 暂时隐藏这个条目。打开 `directory.shuffleFriends` 后，构建时会打乱权重相同的友链，书签仍按原顺序。
+
+需要另写一段介绍时，在 `src/content/spec/` 新建对应文件。`about.md` 放在开场和资料卡之间，`friends.md` 放在友链列表下方，`guestbook.md` 放在留言区之前。文件也可以用 `.mdx`，同名时优先用 MDX。它们随所在栏目显示，不会单独生成文章。
 
 要开放留言，在 `enabledSections` 加入 `guestbook`，再配置 Twikoo 或 Giscus。没有配置服务时，`demoComments` 决定显示本浏览器的演示留言，还是显示「留言暂时关闭」。

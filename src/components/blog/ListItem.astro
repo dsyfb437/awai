@@ -1,5 +1,7 @@
 ---
 import { APP_BLOG } from 'astrowind:config';
+import { Icon } from 'astro-icon/components';
+import { getFormattedDate } from '~/utils/utils';
 import PostThumbnail from '~/components/blog/PostThumbnail.astro';
 import PostTitleText from '~/components/blog/PostTitleText.astro';
 import type { Post } from '~/types';
@@ -16,6 +18,24 @@ const image = showCover ? await findImage(post.image) : undefined;
 const href = APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined;
 const Entry = href ? 'a' : 'div';
 const headingId = 'title-' + post.id;
+const display = APP_BLOG.list;
+const tags = post.tags?.slice(0, display.tagCount) ?? [];
+const showMetadata =
+  display.showDate ||
+  (display.showCategory && post.category) ||
+  tags.length ||
+  (display.showWordCount && post.wordCount !== undefined) ||
+  (display.showReadingTime && post.readingTime);
+const grid = display.layout !== 'list' || display.allowLayoutSwitch;
+const mobileGrid =
+  ['grid', 'columns'].includes(display.mobileLayout) ||
+  (display.mobileLayout === 'inherit' && grid) ||
+  display.allowLayoutSwitch;
+const sizes = [
+  '(min-width: 48rem) ' + (grid ? 'min(46vw, 30rem)' : 'clamp(11.5rem, 24vw, 17.5rem)'),
+  '(min-width: 36rem) ' + (mobileGrid ? '46vw' : '11.5rem'),
+  'calc(100vw - 2.5rem)',
+].join(', ');
 ---
 
 <article>
@@ -28,7 +48,8 @@ const headingId = 'title-' + post.id;
             title={post.title}
             alt={post.imageAlt || ''}
             fallbacks={post.imageFallbacks}
-            sizes="(min-width: 36rem) clamp(11.5rem, 24vw, 17.5rem), calc(100vw - 2.5rem)"
+            {sizes}
+            placeholder={post.imagePlaceholder}
             priority={priority}
           />
         </div>
@@ -36,11 +57,46 @@ const headingId = 'title-' + post.id;
     }
     <div class="copy">
       <h2 id={headingId}>
-        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}<PostTitleText
-          title={post.title}
-        />
+        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}
+        {
+          post.protection && display.showLock && (
+            <span class="me-1.5">
+              <>
+                <Icon name="tabler:lock" class="inline-block size-[0.8em] align-baseline" aria-hidden="true" />
+                <span class="sr-only">需要密码</span>
+              </>
+            </span>
+          )
+        }
+        <PostTitleText title={post.title} />
       </h2>
-      {post.excerpt && <p>{post.excerpt}</p>}
+      {
+        post.excerpt && (
+          <p
+            class:list={[display.descriptionLines > 0 && 'limited']}
+            style={display.descriptionLines > 0 ? { '--summary-lines': display.descriptionLines } : undefined}
+          >
+            {post.excerpt}
+          </p>
+        )
+      }
+      {
+        Boolean(showMetadata) && (
+          <div class="entry-meta">
+            {display.showDate && (
+              <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate)}</time>
+            )}
+            {display.showCategory && post.category && <span>{post.category.title}</span>}
+            {tags.map((tag) => (
+              <span>#{tag.title}</span>
+            ))}
+            {display.showWordCount && post.wordCount !== undefined && (
+              <span>{post.wordCount.toLocaleString('zh-CN')} 字</span>
+            )}
+            {display.showReadingTime && Boolean(post.readingTime) && <span>约 {post.readingTime} 分钟</span>}
+          </div>
+        )
+      }
     </div>
   </Entry>
 </article>
@@ -54,7 +110,14 @@ const headingId = 'title-' + post.id;
     border-radius: 0.5rem;
   }
   .has-cover {
-    row-gap: 1.125rem;
+    gap: 1.125rem clamp(1.75rem, 3vw, 2.75rem);
+    grid-template-columns: var(--thumb,) minmax(0, 1fr);
+  }
+  :global(.journal[data-side='right']) .has-cover {
+    grid-template-columns: minmax(0, 1fr) var(--thumb,);
+  }
+  :global(.journal[data-side='right']) .cover {
+    order: var(--cover-order, 0);
   }
   .cover,
   .copy {
@@ -77,18 +140,56 @@ const headingId = 'title-' + post.id;
     line-height: 1.65;
     overflow-wrap: anywhere;
   }
+  .limited {
+    display: -webkit-box;
+    -webkit-line-clamp: var(--summary-lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    margin-top: 0.75rem;
+    color: var(--aw-color-text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
   a.entry:focus-visible {
     outline: 2px solid var(--color-link, currentColor);
     outline-offset: 5px;
   }
   @media (min-width: 36rem) {
-    .has-cover {
-      grid-template-columns: clamp(11.5rem, 24vw, 17.5rem) minmax(0, 1fr);
-      column-gap: clamp(1.75rem, 3vw, 2.75rem);
-      row-gap: 0;
-    }
     .copy h2 {
       text-wrap: balance;
+    }
+  }
+  @media (min-width: 48rem) {
+    :global(.journal[data-layout='list']) .has-cover {
+      --thumb: clamp(11.5rem, 24vw, 17.5rem);
+      --cover-order: 1;
+    }
+    :global(.journal:not([data-layout='list'])) .copy h2 {
+      font-size: 1.5rem;
+    }
+  }
+  @media (36rem <= width < 48rem) {
+    :global(.journal[data-mobile='list']) .has-cover {
+      --thumb: 11.5rem;
+      --cover-order: 1;
+    }
+    :global(.journal:not([data-mobile='list'])) .copy h2 {
+      font-size: 1.35rem;
+    }
+  }
+  @media (width < 36rem) {
+    :global(.journal[data-mobile='list'][data-compact]) .has-cover {
+      --thumb: 29%;
+      --cover-order: 1;
+      column-gap: 1rem;
+    }
+    :global(.journal[data-mobile='list'][data-compact]) .copy h2 {
+      font-size: 1.25rem;
     }
   }
 </style>

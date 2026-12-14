@@ -44,7 +44,7 @@ npm ci
 npm run dev
 ```
 
-打开终端给出的预览地址。在 `src/content/posts/` 新建一篇 `.md` 或 `.mdx`，保存后就能看到改动。
+打开终端给出的预览地址。用 `npm run new-post -- hello "第一篇文章"` 新建草稿，再用 `npm run dev:drafts` [预览草稿](./docs/guide/getting-started.md#先在本地看草稿)。写好后把 `draft` 设为 `false`，文章就会出现在首页。
 
 想从空博客开始，把 [site/preset.ts](./site/preset.ts) 改为 `minimal` 并重启预览。主导航只留文章、归档和关于。`demo` 可以随时切回。[更新已有博客](./docs/guide/deployment.md#更新已有博客)
 

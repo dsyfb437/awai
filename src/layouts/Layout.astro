@@ -3,13 +3,14 @@ import '~site/site.css';
 
 import { Font } from 'astro:assets';
 
-import { I18N } from 'astrowind:config';
+import { APP_BLOG, I18N } from 'astrowind:config';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
 import Favicons from '~site/components/Favicons.astro';
 import CustomStyles from '~/components/CustomStyles.astro';
 import ApplyColorMode from '~/components/common/ApplyColorMode.astro';
 import Metadata from '~/components/common/Metadata.astro';
+import MailLinks from '~/components/common/MailLinks.astro';
 import SiteVerification from '~/components/common/SiteVerification.astro';
 import Analytics from '~site/components/common/Analytics.astro';
 import Intersect from '~/components/common/Intersect.astro';
@@ -40,6 +41,7 @@ const { language, textDirection } = I18N;
     <Metadata {...metadata} />
     <SiteVerification />
     {analytics && <Analytics />}
+    {APP_BLOG.post.emailProtection && <MailLinks />}
 
     <!-- Comment the line below to disable View Transitions -->
     <ClientRouter fallback="swap" />

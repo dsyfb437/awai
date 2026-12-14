@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import buildConfig from '../vendor/integration/utils/configBuilder.ts';
+import { guideLinks } from '../src/utils/guide-links.ts';
+import { emailLinks } from '../src/utils/email-links.ts';
+import { eligiblePosts, rankPosts } from '../src/utils/post-recommendations.ts';
 import { listOrder, withPostLinks } from '../src/utils/post-navigation.ts';
 import { indexWikiPosts, resolveWikiLinks } from '../src/utils/wiki-links.ts';
 import { mermaidDiagrams } from '../src/utils/mermaid.ts';
@@ -60,6 +63,24 @@ test('单篇和空博客不会留下空白导航', () => {
   assert.ok(!only.previous && !only.next && !only.seriesPosts);
 });
 
+test('手册链接保留小节并跟随部署路径，普通文章的附件链接不变', () => {
+  const link = (href) => ({ type: 'element', tagName: 'a', properties: { href }, children: [] });
+  for (const [base, trailingSlash, target] of [
+    ['/awai/', true, '/awai/guide/writing/#小节'],
+    ['/', false, '/guide/writing#小节'],
+  ]) {
+    const tree = root(link('./writing.md#小节'), link('https://example.org/writing.md'), link('#当前'));
+    const rewrite = guideLinks({ base, trailingSlash })();
+    rewrite(tree, article);
+    assert.equal(tree.children[0].properties.href, './writing.md#小节');
+    rewrite(tree, { path: 'docs/guide/deployment.md' });
+    assert.deepEqual(
+      tree.children.map((item) => item.properties.href),
+      [target, 'https://example.org/writing.md', '#当前']
+    );
+  }
+});
+
 test('组图保留图片节点、图片链接和未闭合的普通段落', () => {
   const first = image('one');
   const second = { type: 'link', url: 'https://example.org/', children: [image('two')] };
@@ -102,6 +123,121 @@ test('仓库卡关闭时保留链接，非法仓库名不能变成链接', () =>
       ['code', 'code']
     );
   }
+});
+
+test('仓库统计独立开关，保留手写简介且不在构建时联系 GitHub', () => {
+  const card = (description) => ({
+    type: 'element',
+    tagName: 'github',
+    properties: { repo: 'example/project', description },
+    children: [],
+  });
+  for (const [enabled, stats] of [
+    [false, true],
+    [true, false],
+    [true, true],
+  ]) {
+    const tree = root(card('作者简介'), card(''));
+    repositoryLinks(enabled, stats)()(tree, article);
+    const fields = tree.children.map((node) =>
+      node.children[0].children?.find((child) => child.tagName === 'aw-repo-stats')
+    );
+    if (enabled && stats) {
+      assert.equal(fields[0].properties.dataRepo, 'example/project');
+      assert.equal(fields[0].properties.dataDescribed, '');
+      assert.equal(fields[1].properties.dataDescribed, undefined);
+      assert.equal(fields[1].properties.hidden, true);
+    } else assert.deepEqual(fields, [undefined, undefined]);
+  }
+});
+
+test('邮件链接编码保留中文主题、嵌套标签和无脚本提示，示例代码不变', () => {
+  const make = (href, label) => ({
+    type: 'element',
+    tagName: 'a',
+    properties: { href },
+    children: [{ type: 'element', tagName: 'b', properties: {}, children: [text(label)] }],
+  });
+  const mail = 'mailto:user+blog@example.org?subject=来信%20A';
+  const tree = root(
+    make(mail, 'user+blog@example.org'),
+    make(mail, '写信'),
+    make('/about', '站内链接'),
+    make('mailto:%FF', '无效地址'),
+    { type: 'element', tagName: 'code', properties: {}, children: [text(mail)] }
+  );
+  emailLinks()(tree, article);
+  const [visible, named, local, bad, code] = tree.children;
+  assert.equal(visible.properties.href, undefined);
+  assert.equal(Buffer.from(visible.properties['data-awai-mail'], 'base64').toString('utf8'), mail);
+  assert.equal(visible.children[0].children[0].value, 'user+blog [at] example.org');
+  assert.equal(named.children.at(-1).children[0].value, '（user+blog [at] example.org）');
+  assert.equal(local.properties.href, '/about');
+  assert.equal(bad.properties.href, 'mailto:%FF');
+  assert.equal(code.children[0].value, mail);
+  const doc = root(make(mail, '说明'));
+  emailLinks()(doc, { path: 'docs/guide/page.md' });
+  assert.equal(doc.children[0].properties.href, mail);
+});
+
+test('相关推荐优先同标签和相似标题，跳过草稿、加密文章及完全无关的新文章', () => {
+  const now = Date.UTC(2026, 11, 14);
+  const entry = (id, title, category, tags = [], days = 0) => ({
+    id,
+    title,
+    category: category && { title: category },
+    tags: tags.map((title) => ({ title })),
+    publishDate: new Date(now - days * 86400000),
+  });
+  const current = entry('current', '使用 Astro 构建博客', '随笔', ['Web']);
+  const pool = [
+    current,
+    entry('topic', '构建 ＡＳＴＲＯ 页面', '技术', ['web'], 900),
+    entry('new', '去成都', '随笔'),
+    entry('old', '去杭州', '随笔', [], 1000),
+    entry('nothing', '钓鱼', '日常'),
+    entry('title', 'Astro themes', '技术'),
+    { ...current, id: 'draft', draft: true },
+    { ...current, id: 'private', protection: { password: 'example' } },
+  ];
+  assert.deepEqual(
+    eligiblePosts(pool, current).map((x) => x.id),
+    ['topic', 'new', 'old', 'nothing', 'title']
+  );
+  const smart = rankPosts(pool, current, 10, 'smart', now).map((x) => x.id);
+  assert.equal(smart[0], 'topic');
+  assert.ok(smart.includes('title'));
+  assert.ok(smart.indexOf('new') < smart.indexOf('old'));
+  assert.deepEqual([...smart].sort(), ['new', 'old', 'title', 'topic']);
+  assert.deepEqual(
+    rankPosts(pool, current, 10, 'taxonomy', now).map((x) => x.id),
+    ['new', 'old']
+  );
+  assert.deepEqual(rankPosts(pool, current, 0, 'smart', now), []);
+  assert.deepEqual(rankPosts([entry('abc', '完全无关', '未分类')], current, 3, 'smart', now), []);
+});
+
+test('首页选项有默认值，拒绝模糊布尔值、非法布局和无效数量', () => {
+  const config = (blog) => buildConfig({ apps: { blog } }).APP_BLOG;
+  const defaults = config({});
+  assert.equal(defaults.randomPostsCount, 0);
+  assert.equal(defaults.list.mobileLayout, 'inherit');
+  assert.equal(defaults.list.allowLayoutSwitch, false);
+  assert.equal(defaults.post.githubCardStats, false);
+  assert.equal(defaults.post.emailProtection, false);
+  for (const option of [
+    { layout: 'mixed' },
+    { mobileLayout: 'any' },
+    { coverPosition: 'side' },
+    { descriptionLines: -1 },
+    { tagCount: 1.5 },
+    { showCovers: 'true' },
+  ]) {
+    assert.throws(() => config({ list: option }), /apps.blog.list/);
+  }
+  assert.throws(() => config({ randomPostsCount: -1 }), /randomPostsCount/);
+  assert.throws(() => config({ relatedPostsMode: 'time' }), /relatedPostsMode/);
+  assert.throws(() => config({ post: { emailProtection: 'false' } }), /emailProtection/);
 });
 
 test('外链不改本站和锚点，图片策略只匹配列出的域名', () => {

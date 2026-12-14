@@ -1,10 +1,14 @@
 ---
+import SectionNote from '~/components/sections/SectionNote.astro';
 import Layout from '~/layouts/SectionLayout.astro';
-import { SITE } from 'astrowind:config';
+import { APP_BLOG, SITE } from 'astrowind:config';
+import { encodedMail } from '~/utils/email-links';
 import { profile, sectionTitles } from '~site/sections';
 import { getAsset, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
 import { articleStats } from '~/utils/stats';
 import { daysSinceSiteStart } from '~/features/utils/site-stats';
+const contact = 'mailto:' + profile.contactEmail;
+const mail = APP_BLOG.post.emailProtection ? encodedMail(contact) : undefined;
 const stats = profile.showStats !== false ? await articleStats() : null;
 const cards = profile.cards.flatMap((card) => {
   const topic = taxonomyPages.find((page) => page.type === card.taxonomy);
@@ -21,12 +25,13 @@ const cards = profile.cards.flatMap((card) => {
     {profile.introduction && <p class="mt-2 text-muted">{profile.introduction}</p>}
     {
       profile.contactEmail && (
-        <a class="mt-2 inline-block text-link" href={'mailto:' + profile.contactEmail}>
-          {profile.contactEmail}
+        <a class="mt-2 inline-block text-link" href={mail ? undefined : contact} data-awai-mail={mail?.encoded}>
+          {mail?.readable ?? profile.contactEmail}
         </a>
       )
     }
   </div>
+  <SectionNote name="about" />
   {
     cards.length > 0 && (
       <aw-profile-cards class="grid gap-4 sm:grid-cols-2 my-8">

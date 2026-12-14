@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
 import { getPostExcerpt } from './post-excerpt';
+import { coverPlaceholder } from './cover-placeholder';
 import { listOrder, withPostLinks } from './post-navigation';
 import { countPostCharacters } from '~/features/utils/site-stats';
 import { APP_BLOG, SITE } from 'astrowind:config';
@@ -62,7 +63,9 @@ const generatePermalink = async ({
 async function getCoverUrls(cover: string, id: string): Promise<string[]> {
   if (APP_BLOG.randomCoverMode === 'off') return [];
   const sources = coverSources(cover, id);
-  if (!sources.length || APP_BLOG.randomCoverMode === 'refresh') return sources;
+  // In development the browser can follow the original URL directly. Never
+  // block a local render on a third-party probe, even on a cold start.
+  if (import.meta.env.DEV || !sources.length || APP_BLOG.randomCoverMode === 'refresh') return sources;
 
   // Follow the provider's redirect at build time. HEAD leaves the image bytes on the CDN.
   try {
@@ -85,7 +88,7 @@ export function postAuthor({ data }: CollectionEntry<'posts'>, fallback = SITE.a
   return data.author?.trim() || fallback;
 }
 
-const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> => {
+export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> => {
   const { id, data } = post;
   const { Content, headings, remarkPluginFrontmatter } = await render(post);
 
@@ -104,7 +107,7 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
 
   const slug = id;
   const cover = image?.trim() || 'api';
-  const [apiCover, ...fallbacks] = await getCoverUrls(cover, id);
+  const [apiCover, ...fallbacks] = draft ? [] : await getCoverUrls(cover, id);
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
@@ -136,6 +139,10 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     image: cover === 'api' ? apiCover : await localCover(post, cover),
     imageFallbacks: apiCover ? fallbacks : undefined,
     imageAlt: imageAlt,
+    imagePlaceholder:
+      import.meta.env.PROD && !draft && APP_BLOG.list.showCovers && APP_BLOG.list.coverPlaceholder
+        ? await coverPlaceholder(post.filePath, cover)
+        : undefined,
 
     category: category,
     tags: tags,
@@ -147,7 +154,7 @@ const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise<Post> 
     protection: data.password ? { password: data.password, hint: data.passwordHint } : undefined,
     licenseName: data.licenseName,
     licenseUrl: data.licenseUrl,
-    commentsEnabled: data.comment && !data.password,
+    commentsEnabled: data.comment && !data.password && !draft,
 
     metadata,
 
@@ -265,24 +272,3 @@ export const getStaticPathsBlogPost = async () => {
     props: { post },
   }));
 };
-
-export async function getRelatedPosts(originalPost: Post, maxResults = APP_BLOG.relatedPostsCount): Promise<Post[]> {
-  const category = originalPost.category?.title.trim();
-  const tags = new Set(originalPost.tags?.map((tag) => tag.title.trim()).filter(Boolean));
-  if (maxResults <= 0 || (!category && !tags.size)) return [];
-
-  const matches: { post: Post; score: number }[] = [];
-  for (const post of await fetchPosts()) {
-    if (post.id === originalPost.id) continue;
-    let score = category && post.category?.title.trim() === category ? 5 : 0;
-    for (const tag of new Set(post.tags?.map((tag) => tag.title.trim()))) {
-      if (tags.has(tag)) score++;
-    }
-    if (score > 0) matches.push({ post, score });
-  }
-
-  return matches
-    .sort((a, b) => b.score - a.score)
-    .slice(0, maxResults)
-    .map(({ post }) => post);
-}

@@ -1,0 +1,61 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<div class="layout-options" role="group" aria-label="文章排列" hidden>
+  <button type="button" aria-label="列表" title="列表" data-view="list">
+    <Icon name="tabler:list" class="size-5" aria-hidden="true" />
+  </button>
+  <button type="button" aria-label="网格" title="网格" data-view="grid">
+    <Icon name="tabler:layout-grid" class="size-5" aria-hidden="true" />
+  </button>
+  <button type="button" aria-label="分栏" title="分栏" data-view="columns">
+    <Icon name="tabler:layout-columns" class="size-5" aria-hidden="true" />
+  </button>
+</div>
+<script is:inline data-astro-rerun define:vars={{ base: import.meta.env.BASE_URL }}>
+  const journal = document.currentScript.closest('.journal');
+  const controls = journal.querySelector('.layout-options');
+  const mobile = matchMedia('(width < 48rem)');
+  function setLayout(view) {
+    const target = mobile.matches ? 'mobile' : 'layout';
+    const key = 'awai:' + base + ':index:' + target;
+    try {
+      if (view) localStorage.setItem(key, view);
+      else view = localStorage.getItem(key);
+    } catch {
+      /* Storage is optional. */
+    }
+    if (['list', 'grid', 'columns'].includes(view)) journal.dataset[target] = view;
+    for (const item of controls.children) {
+      item.setAttribute('aria-pressed', String(item.dataset.view === journal.dataset[target]));
+    }
+  }
+  controls.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-view]');
+    if (button) setLayout(button.dataset.view);
+  });
+  const refresh = () => setLayout();
+  mobile.addEventListener('change', refresh);
+  document.addEventListener('astro:before-swap', () => mobile.removeEventListener('change', refresh), { once: true });
+  setLayout();
+  controls.hidden = false;
+</script>
+<style>
+  .layout-options:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+  .layout-options button {
+    padding: 0.55rem;
+    border-radius: 0.5rem;
+    color: var(--aw-color-text-muted);
+    cursor: pointer;
+  }
+  .layout-options button[aria-pressed='true'] {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    color: var(--aw-color-text-heading);
+  }
+</style>

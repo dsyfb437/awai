@@ -1,4 +1,7 @@
 import path from 'path';
+import { guideLinks } from './src/utils/guide-links';
+import { emailLinks } from './src/utils/email-links';
+import { draftPreview } from './src/utils/draft-preview';
 import { fileURLToPath } from 'url';
 
 import { defineConfig, fontProviders } from 'astro/config';
@@ -93,6 +96,7 @@ export function defineTheme(options: ThemeOptions = {}) {
     ],
 
     integrations: [
+      draftPreview(__dirname),
       ...siteMapIntegrations(options.sitemapFilter),
       // Expressive Code reads the deployment base when its setup hook runs.
       astrowind({
@@ -191,9 +195,11 @@ export function defineTheme(options: ThemeOptions = {}) {
         // Collect readable heading labels before KaTeX expands formulas into MathML and HTML.
         rehypePlugins: [
           responsiveTablesRehypePlugin,
+          guideLinks(settings.SITE),
+          ...(settings.APP_BLOG.post.emailProtection ? [emailLinks] : []),
           rehypeHeadingIds,
           postHeadingLinks,
-          repositoryLinks(settings.APP_BLOG.post.githubCards),
+          repositoryLinks(settings.APP_BLOG.post.githubCards, settings.APP_BLOG.post.githubCardStats),
           articleResources({
             base: settings.SITE.base,
             site: settings.SITE.site,

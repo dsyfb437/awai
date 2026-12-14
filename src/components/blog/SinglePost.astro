@@ -98,7 +98,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
     <PostBody headings={display.showToc ? post.headings : []} imageZoom={display.imageZoom}><slot /></PostBody>
     <div class="reading-column mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
       <PostTags tags={post.tags} />
-      {display.showShare && <SocialShare url={url} text={post.title} class="ms-auto" />}
+      {!post.draft && display.showShare && <SocialShare url={url} text={post.title} class="ms-auto" />}
     </div>
     {
       display.showSourceLink && post.sourceLink && (

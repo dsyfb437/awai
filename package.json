@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "0.1.0-beta.10",
+  "version": "0.1.0-beta.11",
   "description": "Awai, a Chinese-language Astro blog theme based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -14,6 +14,9 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:drafts": "node scripts/dev-drafts.mjs",
+    "new-post": "node scripts/new-entry.mjs post",
+    "new-dynamic": "node scripts/new-entry.mjs dynamic",
     "start": "astro dev",
     "build": "astro build --force",
     "preview": "astro preview",

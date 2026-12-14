@@ -6,6 +6,8 @@ order: 6
 
 ## 用文件写动态
 
+运行 `npm run new-dynamic -- "读完了今年的第一本书。"`，会在 `src/content/dynamic/` 下按时间新建一份草稿。用 `npm run dev:drafts` 检查内容。写好后把 `draft` 设为 `false`。
+
 在 `site/sections.ts` 启用 `dynamic`。保留 `activity.source: ''` 和 `activity.memos.enable: false`，新建 `src/content/dynamic/winter.md`。
 
 ```markdown
@@ -46,11 +48,14 @@ userId: '你的用户名',
 apiUrl: 'https://api.bgm.tv',
 subjectBaseUrl: 'https://bgm.tv/subject/',
 mode: 'dynamic',
+nsfw: 'hide',
 categories: { book: true, anime: true, music: false, game: false, real: false },
 categoryOrder: ['anime', 'book'],
 pagination: { limit: 50, delay: 50, maxTotal: 1000 },
 ```
 
 `categories` 对应书籍、动画、音乐、游戏、三次元五类收藏，`categoryOrder` 控制标签页顺序。`mode: 'dynamic'` 在读者打开页面时取数，`'static'` 在构建时取数，更新收藏后需要重新部署。
+
+`nsfw` 按数据源的标记处理条目。`hide` 隐藏这类条目，`blur` 模糊封面，`off` 保留原样。默认用 `hide`。
 
 `limit` 是每次请求几条（1–50），`maxTotal` 是**每个分类**最多读取几条，`delay` 是连续两批之间等待的毫秒数。比如只想展示少量收藏，可将 `maxTotal` 改成 30。在 `/bangumi/` 核对启用的分类、收藏状态和条目链接。没有看到收藏时，可先退出番组账号确认对应条目公开可见。

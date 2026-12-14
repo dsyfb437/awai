@@ -28,9 +28,24 @@ export const preset: 'demo' | 'minimal' = 'minimal';
 
 首页现在应该是空的，导航保留文章、归档和关于。`src/content/posts/examples/` 里的示例仍然可以当写作参考。你写在 `src/content/posts/` 其他位置的稿件，在两种预设下都能发表。
 
+## 先在本地看草稿
+
+在项目根目录运行下面两条命令。第一条在 `src/content/posts/` 新建 `hello.md`，并把 `draft` 设为 `true`。第二条启动草稿预览。
+
+```sh
+npm run new-post -- hello "第一篇文章"
+npm run dev:drafts
+```
+
+打开终端打印的「草稿入口」，默认是 `http://127.0.0.1:4326/__drafts/`。如果站点挂在子目录，地址也会带上子目录。保存后刷新就能看见改动。需要用组件时，把文件名写成 `hello.mdx`。相同文件名的 Markdown 或 MDX 已经存在时，命令会退出。
+
+草稿入口只在本机开发服务中注册。普通预览、公开文章列表、搜索、RSS 和 Atom 都会跳过草稿。发布前，把准备好的那一篇改为 `draft: false`，从首页再检查一遍标题、封面和链接。
+
+如果源码仓库公开，推送到仓库的 Markdown 和 `public/` 里的图片仍然可以直接访问。未公开的稿件和附件请留在本地。
+
 ## 发表一篇文章
 
-新建 `src/content/posts/hello.md`。两行 `---` 之间是文章信息，下面是正文。
+在刚才的 `src/content/posts/hello.md` 里填入以下内容，也可以手动创建这个文件。两行 `---` 之间是文章信息，下面是正文。
 
 ```markdown title="src/content/posts/hello.md"
 ---

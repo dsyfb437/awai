@@ -2,13 +2,15 @@
 import Layout from '~/layouts/SectionLayout.astro';
 import Photos from '~/components/sections/PhotoGrid.astro';
 import Protected from '~site/components/Protected.astro';
-import { albums, sectionTitles } from '~site/sections';
+import { sectionTitles } from '~site/sections';
+import { getAlbums } from '~/utils/albums';
 import { getPermalink } from '~/utils/permalinks';
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const albums = await getAlbums();
   return albums.map((album) => ({ params: { album: album.slug }, props: { album } }));
 }
 interface Props {
-  album: (typeof albums)[number] & { password?: string; hint?: string };
+  album: Awaited<ReturnType<typeof getAlbums>>[number];
 }
 const { album } = Astro.props;
 ---

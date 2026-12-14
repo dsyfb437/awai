@@ -6,6 +6,8 @@ import { getPermalink } from '~/utils/permalinks';
 import type { Post } from '~/types';
 
 const Entry = APP_BLOG.post.isEnabled ? 'a' : 'div';
+const collapsible = APP_BLOG.list.collapsibleArchive;
+const YearGroup = collapsible ? 'details' : 'div';
 const byYear = new Map<string, Post[]>();
 const monthDay = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' });
 const yearFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', timeZone: 'Asia/Shanghai' });
@@ -23,27 +25,35 @@ for (const post of await fetchPosts()) {
       <a class="shrink-0 text-link" href={getPermalink('/archive')}>全部文章</a>
     </div>
     {
-      [...byYear].map(([year, posts]) => (
+      [...byYear].map(([year, posts], index) => (
         <section class="mb-10">
-          <h2 class="mb-2 text-2xl font-semibold tracking-tight">{year}</h2>
-          <ul class="divide-y divide-gray-200 dark:divide-slate-700">
-            {posts.map((post) => (
-              <li
-                data-category={post.category?.title ?? ''}
-                data-tags={JSON.stringify(post.tags?.map((tag) => tag.title) ?? [])}
-              >
-                <Entry
-                  class="flex items-baseline gap-5 py-3"
-                  href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
+          <YearGroup open={collapsible && index === 0 ? true : undefined}>
+            {collapsible ? (
+              <summary class="cursor-pointer mb-2">
+                <h2 class="inline text-2xl font-semibold tracking-tight">{year}</h2>
+              </summary>
+            ) : (
+              <h2 class="mb-2 text-2xl font-semibold tracking-tight">{year}</h2>
+            )}
+            <ul class="divide-y divide-gray-200 dark:divide-slate-700">
+              {posts.map((post) => (
+                <li
+                  data-category={post.category?.title ?? ''}
+                  data-tags={JSON.stringify(post.tags?.map((tag) => tag.title) ?? [])}
                 >
-                  <time class="shrink-0 text-sm tabular-nums text-muted" datetime={post.publishDate.toISOString()}>
-                    {monthDay.format(post.publishDate)}
-                  </time>
-                  <span class="font-medium">{post.title}</span>
-                </Entry>
-              </li>
-            ))}
-          </ul>
+                  <Entry
+                    class="flex items-baseline gap-5 py-3"
+                    href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
+                  >
+                    <time class="shrink-0 text-sm tabular-nums text-muted" datetime={post.publishDate.toISOString()}>
+                      {monthDay.format(post.publishDate)}
+                    </time>
+                    <span class="font-medium">{post.title}</span>
+                  </Entry>
+                </li>
+              ))}
+            </ul>
+          </YearGroup>
         </section>
       ))
     }
@@ -81,6 +91,8 @@ for (const post of await fetchPosts()) {
           if (!row.hidden) visible++;
         }
         group.hidden = visible === 0;
+        const details = group.querySelector('details');
+        if (details && filters.length && visible) details.open = true;
         count += visible;
       }
       this.querySelector<HTMLElement>('[data-filter]')!.hidden = filters.length === 0;

@@ -1,13 +1,15 @@
 ---
 import { sectionTitles } from '~site/sections';
+import SectionNote from '~/components/sections/SectionNote.astro';
 import Layout from '~/layouts/SectionLayout.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import { commentsEnabled } from '~site/settings';
 import { getPermalink } from '~/utils/permalinks';
 ---
 
-<Layout title={sectionTitles.guestbook}
-  >{
+<Layout title={sectionTitles.guestbook}>
+  <SectionNote name="guestbook" />
+  {
     commentsEnabled ? (
       <Comments path={getPermalink('guestbook')} title={sectionTitles.guestbook} />
     ) : (

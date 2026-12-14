@@ -1,0 +1,112 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '~/layouts/Layout.astro';
+import SinglePost from '~/components/blog/SinglePost.astro';
+import PostContent from '~/components/blog/PostContent.astro';
+import Protected from '~site/components/Protected.astro';
+import { getNormalizedPost } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
+import { getFormattedDate } from '~/utils/utils';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const drafts = await getCollection('posts', ({ data }) => data.draft);
+  return [{ params: { draft: undefined } }, ...drafts.map(({ id }) => ({ params: { draft: id } }))];
+}
+
+const drafts = (await getCollection('posts', ({ data }) => data.draft)).sort(
+  (a, b) => +b.data.published - +a.data.published || a.id.localeCompare(b.id)
+);
+const id = Astro.params.draft;
+const updates = id
+  ? []
+  : await Promise.all(
+      (await getCollection('dynamic', ({ data }) => data.draft))
+        .sort((a, b) => +b.data.published - +a.data.published)
+        .map(async (entry) => ({ ...entry, Content: (await render(entry)).Content }))
+    );
+const entry = id && drafts.find((item) => item.id === id);
+if (id && !entry) return new Response(null, { status: 404 });
+const post = entry ? await getNormalizedPost(entry) : undefined;
+const metadata = { title: post ? '草稿 · ' + post.title : '本地草稿', robots: { index: false, follow: false } };
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+
+<Layout {metadata} lang={post?.lang} analytics={false}>
+  <meta slot="head" name="referrer" content="no-referrer" />
+  <main data-pagefind-ignore data-draft-preview>
+    <nav class="mx-auto flex max-w-3xl justify-between gap-4 px-5 pt-8 text-sm text-muted" aria-label="草稿预览">
+      {
+        post ? (
+          <a data-astro-reload href={getPermalink('/__drafts')}>
+            ← 全部草稿
+          </a>
+        ) : (
+          <a data-astro-reload href={getPermalink('/')}>
+            ← 首页
+          </a>
+        )
+      }
+      <span>仅本机预览</span>
+    </nav>
+    {
+      post ? (
+        <SinglePost {post} url={Astro.url}>
+          {post.Content &&
+            (post.protection ? (
+              <Protected {...post.protection} slug={post.id}>
+                <PostContent {post}>
+                  <post.Content />
+                </PostContent>
+              </Protected>
+            ) : (
+              <PostContent {post}>
+                <post.Content />
+              </PostContent>
+            ))}
+        </SinglePost>
+      ) : (
+        <section class="mx-auto max-w-3xl px-5 py-12">
+          <h1 class="mb-7 text-3xl font-semibold">草稿</h1>
+          {drafts.length ? (
+            <ul class="divide-y divide-current/10">
+              {drafts.map(({ id, data }) => (
+                <li>
+                  <a
+                    class="flex flex-wrap items-baseline justify-between gap-2 py-5"
+                    data-astro-reload
+                    data-astro-prefetch="false"
+                    href={getPermalink('/__drafts/' + id.split('/').map(encodeURIComponent).join('/'))}
+                  >
+                    <span class="text-xl font-medium">{data.title}</span>
+                    <time class="text-sm tabular-nums text-muted" datetime={data.published.toISOString()}>
+                      {getFormattedDate(data.published)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            !updates.length && <p class="text-muted">还没有草稿。</p>
+          )}
+          {updates.length > 0 && (
+            <section class="mt-8">
+              <h2 class="mb-4 text-xl font-semibold">动态</h2>
+              {updates.map(({ data, Content }) => (
+                <article class="mb-6">
+                  <time class="text-muted text-sm" datetime={data.published.toISOString()}>
+                    {data.published.toLocaleString('zh-CN')}
+                  </time>
+                  <div class="prose dark:prose-invert">
+                    <Content />
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+        </section>
+      )
+    }
+  </main>
+</Layout>

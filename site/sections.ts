@@ -53,7 +53,20 @@ export const profile = {
         ] as { title: string; href: string; image: string; live?: string; taxonomy?: 'category' | 'tag' }[]),
 };
 // friends 和 booknav 共用目录样式，group 相同的条目放在一起，url 指向目标网站。
-export const directory = {
+type DirectoryItem = {
+  title: string;
+  url: string;
+  description: string;
+  group: string;
+  avatar?: string;
+  weight?: number;
+  hidden?: boolean;
+};
+
+// avatar 也可填书签图标，相对 public/ 或填写 HTTPS 地址。加载失败时显示站名首字。
+// weight 越大越靠前。hidden 暂时隐藏条目，shuffleFriends 只打乱同权重的友链。
+export const directory: Record<'friends' | 'booknav', DirectoryItem[]> & { shuffleFriends?: boolean } = {
+  shuffleFriends: false,
   friends: [
     { title: 'Astro', url: 'https://astro.build/', description: '构建这个博客所用的框架。', group: '开源' },
     { title: '维基文库', url: 'https://zh.wikisource.org/', description: '可以在线阅读的中文原典。', group: '阅读' },
@@ -83,7 +96,9 @@ export const albums: {
   tags: string[];
   password?: string;
   hint?: string;
-  photos: { src: string; alt: string }[];
+  // scan 为 true 时追加 public/gallery/<slug>/ 中的照片及 urls.txt，手填照片始终靠前。
+  scan?: boolean;
+  photos?: { src: string; alt: string }[];
 }[] = [
   {
     slug: 'desk-and-window',
@@ -110,9 +125,11 @@ export const bangumi: {
   apiUrl: string;
   subjectBaseUrl: string;
   mode: 'static' | 'dynamic';
+  nsfw?: 'hide' | 'blur' | 'off';
   categories: Record<'book' | 'anime' | 'music' | 'game' | 'real', boolean>;
   categoryOrder: ('book' | 'anime' | 'music' | 'game' | 'real')[];
 } = {
+  nsfw: 'hide', // hide 隐藏标记条目，blur 模糊封面，off 不过滤
   // userId 留空时展示随主题附带的样本；填入公开用户名或数字 ID 后读取该用户的收藏。
   userId: '',
   apiUrl: 'https://api.bgm.tv',

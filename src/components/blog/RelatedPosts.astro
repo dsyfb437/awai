@@ -1,7 +1,9 @@
 ---
 import { APP_BLOG } from 'astrowind:config';
 
-import { getRelatedPosts } from '~/utils/blog';
+import { fetchPosts } from '~/utils/blog';
+import { rankPosts, eligiblePosts } from '~/utils/post-recommendations';
+import RandomPosts from './RandomPosts.astro';
 import BlogHighlightedPosts from '~/components/widgets/BlogHighlightedPosts.astro';
 import type { Post } from '~/types';
 import { getBlogPermalink } from '~/utils/permalinks';
@@ -12,7 +14,11 @@ export interface Props {
 
 const { post } = Astro.props;
 
-const relatedPosts = APP_BLOG.isRelatedPostsEnabled ? await getRelatedPosts(post) : [];
+const { isRelatedPostsEnabled, relatedPostsCount, relatedPostsMode, randomPostsCount } = APP_BLOG;
+const pool = isRelatedPostsEnabled || randomPostsCount > 0 ? await fetchPosts() : [];
+const relatedPosts = isRelatedPostsEnabled ? rankPosts(pool, post, relatedPostsCount, relatedPostsMode) : [];
+const relatedIds = new Set(relatedPosts.map((item) => item.id));
+const remaining = randomPostsCount > 0 ? eligiblePosts(pool, post).filter((item) => !relatedIds.has(item.id)) : [];
 ---
 
 {
@@ -25,7 +31,8 @@ const relatedPosts = APP_BLOG.isRelatedPostsEnabled ? await getRelatedPosts(post
       title="相关文章"
       linkText="全部文章"
       linkUrl={getBlogPermalink()}
-      postIds={relatedPosts.map((post) => post.id)}
+      posts={relatedPosts}
     />
   )
 }
+{remaining.length > 0 && <RandomPosts posts={remaining} count={randomPostsCount} />}

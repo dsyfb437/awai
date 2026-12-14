@@ -19,7 +19,7 @@ const { photos } = Astro.props;
             height="675"
             class="aspect-video rounded-lg object-cover w-full"
           />
-          <figcaption class="section-note mt-2">{alt}</figcaption>
+          {alt && <figcaption class="section-note mt-2">{alt}</figcaption>}
         </>
       </figure>
     ))

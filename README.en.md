@@ -49,6 +49,8 @@ For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and resta
 | Optional pages and their content                | [site/sections.ts](./site/sections.ts)     |
 | Comment providers, analytics and cover services | [site/services.ts](./site/services.ts)     |
 
+Create a draft with `npm run new-post -- hello "My first post"`. Run `npm run dev:drafts` and open the local draft URL printed in the terminal. Change `draft` to `false` when the post is ready. Keep unpublished sources out of public repositories.
+
 ## Deployment
 
 For **GitHub Pages**, select **GitHub Actions** in **Settings → Pages**, then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow uses the site's Pages URL and base path.

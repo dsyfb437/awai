@@ -43,7 +43,9 @@ apps:
       codeGroups: true # 将 ::: code-group 中的多段代码显示为页签。关闭后按原顺序平铺
       imageGrids: true # [grid] 与 [/grid] 之间的图片自动分列
       spoilers: true # :spoiler[文字] 或 <spoiler>文字</spoiler>，点击或用键盘展开
-      githubCards: true # ::github{repo="owner/name"} 生成静态仓库卡。关闭后保留普通链接
+      githubCards: true # ::github{repo="owner/name"} 生成仓库卡。关闭后保留普通链接
+      githubCardStats: true # 卡片接近视口时向 GitHub 请求公开数据。关闭以只用静态内容
+      emailProtection: true # 将正文和关于页的邮件链接编码，浏览器内还原
       wikiLinks: true # [[文章]]、[[文章|别名]]、[[文章#小节]]。关闭后保留原文
       postCards: true # 单独一段的 Wiki 链接显示为文章卡片，关闭后仍可点击标题
       mermaid: true # 构建时把 mermaid 代码块画成明暗两张 SVG，关闭后显示源码
@@ -59,14 +61,30 @@ apps:
     list:
       isEnabled: true
       pathname: '/' # 换为 journal 后，首页会引导至 /journal/
-      layout: list # list 图文横排；grid 使用多列卡片，窄屏自动单列
+      layout: list # list 一行一篇，grid 两列对齐，columns 按高度分栏
+      mobileLayout: inherit # 窄屏可单独选 list、grid 或 columns，inherit 跟随桌面布局
+      allowLayoutSwitch: false # 列表上方显示切换按钮，分别记住宽屏和窄屏的选择
+      coverPosition: left # 图文横排时的封面位置，left 或 right
+      showCovers: true # 仅控制文章列表封面
+      coverPlaceholder: true # 本地封面预生成低清占位图，外部图片直接加载
+      descriptionLines: 0 # 摘要最多显示几行，0 表示不截断
+      showDate: false # 发布日期
+      showCategory: false # 分类
+      tagCount: 0 # 最多显示几个标签，0 表示隐藏
+      showWordCount: false # 单篇字数，需开启 post.showWordCount
+      showReadingTime: false # 阅读时长
+      showLock: true # 在有口令的文章旁标识上锁状态
+      showCategoryBar: false # 在列表上方显示分类链接，跳转到对应的归档
+      collapsibleArchive: false # 归档按年份折叠，默认只展开最新一年，筛选时自动展开匹配的年份
       showDescription: true # 首页标题旁显示 metadata.description
       robots: { index: true, follow: true }
     # 关闭索引后仍可给文章写分类和标签。索引名称用不含斜杠的英文路径段。
     category: { isEnabled: true, pathname: categories, robots: { index: true } }
     tag: { isEnabled: true, pathname: tags, robots: { index: true } }
-    isRelatedPostsEnabled: true # 按分类和共同标签在文末推荐文章
-    relatedPostsCount: 4 # 推荐数量上限；没有匹配项时不显示
+    isRelatedPostsEnabled: true # 在文末显示相关文章
+    relatedPostsCount: 4 # 匹配上限，无关联的文章不凑数
+    relatedPostsMode: smart # smart 参考标题、分类、标签和新旧程度，taxonomy 只看分类和标签
+    randomPostsCount: 0 # 另选几篇随机文章，0 关闭。排除本文、口令文章和已推荐的文章
 
 ui:
   theme: system # system 跟随系统；light、dark 指定初始模式；light:only、dark:only 固定模式

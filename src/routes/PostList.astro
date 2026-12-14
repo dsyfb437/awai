@@ -3,7 +3,6 @@ import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import Layout from '~/layouts/PageLayout.astro';
 import BlogList from '~/components/blog/List.astro';
-import BlogGrid from '~/components/blog/Grid.astro';
 import Pagination from '~/components/blog/Pagination.astro';
 import { SITE, METADATA, APP_BLOG } from 'astrowind:config';
 
@@ -44,17 +43,7 @@ const metadata = {
       <h1 id="journal-heading">文章</h1>
       {APP_BLOG.list.showDescription && METADATA.description && <p>{METADATA.description}</p>}
     </header>
-    {
-      page.data.length ? (
-        APP_BLOG.list.layout === 'grid' ? (
-          <BlogGrid posts={page.data} priorityFirstCover />
-        ) : (
-          <BlogList posts={page.data} />
-        )
-      ) : (
-        <p class="py-10 text-muted">暂时还没有公开文章。</p>
-      )
-    }
+    {page.data.length ? <BlogList posts={page.data} /> : <p class="py-10 text-muted">暂时还没有公开文章。</p>}
     <Pagination {page} />
   </section>
 </Layout>

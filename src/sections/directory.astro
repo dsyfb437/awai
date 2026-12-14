@@ -4,10 +4,18 @@ import Filter from '~site/components/sections/FilterList.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import { commentsEnabled } from '~site/settings';
 import { directory, sectionTitles } from '~site/sections';
-import { getPermalink } from '~/utils/permalinks';
+import { getAsset, getPermalink } from '~/utils/permalinks';
+import SectionNote from '~/components/sections/SectionNote.astro';
 const key = Astro.url.pathname.split('/').filter(Boolean).at(-1) === 'friends' ? 'friends' : 'booknav';
-const items = directory[key],
-  title = sectionTitles[key];
+const title = sectionTitles[key];
+const items = directory[key].filter((item) => !item.hidden);
+if (key === 'friends' && directory.shuffleFriends) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+}
+items.sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0));
 const groups = [...new Set(items.map((item) => item.group))];
 ---
 
@@ -27,7 +35,17 @@ const groups = [...new Set(items.map((item) => item.group))];
             <a class="section-entry" href={item.url} target="_blank" rel="noreferrer">
               <>
                 <span class="section-avatar" aria-hidden="true">
-                  {item.title.slice(0, 1)}
+                  {Array.from(item.title)[0]}
+                  {item.avatar && (
+                    <img
+                      src={/^https?:/.test(item.avatar) ? item.avatar : getAsset(item.avatar)}
+                      alt=""
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      width="48"
+                      height="48"
+                    />
+                  )}
                 </span>
                 <span>
                   <>
@@ -42,5 +60,6 @@ const groups = [...new Set(items.map((item) => item.group))];
       }
     </ul>
   </Filter>
+  {key === 'friends' && <SectionNote name="friends" />}
   {key === 'friends' && commentsEnabled && <Comments path={getPermalink('friends')} {title} lazy />}
 </Layout>

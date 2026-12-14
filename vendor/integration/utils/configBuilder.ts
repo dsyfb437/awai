@@ -39,6 +39,8 @@ export interface AppBlogConfig {
   randomCoverMode: 'build' | 'refresh' | 'off';
   isRelatedPostsEnabled: boolean;
   relatedPostsCount: number;
+  relatedPostsMode: 'smart' | 'taxonomy';
+  randomPostsCount: number;
   post: {
     isEnabled: boolean;
     permalink: string;
@@ -56,6 +58,8 @@ export interface AppBlogConfig {
     codeGroups: boolean;
     spoilers: boolean;
     githubCards: boolean;
+    githubCardStats: boolean;
+    emailProtection: boolean;
     wikiLinks: boolean;
     postCards: boolean;
     mermaid: boolean;
@@ -76,7 +80,21 @@ export interface AppBlogConfig {
   list: {
     isEnabled: boolean;
     showDescription?: boolean;
-    layout: 'list' | 'grid';
+    mobileLayout: 'inherit' | 'list' | 'grid' | 'columns';
+    allowLayoutSwitch: boolean;
+    coverPosition: 'left' | 'right';
+    showCovers: boolean;
+    coverPlaceholder: boolean;
+    descriptionLines: number;
+    showDate: boolean;
+    showCategory: boolean;
+    tagCount: number;
+    showReadingTime: boolean;
+    showWordCount: boolean;
+    showLock: boolean;
+    showCategoryBar: boolean;
+    collapsibleArchive: boolean;
+    layout: 'list' | 'grid' | 'columns';
     pathname: string;
     robots: {
       index: boolean;
@@ -168,6 +186,8 @@ const getAppBlog = (config: Config) => {
     feed: { contentMode: 'full' },
     isRelatedPostsEnabled: false,
     relatedPostsCount: 4,
+    relatedPostsMode: 'smart',
+    randomPostsCount: 0,
     post: {
       isEnabled: true,
       permalink: '/posts/%slug%',
@@ -185,6 +205,8 @@ const getAppBlog = (config: Config) => {
       codeGroups: true,
       spoilers: true,
       githubCards: true,
+      githubCardStats: false,
+      emailProtection: false,
       wikiLinks: true,
       postCards: true,
       mermaid: true,
@@ -205,6 +227,20 @@ const getAppBlog = (config: Config) => {
     list: {
       isEnabled: true,
       showDescription: true,
+      mobileLayout: 'inherit',
+      allowLayoutSwitch: false,
+      coverPosition: 'left',
+      showCovers: true,
+      coverPlaceholder: true,
+      descriptionLines: 0,
+      showDate: false,
+      showCategory: false,
+      tagCount: 0,
+      showReadingTime: false,
+      showWordCount: false,
+      showLock: true,
+      showCategoryBar: false,
+      collapsibleArchive: false,
       layout: 'list',
       pathname: '/',
       robots: {
@@ -231,6 +267,29 @@ const getAppBlog = (config: Config) => {
   };
 
   const blog = merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
+  for (const key of Object.keys(_default.list) as (keyof typeof _default.list)[]) {
+    if (typeof _default.list[key] === 'boolean' && typeof blog.list[key] !== 'boolean') {
+      throw new Error('apps.blog.list.' + key + ' 请填写 true 或 false');
+    }
+  }
+  if (!['list', 'grid', 'columns'].includes(blog.list.layout))
+    throw new Error('apps.blog.list.layout 请填写 list、grid 或 columns');
+  if (!['inherit', 'list', 'grid', 'columns'].includes(blog.list.mobileLayout)) {
+    throw new Error('apps.blog.list.mobileLayout 请填写 inherit、list、grid 或 columns');
+  }
+  if (!['left', 'right'].includes(blog.list.coverPosition)) {
+    throw new Error('apps.blog.list.coverPosition 请填写 left 或 right');
+  }
+  for (const key of ['descriptionLines', 'tagCount'] as const) {
+    if (!Number.isSafeInteger(blog.list[key]) || blog.list[key] < 0)
+      throw new Error('apps.blog.list.' + key + ' 须为非负整数');
+  }
+  if (!['smart', 'taxonomy'].includes(blog.relatedPostsMode)) {
+    throw new Error('apps.blog.relatedPostsMode 请填写 smart 或 taxonomy');
+  }
+  for (const key of ['relatedPostsCount', 'randomPostsCount'] as const) {
+    if (!Number.isSafeInteger(blog[key]) || blog[key] < 0) throw new Error('apps.blog.' + key + ' 须为非负整数');
+  }
   for (const key of Object.keys(_default.post) as (keyof typeof _default.post)[]) {
     if (typeof _default.post[key] === 'boolean' && typeof blog.post[key] !== 'boolean') {
       throw new Error('apps.blog.post.' + key + ' 请填写 true 或 false，不要加引号');

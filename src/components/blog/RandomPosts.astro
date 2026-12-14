@@ -1,0 +1,45 @@
+---
+import type { Post } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+
+interface Props {
+  posts: Post[];
+  count: number;
+}
+
+const { posts, count } = Astro.props;
+// Bound the extra HTML even when the archive is very large.
+const pool = posts.slice();
+const size = Math.min(pool.length, Math.max(24, count));
+for (let i = 0; i < size; i++) {
+  const j = i + Math.floor(Math.random() * (pool.length - i));
+  [pool[i], pool[j]] = [pool[j], pool[i]];
+}
+---
+
+<nav aria-label="随便看看" data-pagefind-ignore class="reading-column pb-12">
+  <h2 class="mb-3 font-semibold text-xl">随便看看</h2>
+  <ul data-random-posts={count} class="space-y-2">
+    {
+      pool.slice(0, size).map((item, i) => (
+        <li hidden={i >= count}>
+          <a class="text-link" href={getPermalink(item.permalink, 'post')}>
+            {item.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <script is:inline data-astro-rerun>
+    {
+      const list = document.currentScript.previousElementSibling;
+      const items = Array.from(list.children);
+      const limit = Math.min(items.length, Number(list.dataset.randomPosts));
+      for (let i = 0; i < limit; i++) {
+        const j = i + Math.floor(Math.random() * (items.length - i));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      for (const [i, item] of items.entries()) item.hidden = i >= limit;
+    }
+  </script>
+</nav>

@@ -1,0 +1,25 @@
+<script>
+  function restoreMailLinks() {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-awai-mail]:not([href])')) {
+      try {
+        const bytes = Uint8Array.from(atob(link.dataset.awaiMail!), (c) => c.charCodeAt(0));
+        const href = new TextDecoder().decode(bytes);
+        if (!/^mailto:/i.test(href) || /[\r\n]/.test(href)) continue;
+        const address = decodeURIComponent(href.slice(7).split('?')[0]);
+        const label = address.replace('@', ' [at] ');
+        link.querySelector('[data-mail-hint]')?.remove();
+        const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode as Text;
+          if (node.data.includes(label)) node.data = node.data.replaceAll(label, address);
+        }
+        link.href = href;
+      } catch {
+        // Leave the human-readable fallback for malformed addresses.
+      }
+    }
+  }
+  restoreMailLinks();
+  document.addEventListener('astro:page-load', restoreMailLinks);
+  document.addEventListener('password:decrypted', restoreMailLinks);
+</script>

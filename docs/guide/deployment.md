@@ -40,15 +40,23 @@ npm run preview
 git switch -c update-awai
 git remote add awai https://github.com/dsyfb437/awai.git
 git fetch awai --tags
-git diff --name-status v0.1.0-beta.9 v0.1.0-beta.10
+git diff --name-status v0.1.0-beta.10 v0.1.0-beta.11
 ```
 
-`git remote add` 只需做一次。上面以从 beta.9 升到 beta.10 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
+`git remote add` 只需做一次。上面以从 beta.10 升到 beta.11 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
 
 ```sh
-git diff --binary --output=.git/awai-update.patch v0.1.0-beta.9 v0.1.0-beta.10 -- site/config.yaml
+git diff --binary --output=.git/awai-update.patch v0.1.0-beta.10 v0.1.0-beta.11 -- site/config.yaml
 git apply --3way .git/awai-update.patch
 ```
+
+### 从 beta.10 升到 beta.11
+
+1. 保留自己的 `src/content/`、`public/` 和 `site/`。对照 `package.json` 合入 `dev:drafts`、`new-post`、`new-dynamic` 三条命令，并同步 `scripts/`、`astro.config.ts`、`vendor/` 和改过的主题组件。按锁文件运行 `npm ci`。
+2. 在 [首页与归档](site-and-navigation.md#首页与归档) 选择列表样式。保留原来的 `list.layout` 即可继续使用列表或网格。分类栏、访客切换和年份折叠默认关闭。
+3. [相关文章](writing.md#相关文章与随机推荐) 默认按 `smart` 排序。习惯以前的顺序可以填 `relatedPostsMode: taxonomy`。`randomPostsCount: 0` 保持随机推荐关闭。
+4. 沿用老配置时，缺省的 `post.githubCardStats` 和 `post.emailProtection` 都是关闭的。需要仓库数据或邮箱编码时，在 `apps.blog.post` 加上对应的 `true`。随新版本提供的演示配置已打开这两项。
+5. 友链头像、相册目录、番组过滤等字段要和 `site/sections.ts` 的类型声明一起合入。先用 `npm run dev:drafts` 确认草稿，再用正式构建检查 `dist/` 中没有 `__drafts/`。
 
 ### 从 beta.9 升到 beta.10
 

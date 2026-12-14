@@ -51,6 +51,20 @@ const { fallbacks, ...image } = Astro.props;
 
   // A cached image can finish before this module runs or before a page transition completes.
   function retryLoadedCovers() {
+    // Fade in only pending, below-the-fold pictures that already have a local preview.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const image of document.querySelectorAll<HTMLImageElement>('[data-cover-preview] img')) {
+        if (image.complete || image.dataset.fading) continue;
+        image.dataset.fading = 'true';
+        image.addEventListener(
+          'load',
+          () => {
+            image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+          },
+          { once: true }
+        );
+      }
+    }
     document.querySelectorAll<HTMLImageElement>('img[data-cover-fallbacks]').forEach(retryBrokenCover);
   }
   retryLoadedCovers();
