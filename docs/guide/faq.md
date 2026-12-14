@@ -32,6 +32,10 @@ site:
 
 检查生成的 `dist/rss.xml`。文章地址应当包含一次 `/notes/`。如果只有某几张图片丢失，检查文件名大小写和随文图片的相对路径。见[部署与发布](deployment.md#发布前检查)。
 
+## 建站时填了简介，首页看不到
+
+打开 `site/config.yaml`，确认 `metadata.description` 有内容，再把 `apps.blog.list.showDescription` 改为 `true`。保存后重启预览，简介会出现在「文章」下面。每篇文章自己的摘要请填在文首的 `description` 里。
+
 ## 改了首页布局，页面还是原样
 
 重启开发服务，再用隐私窗口打开首页。`allowLayoutSwitch` 开启后，浏览器会记住读者上一次的选择。只有手机上不同，就检查 `mobileLayout` 和[窄屏布局](site-and-navigation.md#首页与归档)。

@@ -19,15 +19,15 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai 首页，封面在左，标题和摘要在右，无封面的文章单独成行">
+    <img src="./docs/preview/desktop.webp" alt="Awai 演示站首页，三幅海边插画在左，文章标题和摘要在右">
   </picture>
 </a>
 
-[文章页](./docs/preview/article.webp) · [手机首页](./docs/preview/mobile.webp) · [浅色](./docs/preview/desktop.webp) · [深色](./docs/preview/desktop-dark.webp) · [试试不同的排版](https://azusaaa.com/awai/guide/preview/)
+[随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [手机首页](./docs/preview/mobile.webp) · [浅色](./docs/preview/desktop.webp) · [深色](./docs/preview/desktop-dark.webp) · [试试不同的排版](https://azusaaa.com/awai/guide/preview/)
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.0 RC1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1) 的源码。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.0 RC2](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2) 的源码。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

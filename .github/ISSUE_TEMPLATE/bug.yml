@@ -10,7 +10,7 @@ body:
     attributes:
       label: Awai 版本
       description: 见 package.json 中的 version。升级问题请写明原版本和目标版本。
-      placeholder: 0.1.0-beta.18 → 1.0.0-rc.1
+      placeholder: 1.0.0-rc.1 → 1.0.0-rc.2
     validations:
       required: true
   - type: input

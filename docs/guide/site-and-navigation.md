@@ -10,7 +10,7 @@ aliases: [配置站点]
 | -------------------------------------- | -------------------------------------------------- |
 | 站名、简介、域名、首页布局、语言和字体 | `site/config.yaml`                                 |
 | 导航菜单、页脚链接                     | `site/navigation.ts`                               |
-| 文字标志和标签页图标                   | `site/components/Logo.astro`、`public/favicon.svg` |
+| 站名标志和标签页图标                   | `site/components/Logo.astro`、`public/favicon.svg` |
 | 颜色和阅读宽度                         | `site/site.css`                                    |
 
 ## 站名、署名和域名
@@ -63,7 +63,8 @@ list:
 - `mobileLayout` 在宽度小于 `48rem` 时生效。`inherit` 沿用桌面设置，显式选 `list` 可以让手机也用横排小图。小于 `36rem` 时网格和分栏会自动改成一列。
 - `allowLayoutSwitch` 在列表上方放三个按钮。浏览器分别记录宽屏和窄屏的选择。没有脚本时按配置排版。
 - `showCovers` 控制列表封面。`coverPosition` 设为 `left` 或 `right` 调整横排时的图文位置。`coverPlaceholder` 打开时，构建会为本地照片生成内嵌的小预览图。远程图片不额外取图。文章页封面单独用 `post.showCover` 控制。
-- `showDescription` 控制首页标题下的站点简介。`descriptionLines` 限制每篇摘要显示的行数，`0` 表示不截断。完整摘要仍用于订阅。
+- 想把站点简介放在「文章」下面，先填 `metadata.description`，再把 `showDescription` 设为 `true`。模板关闭了这行文字，网页摘要和订阅仍使用这份简介。
+- `descriptionLines` 限制每篇摘要显示的行数，`0` 表示不截断。完整摘要仍用于订阅。
 - 在列表里显示日期、分类、字数和阅读时长，分别打开 `showDate`、`showCategory`、`showWordCount` 和 `showReadingTime`。字数还需要 `post.showWordCount`。`tagCount: 2` 最多显示两个标签，`0` 隐藏标签。`showLock` 控制口令标记。
 - `showCategoryBar` 显示全站分类链接，点击后到归档筛选。`collapsibleArchive` 按年份折叠归档，先展开最新一年。带着分类或标签进入时，所有匹配的年份都会展开。
 
@@ -73,17 +74,19 @@ list:
 
 ## 导航和页脚
 
+演示站的海边图标只在 `demo` 预设下显示。运行 `npm run setup` 后，导航左侧只显示你填的站名。想加自己的图标，可以在 `site/components/Logo.astro` 里换掉示例 SVG 和它外面的预设判断。
+
 编辑 `site/navigation.ts`。`headerData.links` 分别列出两个预设的菜单，改自己正在用的那一组。普通链接用 `link`，有子菜单的项填 `links`。站内地址会自动带上 `base`。
 
 ```ts
 const links = [
-  link('归档', 'archive'),
-  ...group('收藏', ['gallery', 'booknav']),
+  { ...link('归档', 'archive'), icon: 'tabler:archive' },
+  ...group('收藏', ['gallery', 'booknav'], 'tabler:layout-grid'),
   { text: 'GitHub', href: 'https://github.com/你的用户名', external: true },
 ];
 ```
 
-可以把示例的数组放进当前预设的 `headerData.links`。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
+可以把示例的数组放进当前预设的 `headerData.links`。只显示文字时，删掉 `icon` 或省略 `group` 的第三个参数。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
 
 页脚用 `footerData.socialLinks`。例如把「主题源码」换成自己的 GitHub，修改该项的 `href` 和 `ariaLabel`，图标可保留 `tabler:brand-github`。RSS、Atom 和 Sitemap 用的是 `getAsset`，部署到子目录也会生成正确地址。
 

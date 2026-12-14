@@ -137,7 +137,10 @@ function checkStart() {
   assert.deepEqual(readdirSync(join(dist, 'projects')), ['index.html']);
   assert.deepEqual(readdirSync(join(dist, 'gallery')), ['index.html']);
   for (const f of ['index.html', 'llms.txt', 'sitemap-0.xml', 'rss.xml', 'atom.xml'])
-    assert.doesNotMatch(read(dist, f), /markdown-extensions|index-cards|desk-and-window|rss-reader|示例相册/);
+    assert.doesNotMatch(
+      read(dist, f),
+      /markdown-extensions|index-cards|desk-and-window|rss-reader|by-the-sea|awai-sea|示例相册/
+    );
   assert.match(read(dist, 'index.html'), /href="\/notes\/gallery\/"/);
   run(dir, 'scripts/check-demo.mjs');
   console.log('空站、可选栏目和子目录通过');
@@ -289,6 +292,10 @@ ${components}`
     assert.equal(post.published, Date.parse('2026-01-01T00:30:00+08:00'));
     assert.equal(post.category, '旅行');
     assert.equal(post.description, '海边的早班车');
+    assert.ok(
+      fragments.some((text) => text.includes('/posts/' + slug + '/') && text.includes(post.description)),
+      slug + ' · 摘要应可搜索'
+    );
     for (const file of ['atom.xml', 'rss.xml', 'sitemap-0.xml'])
       assert.ok(read(dist, file).includes(url), file + ' · ' + url);
   }

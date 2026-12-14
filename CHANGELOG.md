@@ -1,5 +1,12 @@
 # 更新记录
 
+## [v1.0.0-rc.2](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2) · 2026-12-15
+
+- 在 Windows 上用 Git 检出 CRLF 文件时，`npm run check` 不再把整份源码的换行都报成格式问题。无需改动 Git 全局设置。
+- [演示站](https://azusaaa.com/awai/)新增随笔《坐哪边能看见海？》。首页前三篇换成一组海边插画，第二页可以看纯文字排版。导航的海边图标和示例文章只在 `demo` 预设下显示。
+- 站内搜索现在也能找到只写在文章摘要里的词。例如在演示站搜索「反方向」，可以找到这篇随笔。
+- 新模板将 `apps.blog.list.showDescription` 设为 `false`，保留网页摘要与订阅简介。旧配置省略这个开关时仍按 `true` 处理。[首页与导航](docs/guide/site-and-navigation.md)介绍如何显示简介、替换图标。[封面说明](docs/guide/writing.md#三种封面来源)对照了随文图片与公用图片。
+
 ## [v1.0.0-rc.1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1) · 2026-12-14
 
 - [配置速查](docs/guide/reference.md)可以按键名和用途查询 91 个设置，同时列出模板值和省略时的行为。[排版预览](docs/guide/preview.md)可以切换首页布局和提示框。

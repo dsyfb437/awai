@@ -1,6 +1,6 @@
 # Awai 1.0 计划
 
-目前是 [v1.0.0-rc.1](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1)。beta.16 至 beta.18 的工作已合入候选版，接下来收集建站、写作和发布时遇到的问题。见[兼容范围](docs/guide/compatibility.md)、[更新记录](CHANGELOG.md)和[验证记录](docs/verification.md)。
+目前是 [v1.0.0-rc.2](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2)。下一步是复核首次建站和手机阅读时遇到的问题。见[兼容范围](docs/guide/compatibility.md)、[更新记录](CHANGELOG.md)和[验证记录](docs/verification.md)。
 
 1.0 要让第一次用 Awai 的人能独立建站，也让已经写过几年的博客能保住文章地址、评论和自己的修改。默认首页继续以文章为主。相册、动态、评论、统计等按需开启。
 
@@ -35,6 +35,12 @@
 - 用候选版构建演示站和实际博客副本。对 GitHub Pages、Cloudflare Pages、Vercel 分别记录实测范围，区分本地构建与已部署。首次试装时如果有哪一步做不下去，可以[记录复现步骤](https://github.com/dsyfb437/awai/issues/new/choose)。外部试装反馈留待正式版前复核。
 
 **验收**　不存在已知的稿件丢失、草稿公开、无法构建、主要页面不可访问、升级覆盖个人改动或回退失败。其他未修问题、影响范围和临时处理办法写进发行说明。测试记录能对应到具体提交。
+
+## v1.0.0-rc.2 · 演示站和 Windows 检查
+
+- 首页前三篇使用同一组海边插画，第二页保留纯文字文章。用空站和已有站点检查演示内容的范围。
+- 在 Windows 自动转换换行的检出中运行完整检查，复验 RC1 到 RC2 的升级、冲突处理和离线回退。
+- 同步使用手册、仓库预览图和 Astro 主题目录的展示图。
 
 ## v1.0.0 · 正式版
 

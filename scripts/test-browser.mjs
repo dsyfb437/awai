@@ -76,6 +76,16 @@ async function probe(browser, enabled) {
       return;
     }
     await go('');
+    const covers = page.locator('.journal-list .cover img');
+    assert.equal(await covers.count(), 3);
+    assert.equal(await covers.first().getAttribute('fetchpriority'), 'high');
+    assert.equal(await covers.first().getAttribute('loading'), 'eager');
+    for (const cover of await covers.all()) {
+      await cover.scrollIntoViewIfNeeded();
+      await cover.evaluate((img) => img.decode());
+      assert.ok(await cover.getAttribute('alt'));
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await press('.skip-link');
     await focus(page, '#aw-main');
     const menu = '[data-aw-toggle-menu]';
@@ -140,10 +150,20 @@ async function probe(browser, enabled) {
     await page.getByText('没有找到相关结果。').waitFor();
     await first(input).fill('site.timeZone');
     await visible('aw-search .section-row a[href*="/guide/"]');
+    await first(input).fill('反方向');
+    await visible('aw-search .section-row a[href*="/posts/by-the-sea/"]');
 
     for (const width of [320, 640, 1152, 1440]) {
       await page.setViewportSize(viewport(width));
-      for (const path of ['', 'archive/', 'posts/markdown/', 'guide/reference/', 'guide/preview/', 'gallery/'])
+      for (const path of [
+        '',
+        'archive/',
+        'posts/by-the-sea/',
+        'posts/markdown/',
+        'guide/reference/',
+        'guide/preview/',
+        'gallery/',
+      ])
         await go(path);
     }
     assert.deepEqual([...failed], []);

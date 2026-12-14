@@ -35,7 +35,7 @@ comment: false
 
 每篇文章都要有独立的标识。比如 `hello.md` 和 `hello/index.mdx` 默认都会得到 `hello`。给其中一篇写上不同的 `slug`，再运行 [`npm run doctor`](deployment.md#发布前检查) 核对网址。
 
-`description` 可以留空。文章列表和订阅会采用正文中第一个有文字的段落，超过 120 字时截短。密码文章只展示手写摘要。
+`description` 是文章的手写摘要，会显示在文章列表和标题下，也能通过站内搜索找到。留空时，文章列表和订阅会采用正文中第一个有文字的段落，超过 120 字时截短。口令文章只展示手写摘要。
 
 ### 置顶和系列
 
@@ -238,6 +238,8 @@ randomPostsCount: 0
 | 图片跟文章一起保存 | 在文章旁建 `images/`，文首填 `image: ./images/desk.webp`                            |
 | 多篇文章共用一张图 | 图片放在 `public/media/`，文首填 `image: /media/desk.webp`。也可以填完整 HTTPS 网址 |
 | 未设封面时自动选图 | 在 `site/services.ts` 的 `randomCoverProviders` 中填入图源地址。留空时只显示文字    |
+
+[坐哪边能看见海？](https://azusaaa.com/awai/posts/by-the-sea/)用的是文章旁的 `./images/coast.webp`。这种写法会在构建时生成多种尺寸，浏览器按显示宽度选图。[用 RSS 看博客](https://azusaaa.com/awai/posts/rss-reader/)和相册共用 `public/media/evening.webp`，这类文件会原样发布，建议放进去之前先压缩。
 
 列表是否显示封面由 `apps.blog.list.showCovers` 决定。只想在首页显示图，在 `apps.blog.post` 里设 `showCover: false`。
 

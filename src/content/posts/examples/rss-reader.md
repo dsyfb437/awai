@@ -1,12 +1,12 @@
 ---
-title: 用 RSS 订阅一个博客
+title: 用 RSS 看博客
 slug: rss-reader
-published: 2026-12-03
-description: 把喜欢的博客放进同一个阅读器，新文章就会按时间排在一起。
+published: 2026-12-06
+description: 点开页脚那个小图标，怎么是一整页 XML？
 category: 博客
 tags: [RSS, Atom]
 image: /media/evening.webp
-imageAlt: 傍晚的街道和亮着灯的窗户
+imageAlt: 雨后的海边小巷，白猫坐在三扇亮着灯的窗户下
 ---
 
 博客页脚那个带两道弧线的小图标，一般就是 RSS。它指向一份给阅读器看的文章列表。订阅几个博客以后，打开阅读器就能一起看它们最近发了什么。

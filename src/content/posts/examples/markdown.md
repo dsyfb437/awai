@@ -3,13 +3,13 @@ title: Markdown 排版
 slug: markdown
 published: 2026-12-05
 updated: 2026-12-14
-description: 从一段引用到一张插图，对照 Markdown 源码看排版。
+description: 几种常用的写法，附上源码和实际效果。
 category: 写作
 tags: [Markdown, 排版]
 series: 写作指南
 seriesOrder: 1
 image: /media/notebook.webp
-imageAlt: 窗边摊开的一本笔记本
+imageAlt: 窗边摊开的笔记本，旁边放着钢笔和红发夹
 ---
 
 ## 段落和引用

@@ -3,14 +3,14 @@ title: 1.0 兼容范围
 description: 运行环境、文章字段、组件入口和公开网址。
 order: 16
 group: 查阅
-aliases: [RC1, 兼容性, 版本支持]
+aliases: [RC1, RC2, 兼容性, 版本支持]
 ---
 
 ## 运行环境
 
 - 构建最低要求是 Node.js 22.22.3。推荐 Node.js 24，使用源码附带的锁文件运行 `npm ci`。
 - 构建后只需托管 `dist/` 中的静态文件。部署到子目录时，确认 `site.base` 与公开路径相同，例如 `/notes/`。GitHub Pages 的配套工作流会读取实际地址。
-- 首页、归档和公开文章在关闭脚本时也能阅读。全文搜索、解锁口令文章、评论和图片放大需要 JavaScript。候选版在 Chrome、Firefox 和 WebKit 上检查导航、阅读与搜索。[测试版本与范围](https://github.com/dsyfb437/awai/blob/v1.0.0-rc.1/docs/verification.md)
+- 首页、归档和公开文章在关闭脚本时也能阅读。全文搜索、解锁口令文章、评论和图片放大需要 JavaScript。候选版在 Chrome、Firefox 和 WebKit 上检查导航、阅读与搜索。[测试版本与范围](https://github.com/dsyfb437/awai/blob/v1.0.0-rc.2/docs/verification.md)
 
 ## 站点设置
 

@@ -13,15 +13,15 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai home page with landscape covers on the left, titles and excerpts on the right, and a text-only post">
+    <img src="./docs/preview/desktop.webp" alt="Awai demo with three seaside illustrations to the left of the post titles and excerpts">
   </picture>
 </a>
 
-[Article](./docs/preview/article.webp) · [Mobile](./docs/preview/mobile.webp) · [Light](./docs/preview/desktop.webp) · [Dark](./docs/preview/desktop-dark.webp) · [Try the layouts](https://azusaaa.com/awai/guide/preview/)
+[Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Mobile](./docs/preview/mobile.webp) · [Light](./docs/preview/desktop.webp) · [Dark](./docs/preview/desktop-dark.webp) · [Try the layouts](https://azusaaa.com/awai/guide/preview/)
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download the [Awai 1.0 RC1 source](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.1). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download the [Awai 1.0 RC2 source](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

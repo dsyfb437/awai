@@ -169,7 +169,7 @@ async function run() {
       }
       values.author ??= await prompt('作者署名（可空）', site.author);
       values.description ??= await prompt(
-        '首页简介（可空）',
+        '站点简介（可空）',
         fresh && metadata?.description === '用 Markdown 和 MDX 写作。' ? '' : metadata?.description
       );
       if (values.url === undefined) {

@@ -89,7 +89,7 @@ apps:
       showLock: true # 在有口令的文章旁标识上锁状态
       showCategoryBar: false # 在列表上方显示分类链接，跳转到对应的归档
       collapsibleArchive: false # 归档按年份折叠，默认只展开最新一年，筛选时自动展开匹配的年份
-      showDescription: true # 首页标题旁显示 metadata.description
+      showDescription: false # 设为 true 可在首页标题下显示 metadata.description，不影响订阅和网页摘要
       robots: { index: true, follow: true }
     # 关闭索引后仍可给文章写分类和标签。索引名称用不含斜杠的英文路径段。
     category: { isEnabled: true, pathname: categories, robots: { index: true } }
