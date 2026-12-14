@@ -8,6 +8,8 @@ aliases: [发布到静态托管]
 
 如果用 GitHub 仓库管理博客，可以直接选 [GitHub Pages](#github-pages)。也可以把仓库接到 [Cloudflare Pages](#cloudflare-pages) 或 [Vercel](#vercel)。已有服务器时，只需上传[构建好的文件](#其他静态托管)。
 
+演示站和作者的个人博客都部署在 GitHub Pages。1.0.0 在本地按 Cloudflare Pages 和 Vercel 的域名构建过，尚未在这两个平台完成线上验证。
+
 ## 先构建一次
 
 在有 `package.json` 的目录运行以下命令。Windows 上请避开含 `#` 的项目路径，Vite 可能读不到 `astro.config.ts`。

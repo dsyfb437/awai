@@ -1,5 +1,35 @@
 # 版本验证记录
 
+## [1.0.0](https://github.com/dsyfb437/awai/tree/v1.0.0)
+
+### 建站与阅读
+
+从 [RC2](https://github.com/dsyfb437/awai/compare/v1.0.0-rc.2...v1.0.0) 到正式版，改动集中在版本信息、手册和截图。页面组件、升级脚本和依赖版本保持不变。
+
+- 在 Windows 和 Linux 上用锁文件安装。用 Node.js 24 走完建站向导、新建文章、本地草稿预览、发表、生产构建和静态预览。草稿没有出现在公开文章列表里，普通预览下的 `/__drafts/` 返回 404。
+- 用 Node.js 22.22.3 检查最低支持版本。分别构建根目录和 `/awai/` 子目录的演示站。检查 46 个页面、文章链接、图片、RSS、Atom、站点地图和搜索索引。
+- 在 Chrome、Firefox、WebKit 中检查手册、文章、搜索和翻页。首页覆盖 320 至 1440 CSS 像素之间的 11 种宽度以及浅深两种配色。搜索「反方向」能找到只有手写摘要包含这个词的文章。
+
+### 已有博客
+
+取 beta.15、beta.18 和 RC2 的源码，分别创建带子目录的博客。加一篇已发表的文章、一篇草稿、自定义导航、静态文件和手册笔记。检查升级冲突能否在写入前停止，再对照升级前后作者文件的哈希。断网回退后逐文件比对。正式版的选版测试使用本地 Git 标签，检查能否跳过后续的 beta 和 RC，并找到维护版本。
+
+### 实测范围
+
+[演示站](https://azusaaa.com/awai/)和个人站使用 GitHub Pages。Cloudflare Pages 与 Vercel 只检查本地静态构建和网址。移动端使用浏览器模拟视口，尚缺手机真机和外部读者独立安装的反馈。没有向第三方评论服务写入测试内容。
+
+### 在未修改的模板中复查
+
+```sh
+npm ci
+npm run check
+npm run test:guide
+npm run doctor
+npm run check:demo
+```
+
+`test:guide` 会核对模板的 91 项设置，改过配置的站点可以直接用 `npm run doctor` 检查自己的构建。要复查迁移与旧站回退，可将 [beta.18](https://github.com/dsyfb437/awai/tree/v0.1.0-beta.18) 解压至旁边的 `awai-beta18` 目录，再执行 `npm run test:sites -- ../awai-beta18`。
+
 ## [1.0 RC2](https://github.com/dsyfb437/awai/tree/v1.0.0-rc.2)
 
 ### 从模板建站

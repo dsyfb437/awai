@@ -10,6 +10,12 @@
   <a href="./README.md" lang="zh-CN">简体中文</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.0.0"><img alt="Awai 1.0.0" src="https://img.shields.io/badge/Awai-1.0.0-186a85"></a>
+  <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
+  <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
+</p>
+
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
@@ -17,11 +23,13 @@
   </picture>
 </a>
 
-[Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Mobile](./docs/preview/mobile.webp) · [Light](./docs/preview/desktop.webp) · [Dark](./docs/preview/desktop-dark.webp) · [Try the layouts](https://azusaaa.com/awai/guide/preview/)
+[Mobile](./docs/preview/mobile.webp) · [Dark mode](./docs/preview/desktop-dark.webp) · [Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Layout picker](./docs/preview/layouts.webp)
+
+[Page two of the demo](https://azusaaa.com/awai/2/) shows posts without covers. [Try the three layouts](https://azusaaa.com/awai/guide/preview/) and copy the YAML for the one you like.
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download the [Awai 1.0 RC2 source](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.0.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.0.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

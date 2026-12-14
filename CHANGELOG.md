@@ -1,5 +1,16 @@
 # 更新记录
 
+## [v1.0.0](https://github.com/dsyfb437/awai/releases/tag/v1.0.0) · 2026-12-15
+
+Awai 的第一个正式版。已经用过 RC2 的读者可以继续用原来的文章和配置。这次保留了 RC2 的页面和功能，更新了下载入口、手册和展示图。
+
+- [写第一篇文章](docs/guide/getting-started.md)。在本机预览草稿，用 Markdown 或 MDX 写作。站内搜索可以找到文章的标题、手写摘要和正文小节。
+- [试排首页](https://azusaaa.com/awai/guide/preview/)。用同一批文章比较列表、网格和分栏，选好后复制 YAML。手机和电脑可以分别设置。
+- [搬入旧文章](docs/guide/migration.md)。支持 Hexo、Firefly 和 Fuwari 的本地 Markdown。先看原网址、附件和需要手工处理的内容，再决定是否导入。
+- [部署与发布](docs/guide/deployment.md)。站点构建为静态文件，支持根域名与子目录。评论和访问统计按需启用。
+
+[1.x 兼容范围](docs/guide/compatibility.md)列出了配置、文章字段、组件入口和默认网址。[验证记录](docs/verification.md)包含测试环境和还没覆盖的场景。
+
 ## [v1.0.0-rc.2](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2) · 2026-12-15
 
 - 在 Windows 上用 Git 检出 CRLF 文件时，`npm run check` 不再把整份源码的换行都报成格式问题。无需改动 Git 全局设置。

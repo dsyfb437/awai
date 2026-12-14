@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases"><img alt="GitHub 发行版本（含预发布）" src="https://img.shields.io/github/v/release/dsyfb437/awai?include_prereleases&amp;label=release"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.0.0"><img alt="Awai 1.0.0" src="https://img.shields.io/badge/Awai-1.0.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -23,11 +23,13 @@
   </picture>
 </a>
 
-[随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [手机首页](./docs/preview/mobile.webp) · [浅色](./docs/preview/desktop.webp) · [深色](./docs/preview/desktop-dark.webp) · [试试不同的排版](https://azusaaa.com/awai/guide/preview/)
+[手机首页](./docs/preview/mobile.webp) · [深色首页](./docs/preview/desktop-dark.webp) · [随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [排版预览](./docs/preview/layouts.webp)
+
+想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。在[排版预览](https://azusaaa.com/awai/guide/preview/)里切换列表、网格和分栏，可以直接复制对应的配置。
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.0 RC2](https://github.com/dsyfb437/awai/releases/tag/v1.0.0-rc.2) 的源码。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.0.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.0.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

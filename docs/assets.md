@@ -16,10 +16,11 @@
 
 ## 预览图
 
-下面的截图取自 [Awai 1.0 RC2 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
+下面的截图取自 [Awai 1.0.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
 
 - [浅色首页](./preview/desktop.webp) · [深色首页](./preview/desktop-dark.webp) · [手机首页](./preview/mobile.webp)
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。
+- [排版预览](./preview/layouts.webp)展示首页布局选择器和生成的 YAML。[在线试排](https://azusaaa.com/awai/guide/preview/)可以使用相同的示例文章切换三种布局。
 
 ## 其他资源
 

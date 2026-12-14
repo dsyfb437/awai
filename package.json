@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
