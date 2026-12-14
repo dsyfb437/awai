@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { I18N, SITE } from 'astrowind:config';
 import { getBlogPermalink } from '~/utils/permalinks';
 const destination = getBlogPermalink();
@@ -12,5 +13,5 @@ const destination = getBlogPermalink();
     <meta http-equiv="refresh" content={`0; url=${destination}`} />
     <link rel="canonical" href={new URL(destination, Astro.site)} />
   </head>
-  <body><a href={destination}>前往文章列表</a></body>
+  <body><a href={destination}>{ui('前往文章列表', 'Browse posts')}</a></body>
 </html>

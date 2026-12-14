@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '~/utils/ui';
 import DOMPurify from "dompurify";
 import { onMount, tick } from "svelte";
 import Pagination from "~/components/common/Pagination.svelte";
@@ -348,7 +349,7 @@ onMount(() => {
 
 {#if !loading && !failed}
 	<Pagination
-		label="动态分页"
+		label={ui('动态分页','Update pages')}
 		totalItems={filtered.length}
 		{itemsPerPage}
 		{currentPage}

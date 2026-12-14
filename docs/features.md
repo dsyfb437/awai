@@ -1,31 +1,34 @@
 # 功能索引
 
-适用于 `0.1.0-beta.11`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+适用于 `0.1.0-beta.12`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
 
-| 功能                                              | 演示入口                                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 目录、小节链接、图像放大、表格、行内与独立公式    | `/posts/markdown/`                                                            |
-| Wiki 链接、站内文章卡片、Mermaid 与 9 个 MDX 组件 | [写法与开关](guide/extensions.md)，在 `/posts/markdown-extensions/` 看效果    |
-| 提示框、代码分组、折叠与复制、组图、剧透、仓库卡  | `/posts/markdown-extensions/`                                                 |
-| 阅读与订阅                                        | `/posts/rss-reader/`、`/rss.xml`、`/atom.xml`                                 |
-| 评论和留言                                        | `/posts/comments/`、`/guestbook/`                                             |
-| 口令文章                                          | `/posts/sealed/`，演示口令为 `paper`                                          |
-| 分页、归档、分类和标签                            | `/`、`/2/`、`/archive/`、`/categories/`、`/tags/`                             |
-| 文章字数、图注与上下篇                            | `/posts/markdown/` 的标题上方、正文插图和页末                                 |
-| 置顶、原文链接和旧文提示                          | 见[写作设置](guide/writing.md)，旧文提示默认满 30 天显示                      |
-| Twikoo 阅读量                                     | [配置正式评论服务](guide/services.md)后在文章标题上方显示，演示留言不计数     |
-| 系列和相关文章                                    | `/series/` 中的「写作指南」、正文前的折叠目录和页末的相关链接                 |
-| 全文与小节搜索                                    | `/search/?q=长代码折叠`，点击结果即可跳到对应段落                             |
-| 文章分享和分享图                                  | 文章页尾的分享按钮、`/og/markdown.png`                                        |
-| 关于页、资料卡、建站时间线和统计                  | `/about/`、`/api/site-stats.json`                                             |
-| 项目、封面和多组链接                              | `/projects/`，可按状态筛选                                                    |
-| 动态、年份筛选、动态图集和单条留言                | `/dynamic/`、`/api/dynamic.json`                                              |
-| 相册、图片灯箱和键盘翻页                          | `/gallery/`                                                                   |
-| 番组计划、收藏状态和分类                          | `/bangumi/`                                                                   |
-| 友链、书签和支持页                                | `/friends/`、`/booknav/`、`/sponsor/`                                         |
-| 订阅说明、站点地图和公开索引                      | `/rss/`、`/atom/`、`/sitemap-index.xml`、`/llms.txt`、`/api/allPostMeta.json` |
+| 功能                                                        | 演示入口                                                                      |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 目录、小节链接、图像放大、表格、行内与独立公式              | `/posts/markdown/`                                                            |
+| Wiki 链接、站内文章卡片、Mermaid、PlantUML 与 9 个 MDX 组件 | [写法与开关](guide/extensions.md)，在 `/posts/markdown-extensions/` 看效果    |
+| 提示框、代码分组、折叠与复制、组图、剧透、仓库卡            | `/posts/markdown-extensions/`                                                 |
+| 阅读与订阅                                                  | `/posts/rss-reader/`、`/rss.xml`、`/atom.xml`                                 |
+| 评论和留言                                                  | `/posts/comments/`、`/guestbook/`                                             |
+| 口令文章                                                    | `/posts/sealed/`，演示口令为 `paper`                                          |
+| 分页、归档、分类和标签                                      | `/`、`/2/`、`/archive/`、`/categories/`、`/tags/`                             |
+| 中文和英文界面、本地字体与按需裁剪                          | [设置站点语言与字体](guide/site-and-navigation.md#界面语言和字体)             |
+| 分享海报                                                    | [文末的海报按钮](guide/services.md#分享海报)，下载带文章二维码的 PNG          |
+| 提示框样式和代码语言图标                                    | [写作设置](guide/writing.md#提示框)，示例见 `/posts/markdown-extensions/`     |
+| 文章字数、图注与上下篇                                      | `/posts/markdown/` 的标题上方、正文插图和页末                                 |
+| 置顶、原文链接和旧文提示                                    | 见[写作设置](guide/writing.md)，旧文提示默认满 30 天显示                      |
+| Twikoo、Waline、Artalk 阅读量                               | [配置正式评论服务](guide/services.md)后在文章标题上方显示，演示留言不计数     |
+| 系列和相关文章                                              | `/series/` 中的「写作指南」、正文前的折叠目录和页末的相关链接                 |
+| 全文与小节搜索                                              | `/search/?q=长代码折叠`，点击结果即可跳到对应段落                             |
+| 文章分享和分享图                                            | 文章页尾的分享按钮、`/og/markdown.png`                                        |
+| 关于页、资料卡、建站时间线和统计                            | `/about/`、`/api/site-stats.json`                                             |
+| 项目、封面和多组链接                                        | `/projects/`，可按状态筛选                                                    |
+| 动态、年份筛选、动态图集和单条留言                          | `/dynamic/`、`/api/dynamic.json`                                              |
+| 相册、图片灯箱和键盘翻页                                    | `/gallery/`                                                                   |
+| 番组计划、收藏状态和分类                                    | `/bangumi/`                                                                   |
+| 友链、书签和支持页                                          | `/friends/`、`/booknav/`、`/sponsor/`                                         |
+| 订阅说明、站点地图和公开索引                                | `/rss/`、`/atom/`、`/sitemap-index.xml`、`/llms.txt`、`/api/allPostMeta.json` |
 
-演示站的文章封面、动态、关于页资料卡和示例收藏都在本地。《Markdown 扩展写法》里的仓库卡和 `GithubStats` 在接近视口时读取公开仓库和用户资料。Twikoo、Giscus、Umami、随机封面、Memos、Bangumi 和外部卡面服务的配置位置见[评论、访问统计与订阅](guide/services.md)和[动态与番组收藏](guide/collections.md)。
+演示站的文章封面、动态、关于页资料卡和示例收藏都在本地。《Markdown 扩展写法》里的仓库卡和 `GithubStats` 在接近视口时读取公开仓库和用户资料。Twikoo、Giscus、Waline、Artalk、Disqus、Umami、随机封面、Memos、Bangumi 和外部卡面服务的配置位置见[评论、访问统计与订阅](guide/services.md)和[动态与番组收藏](guide/collections.md)。
 
 命令行可以[新建、预览文章草稿](guide/getting-started.md#先在本地看草稿)和[动态草稿](guide/collections.md#用文件写动态)。[首页布局](guide/site-and-navigation.md#首页与归档)可选列表、网格或分栏，归档可按年份折叠。[写作设置](guide/writing.md)中还有邮箱编码、仓库统计和随机推荐。
 

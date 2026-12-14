@@ -1,7 +1,8 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
-import { sectionTitles } from '~site/sections';
+import { sectionTitles } from '~/utils/section-labels';
 import { getAlbums } from '~/utils/albums';
 import { getPermalink, getAsset } from '~/utils/permalinks';
 const albums = await getAlbums();
@@ -9,7 +10,11 @@ const tags = [...new Set(albums.flatMap((a) => a.tags))];
 ---
 
 <Layout title={sectionTitles.gallery} wide
-  ><Filter label="搜索相册" choices={tags.map((value) => ({ value, label: value }))} emptyText="没有匹配的相册。">
+  ><Filter
+    label={ui('搜索相册', 'Search albums')}
+    choices={tags.map((value) => ({ value, label: value }))}
+    emptyText={ui('没有匹配的相册。', 'No matching albums.')}
+  >
     <ul class="grid gap-7 sm:grid-cols-2">
       {
         albums.map((a) => (
@@ -26,7 +31,7 @@ const tags = [...new Set(albums.flatMap((a) => a.tags))];
               )}
               <h2 class="mt-4 text-xl font-bold">{a.title}</h2>
               <p class="section-note">
-                {a.date} · {a.photos.length} 张
+                {a.date} · {a.photos.length} {ui('张', a.photos.length === 1 ? 'photo' : 'photos')}
               </p>
             </a>
           </li>

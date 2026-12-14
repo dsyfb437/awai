@@ -1,6 +1,7 @@
 ---
+import { ui } from '~/utils/ui';
 import { getCollection } from 'astro:content';
-import { sectionTitles } from '~site/sections';
+import { sectionTitles } from '~/utils/section-labels';
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
 import { getPermalink } from '~/utils/permalinks';
@@ -14,7 +15,11 @@ const statuses = [...new Set(items.map((p) => p.data.status).filter(Boolean))];
 ---
 
 <Layout title={sectionTitles.projects}
-  ><Filter label="搜索项目" choices={statuses.map((value) => ({ value, label: value }))} emptyText="没有匹配的项目。">
+  ><Filter
+    label={ui('搜索项目', 'Search projects')}
+    choices={statuses.map((value) => ({ value, label: value }))}
+    emptyText={ui('没有匹配的项目。', 'No matching projects.')}
+  >
     <ul>
       {
         items.map(({ id, data }) => (

@@ -1,10 +1,11 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import Feed from '~/features/components/pages/dynamic/DynamicFeed.svelte';
 import Gallery from '~/features/components/pages/dynamic/DynamicGallery.astro';
 import Comments from '~/features/components/pages/dynamic/DynamicInlineComments.astro';
-import { activity, profile, sectionTitles } from '~site/sections';
+import { activity, profile, sectionTitles } from '~/utils/section-labels';
 import { commentsEnabled } from '~site/settings';
 import { labels } from '~/features/labels';
 import { getAsset, getPermalink } from '~/utils/permalinks';
@@ -19,11 +20,11 @@ const source = activity.source || getAsset('api/dynamic.json');
         ><Icon name="tabler:search" class="size-5" aria-hidden="true" /><input
           type="search"
           data-dynamic-search
-          placeholder="搜索动态"
-          aria-label="搜索动态"
+          placeholder={ui('搜索动态', 'Search updates')}
+          aria-label={ui('搜索动态', 'Search updates')}
         /></label
       >
-      <select class="section-select" data-year-select aria-label="年份"
+      <select class="section-select" data-year-select aria-label={ui('年份', 'Year')}
         ><option value="all">{labels.dynamicAllYears}</option></select
       >
     </div>
@@ -44,7 +45,7 @@ const source = activity.source || getAsset('api/dynamic.json');
         <div class="mb-3 flex gap-3 flex-wrap items-baseline text-sm text-muted">
           <a data-dynamic-permalink><time data-dynamic-time></time></a>
           <span data-dynamic-location hidden><span data-dynamic-location-text></span></span>
-          <span data-dynamic-pinned hidden>置顶</span>
+          <span data-dynamic-pinned hidden>{ui('置顶', 'Pinned')}</span>
         </div>
         <div class="section-prose prose dark:prose-invert" data-dynamic-content></div>
         <Gallery sourceId="dynamic-template-content" />{

@@ -1,8 +1,9 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/Layout.astro';
 import { getHomePermalink, getAsset } from '~/utils/permalinks';
 
-const title = `页面未找到`;
+const title = ui('页面未找到', 'Page not found');
 ---
 
 <Layout
@@ -16,12 +17,14 @@ const title = `页面未找到`;
     <div class="container flex flex-col items-center justify-center px-5 mx-auto my-8">
       <div class="max-w-md text-center">
         <h1 class="mb-8 font-bold text-9xl">
-          <span class="sr-only">页面未找到，错误代码 </span>
+          <span class="sr-only">{ui('页面未找到，错误代码 ', 'Page not found. Error ')} </span>
           <span class="text-primary">404</span>
         </h1>
-        <p class="text-3xl font-semibold md:text-3xl">这个页面没有找到。</p>
-        <p class="mt-4 mb-8 text-lg text-muted dark:text-slate-400">可以回到首页继续阅读。</p>
-        <a rel="noopener noreferrer" href={getHomePermalink()} class="btn ml-4">返回首页</a>
+        <p class="text-3xl font-semibold md:text-3xl">{ui('这个页面没有找到。', 'Page not found.')}</p>
+        <p class="mt-4 mb-8 text-lg text-muted dark:text-slate-400">
+          {ui('可以回到首页继续阅读。', 'You can continue reading from the homepage.')}
+        </p>
+        <a rel="noopener noreferrer" href={getHomePermalink()} class="btn ml-4">{ui('返回首页', 'Back home')}</a>
       </div>
     </div>
   </main>

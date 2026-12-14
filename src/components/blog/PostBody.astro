@@ -1,8 +1,9 @@
 ---
+import { ui } from '~/utils/ui';
 import type { MarkdownHeading } from 'astro';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
-import 'rehype-callouts/theme/github';
+import 'awai-callouts.css';
 import './post-extensions.css';
 
 interface Props {
@@ -14,14 +15,19 @@ const headings = Astro.props.headings.filter((heading) => heading.slug);
 const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 ---
 
-<aw-post-body class="mt-6 sm:mt-9" data-zoom={Astro.props.imageZoom ?? true} data-spoilers={APP_BLOG.post.spoilers}>
+<aw-post-body
+  class="mt-6 sm:mt-9"
+  data-zoom={Astro.props.imageZoom ?? true}
+  data-spoilers={APP_BLOG.post.spoilers}
+  data-diagram-controls={APP_BLOG.post.diagramControls}
+>
   {
     headings.length > 0 && (
-      <nav class="post-outline reading-column" aria-label="本文目录" data-pagefind-ignore>
+      <nav class="post-outline reading-column" aria-label={ui('本文目录', 'On this page')} data-pagefind-ignore>
         <details>
           <summary>
             <Icon name="tabler:list" class="size-4" aria-hidden="true" />
-            本文目录
+            {ui('本文目录', 'On this page')}
             <Icon name="tabler:chevron-down" class="outline-chevron size-4" aria-hidden="true" />
           </summary>
           <ul>
@@ -401,6 +407,7 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
 </style>
 
 <script>
+  import { ui } from '~/utils/ui';
   import './post-code-groups';
   import { enableSpoilers } from './post-spoilers';
   import { enablePostImages } from './post-images';
@@ -420,6 +427,19 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     private wide = matchMedia('(min-width: 72rem)');
     private timer?: number;
     private stopImages?: () => void;
+    private diagrams = new Map<HTMLElement, () => void>();
+    private loadDiagrams = async () => {
+      if (this.dataset.diagramControls !== 'true' || !this.querySelector('[data-diagram]')) return;
+      try {
+        const { enableDiagram } = await import('./post-diagrams');
+        if (!this.isConnected) return;
+        for (const diagram of this.querySelectorAll<HTMLElement>('figure[data-diagram]')) {
+          if (!this.diagrams.has(diagram)) this.diagrams.set(diagram, enableDiagram(diagram));
+        }
+      } catch {
+        // Static diagrams and the image viewer still work offline.
+      }
+    };
     private stopSpoilers?: () => void;
     private stopOutline?: () => void;
     private syncOutline = () => {
@@ -437,9 +457,12 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       const status = this.querySelector<HTMLElement>('[role="status"]')!;
       try {
         await navigator.clipboard.writeText(link.href);
-        status.textContent = '小节链接已复制';
+        status.textContent = ui('小节链接已复制', 'Section link copied');
       } catch {
-        status.textContent = '已定位到小节，可复制地址栏链接';
+        status.textContent = ui(
+          '已定位到小节，可复制地址栏链接',
+          'Section selected. Copy the URL from your address bar.'
+        );
       }
       clearTimeout(this.timer);
       this.timer = window.setTimeout(() => {
@@ -455,6 +478,8 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
       document.addEventListener('password:decrypted', this.loadProfiles);
       if (this.dataset.spoilers === 'true') this.stopSpoilers = enableSpoilers(prose);
       if (this.dataset.zoom === 'true') this.stopImages = enablePostImages(prose);
+      void this.loadDiagrams();
+      document.addEventListener('password:decrypted', this.loadDiagrams);
       if (outline) this.stopOutline = trackOutline(outline, prose);
       this.wide.addEventListener('change', this.syncOutline);
       this.addEventListener('click', this.onClick);
@@ -463,6 +488,9 @@ const topLevel = Math.min(6, ...headings.map((heading) => heading.depth));
     disconnectedCallback() {
       document.removeEventListener('password:decrypted', this.loadProfiles);
       this.stopSpoilers?.();
+      document.removeEventListener('password:decrypted', this.loadDiagrams);
+      this.diagrams.forEach((dispose) => dispose());
+      this.diagrams.clear();
       this.stopImages?.();
       this.stopOutline?.();
       this.wide.removeEventListener('change', this.syncOutline);

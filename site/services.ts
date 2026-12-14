@@ -1,6 +1,12 @@
 // 这里的值会出现在网页中，只填服务的公开地址、仓库 ID 和站点 ID。
-// 两种评论都填时，按 commentOrder 显示标签页；删掉其中一项即可停用该服务并保留配置。
-export const commentOrder: ('twikoo' | 'giscus')[] = ['twikoo', 'giscus'];
+import type { CommentService, Counter } from '../src/utils/comment-services';
+
+// 按数组顺序显示已配置的服务。删除名称就能停用，清空数组可全部关闭。演示评论另见 site/sections.ts。
+export const commentOrder: CommentService[] = ['twikoo', 'giscus', 'waline', 'artalk', 'disqus'];
+
+// auto 使用顺序中第一个支持阅读量的服务；也可指定 twikoo、waline、artalk 或 none。
+// 单独指定的服务未启用时不计数。还需要打开 site/config.yaml 里的 apps.blog.post.showViews。
+export const viewCounter: Counter | 'auto' | 'none' = 'auto';
 
 // Twikoo 已部署的 HTTPS 服务地址，或云开发环境 ID。留空时不加载 SDK。
 export const twikoo = {
@@ -21,6 +27,28 @@ export const giscus = {
   inputPosition: 'top' as 'top' | 'bottom', // 评论框在讨论上方或下方
   strict: false, // 是否严格匹配已有讨论标题；已上线的站点改动前先核对已有讨论
 };
+
+// Waline v3。填写后端根地址，不加 /api；客户端脚本与样式可改用自己托管的同版本文件。
+export const waline = {
+  serverURL: '',
+  lang: 'zh-CN',
+  login: 'enable' as 'enable' | 'disable' | 'force',
+  emoji: [] as string[], // 按需加入 Waline 表情包地址。默认不额外请求第三方表情资源
+  sdkUrl: 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist/waline.js',
+  cssUrl: 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist/waline.css',
+};
+
+// Artalk v2。site 填后台的站点名称，留空使用博客站名。迁移旧评论请沿用原名称。
+export const artalk = {
+  server: '',
+  site: '',
+  locale: 'zh-CN',
+  sdkUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.mjs',
+  cssUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.css',
+};
+
+// Disqus 后台的 Website Shortname，仅填短名。评论串以文章路径区分。
+export const disqus = { shortname: '' };
 
 // 在 Umami 后台添加网站，把跟踪代码里的 src 与 data-website-id 分别填在这里。
 // enabled 设为 false 可暂停统计并保留地址。两项齐全才会插入脚本，浏览器以 site/config.yaml 的正式域名为记录范围。

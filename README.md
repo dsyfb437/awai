@@ -1,6 +1,6 @@
 <h1 align="center">Awai <sub>あわい</sub></h1>
 
-<p align="center">一个基于 AstroWind 的中文博客主题，用 Markdown 或 MDX 写作。</p>
+<p align="center">基于 AstroWind 的博客主题，支持中英文界面，用 Markdown 或 MDX 写作。</p>
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
@@ -29,11 +29,12 @@
 
 ## 功能
 
-- **正文扩展**　用双层方括号链接文章和小节，在文中插入卡片、Mermaid 图表、步骤和时间线。[写法和组件示例](./docs/guide/extensions.md)
+- **正文扩展**　用双层方括号链接文章和小节，在文中插入卡片、Mermaid 或 PlantUML 图表、步骤和时间线。[写法和组件示例](./docs/guide/extensions.md)
 - **写作**　Markdown、MDX、数学公式、提示框、代码高亮、分组与折叠。[试试扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)
 - **阅读**　文章目录、小节链接、图注与图片放大、系列目录和上一篇／下一篇。[文章页设置](./docs/guide/writing.md)说明了字数、阅读量和旧文提示的开关。全文搜索可以直接跳到命中的一节。[试试小节搜索](https://azusaaa.com/awai/search/?q=%E9%95%BF%E4%BB%A3%E7%A0%81%E6%8A%98%E5%8F%A0)
+- **界面**　[选择中文或英文](./docs/guide/site-and-navigation.md#界面语言和字体)，分别设置标题和正文字体。使用本地字体时可以按页面用字裁剪。读者可以在文末保存带二维码的海报。
 - **栏目**　归档、分类、标签和系列。项目、相册、动态、友链等栏目可以单独开关。[全部功能](./docs/features.md)
-- **订阅与评论**　RSS 和 Atom 可选全文或摘要。评论可接 Twikoo 或 Giscus，演示站的留言只保存在当前浏览器。
+- **订阅与评论**　RSS 和 Atom 可选全文或摘要。[评论](./docs/guide/services.md)可接 Twikoo、Giscus、Waline、Artalk 或 Disqus。演示站的留言只保存在当前浏览器。
 
 ## 快速开始
 
@@ -50,9 +51,9 @@ npm run dev
 
 | 想改什么                     | 在哪里改                                   |
 | ---------------------------- | ------------------------------------------ |
-| 站名、简介、域名、每页文章数 | [site/config.yaml](./site/config.yaml)     |
+| 站名、域名、语言、字体、分页 | [site/config.yaml](./site/config.yaml)     |
 | 导航和页脚链接               | [site/navigation.ts](./site/navigation.ts) |
-| 标题字体、链接颜色、正文宽度 | [site/site.css](./site/site.css)           |
+| 链接颜色、正文宽度           | [site/site.css](./site/site.css)           |
 | 关于、项目、相册等可选栏目   | [site/sections.ts](./site/sections.ts)     |
 | 评论、统计和随机封面服务     | [site/services.ts](./site/services.ts)     |
 
@@ -66,6 +67,6 @@ npm run dev
 
 Awai 从 [AstroWind](https://github.com/arthelokyo/astrowind) 改起，沿用了它的页面布局、导航和构建集成。提示框、全文订阅、部分评论组件，以及动态和番组页，沿用了 [Firefly](https://github.com/CuteLeaf/Firefly) 的实现。Firefly 本身基于 [Fuwari](https://github.com/saicaca/fuwari)。谢谢这些项目的作者和贡献者。
 
-站内搜索用 [Pagefind](https://pagefind.app/)，代码块用 [Expressive Code](https://expressive-code.com/)，图片查看器用 [PhotoSwipe](https://photoswipe.com/)。Wiki 链接和 MDX 组件参考了 Firefly 的写法。Mermaid 图表由 [Merman](https://github.com/Latias94/merman) 在构建时生成。
+站内搜索用 [Pagefind](https://pagefind.app/)，代码块用 [Expressive Code](https://expressive-code.com/)，图片查看器用 [PhotoSwipe](https://photoswipe.com/)。Wiki 链接和 MDX 组件参考了 Firefly 的写法。Mermaid 图表由 [Merman](https://github.com/Latias94/merman) 在构建时生成。PlantUML 使用 [@p10node/plantuml](https://www.npmjs.com/package/@p10node/plantuml)，图内缩放使用 [Panzoom](https://github.com/timmywil/panzoom)。
 
 主题代码使用 [MIT 许可](./LICENSE.md)。[第三方声明](./licenses/) · [演示图片来源](./docs/assets.md)

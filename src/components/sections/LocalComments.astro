@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 interface Props {
   path: string;
 }
@@ -6,18 +7,22 @@ const { path } = Astro.props;
 ---
 
 <aw-demo-comments id="post-comments" data-path={path} class="block" data-pagefind-ignore>
-  <h2 class="section-subtitle">留言</h2>
-  <p class="section-note mb-4">演示留言仅保存在当前浏览器。</p>
+  <h2 class="section-subtitle">{ui('留言', 'Leave a comment')}</h2>
+  <p class="section-note mb-4">{ui('演示留言仅保存在当前浏览器。', 'Demo comments stay in this browser.')}</p>
   <form class="grid gap-3">
     <label
-      >留言内容<textarea required maxlength="500" class="block w-full rounded border p-3 mt-2 bg-transparent" rows="3"
-      ></textarea></label
+      >{ui('留言内容', 'Comment')}<textarea
+        required
+        maxlength="500"
+        class="block w-full rounded border p-3 mt-2 bg-transparent"
+        rows="3"></textarea></label
     >
-    <button class="section-filter w-fit" type="submit">保存到本机</button>
+    <button class="section-filter w-fit" type="submit">{ui('保存到本机', 'Save locally')}</button>
   </form>
   <p role="status" class="section-note my-2"></p><ul></ul>
 </aw-demo-comments>
 <script>
+  import { ui } from '~/utils/ui';
   import { dynamicCommentPath } from '~/utils/comment-path';
   class LocalComments extends HTMLElement {
     connectedCallback() {
@@ -42,7 +47,7 @@ const { path } = Astro.props;
       try {
         draw(read());
       } catch {
-        status.textContent = '浏览器存储不可用。';
+        status.textContent = ui('浏览器存储不可用。', 'Browser storage is unavailable.');
       }
       form.onsubmit = (event) => {
         event.preventDefault();
@@ -53,9 +58,12 @@ const { path } = Astro.props;
           localStorage.setItem(key, JSON.stringify(items));
           draw(items);
           input.value = '';
-          status.textContent = '已保存到本机。';
+          status.textContent = ui('已保存到本机。', 'Saved locally.');
         } catch {
-          status.textContent = '保存失败，请检查浏览器存储设置。';
+          status.textContent = ui(
+            '保存失败，请检查浏览器存储设置。',
+            'Check your browser storage settings and try again.'
+          );
         }
       };
     }

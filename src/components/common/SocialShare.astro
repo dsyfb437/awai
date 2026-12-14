@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 
 export interface Props {
@@ -14,11 +15,11 @@ const { text, url, class: className } = Astro.props;
   <button
     type="button"
     hidden
-    aria-label="分享文章"
+    aria-label={ui('分享文章', 'Share post')}
     class="min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2"
   >
     <Icon name="tabler:share" class="size-4" aria-hidden="true" />
-    <span>分享</span>
+    <span>{ui('分享', 'Share')}</span>
   </button>
   <span role="status" aria-atomic="true" class="sr-only"></span>
   <input
@@ -26,13 +27,14 @@ const { text, url, class: className } = Astro.props;
     readonly
     hidden
     value={url.toString()}
-    aria-label="文章链接，可手动复制"
+    aria-label={ui('文章链接，可手动复制', 'Post URL, copy manually')}
     class="w-full max-w-60 min-w-0 rounded border border-current/30 bg-transparent px-2 py-1 text-sm"
   />
-  <noscript><a href={url}>文章链接</a></noscript>
+  <noscript><a href={url}>{ui('文章链接', 'Post link')}</a></noscript>
 </aw-social-share>
 
 <script>
+  import { ui } from '~/utils/ui';
   class AwSocialShare extends HTMLElement {
     private timer?: number;
 
@@ -43,7 +45,7 @@ const { text, url, class: className } = Astro.props;
       const address = this.querySelector('input')!;
       const data = { title: this.dataset.title, url: address.value };
       let pending = false;
-      label.textContent = '分享';
+      label.textContent = ui('分享', 'Share');
       status.textContent = '';
       address.hidden = true;
       button.hidden = false;
@@ -51,7 +53,7 @@ const { text, url, class: className } = Astro.props;
         if (pending) return;
         pending = true;
         window.clearTimeout(this.timer);
-        label.textContent = '分享';
+        label.textContent = ui('分享', 'Share');
         status.textContent = '';
         address.hidden = true;
         try {
@@ -68,10 +70,10 @@ const { text, url, class: className } = Astro.props;
 
           await navigator.clipboard.writeText(data.url);
           if (!this.isConnected) return;
-          label.textContent = '已复制';
-          status.textContent = '文章链接已复制';
+          label.textContent = ui('已复制', 'Copied');
+          status.textContent = ui('文章链接已复制', 'Post link copied');
           this.timer = window.setTimeout(() => {
-            label.textContent = '分享';
+            label.textContent = ui('分享', 'Share');
             status.textContent = '';
           }, 2200);
         } catch {
@@ -79,7 +81,7 @@ const { text, url, class: className } = Astro.props;
           address.hidden = false;
           address.focus({ preventScroll: true });
           address.select();
-          status.textContent = '链接已选中，可手动复制';
+          status.textContent = ui('链接已选中，可手动复制', 'Link selected. Copy it manually.');
         } finally {
           pending = false;
         }

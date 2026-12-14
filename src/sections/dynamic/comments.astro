@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/Layout.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import '~/assets/styles/sections.css';
@@ -6,10 +7,13 @@ import { getPermalink } from '~/utils/permalinks';
 const commentPath = getPermalink('dynamic');
 ---
 
-<Layout analytics={false} metadata={{ title: '动态评论', robots: { index: false, follow: false } }}>
+<Layout
+  analytics={false}
+  metadata={{ title: ui('动态评论', 'Comments on this update'), robots: { index: false, follow: false } }}
+>
   <main class="site-section embed-comments">
-    <h1 class="sr-only">动态评论</h1>
-    <Comments path={commentPath} title="动态评论" />
+    <h1 class="sr-only">{ui('动态评论', 'Comments on this update')}</h1>
+    <Comments path={commentPath} title={ui('动态评论', 'Comments on this update')} />
   </main>
 </Layout>
 <script>

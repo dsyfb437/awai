@@ -1,0 +1,29 @@
+---
+import { Font } from 'astro:assets';
+import { UI } from 'astrowind:config';
+import { getAsset } from '~/utils/permalinks';
+
+const { body, heading } = UI.fonts;
+const inter = body === 'inter' || heading === 'inter';
+const local = [body, heading].some((name) => name.includes('.'));
+function family(name: string, slot: string) {
+  if (name === 'inter') return 'var(--font-inter)';
+  if (name === 'system') return 'system-ui, sans-serif';
+  if (name === 'serif') return 'ui-serif, Georgia, "Songti SC", SimSun, serif';
+  if (name === 'inherit') return 'var(--aw-font-sans)';
+  return '"Awai ' + slot + '", system-ui, sans-serif';
+}
+const custom = body !== 'inter' || heading !== 'inherit';
+const styles =
+  ':root, :root.dark {--aw-font-sans:' +
+  family(body, 'body') +
+  ';--aw-font-serif:' +
+  family(body, 'body') +
+  ';--aw-font-heading:' +
+  family(heading, 'heading') +
+  '}';
+---
+
+{inter && <Font cssVariable="--font-inter" preload />}
+{local && <link rel="stylesheet" href={getAsset('_awai/fonts.css')} />}
+{custom && <style is:inline set:html={styles} />}

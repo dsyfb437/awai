@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 let nextGroup = 0;
 
 // A group may be inserted after page navigation or password decryption.
@@ -10,7 +11,10 @@ class CodeGroup extends HTMLElement {
 
     const list = document.createElement('div');
     list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', this.hasAttribute('data-mdx-tabs') ? '内容切换' : '代码示例');
+    list.setAttribute(
+      'aria-label',
+      this.hasAttribute('data-mdx-tabs') ? ui('内容切换', 'Tabs') : ui('代码示例', 'Code examples')
+    );
     const prefix = 'aw-code-' + ++nextGroup + '-';
     const tabs = panels.map((panel, i) => {
       const tab = document.createElement('button');

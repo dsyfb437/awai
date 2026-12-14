@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import { loadRenderers } from 'astro:container';
 import type { CollectionEntry } from 'astro:content';
@@ -147,7 +148,7 @@ export async function renderFeedEntries(
     if (post.data.password) {
       entries.push({
         ...base,
-        content: includeContent ? '这篇文章受密码保护。' : '',
+        content: includeContent ? ui('这篇文章受密码保护。', 'This post is password protected.') : '',
         isPasswordProtected: true,
       });
       continue;
@@ -160,13 +161,16 @@ export async function renderFeedEntries(
     const renderedHtml = await wikiContent(await container.renderToString(rendered.Content), false);
     // Readers strip theme CSS. Link to the diagram instead of shipping two embedded images.
     const rawContent = renderedHtml.replace(
-      /<figure\b[^>]*\bid="(aw-mermaid-\d+)"[^>]*>[\s\S]*?<\/figure>/gi,
-      (_, id) => '<a href="#' + id + '">在原文查看图表</a>'
+      /<figure\b[^>]*\bid="(aw-(?:mermaid|plantuml)-\d+)"[^>]*>[\s\S]*?<\/figure>/gi,
+      (_, id) => '<a href="#' + id + '">' + ui('在原文查看图表', 'View the diagram in the original post') + '</a>'
     );
     const cleanedContent = stripInvalidXmlChars(stripKatexMathml(rawContent));
     // Feed readers discard CSS. Keep the prompt instead of exposing hidden text.
     const feedContent = APP_BLOG.post.spoilers
-      ? cleanedContent.replace(/<spoiler\b[^>]*>[\s\S]*?<\/spoiler>/gi, '（剧透请到原文展开）')
+      ? cleanedContent.replace(
+          /<spoiler\b[^>]*>[\s\S]*?<\/spoiler>/gi,
+          ui('（剧透请到原文展开）', '(Open the post to reveal the spoiler.)')
+        )
       : cleanedContent;
     entries.push({
       ...base,

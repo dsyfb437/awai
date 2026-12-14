@@ -49,12 +49,16 @@ export function indexWikiPosts(posts: Post[]) {
   };
 }
 
-function card(post: Post, href: string, title: string) {
+function card(post: Post, href: string, title: string, english: boolean) {
   const date = post.publishDate.toISOString().slice(0, 10);
   const meta = [date, post.category?.title].filter(Boolean).join(' · ');
   const img = typeof post.image === 'string' ? post.image : post.image?.src;
   const cover = img && /^(?:\/(?!\/)|https?:\/\/)/i.test(img) && !post.protection;
-  const description = post.protection ? '这篇文章需要密码。' : post.excerpt;
+  const description = post.protection
+    ? english
+      ? 'This post requires a password.'
+      : '这篇文章需要密码。'
+    : post.excerpt;
   return h('a.post-reference.not-prose', { href, dataPagefindIgnore: true }, [
     h('span.reference-copy', [
       h('strong', title),
@@ -80,9 +84,10 @@ interface WikiOptions {
   find: ReturnType<typeof indexWikiPosts>;
   url: (post: Post) => string;
   cards: boolean;
+  english?: boolean;
 }
 
-export function resolveWikiLinks(html: string, { find, url, cards }: WikiOptions) {
+export function resolveWikiLinks(html: string, { find, url, cards, english = false }: WikiOptions) {
   return html.replace(/<aw-ref data-wiki="([ci])([\w-]+)">[^<]*<\/aw-ref>/g, (_, kind, data) => {
     const raw = Buffer.from(data, 'base64url').toString('utf8');
     const [destination, ...labels] = raw.split('|');
@@ -101,7 +106,7 @@ export function resolveWikiLinks(html: string, { find, url, cards }: WikiOptions
     const hash = heading ? slug(heading) : '';
     const href = target + (hash ? '#' + hash : '');
     if (!href) return toHtml({ type: 'text', value: title });
-    if (kind === 'c' && cards && post && !heading) return toHtml(card(post, href, title));
+    if (kind === 'c' && cards && post && !heading) return toHtml(card(post, href, title, english));
     return toHtml(h('a', { href }, title));
   });
 }

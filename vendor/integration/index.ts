@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { AstroConfig, AstroIntegration } from 'astro';
 
-import configBuilder, { type Config } from './utils/configBuilder';
-import loadConfig from './utils/loadConfig';
+import configBuilder, { type Config } from './utils/configBuilder.ts';
+import loadConfig from './utils/loadConfig.ts';
 
 export const readThemeConfig = (file: string) => configBuilder(loadConfig(file) as Config);
 
@@ -65,7 +67,7 @@ export default ({
         });
 
         if (typeof _themeConfig === 'string') {
-          addWatchFile(new URL(_themeConfig, config.root));
+          addWatchFile(resolve(fileURLToPath(config.root), _themeConfig));
 
           buildLogger.info(`Astrowind \`${_themeConfig}\` has been loaded.`);
         } else {

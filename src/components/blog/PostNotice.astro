@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import type { Post } from '~/types';
 
 interface Props {
@@ -18,7 +19,12 @@ const elapsed = Math.floor((Date.now() - modified) / 86_400_000);
   data-pagefind-ignore
   hidden={elapsed < outdatedAfterDays ? true : undefined}
 >
-  距{updateDate ? '上次更新' : '发布'}已过 <span>{elapsed}</span> 天，文中部分内容可能已过时。
+  {ui(updateDate ? '距上次更新已过 ' : '距发布已过 ', 'It has been ')}<span>{elapsed}</span>{
+    ui(
+      ' 天，文中部分内容可能已过时。',
+      ' days since this post was ' + (updateDate ? 'updated' : 'published') + '. Some details may be out of date.'
+    )
+  }
 </aw-post-age>
 
 <style>

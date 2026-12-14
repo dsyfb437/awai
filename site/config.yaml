@@ -14,7 +14,7 @@ metadata:
   openGraph: { type: website }
 
 i18n:
-  language: zh-CN # 页面语言和日期格式。内置界面文案是中文。
+  language: zh-CN # 控件和日期跟随站点语言。en、en-US 等使用英文，其他语言的界面暂用中文
   textDirection: ltr
 
 apps:
@@ -34,7 +34,7 @@ apps:
       showUpdated: true # updated 与发布日期不同时显示
       showReadingTime: true
       showWordCount: true # 单篇字数，和关于页的统计口径一致
-      showViews: true # 启用 Twikoo 后显示阅读量。未配置服务或请求失败时自动隐藏
+      showViews: true # 从 site/services.ts 的 viewCounter 选择 Twikoo、Waline 或 Artalk，未配置时自动隐藏
       viewTimeoutMs: 12000 # 等待 Twikoo 阅读量的毫秒数，超时后隐藏，不重试
       outdatedAfterDays: 30 # 从 updated 或 published 起算，满多少天提示内容可能过时。0 关闭
       imageCaptions: true # 用正文中独立图片的 alt 作图注，不影响放大
@@ -49,6 +49,11 @@ apps:
       wikiLinks: true # [[文章]]、[[文章|别名]]、[[文章#小节]]。关闭后保留原文
       postCards: true # 单独一段的 Wiki 链接显示为文章卡片，关闭后仍可点击标题
       mermaid: true # 构建时把 mermaid 代码块画成明暗两张 SVG，关闭后显示源码
+      plantuml: true # 本地渲染 plantuml 和 puml 代码块，不请求绘图服务，不读取外部 include
+      diagramControls: true # 只在图表下显示缩放、复位按钮，放大后可拖动。点击看大图另由 imageZoom 控制
+      pythonAdmonitions: true # 识别 !!!、???、???+ 开头、正文缩进四格的提示块
+      calloutTheme: github # 提示块样式，可选 github、obsidian、vitepress、docusaurus
+      codeLanguageIcons: true # 在有标题的代码框旁显示语言图标，未知语言只显示文字
       mdxComponents: true # 预置 MDX 组件的样式与交互。关闭后保留正文，页签平铺
       githubUser: '' # 仅供 MDX 的 <GithubStats /> 使用，留空时在组件上单独指定 user
       showNavigation: true # 文末按发布时间链接到上一篇和下一篇
@@ -58,6 +63,7 @@ apps:
       showToc: true # 有小节的文章显示目录，窄屏可折叠
       imageZoom: true # 正文中独立的图片可点击放大
       showShare: true # 文末的分享按钮
+      sharePoster: true # 允许读者在浏览器生成带原文二维码的 PNG，依赖 showShare，草稿、加密文章不显示
     list:
       isEnabled: true
       pathname: '/' # 换为 journal 后，首页会引导至 /journal/
@@ -88,3 +94,8 @@ apps:
 
 ui:
   theme: system # system 跟随系统；light、dark 指定初始模式；light:only、dark:only 固定模式
+  fonts:
+    # 预设可选 inter、system（系统字体）、serif（衬线）。也可将有网页使用授权的字体放入 site/fonts，这里只填文件名。
+    body: inter
+    heading: inherit # 跟随正文。标题也可单独指定预设或文件名
+    subset: true # 生产构建按公开页面用字生成本地字体子集。动态文字较多时可设为 false，直接使用完整字体

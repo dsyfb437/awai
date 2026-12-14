@@ -1,15 +1,16 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 ---
 
-<div class="layout-options" role="group" aria-label="文章排列" hidden>
-  <button type="button" aria-label="列表" title="列表" data-view="list">
+<div class="layout-options" role="group" aria-label={ui('文章排列', 'Post layout')} hidden>
+  <button type="button" aria-label={ui('列表', 'List')} title={ui('列表', 'List')} data-view="list">
     <Icon name="tabler:list" class="size-5" aria-hidden="true" />
   </button>
-  <button type="button" aria-label="网格" title="网格" data-view="grid">
+  <button type="button" aria-label={ui('网格', 'Grid')} title={ui('网格', 'Grid')} data-view="grid">
     <Icon name="tabler:layout-grid" class="size-5" aria-hidden="true" />
   </button>
-  <button type="button" aria-label="分栏" title="分栏" data-view="columns">
+  <button type="button" aria-label={ui('分栏', 'Columns')} title={ui('分栏', 'Columns')} data-view="columns">
     <Icon name="tabler:layout-columns" class="size-5" aria-hidden="true" />
   </button>
 </div>

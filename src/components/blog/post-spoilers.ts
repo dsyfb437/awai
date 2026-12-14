@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 // Accept both :spoiler[...] and Firefly's inline <spoiler>...</spoiler>.
 // Bind to the rendered nodes, including the ones inserted after unlocking a post.
 export function enableSpoilers(prose: HTMLElement) {
@@ -12,7 +13,7 @@ export function enableSpoilers(prose: HTMLElement) {
         content.inert = !show;
         item.setAttribute('aria-expanded', String(show));
         if (show) item.removeAttribute('aria-label');
-        else item.setAttribute('aria-label', '展开剧透');
+        else item.setAttribute('aria-label', ui('展开剧透', 'Reveal spoiler'));
       };
       toggle(false);
       item.addEventListener('click', (event) => {

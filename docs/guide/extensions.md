@@ -1,6 +1,6 @@
 ---
 title: Wiki 链接、图表与 MDX 组件
-description: 在文章间互相引用，用 Mermaid 画图，在 MDX 里放步骤、时间线和页签。
+description: 在文章间互相引用，用 Mermaid 或 PlantUML 画图，在 MDX 里放步骤、时间线和页签。
 order: 4
 ---
 
@@ -39,7 +39,36 @@ flowchart LR
 
 构建时，Awai 用 [Merman](https://github.com/Latias94/merman) 在本地生成明暗两张 SVG，切换主题时跟着换图。图和正文存在一起，口令文章的图也会一起加密。`imageZoom` 开着时可以点图放大。图表和照片分开翻看。全文订阅只放一个回到原图的链接。
 
-支持的语法以随主题安装的 Merman 版本为准。遇到不支持的写法，构建日志会给出文件名和行号，这一块仍显示源码。要让所有图都显示为代码，设 `apps.blog.post.mermaid: false`。
+支持的语法以随主题安装的 Merman 版本为准。遇到不支持的写法，构建日志会给出文件名和行号，这一块仍显示源码。要让 Mermaid 图都显示为代码，设 `apps.blog.post.mermaid: false`。
+
+## 用 PlantUML 画时序图
+
+围栏语言填 `plantuml` 或 `puml`。`title` 是图片的替代文字。下面这一段可以直接复制到 Markdown 或 MDX。
+
+````markdown
+```plantuml title="阅读器向博客请求最新文章"
+@startuml
+阅读器 -> 博客: 请求订阅源
+博客 --> 阅读器: 返回文章列表
+阅读器 --> 读者: 显示未读文章
+@enduml
+```
+````
+
+重新构建，打开文章就能看见图。Awai 通过 [@p10node/plantuml](https://www.npmjs.com/package/@p10node/plantuml) 本地绘图，无需配置 Java 或图床。常见的时序图、类图可以直接用。复杂宏、甘特图等语法支持有限，建议对照原图检查。每个围栏只放一幅图。含 `!include` 的图或渲染报错时会保留代码，构建日志只提示文件和行号。
+
+### 缩放和关闭图表
+
+在 `site/config.yaml` 的 `apps.blog.post` 下分别设置。
+
+```yaml
+mermaid: true
+plantuml: true
+diagramControls: true
+imageZoom: true
+```
+
+用图下的加减号调整大小。放大后拖动，或让焦点停在按钮上，用方向键平移。点百分比或按 `Esc` 复位。关闭 `diagramControls` 只隐藏这组工具。`imageZoom` 单独控制点图看大图。关闭脚本仍能看图。将 `plantuml` 或 `mermaid` 设为 `false` 会让对应围栏显示源码。
 
 ## 在 MDX 里写步骤和时间线
 

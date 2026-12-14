@@ -1,27 +1,35 @@
 ---
-import { APP_BLOG } from 'astrowind:config';
+import { APP_BLOG, SITE } from 'astrowind:config';
+import { ui } from '~/utils/ui';
+import type { ViewService } from '~/utils/comment-services';
 
 interface Props {
-  service: string;
+  service: ViewService | string;
   path: string;
   url: string | URL;
 }
 
-const { service, path, url } = Astro.props;
-const http = /^https?:\/\//i.test(service);
+const { service: configured, path, url } = Astro.props;
+// Profiles before beta.12 expose the Twikoo endpoint as a string.
+const service: ViewService = typeof configured === 'string' ? { kind: 'twikoo', server: configured } : configured;
+const http = /^https?:\/\//i.test(service.server);
 ---
 
 <aw-post-views
   data-timeout={http ? APP_BLOG.post.viewTimeoutMs : undefined}
-  data-service={http ? service : undefined}
+  data-kind={service.kind}
+  data-site={service.kind === 'artalk' ? service.site || SITE.name : undefined}
+  data-service={http ? service.server : undefined}
   data-path={path}
   data-href={String(url)}
   hidden
 >
-  <span id={http ? undefined : 'twikoo_visitors'}></span> 次阅读
+  <span id={http ? undefined : 'twikoo_visitors'}></span>
+  {ui('次阅读', 'views')}
 </aw-post-views>
 
 <script>
+  import { countView } from '~/utils/view-counter';
   // The HTTP endpoint increments and returns the counter in one call. In that
   // case omit the SDK's magic id, so opening the lazy comments cannot count twice.
   class PostViews extends HTMLElement {
@@ -47,18 +55,18 @@ const http = /^https?:\/\//i.test(service);
       const controller = this.controller;
       const timer = window.setTimeout(() => controller.abort(), Number(this.dataset.timeout));
       try {
-        const response = await fetch(service, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ event: 'COUNTER_GET', envId: service, url: path, href, title: document.title }),
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const body = await response.json();
-        const result = body.result ?? body;
-        if (controller.signal.aborted || !this.isConnected || (result.code != null && result.code !== 0)) return;
-        if (!Number.isSafeInteger(result.time) || result.time < 0) return;
-        output.textContent = result.time.toLocaleString('zh-CN');
+        const { kind, site } = this.dataset;
+        if (!path || !href || (kind !== 'twikoo' && kind !== 'artalk' && kind !== 'waline')) return;
+        const value = await countView(
+          { kind, server: service, site },
+          path,
+          href,
+          document.title,
+          document.documentElement.lang,
+          controller.signal
+        );
+        if (value === undefined || controller.signal.aborted || !this.isConnected) return;
+        output.textContent = value.toLocaleString(document.documentElement.lang);
         this.hidden = false;
       } catch {
         // A blocked or unavailable counter must not affect reading or invent a zero.
@@ -70,6 +78,7 @@ const http = /^https?:\/\//i.test(service);
     disconnectedCallback() {
       this.controller?.abort();
       this.observer?.disconnect();
+      this.observer = undefined;
     }
   }
   if (!customElements.get('aw-post-views')) customElements.define('aw-post-views', PostViews);

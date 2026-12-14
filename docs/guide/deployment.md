@@ -16,7 +16,7 @@ npm run check:demo
 npm run preview
 ```
 
-`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、订阅、索引和文章统计。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
+`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、手册小节、订阅、索引和文章统计。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
 
 ## GitHub Pages
 
@@ -40,15 +40,22 @@ npm run preview
 git switch -c update-awai
 git remote add awai https://github.com/dsyfb437/awai.git
 git fetch awai --tags
-git diff --name-status v0.1.0-beta.10 v0.1.0-beta.11
+git diff --name-status v0.1.0-beta.11 v0.1.0-beta.12
 ```
 
-`git remote add` 只需做一次。上面以从 beta.10 升到 beta.11 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
+`git remote add` 只需做一次。上面以从 beta.11 升到 beta.12 为例。若只想合入某个文件的修改，可以单独查看和应用它的差异。
 
 ```sh
-git diff --binary --output=.git/awai-update.patch v0.1.0-beta.10 v0.1.0-beta.11 -- site/config.yaml
+git diff --binary --output=.git/awai-update.patch v0.1.0-beta.11 v0.1.0-beta.12 -- site/config.yaml
 git apply --3way .git/awai-update.patch
 ```
+
+### 从 beta.11 升到 beta.12
+
+1. 先把自己的修改提交到本地分支。升级主题代码时一并更新 `package.json` 和 `package-lock.json`，在项目根目录运行 `npm ci`。保留自己的文章、图片和 `site/`。原来的 Twikoo、Giscus 与界面语言设置可以继续用。
+2. 对照新版 `site/config.yaml` 检查 `apps.blog.post`。[分享海报](services.md#分享海报)、[图内缩放和 PlantUML](extensions.md#用-plantuml-画时序图)、代码语言图标和 `!!!` 提示框默认开启。以前在正文里用这些符号作普通文本的，先检查渲染效果。[字体设置](site-and-navigation.md#界面语言和字体)可按需添加。
+3. 继续用原来的评论服务，可以跳过这步。要用 Waline、Artalk、Disqus 或指定阅读量来源，合并新版 `site/services.ts`、`site/settings.ts` 和 `site/components/sections/Comments.astro`，再按[评论指南](services.md)填入服务地址和顺序。注意保留自己的脚本地址、评论标识和栏目设置。
+4. 运行 `npm run check` 和 `npm run build`，再用 `npm run preview` 检查一篇旧文章。若部署在子目录，下载海报并扫码核对站点路径。发布后再用正式域名核对阅读量。
 
 ### 从 beta.10 升到 beta.11
 

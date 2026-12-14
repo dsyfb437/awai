@@ -1,0 +1,39 @@
+---
+import { SITE } from 'astrowind:config';
+import { ui } from '~/utils/ui';
+import type { ExtraService } from '~/utils/comment-services';
+import * as services from '~site/services';
+
+interface Props {
+  service: ExtraService;
+  path: string;
+}
+const { service, path } = Astro.props;
+const display = { waline: 'Waline', artalk: 'Artalk', disqus: 'Disqus' }[service];
+const configured: Record<string, unknown> = { ...services };
+const config = configured[service];
+---
+
+<aw-extra-comments
+  class="block"
+  data-provider={service}
+  data-path={path}
+  data-site={SITE.name}
+  data-options={JSON.stringify(config)}
+>
+  <p
+    data-comment-status
+    role="status"
+    class="mb-3 text-sm text-muted"
+    data-pending={ui('正在加载', 'Loading') + ' ' + display + '…'}
+    data-failed={display + ui(' 加载失败', ' could not be loaded')}
+  >
+  </p>
+  <button type="button" data-comment-retry hidden class="mb-3 rounded-lg border border-current/20 px-3 py-2"
+    >{ui('重试加载', 'Try again')}</button
+  >
+  <div data-comment-mount></div>
+</aw-extra-comments>
+<script>
+  import './extra-comments';
+</script>

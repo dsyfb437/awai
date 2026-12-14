@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { giscus } from '~site/services';
 ---
 
@@ -20,9 +21,11 @@ import { giscus } from '~site/services';
       loading="lazy"></giscus-widget>
   </template>
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
-    正在加载 Giscus…
+    {ui('正在加载 Giscus…', 'Loading Giscus…')}
   </div>
-  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg">重试加载</button>
+  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg"
+    >{ui('重试加载', 'Try again')}</button
+  >
   <div data-giscus-mount></div>
 </firefly-giscus>
 
@@ -36,6 +39,7 @@ import { giscus } from '~site/services';
 </style>
 
 <script>
+  import { ui } from '~/utils/ui';
   import { dynamicCommentPath } from '~/utils/comment-path';
   import { watchCommentActivation } from '~/utils/comment-client';
 
@@ -84,7 +88,7 @@ import { giscus } from '~site/services';
       this.loading = true;
       const status = this.querySelector<HTMLElement>('[data-comment-status]');
       const retry = this.querySelector<HTMLButtonElement>('[data-comment-retry]');
-      if (status) status.textContent = '正在加载 Giscus…';
+      if (status) status.textContent = ui('正在加载 Giscus…', 'Loading Giscus…');
       if (retry) retry.hidden = true;
       try {
         await loadSdk(this.dataset.sdk!);
@@ -106,7 +110,11 @@ import { giscus } from '~site/services';
         if (status) status.hidden = true;
       } catch (error) {
         if (!this.isConnected) return;
-        if (status) status.textContent = 'Giscus 暂时无法加载，请重试或切换其他评论页签。';
+        if (status)
+          status.textContent = ui(
+            'Giscus 暂时无法加载，请重试或切换其他评论页签。',
+            'Giscus could not be loaded. Try again or select another tab.'
+          );
         if (retry) retry.hidden = false;
         console.warn('[Giscus] Failed to initialize', error);
       } finally {

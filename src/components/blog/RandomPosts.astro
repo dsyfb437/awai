@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import type { Post } from '~/types';
 import { getPermalink } from '~/utils/permalinks';
 
@@ -17,8 +18,8 @@ for (let i = 0; i < size; i++) {
 }
 ---
 
-<nav aria-label="随便看看" data-pagefind-ignore class="reading-column pb-12">
-  <h2 class="mb-3 font-semibold text-xl">随便看看</h2>
+<nav aria-label={ui('随便看看', 'Random posts')} data-pagefind-ignore class="reading-column pb-12">
+  <h2 class="mb-3 font-semibold text-xl">{ui('随便看看', 'Random posts')}</h2>
   <ul data-random-posts={count} class="space-y-2">
     {
       pool.slice(0, size).map((item, i) => (

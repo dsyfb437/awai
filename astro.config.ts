@@ -14,9 +14,11 @@ import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import remarkDirective from 'remark-directive';
 import { mdxTabs, wikiLinks, codeGroups, imageGrids, articleResources, repositoryLinks } from './src/utils/post-markup';
-import { mermaidDiagrams } from './src/utils/mermaid';
+import { localFonts } from './src/utils/local-fonts';
+import { diagramPlugin } from './src/utils/mermaid';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import pythonAdmonitions from 'remark-admonition-to-blockquote-callout';
 import rehypeCallouts from 'rehype-callouts';
 import expressiveCode from 'astro-expressive-code';
 import { createPostCodeOptions } from './src/utils/post-code';
@@ -35,7 +37,7 @@ import { sectionRoutes } from './src/sections/routes';
 
 import {
   excerptRemarkPlugin,
-  postHeadingLinks,
+  headingLinks,
   postImageCaptions,
   readingTimeRemarkPlugin,
   responsiveTablesRehypePlugin,
@@ -60,10 +62,18 @@ interface ThemeOptions {
 }
 export function defineTheme(options: ThemeOptions = {}) {
   const profile = options.profile ?? path.join(__dirname, 'site');
+  // Keep builds, live previews and drafts independent even when node_modules is shared.
+  const command = process.argv.find((arg) => ['dev', 'build', 'check', 'sync', 'preview'].includes(arg)) ?? 'dev';
+  const mode = command === 'dev' && process.env.AWAI_DRAFTS === '1' ? 'drafts' : command;
+  const cacheDir = options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode);
   const config = path.join(profile, 'config.yaml');
   const settings = readThemeConfig(config);
+  const english = /^en(?:-|$)/i.test(settings.I18N.language);
   const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
     '@/components/firefly-mdx': path.join(__dirname, 'src/components/awai-mdx.ts'),
+    'awai-callouts.css': fileURLToPath(
+      import.meta.resolve('rehype-callouts/theme/' + settings.APP_BLOG.post.calloutTheme)
+    ),
     '~site': profile,
     '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
     '~': path.join(__dirname, 'src'),
@@ -71,7 +81,7 @@ export function defineTheme(options: ThemeOptions = {}) {
   };
   return defineConfig({
     publicDir: options.publicDir ?? './public',
-    cacheDir: options.cacheDir,
+    cacheDir,
     output: 'static',
 
     // Prefetch a link when the reader hovers over it or gives it keyboard focus.
@@ -103,7 +113,9 @@ export function defineTheme(options: ThemeOptions = {}) {
         config,
         settings,
       }),
-      expressiveCode(createPostCodeOptions(options.code ?? codeConfig)),
+      expressiveCode(
+        createPostCodeOptions(options.code ?? codeConfig, settings.APP_BLOG.post.codeLanguageIcons, english)
+      ),
       mdx(),
       svelte(),
       icon({
@@ -155,6 +167,7 @@ export function defineTheme(options: ThemeOptions = {}) {
 
       ...(options.extra ?? []),
       siteSearch(settings.APP_BLOG.post.spoilers),
+      localFonts(profile, settings.UI.fonts),
     ],
 
     image: {
@@ -180,12 +193,13 @@ export function defineTheme(options: ThemeOptions = {}) {
     markdown: {
       processor: unified({
         remarkPlugins: [
+          ...(settings.APP_BLOG.post.pythonAdmonitions ? [pythonAdmonitions] : []),
           remarkDirective,
           mdxTabs,
           ...(settings.APP_BLOG.post.imageGrids ? [imageGrids] : []),
           codeGroups(settings.APP_BLOG.post.codeGroups),
           ...(settings.APP_BLOG.post.wikiLinks ? [wikiLinks] : []),
-          ...(settings.APP_BLOG.post.mermaid ? [mermaidDiagrams] : []),
+          diagramPlugin(settings.APP_BLOG.post, english),
           excerptRemarkPlugin,
           parseDirectiveNode,
           readingTimeRemarkPlugin,
@@ -198,7 +212,7 @@ export function defineTheme(options: ThemeOptions = {}) {
           guideLinks(settings.SITE),
           ...(settings.APP_BLOG.post.emailProtection ? [emailLinks] : []),
           rehypeHeadingIds,
-          postHeadingLinks,
+          headingLinks(english),
           repositoryLinks(settings.APP_BLOG.post.githubCards, settings.APP_BLOG.post.githubCardStats),
           articleResources({
             base: settings.SITE.base,
@@ -210,14 +224,16 @@ export function defineTheme(options: ThemeOptions = {}) {
           [
             rehypeCallouts,
             {
-              theme: 'github',
-              callouts: {
-                note: { title: '备注' },
-                tip: { title: '提示' },
-                important: { title: '重要' },
-                warning: { title: '警告' },
-                caution: { title: '注意' },
-              },
+              theme: settings.APP_BLOG.post.calloutTheme,
+              callouts: english
+                ? {}
+                : {
+                    note: { title: '备注' },
+                    tip: { title: '提示' },
+                    important: { title: '重要' },
+                    warning: { title: '警告' },
+                    caution: { title: '注意' },
+                  },
               tags: { titleIconTagName: 'span', titleTextTagName: 'span', foldIconTagName: 'span' },
             },
           ],
@@ -227,6 +243,7 @@ export function defineTheme(options: ThemeOptions = {}) {
     },
 
     vite: {
+      cacheDir: path.resolve(cacheDir, 'vite'),
       plugins: [tailwindcss()],
       resolve: {
         preserveSymlinks: true,

@@ -1,6 +1,7 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
-import { support, enabledSections, sectionTitles } from '~site/sections';
+import { support, enabledSections, sectionTitles } from '~/utils/section-labels';
 import { getPermalink } from '~/utils/permalinks';
 ---
 
@@ -15,7 +16,7 @@ import { getPermalink } from '~/utils/permalinks';
     }{
       enabledSections.includes('guestbook') && (
         <li>
-          <a href={getPermalink('guestbook')}>去留言</a>
+          <a href={getPermalink('guestbook')}>{ui('去留言', 'Sign the guestbook')}</a>
         </li>
       )
     }

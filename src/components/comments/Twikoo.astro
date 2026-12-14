@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { twikoo } from '~site/services';
 const { sdkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js', ...clientConfig } = twikoo;
 interface Props {
@@ -8,9 +9,11 @@ interface Props {
 
 <firefly-twikoo data-config={JSON.stringify({ ...clientConfig, path: Astro.props.path })} data-sdk={sdkUrl}>
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
-    正在加载 Twikoo…
+    {ui('正在加载 Twikoo…', 'Loading Twikoo…')}
   </div>
-  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg">重试加载</button>
+  <button type="button" data-comment-retry hidden class="btn-plain mb-3 px-3 py-2 rounded-lg"
+    >{ui('重试加载', 'Try again')}</button
+  >
   <div id="tcomment"></div>
 </firefly-twikoo>
 
@@ -24,6 +27,7 @@ interface Props {
 </style>
 
 <script>
+  import { ui } from '~/utils/ui';
   import { dynamicCommentPath } from '~/utils/comment-path';
   import { watchCommentActivation } from '~/utils/comment-client';
 
@@ -85,7 +89,7 @@ interface Props {
       this.loading = true;
       const status = this.querySelector<HTMLElement>('[data-comment-status]');
       const retry = this.querySelector<HTMLButtonElement>('[data-comment-retry]');
-      if (status) status.textContent = '正在加载 Twikoo…';
+      if (status) status.textContent = ui('正在加载 Twikoo…', 'Loading Twikoo…');
       if (retry) retry.hidden = true;
       try {
         const config = JSON.parse(this.dataset.config || '{}');
@@ -97,15 +101,19 @@ interface Props {
         if (['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(location.hostname)) {
           const counter = document.getElementById('twikoo_visitors');
           if (counter) {
-            counter.textContent = '本地不计数';
-            counter.title = 'Twikoo 在本地预览时不记录访问量';
+            counter.textContent = ui('本地不计数', 'Not tracked locally');
+            counter.title = ui('Twikoo 在本地预览时不记录访问量', 'Twikoo does not track local previews.');
           }
         }
         this.initialized = true;
         if (status) status.hidden = true;
       } catch (error) {
         if (!this.isConnected) return;
-        if (status) status.textContent = 'Twikoo 暂时无法加载，请重试或切换其他评论页签。';
+        if (status)
+          status.textContent = ui(
+            'Twikoo 暂时无法加载，请重试或切换其他评论页签。',
+            'Twikoo could not be loaded. Try again or select another tab.'
+          );
         if (retry) retry.hidden = false;
         console.warn('[Twikoo] Failed to initialize', error);
       } finally {

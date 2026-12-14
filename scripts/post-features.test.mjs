@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import integration from '../vendor/integration/index.ts';
 import buildConfig from '../vendor/integration/utils/configBuilder.ts';
 import { guideLinks } from '../src/utils/guide-links.ts';
 import { publishedContent } from '../src/utils/published-content.ts';
@@ -7,7 +8,11 @@ import { emailLinks } from '../src/utils/email-links.ts';
 import { eligiblePosts, rankPosts } from '../src/utils/post-recommendations.ts';
 import { listOrder, withPostLinks } from '../src/utils/post-navigation.ts';
 import { indexWikiPosts, resolveWikiLinks } from '../src/utils/wiki-links.ts';
-import { mermaidDiagrams } from '../src/utils/mermaid.ts';
+import { mermaidDiagrams, diagramPlugin } from '../src/utils/mermaid.ts';
+import { resolveServices } from '../src/utils/comment-services.ts';
+import { countView } from '../src/utils/view-counter.ts';
+import { pageGlyphs, fontAssets } from '../src/utils/local-fonts.ts';
+import { fileURLToPath } from 'node:url';
 import {
   wikiLinks,
   mdxTabs,
@@ -23,6 +28,146 @@ const paragraph = (...children) => ({ type: 'paragraph', children });
 const text = (value) => ({ type: 'text', value });
 const image = (alt) => ({ type: 'image', url: './' + alt + '.webp', alt });
 const root = (...children) => ({ type: 'root', children });
+
+test('配置监听使用原生路径，保留 Windows 盘符、空格和井号', async () => {
+  const root = new URL('../示例%20%231/', import.meta.url);
+  const expected = fileURLToPath(new URL('site/config.yaml', root));
+  for (const config of ['site/config.yaml', expected]) {
+    const plugin = integration({ config, settings: buildConfig({}) });
+    const watched = [];
+    await plugin.hooks['astro:config:setup']({
+      config: { root, image: { endpoint: { route: '/_image' } } },
+      logger: { fork: () => ({ info: () => undefined }) },
+      updateConfig: () => undefined,
+      addWatchFile: (file) => watched.push(file instanceof URL ? fileURLToPath(file) : file),
+    });
+    assert.deepEqual(watched, [expected]);
+  }
+});
+
+test('文章新增开关、提示块样式和字体输入在构建前校验', () => {
+  const config = buildConfig({});
+  for (const key of ['plantuml', 'diagramControls', 'sharePoster', 'codeLanguageIcons', 'pythonAdmonitions']) {
+    assert.equal(config.APP_BLOG.post[key], true);
+    assert.equal(buildConfig({ apps: { blog: { post: { [key]: false } } } }).APP_BLOG.post[key], false);
+    assert.throws(() => buildConfig({ apps: { blog: { post: { [key]: 'false' } } } }), new RegExp(key));
+  }
+  for (const name of ['github', 'obsidian', 'vitepress', 'docusaurus'])
+    assert.equal(buildConfig({ apps: { blog: { post: { calloutTheme: name } } } }).APP_BLOG.post.calloutTheme, name);
+  assert.throws(() => buildConfig({ apps: { blog: { post: { calloutTheme: 'other' } } } }), /calloutTheme/);
+  for (const body of ['../../unused.ttf', 'https://site.test/file.woff', '<style>', 'bad.txt', 'inherit', true]) {
+    assert.throws(() => buildConfig({ ui: { fonts: { body } } }), /ui.fonts.body/);
+  }
+  assert.throws(() => buildConfig({ ui: { fonts: { subset: 'false' } } }), /ui.fonts.subset/);
+  assert.equal(buildConfig({ ui: { fonts: { heading: '标题字.woff2' } } }).UI.fonts.body, 'inter');
+});
+
+test('PlantUML 在本地生成明暗两份静态图，外部文件指令回退，日志不含正文', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const sequence = {
+    type: 'code',
+    lang: 'plantuml',
+    meta: 'title="阅读器"',
+    value: '@startuml\n阅读器 -> 博客 : 请求\n@enduml',
+  };
+  const second = { type: 'code', lang: 'puml', value: 'class Reader\nclass Article\nReader --> Article' };
+  const invalid = { type: 'code', lang: 'puml', value: '!include PRIVATE_FILE\nA -> B: hi' };
+  const other = { type: 'code', lang: 'mermaid', value: 'graph TD; A --> B' };
+  const tree = root(sequence, other, second, invalid);
+  const compile = diagramPlugin({ plantuml: true, mermaid: false })();
+  await compile(tree, { ...article, basename: 'post.md' });
+  for (const i of [0, 2]) {
+    const { hName, hChildren, hProperties } = tree.children[i].data;
+    assert.equal(hName, 'figure');
+    assert.equal(hProperties['data-diagram'], 'plantuml');
+    assert.equal(hChildren.length, 2);
+    const sources = hChildren.map((item) => item.children[0].properties.src);
+    assert.notEqual(sources[0], sources[1]);
+    const decoded = Buffer.from(sources[0].split(',')[1], 'base64').toString();
+    assert.match(decoded, /^<svg\b/);
+    assert.doesNotMatch(decoded, /<script|<foreignObject|(?:href|src)=/i);
+  }
+  assert.equal(tree.children[0].data.hChildren[0].children[0].properties.alt, '阅读器');
+  assert.equal(tree.children[2].data.hProperties.id, 'aw-plantuml-2');
+  assert.equal(tree.children[1], other);
+  assert.equal(tree.children[3], invalid);
+  assert.equal(warn.mock.callCount(), 1);
+  assert.ok(!JSON.stringify(warn.mock.calls).includes('PRIVATE_FILE'));
+  const disabled = root(sequence);
+  await diagramPlugin({ mermaid: true, plantuml: false })()(disabled, article);
+  await compile(disabled, { path: 'docs/guide/extensions.md' });
+  assert.equal(disabled.children[0], sequence);
+});
+
+test('评论顺序去重，跳过空配置，阅读量只启用一项', () => {
+  const config = {
+    twikoo: { envId: '  ' },
+    giscus: { repo: 'owner/name', repoId: '', category: 'all', categoryId: '2' },
+    waline: { serverURL: 'https://comments.example.org/' },
+    artalk: { server: 'https://example.org/comments', site: 'Notes' },
+    disqus: { shortname: 'my-notes' },
+  };
+  const order = ['giscus', 'waline', 'artalk', 'twikoo', 'waline', 'disqus'];
+  const { services, views } = resolveServices(order, config, 'auto');
+  assert.deepEqual(services, ['waline', 'artalk', 'disqus']);
+  assert.equal(views.kind, 'waline');
+  assert.equal(resolveServices(order, config, 'artalk').views.site, 'Notes');
+  assert.equal(resolveServices(['disqus'], config, 'auto').views, undefined);
+  assert.equal(resolveServices(['waline'], config, 'artalk').views, undefined);
+  assert.equal(resolveServices(order, config, 'none').views, undefined);
+  config.twikoo.envId = 'cloudbase';
+  assert.equal(resolveServices(['twikoo', 'waline'], config, 'auto').views.server, 'cloudbase');
+  config.disqus.shortname = 'site.invalid/a';
+  assert.throws(() => resolveServices(order, config, 'auto'), /shortname/);
+  config.waline.serverURL = '/bad';
+  assert.throws(() => resolveServices(['waline'], config, 'auto'), /waline/);
+  assert.throws(() => resolveServices(['bad'], config, 'auto'), /commentOrder/);
+});
+
+test('Twikoo、Waline 和 Artalk 保留部署子路径，阅读量无效时不显示数字', async (t) => {
+  const requests = [];
+  const replies = [
+    { result: { time: 0 } },
+    { errno: 0, data: [{ time: 17 }] },
+    { pv: 4 },
+    { errno: 1, data: [{ time: 123 }] },
+    { time: '5' },
+    { pv: -1 },
+  ];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push([url, JSON.parse(options.body)]);
+    return Response.json(replies.shift());
+  });
+  const server = 'https://example.org/comments';
+  const path = '/notes/posts/test';
+  const controller = new AbortController();
+  const run = (kind) =>
+    countView({ kind, server, site: 'Notes' }, path, 'https://example.org' + path, 'Title', 'en', controller.signal);
+  assert.equal(await run('twikoo'), 0);
+  assert.equal(await run('waline'), 17);
+  assert.equal(await run('artalk'), 4);
+  assert.equal(requests[0][1].event, 'COUNTER_GET');
+  assert.deepEqual(requests[1], [server + '/api/article?lang=en', { path, type: 'time', action: 'inc' }]);
+  assert.deepEqual(requests[2], [
+    server + '/api/v2/pages/pv',
+    { page_key: path, page_title: 'Title', site_name: 'Notes' },
+  ]);
+  for (const type of ['waline', 'twikoo', 'artalk']) assert.equal(await run(type), undefined);
+});
+
+test('自托管字体取公开页面用字，跳过脚本、样式和密文', async () => {
+  const chars = new Set();
+  pageGlyphs(
+    '<style>.a{content:"秘"}</style><script>const msg="藏"</script><h1>星</h1><img alt="海"/><template>密</template><div data-cipher="文"></div>',
+    chars
+  );
+  assert.deepEqual([...chars], ['星', '海']);
+  const profile = new URL('../src/assets/', import.meta.url);
+  const body = 'inter-latin-wght-normal.woff2';
+  const assets = await fontAssets(fileURLToPath(profile), { body, heading: body, subset: true });
+  assert.equal(assets.size, 2);
+  assert.match(assets.get('fonts.css').data.toString(), /Awai heading/);
+});
 
 test('构建前移除草稿的图片和 MDX 导入，保留本机预览、公开文章和口令文章', async () => {
   const loader = publishedContent({

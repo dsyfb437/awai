@@ -1,5 +1,6 @@
 ---
-import { sectionTitles } from '~site/sections';
+import { ui } from '~/utils/ui';
+import { sectionTitles } from '~/utils/section-labels';
 import SectionNote from '~/components/sections/SectionNote.astro';
 import Layout from '~/layouts/SectionLayout.astro';
 import Comments from '~site/components/sections/Comments.astro';
@@ -13,7 +14,7 @@ import { getPermalink } from '~/utils/permalinks';
     commentsEnabled ? (
       <Comments path={getPermalink('guestbook')} title={sectionTitles.guestbook} />
     ) : (
-      <p class="section-note">留言暂时关闭。</p>
+      <p class="section-note">{ui('留言暂时关闭。', 'The guestbook is closed.')}</p>
     )
   }</Layout
 >

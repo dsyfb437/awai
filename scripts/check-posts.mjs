@@ -52,7 +52,7 @@ for (const [index, { id, password }] of articles.entries()) {
     const expected = display.showNavigation !== false && neighbour ? pages.get(neighbour.id)?.href : undefined;
     assert.equal(actual && decodeURI(actual), expected && decodeURI(expected), href + ' ' + rel);
   }
-  const words = html.match(/<span\b[^>]*\bdata-post-words\b[^>]*>([\d,]+)\s*字<\/span>/)?.[1];
+  const words = html.match(/<span\b[^>]*\bdata-post-words\b[^>]*>\s*([\d,]+)\s*(?:字|characters)\s*<\/span>/)?.[1];
   if (password || display.showWordCount === false) {
     assert.equal(words, undefined, href + ' 不应显示字数');
   } else {
@@ -81,7 +81,25 @@ for (const [index, { id, password }] of articles.entries()) {
   assert.ok(!html.includes('<aw-ref '), href + ' 有未处理的 Wiki 链接');
   if (display.postCards === false || display.wikiLinks === false)
     assert.ok(!/<a\b[^>]*\bpost-reference\b/.test(html), href + ' 文章卡片未关闭');
-  if (display.mermaid === false) assert.ok(!/<figure\b[^>]*\bpost-mermaid\b/.test(html), href + ' Mermaid 未关闭');
+  for (const lang of ['mermaid', 'plantuml']) {
+    if (display[lang] === false)
+      assert.ok(!html.includes('data-diagram="' + lang + '"'), href + ' ' + lang + ' 未关闭');
+  }
+  const poster = html.match(/<aw-share-poster\b[^>]*>/)?.[0];
+  assert.equal(
+    Boolean(poster),
+    !password && display.showShare !== false && display.sharePoster !== false,
+    href + ' 海报开关不符'
+  );
+  if (poster) {
+    const url = new URL(poster.match(/data-url="([^"]+)"/)[1]);
+    assert.equal(
+      decodeURI(url.pathname).replace(/\/$/, ''),
+      decodeURI(href).replace(/\/$/, ''),
+      href + ' 海报地址不符'
+    );
+  }
+  if (display.codeLanguageIcons === false) assert.ok(!html.includes('class="ec-lang-icon"'), href + ' 代码图标未关闭');
   for (const [element, group] of groups) {
     if (element.slice(0, element.indexOf('>')).includes('data-mdx-tabs')) {
       assert.notEqual(display.mdxComponents, false, href + ' 已关闭 MDX 组件');

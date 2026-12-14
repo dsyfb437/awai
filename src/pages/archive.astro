@@ -1,5 +1,6 @@
 ---
-import { APP_BLOG } from 'astrowind:config';
+import { ui } from '~/utils/ui';
+import { APP_BLOG, I18N } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
@@ -9,8 +10,12 @@ const Entry = APP_BLOG.post.isEnabled ? 'a' : 'div';
 const collapsible = APP_BLOG.list.collapsibleArchive;
 const YearGroup = collapsible ? 'details' : 'div';
 const byYear = new Map<string, Post[]>();
-const monthDay = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' });
-const yearFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', timeZone: 'Asia/Shanghai' });
+const monthDay = new Intl.DateTimeFormat(I18N.language, {
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Shanghai',
+});
+const yearFormat = new Intl.DateTimeFormat(I18N.language, { year: 'numeric', timeZone: 'Asia/Shanghai' });
 for (const post of await fetchPosts()) {
   const year = yearFormat.format(post.publishDate);
   if (!byYear.has(year)) byYear.set(year, []);
@@ -18,11 +23,11 @@ for (const post of await fetchPosts()) {
 }
 ---
 
-<IndexLayout title="归档">
+<IndexLayout title={ui('归档', 'Archive')}>
   <aw-archive>
     <div data-filter hidden class="mb-8 flex items-baseline justify-between gap-4 text-sm">
       <p aria-live="polite" data-summary></p>
-      <a class="shrink-0 text-link" href={getPermalink('/archive')}>全部文章</a>
+      <a class="shrink-0 text-link" href={getPermalink('/archive')}>{ui('全部文章', 'All posts')}</a>
     </div>
     {
       [...byYear].map(([year, posts], index) => (
@@ -61,6 +66,7 @@ for (const post of await fetchPosts()) {
 </IndexLayout>
 
 <script>
+  import { ui } from '~/utils/ui';
   class ArticleArchive extends HTMLElement {
     connectedCallback() {
       this.applyFilter();
@@ -76,7 +82,11 @@ for (const post of await fetchPosts()) {
       const categories = query.getAll('category');
       const tags = query.getAll('tag');
       const uncategorized = query.get('uncategorized') === 'true';
-      const filters = [...categories, ...tags.map((tag) => '#' + tag), ...(uncategorized ? ['未分类'] : [])];
+      const filters = [
+        ...categories,
+        ...tags.map((tag) => '#' + tag),
+        ...(uncategorized ? [ui('未分类', 'Uncategorized')] : []),
+      ];
       let count = 0;
       for (const group of this.querySelectorAll('section')) {
         let visible = 0;
@@ -96,7 +106,8 @@ for (const post of await fetchPosts()) {
         count += visible;
       }
       this.querySelector<HTMLElement>('[data-filter]')!.hidden = filters.length === 0;
-      this.querySelector<HTMLElement>('[data-summary]')!.textContent = `${filters.join(' / ')} · ${count} 篇文章`;
+      this.querySelector<HTMLElement>('[data-summary]')!.textContent =
+        `${filters.join(' / ')} · ${count} ${ui('篇文章', count === 1 ? 'post' : 'posts')}`;
     };
   }
   if (!customElements.get('aw-archive')) customElements.define('aw-archive', ArticleArchive);

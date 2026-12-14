@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '~/utils/ui';
 import Pagination from "~/components/common/Pagination.svelte";
 import FilterControls from "~/features/components/common/FilterControls.svelte";
 import { labels } from "~/features/labels";
@@ -180,7 +181,7 @@ function goToPage(page: number) {
     </div>
 
     <Pagination
-      label="番组分页"
+      label={ui('番组分页','Collection pages')}
       totalItems={filteredItems.length}
       itemsPerPage={itemsPerPage}
       currentPage={currentPage}

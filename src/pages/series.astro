@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
@@ -12,8 +13,8 @@ const series = [...groups].sort(
 );
 ---
 
-<IndexLayout title="系列">
-  {series.length === 0 && <p class="text-center text-muted">暂时还没有系列文章。</p>}
+<IndexLayout title={ui('系列', 'Series')}>
+  {series.length === 0 && <p class="text-center text-muted">{ui('暂时还没有系列文章。', 'No series yet.')}</p>}
   {
     series.map(([name, posts]) => (
       <section class="mb-10">

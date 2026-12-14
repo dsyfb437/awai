@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
@@ -16,7 +17,10 @@ export function getStaticPaths() {
 const { title, type } = Astro.props;
 const counts = new Map<string, number>();
 for (const post of await fetchPosts()) {
-  const names = type === 'category' ? [post.category?.title || '未分类'] : (post.tags?.map((tag) => tag.title) ?? []);
+  const names =
+    type === 'category'
+      ? [post.category?.title || ui('未分类', 'Uncategorized')]
+      : (post.tags?.map((tag) => tag.title) ?? []);
   for (const name of new Set(names)) counts.set(name, (counts.get(name) ?? 0) + 1);
 }
 const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare(b, 'zh-CN'));
@@ -30,7 +34,9 @@ const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare
           <a class="flex items-baseline justify-between gap-4 py-4 font-medium" href={getPermalink(name, type)}>
             <>
               <span>{name}</span>
-              <span class="text-sm font-normal tabular-nums text-muted">{count} 篇</span>
+              <span class="text-sm font-normal tabular-nums text-muted">
+                {count} {ui('篇', count === 1 ? 'post' : 'posts')}
+              </span>
             </>
           </a>
         </li>

@@ -91,22 +91,26 @@ export const responsiveTablesRehypePlugin: RehypePlugin = () => {
   };
 };
 
-export const postHeadingLinks: RehypePlugin = () => {
-  const addLinks = rehypeAutolinkHeadings({
-    behavior: 'append',
-    properties: (heading) => ({
-      className: ['heading-permalink'],
-      ariaLabel: `复制小节链接，${toString(heading)}`,
-      title: '复制小节链接',
-      dataPagefindIgnore: true,
-    }),
-    // CSS supplies the visible # so the heading text stays usable in search and the outline.
-    content: [],
-  });
-  return (tree, file) => {
-    if (isArticle(file.path)) addLinks(tree);
+export const headingLinks =
+  (english = false): RehypePlugin =>
+  () => {
+    const addLinks = rehypeAutolinkHeadings({
+      behavior: 'append',
+      properties: (heading) => ({
+        className: ['heading-permalink'],
+        ariaLabel: (english ? 'Copy link to section, ' : '复制小节链接，') + toString(heading),
+        title: english ? 'Copy section link' : '复制小节链接',
+        dataPagefindIgnore: true,
+      }),
+      // CSS supplies the visible # so the heading text stays usable in search and the outline.
+      content: [],
+    });
+    return (tree, file) => {
+      if (isArticle(file.path)) addLinks(tree);
+    };
   };
-};
+
+export const postHeadingLinks = headingLinks();
 
 // Only replace a whole image paragraph. Inline icons, image links, custom cards
 // and hand-written figures keep their original markup and accessible alt text.

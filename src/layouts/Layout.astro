@@ -1,7 +1,7 @@
 ---
 import '~site/site.css';
 
-import { Font } from 'astro:assets';
+import SiteFonts from '~/components/common/SiteFonts.astro';
 
 import { APP_BLOG, I18N } from 'astrowind:config';
 
@@ -35,8 +35,8 @@ const { language, textDirection } = I18N;
   <head>
     <CommonMeta />
     <Favicons />
-    <Font cssVariable="--font-inter" preload />
     <CustomStyles />
+    <SiteFonts />
     <ApplyColorMode />
     <Metadata {...metadata} />
     <SiteVerification />

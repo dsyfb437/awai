@@ -71,6 +71,28 @@ const links = [
 
 页脚用 `footerData.socialLinks`。例如把「主题源码」换成自己的 GitHub，修改该项的 `href` 和 `ariaLabel`，图标可保留 `tabler:brand-github`。RSS、Atom 和 Sitemap 用的是 `getAsset`，部署到子目录也会生成正确地址。
 
+## 界面语言和字体
+
+在 `site/config.yaml` 修改 `i18n.language`。默认值 `zh-CN` 使用中文。填 `en` 或 `en-US` 后，导航、日期、翻页、搜索和文章操作会改用英文。单篇文章的 `lang` 只标明正文语言。站名、简介、自己改过的菜单、示例文章和手册仍使用原文。第三方评论框的语言在 `site/services.ts` 里单独设置。
+
+想沿用系统字体，把 `ui.fonts.body` 改成 `system` 就行。标题单独用衬线字可以这样写。
+
+```yaml
+i18n:
+  language: en-US
+  textDirection: ltr
+ui:
+  theme: system
+  fonts:
+    body: system
+    heading: serif
+    subset: true
+```
+
+- `body` 可选 `inter`（默认）、`system`、`serif`。`heading` 也可以选这三种，默认的 `inherit` 跟随正文。保留默认组合时，`site/site.css` 里的标题字体设置仍然有效。
+- 要用自己的字体，先确认它允许网页嵌入。新建 `site/fonts/`，放入字体文件，把 `heading` 或 `body` 改成文件名，例如 `heading: title.woff2`。只填文件名，支持 WOFF2、WOFF、TTF 和 OTF。修改后重启预览。
+- 开发时直接读本地字体。正式构建时，`subset: true` 会按公开页面用字生成 WOFF2，放到 `dist/_awai/`。全文加密后的文字和运行时才出现的内容不会用于取字，缺字会回退到系统字体。评论、动态经常出现新字时，可改为 `false` 使用完整文件。
+
 ## 配色、栏宽和明暗模式
 
 `site/site.css` 同时有 `:root` 和 `.dark`。分别改 `--aw-color-link` 就能预览浅色和深色链接。`--aw-font-heading` 管标题字体，`--aw-reading-width` 管文章标题、正文与页尾的共同宽度，默认 `43rem`。

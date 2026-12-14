@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 import { publishedEntries } from '~/utils/blog';
 import { SITE } from 'astrowind:config';
 import { articleStats } from '~/utils/stats';
@@ -13,9 +14,11 @@ export async function GET({ params }: { params: { kind: string } }) {
   const stats = await articleStats();
   const categories = new Set(posts.map((p) => p.data.category).filter(Boolean));
   const series = new Set(posts.map((p) => p.data.series).filter(Boolean));
-  const title = writing ? '公开文章' : '文章分类';
-  const metric = writing ? stats.posts + ' 篇' : categories.size + ' 类';
-  const note = writing ? stats.characters.toLocaleString('zh-CN') + ' 字' : series.size + ' 个系列';
+  const title = writing ? ui('公开文章', 'Published posts') : ui('文章分类', 'Categories');
+  const metric = writing ? stats.posts + ui(' 篇', ' posts') : categories.size + ui(' 类', ' categories');
+  const note = writing
+    ? stats.characters.toLocaleString('zh-CN') + ui(' 字', ' characters')
+    : series.size + ui(' 个系列', ' series');
   const accent = writing ? '#c6e1ee' : '#ffd9a1';
   const motif = writing
     ? '<path d="M307 146l25-34 22 8 35-55 29 22 35-50" stroke-linecap="round" stroke-linejoin="round"/>'

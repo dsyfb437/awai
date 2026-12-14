@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { seal } from '~/features/crypto';
 interface Props {
   password: string;
@@ -12,7 +13,7 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
 <aw-locked-post data-cipher={ciphertext} data-pagefind-ignore>
   <form class="not-prose space-y-3 rounded-lg border p-5">
     <label class="block font-semibold"
-      >文章口令<input
+      >{ui('文章口令', 'Password')}<input
         class="section-search mt-2 w-full"
         name="password"
         type="password"
@@ -21,10 +22,15 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
       /></label
     >
     {hint && <p class="section-note">{hint}</p>}
-    <button type="submit" class="section-filter">展开正文</button><p role="status" class="section-note"></p>
+    <button type="submit" class="section-filter">{ui('展开正文', 'Unlock post')}</button><p
+      role="status"
+      class="section-note"
+    >
+    </p>
   </form>
 </aw-locked-post>
 <script>
+  import { ui } from '~/utils/ui';
   class LockedPost extends HTMLElement {
     connectedCallback() {
       const form = this.querySelector('form');
@@ -35,7 +41,7 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
         const bytes = Uint8Array.from(atob(this.dataset.cipher!), (char) => char.charCodeAt(0));
         const status = form.querySelector('[role=status]')!;
         if (!crypto.subtle) {
-          status.textContent = '请在 HTTPS 或本地预览中打开。';
+          status.textContent = ui('请在 HTTPS 或本地预览中打开。', 'Use HTTPS or a local preview.');
           return;
         }
         try {
@@ -67,7 +73,7 @@ const ciphertext = seal(await Astro.slots.render('default'), password);
           }
           document.dispatchEvent(new Event('password:decrypted'));
         } catch {
-          status.textContent = '口令不对，再试一次。';
+          status.textContent = ui('口令不对，再试一次。', 'Incorrect password. Try again.');
         }
       };
     }

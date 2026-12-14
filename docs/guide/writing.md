@@ -80,6 +80,25 @@ comment: false
 
 要链接到另一篇文章、画流程图，或在 MDX 里写步骤与时间线，见下一篇《Wiki 链接、图表与 MDX 组件》。
 
+## 提示框
+
+`:::note`、`> [!NOTE]` 都能用。从 Python-Markdown 或 Material for MkDocs 搬文章时，保留正文前面的四个空格。
+
+```markdown
+!!! note "存放原图"
+每篇文章的照片放在各自的 images 目录里。
+
+??? tip "能把答案折起来吗？"
+可以，点击标题就能展开。
+
+???+ warning "改名前先检查链接"
+这一段默认展开。
+```
+
+`site/config.yaml` 的 `apps.blog.post.pythonAdmonitions` 只控制第三种写法。关掉后不再把 `!!!`、`???`、`???+` 转成提示框。要在教程里展示标记本身，像上面一样用代码围栏包起来。
+
+三种写法共用 `apps.blog.post.calloutTheme`。默认的 `github` 适合 `note`、`tip`、`important`、`warning` 和 `caution`。还可以试试 `obsidian`、`vitepress` 或 `docusaurus`。主题各自支持的类型和图标略有不同。
+
 ## 公式和代码
 
 行内公式用 `$x^2$`，独立公式用成对的 `$$` 单独成行。要在正文里用 Astro 组件，把后缀改成 `.mdx`，在文章信息后 `import` 组件即可。可直接对照 `src/content/posts/examples/markdown-extensions.mdx`。
@@ -92,6 +111,8 @@ comment: false
 | `ts nobadge`              | 隐藏代码块的语言名，保留手写文件名 |
 | `ts nocollapse`           | 这段代码跳过自动折叠               |
 | `ts collapse={4-10}`      | 指定第 4 到 10 行为折叠范围        |
+
+有标题的代码块会在文件名或语言名旁显示一个小图标。设 `apps.blog.post.codeLanguageIcons: false` 可关闭图标。单块的 `nobadge` 同时隐藏自动语言名和图标，手写的文件名照常显示。找不到图标的语言只显示文字。
 
 ## 代码分组
 
@@ -142,8 +163,8 @@ apps:
 | ---------------------------------------------- | ------------------------------------------------------------------ |
 | `showAuthor`、`showUpdated`、`showReadingTime` | 标题上方的署名、修改日期和预计阅读时长                             |
 | `showWordCount`                                | 标题上方的字数。与关于页一样，排除代码后按汉字和英文字母计数       |
-| `showViews`                                    | 从 Twikoo 读取的文章阅读量。未接入服务时自动隐藏                   |
-| `viewTimeoutMs`                                | 等待 Twikoo HTTPS 阅读量的毫秒数，默认 `12000`，超时不重试         |
+| `showViews`                                    | 使用[评论服务](services.md)的文章阅读量，未接入时自动隐藏          |
+| `viewTimeoutMs`                                | 等待 HTTPS 阅读量的毫秒数，默认 `12000`，超时不重试                |
 | `codeGroups`                                   | 代码分组页签，默认开启。关闭后保留所有示例                         |
 | `externalLinksNewTab`                          | 正文外链在新标签页打开，默认关闭                                   |
 | `noReferrerDomains`                            | 不发送来源地址的正文图片域名，默认 `[]`                            |
@@ -156,6 +177,8 @@ apps:
 | `showToc`                                      | 正文目录，关闭后标题本身的链接仍可用                               |
 | `imageZoom`                                    | 正文图片查看器                                                     |
 | `showShare`                                    | 文末分享按钮                                                       |
+| `sharePoster`                                  | 文末的[海报下载](services.md#分享海报)，还需要开启 `showShare`     |
+| `mermaid`、`plantuml`、`diagramControls`       | 两类[图表](extensions.md#用-plantuml-画时序图)和行内缩放工具       |
 
 字数、阅读量、图注、上下篇、系列目录和原文链接默认开启。比如要保留上下篇和字数，关掉图注、系列目录、原文链接、阅读量和时效提示，可按下面的层级改原有字段，其他设置不动。
 

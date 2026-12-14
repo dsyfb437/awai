@@ -1,6 +1,6 @@
 ---
 title: 评论、访问统计与订阅
-description: 接入 Twikoo、Giscus 和 Umami，检查读者能否留言和订阅。
+description: 设置评论区、阅读量和分享海报，检查读者能否留言和订阅。
 order: 7
 aliases: [接入服务]
 ---
@@ -37,19 +37,54 @@ export const giscus = {
 
 若站点自托管评论脚本，可在对应服务的 `sdkUrl` 填可公开访问的完整 HTTPS 地址。Twikoo 需要浏览器版脚本，Giscus 需要注册 `giscus-widget` 的 ES 模块。
 
-两种服务都启用时，`commentOrder` 排在前面的服务默认打开。只用 Giscus 可填 `['giscus']`。两种都关闭时，也可以在 `site/sections.ts` 关掉 `demoComments`。某篇文章单独关评论，就在它的 frontmatter 写 `comment: false`。口令文章自动关闭评论。
+### Waline
+
+1. [部署 Waline](https://waline.js.org/guide/get-started/) 后，把后端的完整地址填进 `waline.serverURL`，例如 `https://comments.example.org`。路径末尾不用加 `/api`。
+2. 在 `commentOrder` 中保留 `'waline'`。`login` 设为 `'enable'` 允许访客和登录用户评论，`'force'` 要求登录，`'disable'` 隐藏登录入口。`emoji` 默认为空，有自己的表情包时再填地址。
+3. 打开文章，滚动到评论区。部署在另一域名时，确认后端允许博客域名访问。自托管客户端需要一起替换 `sdkUrl` 和 `cssUrl`，使用同一版本。
+
+### Artalk
+
+1. 在 [Artalk](https://artalk.js.org/) 后台添加站点，设置允许访问的域名。把后端根地址填入 `artalk.server`，把后台的**站点名称**填入 `artalk.site`。留空时使用博客站名，迁移旧评论时沿用原来的名称。
+2. 在 `commentOrder` 中保留 `'artalk'`。默认使用 v2 的 ES 模块与配套样式。自托管时将 `sdkUrl` 指向 `Artalk.mjs`，`cssUrl` 指向 `Artalk.css`。
+3. 在两篇文章间切换，检查评论各自归属的页面。改名或更换固定链接后找不到原有评论时，先核对站点名和路径。
+
+### Disqus
+
+在 [Disqus](https://disqus.com/admin/) 注册站点，把 Website Shortname 填入 `disqus.shortname`。假如脚本地址是 `https://my-notes.disqus.com/embed.js`，只填 `my-notes`。在 `commentOrder` 中保留 `'disqus'`。评论串使用去掉首尾斜杠的路径作标识符，迁移前请与已有标识符核对。
+
+### 多个评论区怎么排
+
+`commentOrder` 只列要用的服务，排在前面的先打开。缺少必要配置的服务会跳过。下面让读者先看到 Giscus，文章的阅读量交给 Waline。
+
+```ts title="site/services.ts"
+export const commentOrder: CommentService[] = ['giscus', 'waline'];
+export const viewCounter: Counter | 'auto' | 'none' = 'waline';
+```
+
+要完全关闭评论，把 `commentOrder` 改成 `[]`，同时在 `site/sections.ts` 关闭 `demoComments`。只关某篇，在它的 frontmatter 写 `comment: false`。口令文章自动关闭评论。
 
 ## 在文章上方显示阅读量
 
-在 `site/services.ts` 填好 `twikoo.envId`，并把 `twikoo` 保留在 `commentOrder` 中。确认 `site/config.yaml` 的 `apps.blog.post.showViews` 为 `true`。只想保留评论时把它改成 `false`，无需撤掉 Twikoo。
+先在 `site/config.yaml` 打开 `apps.blog.post.showViews`。再到 `site/services.ts` 设置 `viewCounter`。
 
-- 服务地址是 HTTPS 网址时，打开文章就发起一次计数请求。滚到评论区再加载评论，不重复计数。请求失败或超时会隐藏数字，不会自动重试。
-- 使用云开发环境 ID 时，由 Twikoo 的脚本计数。滚到评论区并打开 Twikoo 后才会显示。
-- 只用 Giscus、浏览器演示留言、单篇设置 `comment: false` 或有口令时不计数。本机 `localhost`、`127.0.0.1` 预览也不展示数字。
+| 值                                 | 选择方式                                                    |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `'auto'`                           | 按 `commentOrder` 选第一个配置好的 Twikoo、Waline 或 Artalk |
+| `'twikoo'`、`'waline'`、`'artalk'` | 只用指定的服务。没有启用该服务时隐藏阅读量                  |
+| `'none'`                           | 关闭文章上方的阅读量，保留评论                              |
 
-HTTPS 计数默认最多等 12 秒，正文会先显示。若服务首次启动较慢，在 `site/config.yaml` 的 `apps.blog.post` 下调整 `viewTimeoutMs`。单位为毫秒，例如 `15000` 表示 15 秒。这个设置不影响评论加载和云开发脚本。
+- 打开文章时只向选中的服务发一次计数请求。Twikoo 用云开发环境 ID 时，要等滚到评论区并打开 Twikoo 后才会显示。
+- 只用 Giscus、Disqus、浏览器演示留言，或单篇关闭评论、设置口令时，不显示阅读量。`localhost` 和 `127.0.0.1` 预览也会跳过。
+- HTTP 请求默认最多等 12 秒，失败后隐藏数字，正文照常显示。可调整 `apps.blog.post.viewTimeoutMs`，单位是毫秒，例如 `15000` 表示 15 秒。这个设置不影响评论加载和云开发脚本。
 
-在正式域名打开一篇文章，即可在标题上方核对。阅读量与评论使用同一条文章路径，包含部署子目录，去掉末尾斜杠。更换固定链接前先检查旧数据对应的路径。Umami 的统计独立于这个数字。
+在正式域名打开一篇文章，核对标题上方的数字。阅读量与评论使用同一条文章路径，包含部署子目录，去掉末尾斜杠。Umami 的统计独立于这个数字。
+
+## 分享海报
+
+在 `site/config.yaml` 同时打开 `apps.blog.post.showShare` 和 `sharePoster`。打开一篇公开文章，在文末点「海报」，再点「保存图片」。浏览器会在本地生成一张 1080 × 1440 的 PNG，配色跟随当前明暗模式。扫码检查它是否指向正文，尤其要核对 `site.site` 和 `site.base`。
+
+海报工具在点击后才加载，草稿和口令文章不提供海报。关掉 `sharePoster` 仍可保留其他分享方式。社交平台抓取的 `og:image` 由下方的分享预览设置控制。
 
 ## 接入 Umami
 

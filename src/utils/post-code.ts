@@ -6,6 +6,7 @@ import {
   pluginCollapsibleSectionsTexts,
 } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
+import { icons } from '@iconify-json/simple-icons';
 import type { codeConfig } from '../../site/code';
 
 const languageNames: Record<string, string> = { cpp: 'C++', sh: 'Shell', bash: 'Bash' };
@@ -17,11 +18,47 @@ pluginFramesTexts.addLocale('zh', {
   terminalWindowFallbackTitle: '终端',
 });
 
-export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
+// Reuse the project's icon set at build time. Only the selected glyph gets shipped.
+const iconNames: Record<string, string> = {
+  js: 'javascript',
+  mjs: 'javascript',
+  jsx: 'react',
+  tsx: 'react',
+  ts: 'typescript',
+  py: 'python',
+  sh: 'gnubash',
+  bash: 'gnubash',
+  shell: 'gnubash',
+  zsh: 'zsh',
+  shellsession: 'gnubash',
+  cpp: 'cplusplus',
+  'c++': 'cplusplus',
+  cs: 'dotnet',
+  html: 'html5',
+  scss: 'sass',
+  vue: 'vuedotjs',
+  md: 'markdown',
+  rs: 'rust',
+  java: 'openjdk',
+  kt: 'kotlin',
+  yml: 'yaml',
+  dockerfile: 'docker',
+  sql: 'postgresql',
+};
+
+export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig, languageIcons = true, english = false) {
   const folding = expressiveCodeConfig.pluginCollapsible;
   const postCode = definePlugin({
     name: 'Blog code blocks',
     baseStyles: `
+      figcaption .title .ec-lang-icon {
+        display:inline-block;
+        width:1.12em;
+        height:1.12em;
+        margin-inline-end:.55em;
+        vertical-align:-.17em;
+        background: currentColor;
+      }
     details.ec-section.github[open] > summary { display: block; }
     details.ec-section.github .fold-open-label,
     details.ec-section.github[open] > summary :is(.expand, .text) { display: none; }
@@ -51,7 +88,19 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
           props.collapsePreserveIndent = false;
         }
       },
-      postprocessRenderedBlockGroup: ({ renderData }) => {
+      postprocessRenderedBlockGroup: ({ renderData, renderedGroupContents }) => {
+        if (languageIcons)
+          for (const { codeBlock, renderedBlockAst } of renderedGroupContents) {
+            const lang = codeBlock.language.toLowerCase();
+            if (!lang || codeBlock.metaOptions.getBoolean('nobadge')) continue;
+            const title = select('figcaption .title', renderedBlockAst);
+            const glyph = icons.icons[iconNames[lang] ?? lang];
+            if (!title || !glyph?.body) continue;
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + glyph.body + '</svg>';
+            const mask =
+              'url("data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64') + '") center / contain no-repeat';
+            title.children.unshift(h('span.ec-lang-icon', { ariaHidden: 'true', style: 'mask:' + mask }));
+          }
         addClassName(renderData.groupAst, 'not-prose');
         // Keep the native summary operable and named in both states, including without JS.
         for (const details of selectAll('details.ec-section.github', renderData.groupAst)) {
@@ -59,7 +108,7 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
           const summary = select('summary', details);
           if (summary) {
             summary.properties.dataPagefindIgnore = true;
-            select('.code', summary)?.children.push(h('span.fold-open-label', '收起代码'));
+            select('.code', summary)?.children.push(h('span.fold-open-label', english ? 'Collapse code' : '收起代码'));
           }
         }
       },
@@ -70,7 +119,10 @@ export function createPostCodeOptions(expressiveCodeConfig: typeof codeConfig) {
     themes: [expressiveCodeConfig.lightTheme, expressiveCodeConfig.darkTheme] as BundledShikiTheme[],
     themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root:not(.dark)'),
     useDarkModeMediaQuery: false,
-    defaultLocale: 'zh',
+    // Preserve source for unsupported or disabled diagrams without asking
+    // Shiki to load a language it does not bundle.
+    shiki: { langAlias: { plantuml: 'text', puml: 'text' } },
+    defaultLocale: english ? 'en' : 'zh',
     plugins: [postCode, pluginCollapsibleSections(), pluginLineNumbers()],
     defaultProps: {
       showLineNumbers: expressiveCodeConfig.showLineNumbers ?? true,

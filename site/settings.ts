@@ -1,5 +1,8 @@
 import { demoComments } from './sections';
-import { commentOrder, giscus, randomCoverProviders, twikoo } from './services';
+import * as profile from './services';
+import { resolveServices, type Services, type Counter } from '../src/utils/comment-services';
+const { commentOrder, randomCoverProviders, twikoo, giscus } = profile;
+const services: Partial<Services> & { viewCounter?: Counter | 'auto' | 'none' } = profile;
 
 // 这里设置文章页末的默认许可。单篇可以用 licenseName 和 licenseUrl 覆盖。
 export const license = {
@@ -8,14 +11,21 @@ export const license = {
   url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
 };
 
-export type CommentService = 'twikoo' | 'giscus';
-export const commentServices = [...new Set(commentOrder)].filter((service) =>
-  service === 'twikoo'
-    ? Boolean(twikoo.envId)
-    : Boolean(giscus.repo && giscus.repoId && giscus.category && giscus.categoryId)
+export type { CommentService } from '../src/utils/comment-services';
+// Older profiles only defined Twikoo and Giscus. Missing optional services stay off.
+const { services: commentServices, views: postViewService } = resolveServices(
+  commentOrder,
+  {
+    twikoo,
+    giscus,
+    waline: services.waline ?? { serverURL: '' },
+    artalk: { server: services.artalk?.server ?? '', site: services.artalk?.site ?? '' },
+    disqus: services.disqus ?? { shortname: '' },
+  },
+  services.viewCounter ?? 'auto'
 );
+export { commentServices, postViewService };
 export const commentsEnabled = commentServices.length > 0 || demoComments;
-export const postViewService = commentServices.includes('twikoo') ? twikoo.envId.trim() : '';
 
 export function coverSources(cover: string, id: string): string[] {
   if (cover !== 'api') return [];

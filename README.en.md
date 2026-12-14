@@ -1,6 +1,6 @@
 <h1 align="center">Awai <sub>あわい</sub></h1>
 
-<p align="center">A Chinese-language Astro blog theme based on AstroWind. Write in Markdown or MDX and publish to any static host.</p>
+<p align="center">An Astro blog theme based on AstroWind, with Chinese and English interfaces. Write in Markdown or MDX and publish to any static host.</p>
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>Live demo</strong></a> ·
@@ -21,12 +21,13 @@
 
 ## Features
 
-- Link posts and sections with `[[wiki links]]`. Standalone links become post cards. Render Mermaid diagrams at build time with [Merman](https://github.com/Latias94/merman) and use the [MDX components](./docs/guide/extensions.md) for steps, timelines and tabs.
+- Link posts and sections with `[[wiki links]]`. Standalone links become post cards. Render Mermaid and PlantUML diagrams at build time and use the [MDX components](./docs/guide/extensions.md) for steps, timelines and tabs.
 - Add math and callouts, group code samples in tabs, collapse long snippets or embed components in MDX. [Writing examples](https://azusaaa.com/awai/posts/markdown-extensions/)
 - Browse by tag, category or series. Full-text search links directly to the matching heading. [Try section search](https://azusaaa.com/awai/search/?q=MDX)
-- Add captions from image alt text, show a series index and link to adjacent posts. [Post settings](./docs/guide/writing.md) cover character counts, Twikoo views and stale post notices.
+- Add captions from image alt text, show a series index and link to adjacent posts. [Post settings](./docs/guide/writing.md) cover word counts, page views, share posters and stale post notices.
 - Enable a project index, photo gallery, activity feed or guestbook individually. Publish full posts or summaries through RSS and Atom.
-- Connect Twikoo or Giscus for public comments. The demo guestbook stores entries in the visitor’s browser.
+- Set the interface to Chinese or English. Bring your own local fonts and optionally subset them at build time.
+- Connect Twikoo, Giscus, Waline, Artalk or Disqus for public comments. The demo guestbook stores entries in the visitor’s browser.
 
 ## Quick start
 
@@ -39,15 +40,15 @@ npm run dev
 
 Open the local address printed in the terminal. Add a Markdown or MDX file to `src/content/posts/` to write a post.
 
-For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. The navigation shows Posts, Archive and About. Switch back to `demo` to browse the examples. [Updating an existing blog (中文)](./docs/guide/deployment.md#更新已有博客)
+For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and restart the dev server. Set `i18n.language` in `site/config.yaml` to `en` for English controls. The starter shows Posts, Archive and About. Your own writing and custom menu labels stay in their original language. Switch back to `demo` to browse the examples. [Updating an existing blog (中文)](./docs/guide/deployment.md#更新已有博客)
 
-| To change                                       | Edit                                       |
-| ----------------------------------------------- | ------------------------------------------ |
-| Site name, description, domain and pagination   | [site/config.yaml](./site/config.yaml)     |
-| Navigation and footer links                     | [site/navigation.ts](./site/navigation.ts) |
-| Heading font, link colors and reading width     | [site/site.css](./site/site.css)           |
-| Optional pages and their content                | [site/sections.ts](./site/sections.ts)     |
-| Comment providers, analytics and cover services | [site/services.ts](./site/services.ts)     |
+| To change                                         | Edit                                       |
+| ------------------------------------------------- | ------------------------------------------ |
+| Site name, domain, language, fonts and pagination | [site/config.yaml](./site/config.yaml)     |
+| Navigation and footer links                       | [site/navigation.ts](./site/navigation.ts) |
+| Link colors and reading width                     | [site/site.css](./site/site.css)           |
+| Optional pages and their content                  | [site/sections.ts](./site/sections.ts)     |
+| Comment providers, analytics and cover services   | [site/services.ts](./site/services.ts)     |
 
 Create a draft with `npm run new-post -- hello "My first post"`. Run `npm run dev:drafts` and open the local draft URL printed in the terminal. Change `draft` to `false` when the post is ready. Keep unpublished sources out of public repositories.
 
@@ -61,6 +62,6 @@ For another static host, set your origin and base path in `site/config.yaml`, ru
 
 Awai builds on the layouts, navigation and build integration in [AstroWind](https://github.com/arthelokyo/astrowind). Its callouts, full-text feeds, parts of the comment system, activity feed and Bangumi pages draw on [Firefly](https://github.com/CuteLeaf/Firefly), which is based on [Fuwari](https://github.com/saicaca/fuwari). Thank you to their authors and contributors.
 
-[Pagefind](https://pagefind.app/) powers search, [Expressive Code](https://expressive-code.com/) renders code blocks, and [PhotoSwipe](https://photoswipe.com/) opens images at full size.
+[Pagefind](https://pagefind.app/) powers search, [Expressive Code](https://expressive-code.com/) renders code blocks, and [PhotoSwipe](https://photoswipe.com/) opens images at full size. Diagrams use [Merman](https://github.com/Latias94/merman), [@p10node/plantuml](https://www.npmjs.com/package/@p10node/plantuml) and [Panzoom](https://github.com/timmywil/panzoom).
 
 The theme is [MIT-licensed](./LICENSE.md). [Third-party notices](./licenses/) · [Demo asset credits](./docs/assets.md)

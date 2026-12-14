@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { getCollection, render } from 'astro:content';
 import Layout from '~/layouts/Layout.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
@@ -28,7 +29,10 @@ const updates = id
 const entry = id && drafts.find((item) => item.id === id);
 if (id && !entry) return new Response(null, { status: 404 });
 const post = entry ? await getNormalizedPost(entry) : undefined;
-const metadata = { title: post ? '草稿 · ' + post.title : '本地草稿', robots: { index: false, follow: false } };
+const metadata = {
+  title: post ? ui('草稿 · ', 'Draft · ') + post.title : ui('本地草稿', 'Local drafts'),
+  robots: { index: false, follow: false },
+};
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 ---
@@ -36,19 +40,22 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 <Layout {metadata} lang={post?.lang} analytics={false}>
   <meta slot="head" name="referrer" content="no-referrer" />
   <main data-pagefind-ignore data-draft-preview>
-    <nav class="mx-auto flex max-w-3xl justify-between gap-4 px-5 pt-8 text-sm text-muted" aria-label="草稿预览">
+    <nav
+      class="mx-auto flex max-w-3xl justify-between gap-4 px-5 pt-8 text-sm text-muted"
+      aria-label={ui('草稿预览', 'Draft preview')}
+    >
       {
         post ? (
           <a data-astro-reload href={getPermalink('/__drafts')}>
-            ← 全部草稿
+            ← {ui('全部草稿', 'All drafts')}
           </a>
         ) : (
           <a data-astro-reload href={getPermalink('/')}>
-            ← 首页
+            ← {ui('首页', 'Home')}
           </a>
         )
       }
-      <span>仅本机预览</span>
+      <span>{ui('仅本机预览', 'Local preview')}</span>
     </nav>
     {
       post ? (
@@ -68,7 +75,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         </SinglePost>
       ) : (
         <section class="mx-auto max-w-3xl px-5 py-12">
-          <h1 class="mb-7 text-3xl font-semibold">草稿</h1>
+          <h1 class="mb-7 text-3xl font-semibold">{ui('草稿', 'Drafts')}</h1>
           {drafts.length ? (
             <ul class="divide-y divide-current/10">
               {drafts.map(({ id, data }) => (
@@ -88,11 +95,11 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
               ))}
             </ul>
           ) : (
-            !updates.length && <p class="text-muted">还没有草稿。</p>
+            !updates.length && <p class="text-muted">{ui('还没有草稿。', 'No drafts yet.')}</p>
           )}
           {updates.length > 0 && (
             <section class="mt-8">
-              <h2 class="mb-4 text-xl font-semibold">动态</h2>
+              <h2 class="mb-4 text-xl font-semibold">{ui('动态', 'Updates')}</h2>
               {updates.map(({ data, Content }) => (
                 <article class="mb-6">
                   <time class="text-muted text-sm" datetime={data.published.toISOString()}>

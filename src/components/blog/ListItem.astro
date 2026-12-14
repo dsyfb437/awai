@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
 import { getFormattedDate } from '~/utils/utils';
@@ -57,13 +58,13 @@ const sizes = [
     }
     <div class="copy">
       <h2 id={headingId}>
-        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}
+        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">{ui('置顶', 'Pinned')}</span>}
         {
           post.protection && display.showLock && (
             <span class="me-1.5">
               <>
                 <Icon name="tabler:lock" class="inline-block size-[0.8em] align-baseline" aria-hidden="true" />
-                <span class="sr-only">需要密码</span>
+                <span class="sr-only">{ui('需要密码', 'Password required')}</span>
               </>
             </span>
           )
@@ -91,9 +92,17 @@ const sizes = [
               <span>#{tag.title}</span>
             ))}
             {display.showWordCount && post.wordCount !== undefined && (
-              <span>{post.wordCount.toLocaleString('zh-CN')} 字</span>
+              <span>
+                {post.wordCount.toLocaleString(ui('zh-CN', 'en-US'))} {ui('字', 'characters')}
+              </span>
             )}
-            {display.showReadingTime && Boolean(post.readingTime) && <span>约 {post.readingTime} 分钟</span>}
+            {display.showReadingTime && Boolean(post.readingTime) && (
+              <span>
+                {ui('约 ', '')}
+                {post.readingTime}
+                {ui(' 分钟', ' min read')}
+              </span>
+            )}
           </div>
         )
       }

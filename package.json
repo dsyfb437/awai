@@ -1,7 +1,7 @@
 {
   "name": "awai",
-  "version": "0.1.0-beta.11",
-  "description": "Awai, a Chinese-language Astro blog theme based on AstroWind.",
+  "version": "0.1.0-beta.12",
+  "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
     "type": "git",
@@ -60,7 +60,9 @@
     "sanitize-html": "2.18.0",
     "photoswipe": "5.4.4",
     "marked": "^18.1.0",
-    "dompurify": "^3.3.0"
+    "dompurify": "^3.3.0",
+    "@panzoom/panzoom": "4.6.2",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
@@ -106,7 +108,12 @@
     "typescript-eslint": "^8.66.0",
     "@types/sanitize-html": "2.16.2",
     "@fontsource-variable/noto-sans-sc": "^5.3.0",
-    "takumi-js": "^2.14.0"
+    "takumi-js": "^2.14.0",
+    "@p10node/plantuml": "0.22.0",
+    "@types/qrcode": "1.5.6",
+    "subset-font": "2.10.0",
+    "@types/subset-font": "2.3.0",
+    "remark-admonition-to-blockquote-callout": "1.0.0"
   },
   "overrides": {
     "yaml": ">=2.8.3",

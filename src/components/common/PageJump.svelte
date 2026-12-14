@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '~/utils/ui';
   import { tick } from 'svelte';
 
   interface Props {
@@ -8,7 +9,7 @@
   }
 
   const { lastPage, fallbackUrl, onJump }: Props = $props();
-  const label = '跳到指定页';
+  const label = ui('跳到指定页','Go to page');
   let editing = $state(false);
   let input = $state<HTMLInputElement>();
   let trigger = $state<HTMLButtonElement | HTMLAnchorElement>();

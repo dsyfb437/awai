@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 export function enablePostImages(prose: HTMLElement) {
   const selector = 'a[data-post-image]';
   let opening = false;
@@ -22,7 +23,10 @@ export function enablePostImages(prose: HTMLElement) {
       link.dataset.astroReload = '';
       link.dataset.astroPrefetch = 'false';
       link.setAttribute('aria-haspopup', 'dialog');
-      link.setAttribute('aria-label', image.alt ? `放大图片，${image.alt}` : '放大图片');
+      link.setAttribute(
+        'aria-label',
+        image.alt ? ui(`放大图片，${image.alt}`, `Enlarge image, ${image.alt}`) : ui('放大图片', 'Enlarge image')
+      );
       target.replaceWith(link);
       link.append(target);
       if (target !== image || image.srcset) {

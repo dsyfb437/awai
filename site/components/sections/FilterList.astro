@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 
 interface Props {
@@ -17,8 +18,8 @@ const { label, choices = [], emptyText } = Astro.props;
     </label>
     {
       choices.length > 0 && (
-        <div class="flex flex-wrap gap-2" role="group" aria-label="筛选">
-          {[{ value: '', label: '全部' }, ...choices].map(({ value, label }) => (
+        <div class="flex flex-wrap gap-2" role="group" aria-label={ui('筛选', 'Filter')}>
+          {[{ value: '', label: ui('全部', 'All') }, ...choices].map(({ value, label }) => (
             <button
               class="section-filter"
               type="button"

@@ -1,5 +1,6 @@
 ---
-import type { CommentService } from '~site/settings';
+import { ui } from '~/utils/ui';
+import type { CommentService } from '~/utils/comment-services';
 
 interface Props {
   services: CommentService[];
@@ -10,13 +11,16 @@ const { services, idPrefix } = Astro.props;
 const names: Record<CommentService, string> = {
   twikoo: 'Twikoo',
   giscus: 'Giscus',
+  waline: 'Waline',
+  artalk: 'Artalk',
+  disqus: 'Disqus',
 };
 ---
 
 <firefly-comment-tabs>
   {
     services.length > 1 && (
-      <div role="tablist" aria-label="评论系统" class="comment-tab-list">
+      <div role="tablist" aria-label={ui('评论系统', 'Comment service')} class="comment-tab-list">
         {services.map((service, index) => (
           <button
             type="button"

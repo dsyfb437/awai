@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import LayoutSwitch from './LayoutSwitch.astro';
 import { fetchPosts } from '~/utils/blog';
@@ -16,7 +17,7 @@ const { posts, showCovers = options.showCovers } = Astro.props;
 const firstCover = showCovers ? posts.findIndex((post) => post.image) : -1;
 const categories =
   options.showCategoryBar && APP_BLOG.category.isEnabled
-    ? [...new Set((await fetchPosts()).map((item) => item.category?.title || '未分类'))]
+    ? [...new Set((await fetchPosts()).map((item) => item.category?.title || ui('未分类', 'Uncategorized')))]
     : [];
 const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mobileLayout;
 ---
@@ -32,7 +33,7 @@ const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mob
     (categories.length > 0 || options.allowLayoutSwitch) && (
       <div class="list-tools">
         {categories.length > 0 && (
-          <nav class="category-bar" aria-label="按分类浏览">
+          <nav class="category-bar" aria-label={ui('按分类浏览', 'Browse by category')}>
             {categories.map((title) => (
               <a class="text-link" href={getPermalink(title, 'category')}>
                 {title}
@@ -63,7 +64,7 @@ const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mob
     align-items: center;
     margin-block: -1.25rem 2rem;
   }
-  .list-tools:has(:global(.layout-options[hidden])):not(:has(.category-bar)) {
+  :global(.list-tools:has(.layout-options[hidden]):not(:has(.category-bar))) {
     display: none;
   }
   .category-bar {

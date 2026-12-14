@@ -63,6 +63,11 @@ export interface AppBlogConfig {
     wikiLinks: boolean;
     postCards: boolean;
     mermaid: boolean;
+    plantuml: boolean;
+    diagramControls: boolean;
+    pythonAdmonitions: boolean;
+    calloutTheme: 'github' | 'obsidian' | 'vitepress' | 'docusaurus';
+    codeLanguageIcons: boolean;
     mdxComponents: boolean;
     githubUser: string;
     showNavigation: boolean;
@@ -72,6 +77,7 @@ export interface AppBlogConfig {
     showToc: boolean;
     imageZoom: boolean;
     showShare: boolean;
+    sharePoster: boolean;
     robots: {
       index: boolean;
       follow: boolean;
@@ -129,6 +135,7 @@ export interface AnalyticsConfig {
 
 export interface UIConfig {
   theme: string;
+  fonts: { body: string; heading: string; subset: boolean };
 }
 
 const DEFAULT_SITE_NAME = 'Website';
@@ -175,6 +182,9 @@ const getI18N = (config: Config) => {
 
   const value = merge({}, _default, config?.i18n ?? {});
 
+  if (typeof value.language !== 'string' || !Intl.getCanonicalLocales(value.language).length)
+    throw new Error('i18n.language 请填写有效的语言标签');
+  if (!['ltr', 'rtl'].includes(value.textDirection)) throw new Error('i18n.textDirection 请填写 ltr 或 rtl');
   return value as I18NConfig;
 };
 
@@ -210,6 +220,11 @@ const getAppBlog = (config: Config) => {
       wikiLinks: true,
       postCards: true,
       mermaid: true,
+      plantuml: true,
+      diagramControls: true,
+      pythonAdmonitions: true,
+      calloutTheme: 'github',
+      codeLanguageIcons: true,
       mdxComponents: true,
       githubUser: '',
       showNavigation: true,
@@ -219,6 +234,7 @@ const getAppBlog = (config: Config) => {
       showToc: true,
       imageZoom: true,
       showShare: true,
+      sharePoster: true,
       robots: {
         index: true,
         follow: true,
@@ -295,6 +311,9 @@ const getAppBlog = (config: Config) => {
       throw new Error('apps.blog.post.' + key + ' 请填写 true 或 false，不要加引号');
     }
   }
+  if (!['github', 'obsidian', 'vitepress', 'docusaurus'].includes(blog.post.calloutTheme)) {
+    throw new Error('apps.blog.post.calloutTheme 请选择 github、obsidian、vitepress 或 docusaurus');
+  }
   if (
     typeof blog.post.githubUser !== 'string' ||
     (blog.post.githubUser && !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(blog.post.githubUser))
@@ -328,9 +347,21 @@ const getAppBlog = (config: Config) => {
 const getUI = (config: Config) => {
   const _default = {
     theme: 'system',
+    fonts: { body: 'inter', heading: 'inherit', subset: true },
   };
-
-  return merge({}, _default, config?.ui ?? {});
+  const ui = merge({}, _default, config?.ui ?? {}) as UIConfig;
+  if (typeof ui.fonts?.subset !== 'boolean') throw new Error('ui.fonts.subset 请填写 true 或 false');
+  for (const slot of ['body', 'heading'] as const) {
+    const font = ui.fonts[slot];
+    if (slot === 'heading' && font === 'inherit') continue;
+    if (
+      typeof font !== 'string' ||
+      (!['inter', 'system', 'serif'].includes(font) &&
+        !/^[\p{L}\p{N}_ -][\p{L}\p{N}._ -]*\.(?:otf|ttf|woff2?)$/iu.test(font))
+    )
+      throw new Error('ui.fonts.' + slot + ' 请填写预设名或 fonts 目录下的字体文件名');
+  }
+  return ui;
 };
 
 const getAnalytics = (config: Config) => {

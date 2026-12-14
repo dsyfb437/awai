@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import Layout from '~/layouts/SectionLayout.astro';
 import { getAsset } from '~/utils/permalinks';
@@ -10,7 +11,11 @@ const label = feed.toUpperCase();
 const path = getAsset(feed + '.xml');
 ---
 
-<Layout title={label + ' 订阅'}>
-  <p>把下面的地址添加到阅读器，即可收到新文章的{APP_BLOG.feed.contentMode === 'full' ? '全文' : '摘要'}。</p>
+<Layout title={label + ui(' 订阅', ' feed')}>
+  <p>
+    {ui('把下面的地址添加到阅读器，即可收到新文章的', 'Add this URL to your reader to receive ')}{
+      APP_BLOG.feed.contentMode === 'full' ? ui('全文', 'full posts') : ui('摘要', 'summaries')
+    }{ui('。', '.')}
+  </p>
   <a class="mt-4 inline-block text-link underline underline-offset-4" href={path}>{new URL(path, Astro.site).href}</a>
 </Layout>

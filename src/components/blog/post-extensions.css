@@ -65,6 +65,42 @@
   text-align: center;
   margin-block: 1.8em;
 }
+.post-prose .diagram-viewport.is-zoomed :is(a, img) {
+  pointer-events: none;
+}
+.post-prose .diagram-tools {
+  display: inline-flex;
+  align-items: center;
+  margin-block-start: 0.65rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--aw-color-text-muted);
+}
+.post-prose .diagram-tools button {
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  border-radius: 0.5rem;
+}
+.post-prose .diagram-tools button:nth-child(2) {
+  min-inline-size: 3.5rem;
+}
+.post-prose .diagram-tools button:not(:nth-child(2)) {
+  font-size: 1.125rem;
+}
+.post-prose .diagram-tools button:enabled:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.post-prose .diagram-tools button:disabled {
+  opacity: 0.45;
+}
+@media print {
+  .post-prose .diagram-tools {
+    display: none;
+  }
+  .post-prose .diagram-viewport > div {
+    transform: none !important;
+  }
+}
 .post-prose .post-mermaid :is(span, a) {
   display: block;
 }

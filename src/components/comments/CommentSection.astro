@@ -1,8 +1,10 @@
 ---
+import { ui } from '~/utils/ui';
 import LocalComments from '../sections/LocalComments.astro';
 import { commentServices } from '~site/settings';
 import CommentTabs from './CommentTabs.astro';
 import Giscus from './Giscus.astro';
+import ExtraComments from './ExtraComments.astro';
 import Twikoo from './Twikoo.astro';
 
 interface Props {
@@ -18,7 +20,7 @@ const hasTabs = commentServices.length > 1;
     <LocalComments {path} />
   ) : (
     <div id={idPrefix}>
-      <h2 class="mb-5 text-2xl font-semibold tracking-tight">评论</h2>
+      <h2 class="mb-5 text-2xl font-semibold tracking-tight">{ui('评论', 'Comments')}</h2>
       <CommentTabs services={commentServices} idPrefix={idPrefix}>
         {commentServices.map((service, index) => (
           <section
@@ -29,7 +31,13 @@ const hasTabs = commentServices.length > 1;
             hidden={index !== 0}
             inert={index !== 0}
           >
-            {service === 'twikoo' ? <Twikoo path={path} /> : <Giscus />}
+            {service === 'twikoo' ? (
+              <Twikoo path={path} />
+            ) : service === 'giscus' ? (
+              <Giscus />
+            ) : (
+              <ExtraComments {path} {service} />
+            )}
           </section>
         ))}
       </CommentTabs>

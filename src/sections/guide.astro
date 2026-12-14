@@ -1,12 +1,13 @@
 ---
+import { ui } from '~/utils/ui';
 import { version } from '../../package.json';
 import Layout from '~/layouts/SectionLayout.astro';
-import { sectionTitles } from '~site/sections';
+import { sectionTitles } from '~/utils/section-labels';
 import { chapters } from '~/utils/guide';
 ---
 
 <Layout title={sectionTitles.guide} description={`Awai · v${version}`}>
-  <ol class="divide-y divide-current/15" aria-label="使用手册">
+  <ol class="divide-y divide-current/15" aria-label={ui('使用手册', 'Theme guide')}>
     {
       chapters.map((chapter) => (
         <li class="py-5">

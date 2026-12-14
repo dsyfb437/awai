@@ -1,9 +1,10 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import { commentsEnabled } from '~site/settings';
-import { directory, sectionTitles } from '~site/sections';
+import { directory, sectionTitles } from '~/utils/section-labels';
 import { getAsset, getPermalink } from '~/utils/permalinks';
 import SectionNote from '~/components/sections/SectionNote.astro';
 const key = Astro.url.pathname.split('/').filter(Boolean).at(-1) === 'friends' ? 'friends' : 'booknav';
@@ -21,9 +22,9 @@ const groups = [...new Set(items.map((item) => item.group))];
 
 <Layout {title} wide>
   <Filter
-    label={'搜索' + title}
+    label={ui('搜索', 'Search ') + title}
     choices={groups.map((value) => ({ value, label: value }))}
-    emptyText="没有匹配的条目。"
+    emptyText={ui('没有匹配的条目。', 'No matching entries.')}
   >
     <ul class="section-directory">
       {

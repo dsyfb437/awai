@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 // Public profile only. A slow or rate-limited API leaves a normal link.
 class GithubProfile extends HTMLElement {
   private observer?: IntersectionObserver;
@@ -30,7 +31,11 @@ class GithubProfile extends HTMLElement {
         ...values.map((value, i) => {
           const pair = document.createElement('div');
           const name = document.createElement('dt');
-          name.textContent = ['公开仓库', '关注者', '正在关注'][i];
+          name.textContent = [
+            ui('公开仓库', 'Public repositories'),
+            ui('关注者', 'Followers'),
+            ui('正在关注', 'Following'),
+          ][i];
           const count = document.createElement('dd');
           count.textContent = value.toLocaleString('zh-CN');
           pair.append(name, count);

@@ -2,7 +2,7 @@
 import Layout from '~/layouts/SectionLayout.astro';
 import Photos from '~/components/sections/PhotoGrid.astro';
 import Protected from '~site/components/Protected.astro';
-import { sectionTitles } from '~site/sections';
+import { sectionTitles } from '~/utils/section-labels';
 import { getAlbums } from '~/utils/albums';
 import { getPermalink } from '~/utils/permalinks';
 export async function getStaticPaths() {

@@ -1,7 +1,8 @@
+import { ui } from '~/utils/ui';
 import { SITE, METADATA } from 'astrowind:config';
 import { publishedEntries, postPath } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
-import { enabledSections, sectionTitles } from '~site/sections';
+import { enabledSections, sectionTitles } from '~/utils/section-labels';
 export async function GET() {
   const absolute = (url: string) => new URL(url, SITE.site).href;
   const entries = (await publishedEntries())
@@ -12,9 +13,20 @@ export async function GET() {
   );
   const links = enabledSections.map((s) => '- [' + sectionTitles[s] + '](' + absolute(getPermalink(s)) + ')');
   return new Response(
-    ['# ' + SITE.name, '', METADATA.description, '', '## 文章', '', ...articles, '', '## 栏目', '', ...links, ''].join(
-      '\n'
-    ),
+    [
+      '# ' + SITE.name,
+      '',
+      METADATA.description,
+      '',
+      ui('## 文章', '## Posts'),
+      '',
+      ...articles,
+      '',
+      ui('## 栏目', '## Pages'),
+      '',
+      ...links,
+      '',
+    ].join('\n'),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
   );
 }

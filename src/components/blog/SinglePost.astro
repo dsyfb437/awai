@@ -1,10 +1,12 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import PostMeta from '~/components/blog/PostMeta.astro';
 import PostTitleText from '~/components/blog/PostTitleText.astro';
 import PostCover from '~/components/blog/PostCover.astro';
 import PostBody from '~/components/blog/PostBody.astro';
 import PostTags from '~/components/blog/Tags.astro';
+import SharePoster from '~/components/common/SharePoster.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import PostNavigation from './PostNavigation.astro';
@@ -35,23 +37,34 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
         {
           display.showUpdated && post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
             <span>
-              更新于 <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate)}</time>
+              {ui('更新于', 'Updated')}{' '}
+              <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate)}</time>
             </span>
           )
         }
         <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1 empty:hidden max-sm:basis-full">
           {
             display.showWordCount && post.wordCount !== undefined && (
-              <span data-post-words>{post.wordCount.toLocaleString('zh-CN')} 字</span>
+              <span data-post-words>
+                {post.wordCount.toLocaleString(ui('zh-CN', 'en-US'))} {ui('字', 'characters')}
+              </span>
             )
           }
-          {display.showReadingTime && Boolean(post.readingTime) && <span>约 {post.readingTime} 分钟</span>}
+          {
+            display.showReadingTime && Boolean(post.readingTime) && (
+              <span>
+                {ui('约 ', '')}
+                {post.readingTime}
+                {ui(' 分钟', ' min read')}
+              </span>
+            )
+          }
           {
             showComments && display.showViews && postViewService && (
               <PostViews service={postViewService} path={commentPath} {url} />
             )
           }
-          {showComments && <a href="#post-comments">评论</a>}
+          {showComments && <a href="#post-comments">{ui('评论', 'Comments')}</a>}
         </span>
       </PostMeta>
       <h1
@@ -98,12 +111,19 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
     <PostBody headings={display.showToc ? post.headings : []} imageZoom={display.imageZoom}><slot /></PostBody>
     <div class="reading-column mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
       <PostTags tags={post.tags} />
-      {!post.draft && display.showShare && <SocialShare url={url} text={post.title} class="ms-auto" />}
+      {
+        !post.draft && display.showShare && (
+          <div class="ms-auto flex max-w-full flex-wrap items-center gap-x-1" data-pagefind-ignore>
+            {display.sharePoster && !post.protection && <SharePoster {url} {post} />}
+            <SocialShare url={url} text={post.title} />
+          </div>
+        )
+      }
     </div>
     {
       display.showSourceLink && post.sourceLink && (
         <p class="reading-column mt-3 text-sm text-muted wrap-anywhere" data-pagefind-ignore>
-          原文{' '}
+          {ui('原文', 'Source')}{' '}
           <a class="ms-1 text-link" href={post.sourceLink} rel="external">
             {post.sourceLink}
           </a>
@@ -113,11 +133,11 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
     {
       license.enable && (
         <p class="reading-column mt-3 text-sm text-muted" data-pagefind-ignore>
-          本文采用{' '}
+          {ui('本文采用', 'Licensed under')}{' '}
           <a class="underline underline-offset-4" rel="license" href={post.licenseName ? post.licenseUrl : license.url}>
             {post.licenseName || license.name}
           </a>{' '}
-          许可协议。
+          {ui('许可协议。', '.')}
         </p>
       )
     }

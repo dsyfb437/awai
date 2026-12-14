@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import InlineIcon from '~site/components/Icon.astro';
 import Logo from '~site/components/Logo.astro';
@@ -114,10 +115,14 @@ const persistKey = `header-${Array.from(
       class:list={['nav-bar relative mx-auto w-full px-5 sm:px-8', !isFullWidth && 'nav-shell']}
       data-position={position}
     >
-      <a class="brand flex min-h-11 min-w-0 items-center" href={getHomePermalink()} aria-label={`${SITE.name} 首页`}>
+      <a
+        class="brand flex min-h-11 min-w-0 items-center"
+        href={getHomePermalink()}
+        aria-label={ui(`${SITE.name} 首页`, `${SITE.name} home`)}
+      >
         <Logo />
       </a>
-      <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label="主导航">
+      <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label={ui('主导航', 'Main navigation')}>
         <ul class="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-x-[clamp(.875rem,1.75vw,1.5rem)]">
           {
             links.map(({ text, href, icon, external, reload, links }, index) => (
@@ -187,7 +192,7 @@ const persistKey = `header-${Array.from(
       <div class="nav-tools flex items-center">
         {
           showSearch && (
-            <a href={getPermalink('/search')} aria-label="搜索文章" class={toolClass}>
+            <a href={getPermalink('/search')} aria-label={ui('搜索文章', 'Search posts')} class={toolClass}>
               <Icon name="tabler:search" class="size-5" aria-hidden="true" />
             </a>
           )
@@ -202,7 +207,7 @@ const persistKey = `header-${Array.from(
         }
       </div>
       <div class="nav-toggle lg:hidden">
-        <ToggleMenu label="导航菜单" controls={`${id}-navigation`} class={`group ${toolClass}`}>
+        <ToggleMenu label={ui('导航菜单', 'Menu')} controls={`${id}-navigation`} class={`group ${toolClass}`}>
           <Icon name="tabler:menu-2" class="size-5 group-[.expanded]:hidden" aria-hidden="true" />
           <Icon name="tabler:x" class="hidden size-5 group-[.expanded]:block" aria-hidden="true" />
         </ToggleMenu>

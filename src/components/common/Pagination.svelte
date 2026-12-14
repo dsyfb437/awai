@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '~/utils/ui';
   import PageJump from './PageJump.svelte';
 
   interface Props {
@@ -11,7 +12,7 @@
     onPageChange?: (page: number) => void;
   }
 
-  const { currentPage, totalItems, itemsPerPage, label = '分页', firstUrl, trailingSlash, onPageChange }: Props = $props();
+  const { currentPage, totalItems, itemsPerPage, label = ui('分页','Pagination'), firstUrl, trailingSlash, onPageChange }: Props = $props();
   const lastPage = $derived(Math.ceil(totalItems / itemsPerPage));
 
   function pageNumbers(current: number, last: number): (number | 'before' | 'after')[] {
@@ -49,7 +50,7 @@
 {/snippet}
 
 {#snippet control(page: number, direction?: 'prev' | 'next')}
-  {@const name = direction === 'prev' ? '上一页' : direction === 'next' ? '下一页' : `第 ${page} 页`}
+  {@const name = direction === 'prev' ? ui('上一页','Previous page') : direction === 'next' ? ui('下一页','Next page') : ui(`第 ${page} 页`,`Page ${page}`)}
   {@const current = !direction && page === currentPage ? 'page' : undefined}
   {#if page < 1 || page > lastPage}
     <button class="control" type="button" aria-label={name} disabled>{@render face(page, direction)}</button>

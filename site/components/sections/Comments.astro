@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import Comments from '~/components/comments/CommentSection.astro';
 import '~/assets/styles/sections.css';
 
@@ -10,14 +11,18 @@ interface Props {
 const { path, lazy = false } = Astro.props;
 ---
 
-<section class="site-section section-comments mt-12 border-t pt-7" aria-label="评论" data-pagefind-ignore>
+<section
+  class="site-section section-comments mt-12 border-t pt-7"
+  aria-label={ui('评论', 'Comments')}
+  data-pagefind-ignore
+>
   {
     lazy ? (
       <aw-lazy-comments id="post-comments" class="block min-h-32">
         <template>
           <Comments path={path} />
         </template>
-        <noscript>请启用 JavaScript 查看评论。</noscript>
+        <noscript>{ui('请启用 JavaScript 查看评论。', 'Enable JavaScript to read comments.')}</noscript>
       </aw-lazy-comments>
     ) : (
       <Comments path={path} />

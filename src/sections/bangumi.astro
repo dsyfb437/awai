@@ -1,7 +1,8 @@
 ---
+import { ui } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
 import Grid from '~/features/components/pages/bangumi/BangumiGrid.svelte';
-import { bangumi as settings, sectionTitles } from '~site/sections';
+import { bangumi as settings, sectionTitles } from '~/utils/section-labels';
 import { labels } from '~/features/labels';
 import { sampleCollection } from '~site/bangumi-sample';
 import { filterNsfw, isBangumiNsfw } from '~/features/utils/nsfw-utils';
@@ -69,7 +70,11 @@ if (username && !live) {
 }
 ---
 
-<Layout title={sectionTitles.bangumi} description={username ? undefined : '以下收藏为演示数据。'} wide>
+<Layout
+  title={sectionTitles.bangumi}
+  description={username ? undefined : ui('以下收藏为演示数据。', 'This collection contains sample entries.')}
+  wide
+>
   <div class="collection-grid">
     {
       !username ? (

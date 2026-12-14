@@ -22,6 +22,7 @@ function localFile(pathname) {
   return file;
 }
 const htmlFiles = walk(root).filter((f) => f.endsWith('.html'));
+const guideIds = new Map();
 let checked = 0;
 for (const file of htmlFiles) {
   const rel = path
@@ -34,7 +35,16 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/<(?:a|link|img|script|iframe|source)\b[^>]*?\s(?:href|src)="([^"]+)"/gi)) {
     const url = new URL(match[1].replaceAll('&amp;', '&'), page);
     if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol)) continue;
-    assert.ok(existsSync(localFile(url.pathname)), rel + ' → ' + url.pathname);
+    const target = localFile(url.pathname);
+    assert.ok(existsSync(target), rel + ' → ' + url.pathname);
+    if (url.hash && url.pathname.startsWith(base + '/guide/') && target.endsWith('.html')) {
+      if (!guideIds.has(target)) {
+        const ids = readFileSync(target, 'utf8').matchAll(/\sid="([^"]+)"/g);
+        guideIds.set(target, new Set(Array.from(ids, (m) => m[1])));
+      }
+      const id = decodeURIComponent(url.hash.slice(1));
+      assert.ok(guideIds.get(target).has(id), rel + ' → ' + url.pathname + '#' + id);
+    }
     checked++;
   }
 }
@@ -75,7 +85,7 @@ if (existsSync(guideDir)) {
     assert.ok(index.includes('href="' + chapterPath(chapter.slug) + '"'), '手册入口 ' + chapter.slug);
     const page = readFileSync(localFile(new URL(chapterPath(chapter.slug), origin).pathname), 'utf8');
     assert.ok(
-      page.includes(chapter.title) && page.includes('data-pagefind-body') && page.includes('本文目录'),
+      page.includes(chapter.title) && page.includes('data-pagefind-body') && page.includes('post-outline'),
       chapter.slug
     );
     for (const [rel, neighbour] of [
@@ -100,6 +110,20 @@ const stats = JSON.parse(readFileSync(path.join(root, 'api/site-stats.json'), 'u
 const meta = JSON.parse(readFileSync(path.join(root, 'api/allPostMeta.json'), 'utf8'));
 assert.equal(stats.posts, meta.filter((p) => !p.password).length);
 assert.ok(Number.isInteger(stats.characters) && stats.characters >= 0);
+// Verify the rendered sample, not only the remark plugins. Astro can finish
+// building with code fences when a diagram renderer failed to load.
+const sample = path.join(root, 'posts/markdown-extensions/index.html');
+if (existsSync(sample)) {
+  const html = readFileSync(sample, 'utf8');
+  const post = apps?.blog?.post ?? {};
+  if (html.includes('阅读器向博客请求最新文章')) {
+    for (const lang of ['mermaid', 'plantuml']) {
+      const found = html.includes('data-diagram="' + lang + '"');
+      assert.equal(found, post[lang] !== false, lang + ' 图表示例没有按配置渲染');
+    }
+    if (post.pythonAdmonitions !== false) assert.match(html, /<details\b[^>]*data-callout="tip"/);
+  }
+}
 const sealed = path.join(root, 'posts/sealed/index.html');
 if (existsSync(sealed)) {
   const privateText = '为自己的文章设置口令';

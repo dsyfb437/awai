@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
@@ -12,12 +13,18 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
 }));
 ---
 
-<Layout title="搜索">
+<Layout title={ui('搜索', 'Search')}>
   <aw-search data-index={getAsset('/pagefind/pagefind.js')}>
     <form method="get" action={getPermalink('/search')} role="search" class="section-search">
       <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
-      <input type="search" name="q" aria-label="搜索文章和页面" placeholder="搜索文章和页面" autocomplete="off" />
-      <button type="submit" class="text-sm font-semibold text-link">搜索</button>
+      <input
+        type="search"
+        name="q"
+        aria-label={ui('搜索文章和页面', 'Search posts and pages')}
+        placeholder={ui('搜索文章和页面', 'Search posts and pages')}
+        autocomplete="off"
+      />
+      <button type="submit" class="text-sm font-semibold text-link">{ui('搜索', 'Search')}</button>
     </form>
     <script type="application/json" is:inline set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
     <p class="my-5 text-sm text-muted" role="status" aria-live="polite"></p>
@@ -26,12 +33,18 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
       <li class="section-row">
         <a class="block wrap-anywhere text-lg font-semibold"></a>
         <p class="section-note" hidden></p>
-        <ul hidden aria-label="同页其他匹配小节" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"></ul>
+        <ul
+          hidden
+          aria-label={ui('同页其他匹配小节', 'Other matches on this page')}
+          class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"
+        >
+        </ul>
       </li>
     </template>
   </aw-search>
 </Layout>
 <script>
+  import { ui } from '~/utils/ui';
   interface PageSummary {
     url: string;
     title: string;
@@ -137,7 +150,7 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
           status.textContent = '';
           return;
         }
-        status.textContent = '搜索中…';
+        status.textContent = ui('搜索中…', 'Searching…');
         let pages: IndexedPage[] = [];
         let unavailable = false;
         try {
@@ -176,10 +189,13 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
           list.append(fragment);
         }
         status.textContent = unavailable
-          ? '全文索引暂时不可用，当前只搜索文章和小节标题。'
+          ? ui(
+              '全文索引暂时不可用，当前只搜索文章和小节标题。',
+              'Full-text search is unavailable. Showing matches in post titles and headings.'
+            )
           : matches.size
-            ? `找到 ${matches.size} 个结果`
-            : '没有找到相关结果。';
+            ? ui(`找到 ${matches.size} 个结果`, `${matches.size} ${matches.size === 1 ? 'result' : 'results'}`)
+            : ui('没有找到相关结果。', 'No results found.');
       };
       const restore = () => {
         input.value = new URLSearchParams(location.search).get('q') || '';

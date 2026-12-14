@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 import PhotoSwipe from 'photoswipe';
 import 'photoswipe/style.css';
 
@@ -16,10 +17,10 @@ export function showImages(images: Slide[], index: number) {
     })),
     index,
     showHideAnimationType: 'fade',
-    closeTitle: '关闭',
-    zoomTitle: '缩放',
-    arrowPrevTitle: '上一张',
-    arrowNextTitle: '下一张',
+    closeTitle: ui('关闭', 'Close'),
+    zoomTitle: ui('缩放', 'Zoom'),
+    arrowPrevTitle: ui('上一张', 'Previous image'),
+    arrowNextTitle: ui('下一张', 'Next image'),
     returnFocus: true,
   });
   // Lazy images in the next slide may not yet have intrinsic dimensions.

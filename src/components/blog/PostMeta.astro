@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import type { Post } from '~/types';
@@ -16,7 +17,11 @@ const categoryLink =
     ? { text: post.category.title, href: getPermalink(post.category.title, 'category') }
     : undefined;
 const trail = showTrail
-  ? [{ text: '主页', href: getPermalink('/') }, ...(categoryLink ? [categoryLink] : []), { text: post.title }]
+  ? [
+      { text: ui('主页', 'Home'), href: getPermalink('/') },
+      ...(categoryLink ? [categoryLink] : []),
+      { text: post.title },
+    ]
   : undefined;
 ---
 

@@ -1,9 +1,10 @@
 ---
+import { ui } from '~/utils/ui';
 import SectionNote from '~/components/sections/SectionNote.astro';
 import Layout from '~/layouts/SectionLayout.astro';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { encodedMail } from '~/utils/email-links';
-import { profile, sectionTitles } from '~site/sections';
+import { profile, sectionTitles } from '~/utils/section-labels';
 import { getAsset, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
 import { articleStats } from '~/utils/stats';
 import { daysSinceSiteStart } from '~/features/utils/site-stats';
@@ -59,12 +60,14 @@ const cards = profile.cards.flatMap((card) => {
         data-zone={profile.timezone}
         data-url={getAsset('api/site-stats.json')}
       >
-        <span data-posts>{stats.posts}</span> 篇公开文章 ·{' '}
-        <span data-characters>{stats.characters.toLocaleString('zh-CN')}</span> 字
+        <span data-posts>{stats.posts}</span>{' '}
+        {ui('篇公开文章', stats.posts === 1 ? 'published post' : 'published posts')} ·{' '}
+        <span data-characters>{stats.characters.toLocaleString('zh-CN')}</span> {ui('字', 'characters')}
         {profile.founded && (
           <>
             {' '}
-            · 建站 <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> 天
+            · {ui('建站 ', '')}
+            <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> {ui('天', 'days online')}
           </>
         )}
       </aw-article-stats>
@@ -73,7 +76,7 @@ const cards = profile.cards.flatMap((card) => {
   {
     profile.timeline.length > 0 && (
       <section>
-        <h2 class="section-subtitle">建站记录</h2>
+        <h2 class="section-subtitle">{ui('建站记录', 'Site history')}</h2>
         <ol>
           {profile.timeline.map((t) => (
             <li class="section-row flex gap-5">

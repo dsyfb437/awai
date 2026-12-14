@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import type { Page } from 'astro';
 import PageNav from '~/components/common/Pagination.svelte';
 
@@ -11,7 +12,7 @@ const nav = {
   currentPage: page.currentPage,
   totalItems: page.total,
   itemsPerPage: page.size,
-  label: '文章分页',
+  label: ui('文章分页', 'Post pages'),
   // Astro includes the deployed base and configured list path in these URLs.
   firstUrl: page.url.first ?? page.url.current,
   trailingSlash: (page.url.last ?? page.url.current).endsWith('/'),

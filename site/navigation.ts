@@ -1,5 +1,6 @@
+import { ui } from '~/utils/ui';
 import { getAsset, getPermalink, taxonomyPages } from '~/utils/permalinks';
-import { enabledSections, sectionTitles, type Section } from './sections';
+import { enabledSections, sectionTitles, type Section } from '~/utils/section-labels';
 import { preset } from './preset';
 
 // 站内链接用 getPermalink（会补上部署子路径），外部链接直接填 https 地址。
@@ -13,19 +14,32 @@ const group = (text: string, ids: Section[]) => {
 export const headerData = {
   links:
     preset === 'minimal'
-      ? [link('文章', '/'), link('归档', 'archive'), ...enabledSections.map((id) => link(sectionTitles[id], id))]
+      ? [
+          link(ui('文章', 'Posts'), '/'),
+          link(ui('归档', 'Archive'), 'archive'),
+          ...enabledSections.map((id) => link(sectionTitles[id], id)),
+        ]
       : [
           {
-            text: '文章',
+            text: ui('文章', 'Posts'),
             links: [
-              link('归档', 'archive'),
+              link(ui('归档', 'Archive'), 'archive'),
               ...taxonomyPages.filter((page) => page.enabled).map(({ title, path }) => link(title, path)),
-              link('系列', 'series'),
+              link(ui('系列', 'Series'), 'series'),
             ],
           },
-          ...group('栏目', ['projects', 'dynamic', 'gallery', 'bangumi', 'booknav', 'friends', 'guestbook', 'sponsor']),
+          ...group(ui('栏目', 'Explore'), [
+            'projects',
+            'dynamic',
+            'gallery',
+            'bangumi',
+            'booknav',
+            'friends',
+            'guestbook',
+            'sponsor',
+          ]),
           ...(enabledSections.includes('guide') ? [link(sectionTitles.guide, 'guide')] : []),
-          ...(enabledSections.includes('about') ? [link('关于', 'about')] : []),
+          ...(enabledSections.includes('about') ? [link(ui('关于', 'About'), 'about')] : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
   showSearch: true, // 右上角的站内搜索入口
@@ -45,9 +59,9 @@ export const footerData = {
   links: [],
   secondaryLinks: [],
   socialLinks: [
-    { ariaLabel: 'RSS 订阅', icon: 'tabler:rss', href: getAsset('rss.xml') },
-    { ariaLabel: 'Atom 订阅', icon: 'tabler:atom', href: getAsset('atom.xml') },
-    { ariaLabel: '站点地图', icon: 'tabler:sitemap', href: getAsset('sitemap-index.xml') },
-    { ariaLabel: '主题源码', icon: 'tabler:brand-github', href: repo },
+    { ariaLabel: ui('RSS 订阅', 'RSS feed'), icon: 'tabler:rss', href: getAsset('rss.xml') },
+    { ariaLabel: ui('Atom 订阅', 'Atom feed'), icon: 'tabler:atom', href: getAsset('atom.xml') },
+    { ariaLabel: ui('站点地图', 'Sitemap'), icon: 'tabler:sitemap', href: getAsset('sitemap-index.xml') },
+    { ariaLabel: ui('主题源码', 'Theme source'), icon: 'tabler:brand-github', href: repo },
   ],
 };

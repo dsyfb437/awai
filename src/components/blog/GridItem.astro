@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
 
@@ -42,7 +43,7 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
       image && 'mt-4',
     ]}
   >
-    {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">置顶</span>}
+    {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">{ui('置顶', 'Pinned')}</span>}
     {
       link ? (
         <a class="block w-fit max-w-full" href={link}>

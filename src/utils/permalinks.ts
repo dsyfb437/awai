@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 import slugify from 'limax';
 
 import { SITE, APP_BLOG } from 'astrowind:config';
@@ -27,10 +28,15 @@ export const taxonomyPages = [
   {
     type: 'category',
     path: trimSlash(APP_BLOG.category.pathname) || 'categories',
-    title: '分类',
+    title: ui('分类', 'Categories'),
     enabled: APP_BLOG.category.isEnabled,
   },
-  { type: 'tag', path: trimSlash(APP_BLOG.tag.pathname) || 'tags', title: '标签', enabled: APP_BLOG.tag.isEnabled },
+  {
+    type: 'tag',
+    path: trimSlash(APP_BLOG.tag.pathname) || 'tags',
+    title: ui('标签', 'Tags'),
+    enabled: APP_BLOG.tag.isEnabled,
+  },
 ] as const;
 
 export const POST_PERMALINK_PATTERN = trimSlash(APP_BLOG?.post?.permalink || `${BLOG_BASE}/%slug%`);
@@ -74,7 +80,9 @@ export const getPermalink = (slug = '', type = 'page'): string => {
     case 'category':
       return (
         getPermalink('/archive') +
-        (!slug || slug === '未分类' ? '?uncategorized=true' : '?category=' + encodeURIComponent(slug))
+        (!slug || slug === ui('未分类', 'Uncategorized')
+          ? '?uncategorized=true'
+          : '?category=' + encodeURIComponent(slug))
       );
 
     case 'tag':
