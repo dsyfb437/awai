@@ -58,6 +58,8 @@ npm run dev
 | 关于、相册、友链等栏目的内容           | [site/sections.ts](./site/sections.ts)     |
 | 评论、统计和随机封面服务               | [site/services.ts](./site/services.ts)     |
 
+从 [Hexo](./docs/guide/from-hexo.md)、[Firefly](./docs/guide/from-firefly.md) 或 [Fuwari](./docs/guide/from-fuwari.md) 搬文章，可以先做一次[只读预检](./docs/guide/migration.md)，核对旧网址、草稿和附件。
+
 ## 升级
 
 在博客目录运行 `npm run theme:check` 查看版本和文件差异。用 `npm run theme:update` 更新，再运行 `npm ci` 和 `npm run build`。需要回到上一版时运行 `npm run theme:rollback`，重新安装依赖并构建。

@@ -54,6 +54,8 @@ i18n:
 
 Edit the matching keys and leave the other settings in place. Restart the dev server after switching presets. The `minimal` preset excludes the top-level `examples/` folders in posts, projects and updates. To see the examples again, switch to `demo`. Existing blogs keep their own site files when updating. The wizard only runs on sites with the new configuration.
 
+Moving from Hexo, Firefly or Fuwari? Run `npm run migrate -- --from hexo --source ../old-blog` with the name of your old theme or generator. This prints a read-only plan. [Migration and staging (中文)](./docs/guide/migration.md)
+
 ## Updating Awai
 
 Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin the version you reviewed, append its tag to both commands, for example `-- v0.1.0-beta.16`. Release candidates skip newer betas. Stable installations skip all prereleases. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.

@@ -1,6 +1,6 @@
 # 功能索引
 
-适用于 `0.1.0-beta.16`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+适用于 `0.1.0-beta.17`。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
 
 | 功能                                                        | 演示入口                                                                                                    |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -32,6 +32,8 @@
 | 订阅说明、站点地图和公开索引                                | `/rss/`、`/atom/`、`/sitemap-index.xml`、`/llms.txt`、`/api/allPostMeta.json`                               |
 
 演示站的文章封面、动态、关于页资料卡和示例收藏都在本地。《Markdown 扩展写法》里的仓库卡和 `GithubStats` 在接近视口时读取公开仓库和用户资料。Twikoo、Giscus、Waline、Artalk、Disqus、Umami、随机封面、Memos、Bangumi 和外部卡面服务的配置位置见[评论、访问统计与订阅](guide/services.md)和[动态与番组收藏](guide/collections.md)。
+
+从 [Hexo](guide/from-hexo.md)、[Firefly](guide/from-firefly.md) 或 [Fuwari](guide/from-fuwari.md) 导入文章时，`npm run migrate` 支持[只读预检和副本试建](guide/migration.md)。
 
 命令行可以[新建、预览文章草稿](guide/getting-started.md#先在本地看草稿)和[动态草稿](guide/collections.md#用文件写动态)。[首页布局](guide/site-and-navigation.md#首页与归档)可选列表、网格或分栏，归档可按年份折叠。[写作设置](guide/writing.md)中还有邮箱编码、仓库统计和随机推荐。
 

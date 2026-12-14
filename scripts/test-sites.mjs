@@ -17,6 +17,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sectionNames } from '../vendor/integration/utils/presets.ts';
+import { migrate } from './migrate.mjs';
+import { makeSource } from './migration/fixtures.mjs';
 
 const root = process.cwd();
 const previous = process.argv[2] && resolve(process.argv[2]);
@@ -178,6 +180,23 @@ function checkStart() {
   console.log('项目单独搜索、个人稿件、隐藏草稿和关闭栏目通过');
 }
 
+async function checkMigrations() {
+  const dir = copySite(root, '迁移站');
+  run(dir, 'scripts/setup.mjs', '--yes', '--url', 'https://blog.awai.cn/notes/', '--sections', 'none');
+  const before = hashes(dir);
+  for (const from of ['hexo', 'firefly', 'fuwari']) {
+    const source = join(scratch, 'old-' + from);
+    const out = join(scratch, 'moved-' + from);
+    makeSource(source, from);
+    const original = hashes(source);
+    const report = await migrate({ source, root: dir, from, out, check: true });
+    assert.deepEqual([report.public, report.drafts, report.review, report.verified], [2, 1, 0, true]);
+    assert.deepEqual(hashes(dir), before);
+    assert.deepEqual(hashes(source), original);
+    console.log(from + ' → Awai，文章地址、日期、草稿和订阅通过');
+  }
+}
+
 async function checkUpgrade() {
   const dir = copySite(previous, '已有站点');
   const from = 'v' + json(dir, 'package.json').version;
@@ -248,6 +267,7 @@ async function checkUpgrade() {
 }
 try {
   checkStart();
+  await checkMigrations();
   if (previous) await checkUpgrade();
   else console.log('传入上一版的源码目录可以一并测试升级和回退。');
 } finally {

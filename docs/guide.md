@@ -14,3 +14,7 @@
 | [部署、检查与升级](./guide/deployment.md)           | GitHub Pages、Cloudflare Pages、Vercel 与升级 |
 | [配置速查](./guide/reference.md)                    | 配置名、模板值、省略时的行为和所在文件        |
 | [排版预览](./guide/preview.md)                      | 三种首页布局与四种提示框的设置                |
+| [把旧博客搬到 Awai](./guide/migration.md)           | 预检、试迁、附件、评论和旧网址                |
+| [从 Hexo 迁移](./guide/from-hexo.md)                | 日期、分类与文章资源目录                      |
+| [从 Firefly 迁移](./guide/from-firefly.md)          | 口令文章、系列和提示框                        |
+| [从 Fuwari 迁移](./guide/from-fuwari.md)            | 文件夹文章、封面和跨文链接                    |
