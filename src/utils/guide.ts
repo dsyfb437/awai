@@ -5,6 +5,7 @@ interface GuideFrontmatter {
   title: string;
   description: string;
   order: number;
+  group?: string;
   aliases?: string[];
   tool?: 'reference' | 'preview';
 }

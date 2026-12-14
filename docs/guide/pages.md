@@ -1,8 +1,11 @@
 ---
-title: 关于、项目、相册与链接页
-description: 按需开放栏目，给关于页放资料卡，添加一个项目和一本相册。
-order: 5
+title: 关于、项目、相册与友链
+description: 开放栏目，添加资料卡、项目、相册、友链和留言页。
+order: 6
+group: 站点设置
 ---
+
+先在 `site/config.yaml` 打开栏目，再到对应文件填内容。想先看看成品，可以打开演示站的[项目](https://azusaaa.com/awai/projects/)、[相册](https://azusaaa.com/awai/gallery/)和[友链](https://azusaaa.com/awai/friends/)。
 
 ## 开放要用的栏目
 
@@ -27,6 +30,21 @@ site:
 | `guide`                | `/guide/`                  | `docs/guide/` 中的系列文章               |
 
 向导里没有 `guide`，要在自己的博客里发布这份手册，可以手动把它写进 `sections`。移除栏目键也会停用该栏目的详情页。用 `group` 生成的菜单会跟着调整，手工写的外链或正文链接需要自行更新。
+
+### 写自己的手册
+
+打开 `guide` 栏目后，`docs/guide/` 下的 Markdown 文件各自生成一页。比如 `docs/guide/notes.md` 的地址是 `/guide/notes/`，文章信息可以这样写。
+
+```yaml
+---
+title: 读书笔记
+description: 本月读完的两本书。
+order: 20
+group: 阅读
+---
+```
+
+`order` 决定目录顺序和上下篇，给每篇用不同的数字。相同的 `group` 会放在同一组，按顺序连在一起写，翻页时就不会跳到别的组。引用另一章可以写 `[第一篇](getting-started.md)`。手册页面会把它转成站内网址，在 GitHub 也能点开。
 
 ## 关于页的介绍、卡片和统计
 
@@ -63,7 +81,7 @@ link: https://example.org/notebook
 
 打开 `/projects/` 按状态筛选，再点进 `/projects/notebook/`。`link` 可省略，`status` 可以填写自己的状态名。`draft: true` 的项目不发布。
 
-有多个地址时，直接把上面的 `link` 一行换成列表。旧版的单个网址仍然可用。
+有多个地址时，直接把上面的 `link` 一行换成列表。只有一个地址时直接写网址即可。
 
 ```yaml
 link:

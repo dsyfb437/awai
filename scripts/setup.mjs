@@ -53,14 +53,16 @@ function choose(input) {
   return sitePreset({ sections }).sections;
 }
 
+function requirePreset(site) {
+  if (!site?.preset || !Array.isArray(site.sections))
+    throw new Error('向导需要 site.preset 和 site.sections。旧站请保留原配置，继续使用原有栏目设置。未写入任何文件。');
+}
+
 // Update just the chosen YAML values. Preserve the author's comments, ordering,
 // quoting and line endings everywhere else. Reparse using the build's own loader.
 export function planSetup(source, values) {
   const current = load(source);
-  if (!current?.site?.preset || !Array.isArray(current.site.sections))
-    throw new Error(
-      '当前配置没有 site.preset 和 site.sections。旧站请保留原配置，参见 docs/guide/deployment.md 的升级说明。'
-    );
+  requirePreset(current?.site);
   const site = { preset: 'minimal' };
   for (const key of ['name', 'author', 'time-zone']) {
     if (values[key] !== undefined) site[key === 'time-zone' ? 'timeZone' : key] = values[key].trim();
@@ -139,8 +141,7 @@ async function run() {
   checkFile(file);
   const before = readFileSync(file, 'utf8');
   const { site, metadata } = load(before);
-  if (!site?.preset || !Array.isArray(site.sections))
-    throw new Error('旧站请继续使用 site/preset.ts 和 site/sections.ts。向导仅适用于新版站点配置，未写入。');
+  requirePreset(site);
   const interactive = !values.yes && !values['dry-run'];
   const rl = interactive
     ? createInterface({ input: process.stdin, output: process.stdout, crlfDelay: Infinity })

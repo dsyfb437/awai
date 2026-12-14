@@ -1,7 +1,8 @@
 ---
-title: 把旧博客搬到 Awai
-description: 用副本试迁，查旧网址、附件、评论和订阅，再决定哪些文章放进新站。
+title: 迁移前的准备
+description: 用旧站副本检查文章、附件和网址，确认后再合入新站。
 order: 11
+group: 迁移
 ---
 
 先把旧站源码和图片一起备份。把新装的 Awai 和旧站放在同一个父目录里，以下命令都在 Awai 根目录执行。只有生成好的 HTML 时，先回原来的仓库找 Markdown。
@@ -15,7 +16,14 @@ order: 11
 
 ## 预检和试迁有什么区别
 
-`npm run migrate -- --from firefly --source ../old` 只打印计划。加上 `--out ../trial --check` 才会生成文件，在新站的临时副本里用 `doctor` 构建并比对日期、地址、RSS 和 Atom。命令不会运行旧站的脚本，也不会把导入的文件直接写进新站。
+以放在 `../old` 的 Firefly 博客为例。先运行第一条命令，它只打印计划。核对草稿和网址后再运行第二条，输出到独立目录，并在临时副本里试构建。
+
+```sh
+npm run migrate -- --from firefly --source ../old
+npm run migrate -- --from firefly --source ../old --out ../trial --check
+```
+
+把 `firefly` 换成 `hexo` 或 `fuwari` 即可检查另两种来源。命令不会运行旧站的脚本，也不会把导入的文件直接写进新站。试构建会检查日期、地址、RSS 和 Atom。
 
 `../trial` 必须是一个还不存在的目录，父目录应已存在。它要放在新旧站以外。想再试一次就换个名字。`--json` 可以把终端报告改成 JSON，直接保存时用 `npm run --silent migrate -- ...`。
 
@@ -36,4 +44,4 @@ order: 11
 1. 先对照 `oldPath` 和 `newPath`。新地址包含新站的子目录，旧地址按原配置推算。用旧站的站点地图或线上页面核实。优先保留原地址，变动的地址在托管平台设置跳转，工具不会代写规则。
 2. 找一篇有旧评论的文章，核对[评论服务](./services.md)用的是路径、完整网址还是讨论 ID。路径变化时先在服务端迁移对应记录，或继续保留旧地址。网页跳转本身不会搬动评论。
 3. 把选中的 `src/content/posts/` 子目录和所需的 `public/awai-files/` 附件合并到新站相同位置。保留原有文件。迁移报告留在本地，里面也有私密稿件的文件名。
-4. 运行 `npm run doctor` 和 `npm run preview`。打开图文、代码和一篇有跨文链接的旧稿，确认草稿不在首页、搜索和订阅里。核对 `rss.xml` 和 `atom.xml`，再按[原有部署流程](./deployment.md)发布。
+4. 运行 `npm run doctor` 和 `npm run preview`。打开图文、代码和一篇有跨文链接的旧稿，确认草稿不在首页、搜索和订阅里。核对 `rss.xml` 和 `atom.xml`，再按[部署步骤](./deployment.md)发布。

@@ -8,7 +8,7 @@
 | `public/media/evening.webp`                     | 16∶9 的街景封面、相册                     |
 | `src/content/posts/examples/images/street.webp` | 同一街景的 3∶2 裁切，供 Markdown 插图使用 |
 
-`public/media/code-block.webp` 截取自《Markdown 扩展写法》里的 CSS 代码块。桌面和手机首页、文章正文的截图在 `docs/preview/`。
+`public/media/code-block.webp` 截取自《Markdown 扩展写法》里的 CSS 代码块。[浅色首页](./preview/desktop.webp)、[深色首页](./preview/desktop-dark.webp)、[手机首页](./preview/mobile.webp)和[文章页](./preview/article.webp)截自 Awai 1.0 RC1 演示站。文章页使用《Markdown 扩展写法》，可以对照提示框的写法与显示效果。
 
 书桌封面的 ImageGen 提示词如下。
 

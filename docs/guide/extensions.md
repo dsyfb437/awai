@@ -1,8 +1,11 @@
 ---
-title: Wiki 链接、图表与 MDX 组件
-description: 在文章间互相引用，用 Mermaid 或 PlantUML 画图，在 MDX 里放步骤、时间线和页签。
+title: Wiki 链接、图表与 MDX
+description: 插入文章卡片，画流程图和时序图，或用组件编排步骤和页签。
 order: 4
+group: 写作
 ---
+
+双链、文章卡片、Mermaid 和 PlantUML 都可以写在普通 Markdown 里。需要 `Steps`、`Timeline` 和 `TabGroup` 时再用 `.mdx`。可以先打开[演示文章](https://azusaaa.com/awai/posts/markdown-extensions/)，对照正文和源码。
 
 ## 链接到另一篇文章
 

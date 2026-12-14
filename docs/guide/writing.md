@@ -1,12 +1,15 @@
 ---
-title: 写作、封面与文章页
-description: 设置置顶、上下篇、字数、图注和旧文提示，按需调整目录与封面。
+title: 文章、封面与目录
+description: 从文章信息到正文排版，设置摘要、封面、系列和相关文章。
 order: 3
+group: 写作
 ---
+
+文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://azusaaa.com/awai/posts/markdown/) 和[扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)看效果。
 
 ## 文章开头可以写什么
 
-`title` 和 `published` 必填。以下配置可以按篇选用，`slug` 决定网址中属于这篇文章的部分，默认来自文件路径。
+文件最上面两行 `---` 之间的内容叫 frontmatter。必填项只有 `title` 和 `published`。下面这篇文章还配了封面，放进了一个系列，并单独关闭了评论。
 
 ```yaml
 ---
@@ -28,17 +31,23 @@ comment: false
 
 只记日期可以直接写 `published: 2026-01-01`，在哪个时区都显示这一天。要写到时分，建议带上偏移量，如 `published: 2026-01-01T00:30:00+08:00`。按上海时间是元旦，按 UTC 是前一天。没有偏移量的时刻按 UTC 读取。`updated` 的规则相同。
 
+### 网址和摘要
+
 每篇文章都要有独立的标识。比如 `hello.md` 和 `hello/index.mdx` 默认都会得到 `hello`。给其中一篇写上不同的 `slug`，再运行 [`npm run doctor`](deployment.md#发布前检查) 核对网址。
 
 `description` 可以留空。文章列表和订阅会采用正文中第一个有文字的段落，超过 120 字时截短。密码文章只展示手写摘要。
+
+### 置顶和系列
 
 `pinned: true` 把文章放到首页列表最前面。多篇置顶时，先显示发布时间较晚的文章。归档、订阅和文末翻篇仍按发布时间排序。
 
 `lang: ja` 会为这一页标注日语，导航等界面文字保持原样。转载时可填 `sourceLink: https://example.org/original`，页末会给出原文链接。若还要指定搜索引擎使用的规范地址，另填 `metadata.canonical`。
 
-相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。省略序号的排在最后，同序号按日期从新到旧排列。至少两篇时，正文前会出现一份可展开的系列目录。`draft: true` 会把稿件排除在发布集合之外。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
+相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。省略序号的排在最后，同序号按日期从新到旧排列。至少两篇时，正文前会出现一份可展开的系列目录。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
 
-有口令的文章填 `password`，可再填 `passwordHint`。页面不进入站点地图，不显示字数、阅读量或旧文提示。标题、手写摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
+### 草稿和口令
+
+草稿用 `draft: true`，只在[草稿预览](getting-started.md#先在本地看草稿)中查看。有口令的文章填 `password`，可再填 `passwordHint`。页面不进入站点地图，不显示字数、阅读量或旧文提示。标题、手写摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
 
 ## 正文、代码和小节
 
@@ -224,8 +233,20 @@ randomPostsCount: 0
 
 ## 三种封面来源
 
-- 随文章存放：`image: ./images/desk.webp` 从文章当前位置找图，文件跟文章一起迁移。
-- 全站共用：把文件放进 `public/media/`，写 `image: /media/desk.webp`。也可直接填写 HTTPS 图片网址。
-- 随机图：把图片服务公开地址写进 `site/services.ts` 的 `randomCoverProviders` 数组。未填 `image` 的文章才会取图，数组为空就只排文字。多个地址按顺序用作备用。
+| 用途               | 填写方法                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| 图片跟文章一起保存 | 在文章旁建 `images/`，文首填 `image: ./images/desk.webp`                            |
+| 多篇文章共用一张图 | 图片放在 `public/media/`，文首填 `image: /media/desk.webp`。也可以填完整 HTTPS 网址 |
+| 未设封面时自动选图 | 在 `site/services.ts` 的 `randomCoverProviders` 中填入图源地址。留空时只显示文字    |
 
-`apps.blog.randomCoverMode: build` 会在构建时尝试解析第一家图源的直链；`refresh` 在访问时请求图源，是否每次得到不同图片取决于图源的缓存。想保留已填的图源、暂时关掉随机图，可改为 `off`。开发预览会让浏览器直接请求图源。要检查构建时解析出的直链，运行 `npm run build` 和 `npm run preview`。
+列表是否显示封面由 `apps.blog.list.showCovers` 决定。只想在首页显示图，在 `apps.blog.post` 里设 `showCover: false`。
+
+### 随机封面什么时候换
+
+在 `site/config.yaml` 里设置 `apps.blog.randomCoverMode`。写过 `image` 的文章优先用自己的封面。
+
+- `build` 在构建时尝试解析图源直链。用 `npm run build` 和 `npm run preview` 检查这次构建的结果。
+- `refresh` 在访问时请求图源。图源有缓存时，刷新也可能得到同一张图。
+- `off` 暂停随机图，保留已填的地址。
+
+开发预览会由浏览器直接请求图源。配置多个地址时，后面的地址按顺序备用。

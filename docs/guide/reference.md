@@ -1,13 +1,13 @@
 ---
 title: 配置速查
-description: 查找模板值、可选项和设置所在的文件。
+description: 按名称或用途查找设置，核对模板值和可选项。
 order: 9
 tool: reference
 ---
 
 在 `site/config.yaml` 中按层级找到要改的项。比如 `apps.blog.list.layout` 是 `apps → blog → list` 下面的 `layout`。模板值取自新下载的 Awai，删掉一项后若有区别，表里会单独注明。开关填 `true` 或 `false`，不要加引号。
 
-[比较首页布局和提示框](preview.md) · [查找其他配置文件](#其他配置文件) · [排查常见问题](deployment.md#常见问题)
+[比较首页布局和提示框](preview.md) · [查找其他配置文件](#其他配置文件) · [排查常见问题](faq.md)
 
 ## 站点与网址
 

@@ -7,7 +7,7 @@ tool: preview
 
 ## 应用到自己的博客
 
-在演示站的「主题文档 → 排版预览」里，可以用同一组文章比较三种排法。这里的选择不会改动首页。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
+打开[在线预览](https://azusaaa.com/awai/guide/preview/)，选一组首页布局和提示框样式。这里的选择不会改动首页。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
 
 打开 `site/config.yaml`，找到 `apps.blog` 下已有的 `list` 和 `post`，分别改里面的 `layout` 和 `calloutTheme`。不要再粘贴第二份 `apps`。保存后重启开发服务。
 

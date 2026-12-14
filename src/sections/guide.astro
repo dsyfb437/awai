@@ -7,6 +7,7 @@ import { sectionTitles } from '~/utils/section-labels';
 import { chapters } from '~/utils/guide';
 const tools = chapters.filter((chapter) => chapter.tool);
 const lessons = chapters.filter((chapter) => !chapter.tool);
+const groups = [...new Set(lessons.map((chapter) => chapter.group ?? ''))];
 ---
 
 <Layout title={sectionTitles.guide} description={`Awai · v${version}`}>
@@ -35,19 +36,38 @@ const lessons = chapters.filter((chapter) => !chapter.tool);
       </nav>
     )
   }
-  <ol class="divide-y divide-current/15" aria-label={ui('使用手册', 'Theme guide')}>
+  <nav class="mt-8 space-y-9" aria-label={ui('使用手册', 'Theme guide')}>
     {
-      lessons.map((chapter) => (
-        <li class="py-5">
-          {chapter.aliases?.map((anchor) => (
-            <span id={anchor} class="block scroll-mt-24" />
-          ))}
-          <a class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4" href={chapter.href}>
-            <h2 class="text-lg font-semibold">{chapter.title}</h2>
-            <p class="mt-1 text-sm leading-relaxed text-muted">{chapter.description}</p>
-          </a>
-        </li>
+      groups.map((group) => (
+        <div>
+          {group && <h2 class="mb-1 text-sm font-medium text-link">{group}</h2>}
+          <ul class="divide-y divide-current/10">
+            {lessons
+              .filter((chapter) => (chapter.group ?? '') === group)
+              .map((chapter) => (
+                <li>
+                  {chapter.aliases?.map((anchor) => (
+                    <span id={anchor} class="block scroll-mt-24" />
+                  ))}
+                  <a
+                    class="group block rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+                    href={chapter.href}
+                  >
+                    <span class="flex items-center justify-between gap-4 text-lg font-semibold">
+                      {chapter.title}
+                      <Icon
+                        name="tabler:chevron-right"
+                        class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span class="mt-1 block text-sm leading-relaxed text-muted">{chapter.description}</span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
       ))
     }
-  </ol>
+  </nav>
 </Layout>

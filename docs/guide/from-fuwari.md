@@ -1,12 +1,13 @@
 ---
 title: 从 Fuwari 迁移
-description: 检查文件夹文章、封面、标签和文章之间的链接。
+description: 核对文件夹文章、封面和跨文链接。
 order: 14
+group: 迁移
 ---
 
 ## 先检查文件名
 
-把 [Fuwari 的文章目录](https://github.com/saicaca/fuwari/blob/main/src/content/config.ts)连同原有图片放在原项目里。从 Awai 根目录运行预检。
+假设 [Fuwari](https://github.com/saicaca/fuwari) 源码在 Awai 旁边的 `fuwari/`。保留 `src/content/posts/` 下的文件夹和图片。在 Awai 根目录运行预检。
 
 ```sh
 npm run migrate -- --from fuwari --source ../fuwari

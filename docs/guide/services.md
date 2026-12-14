@@ -1,9 +1,12 @@
 ---
-title: 评论、访问统计与订阅
-description: 设置评论区、阅读量和分享海报，检查读者能否留言和订阅。
-order: 7
+title: 评论、统计与订阅
+description: 配置评论区、阅读量、分享海报、Umami 和订阅源。
+order: 8
+group: 站点设置
 aliases: [接入服务]
 ---
+
+只需要订阅源时，直接看 [RSS 和 Atom](#rssatom-与分享预览)。要在标题旁显示阅读次数，先选 Twikoo、Waline 或 Artalk。只想了解全站访问情况，可以单独[接入 Umami](#接入-umami)。
 
 ## 选择评论服务
 

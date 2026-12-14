@@ -1,14 +1,20 @@
 ---
 title: 动态与番组收藏
-description: 用 Markdown 写动态，或接入 Memos、JSON 和自己的番组计划账号。
-order: 6
+description: 用 Markdown 写动态，接入 Memos 或显示番组计划收藏。
+order: 7
+group: 站点设置
 ---
 
 ## 用文件写动态
 
-运行 `npm run new-dynamic -- "读完了今年的第一本书。"`，会在 `src/content/dynamic/` 下按时间新建一份草稿。用 `npm run dev:drafts` 检查内容。写好后把 `draft` 设为 `false`。
+在 `site/config.yaml` 的 `site.sections` 中加入 `dynamic`，在 `site/sections.ts` 保留 `activity.source: ''` 和 `activity.memos.enable: false`。切换栏目后重启预览。
 
-在 `site/config.yaml` 的 `site.sections` 里加入 `dynamic`。打开 `site/sections.ts`，保留 `activity.source: ''` 和 `activity.memos.enable: false`，新建 `src/content/dynamic/winter.md`。
+```sh
+npm run new-dynamic -- "读完了今年的第一本书。"
+npm run dev:drafts
+```
+
+命令会在 `src/content/dynamic/` 下按时间新建草稿。打开终端显示的「草稿入口」检查内容，准备发表时把 `draft` 改为 `false`。也可以手动创建 `src/content/dynamic/winter.md`，写上时间和正文。
 
 ```markdown
 ---

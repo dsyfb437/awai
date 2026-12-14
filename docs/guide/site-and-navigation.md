@@ -1,9 +1,17 @@
 ---
-title: 站点、首页与导航
-description: 设置站名和域名，选择文章列表的布局，调整菜单、页脚和阅读栏宽。
-order: 2
+title: 首页与导航
+description: 改站名和网址，选首页布局，设置菜单、字体和阅读宽度。
+order: 5
+group: 站点设置
 aliases: [配置站点]
 ---
+
+| 要改的地方                             | 文件                                               |
+| -------------------------------------- | -------------------------------------------------- |
+| 站名、简介、域名、首页布局、语言和字体 | `site/config.yaml`                                 |
+| 导航菜单、页脚链接                     | `site/navigation.ts`                               |
+| 文字标志和标签页图标                   | `site/components/Logo.astro`、`public/favicon.svg` |
+| 颜色和阅读宽度                         | `site/site.css`                                    |
 
 ## 站名、署名和域名
 
@@ -27,15 +35,13 @@ metadata:
 
 `name` 用在导航和浏览器标题，`author` 用作默认署名。换域名时也要更新 `site`，因为文章的规范网址、订阅链接和分享图都从这里生成。放在 `https://example.org/notes/` 时，`site` 仍填域名，`base` 填 `/notes/`。仓库自带的 Pages 工作流会在部署时填入实际值。
 
-`timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。旧版配置未填写时用 UTC。新模板的建站天数和动态默认跟随这个时区。要单独指定，在 `site/sections.ts` 改 `profile.timezone`。
+`timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。省略时用 UTC。建站天数和动态默认跟随这个时区。要单独指定，在 `site/sections.ts` 改 `profile.timezone`。
 
 如果博客部署在域名根目录，而 `/wiki/` 是另一份独立部署，可以写 `hostedPaths: ['/wiki/']`。这样[发布前检查](deployment.md#发布前检查)会跳过这个子目录。普通博客保留空数组即可。这个选项只影响检查，跳转和部署仍需自己配置。
 
-在 `public/favicon.svg` 替换标签页小图标。如果要换掉导航里的文字标志，入口是 `site/components/Logo.astro`。
-
 ## 首页与归档
 
-可以先[比较列表、网格和分栏](preview.md#首页布局)。只想查某一项时，见[首页布局的默认设置](reference.md#首页布局)。
+可以先[比较列表、网格和分栏](preview.md)。只想查某一项时，见[首页布局的默认设置](reference.md#首页布局)。
 
 默认的 `list` 每行一篇，宽屏左图右文，手机上先显示横图。`grid` 把两篇文章的顶部对齐。带图和纯文字的文章交替出现时，也可以试试 `columns`，按从上到下、从左到右的顺序分两栏，减少空白。
 

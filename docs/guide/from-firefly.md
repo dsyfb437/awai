@@ -1,12 +1,13 @@
 ---
 title: 从 Firefly 迁移
-description: 保留文章、图片、系列和草稿，单独处理受保护的内容。
+description: 检查受保护的文章、系列、提示框和随文图片。
 order: 13
+group: 迁移
 ---
 
 ## 先确认哪些文章可以公开
 
-在 [Firefly](https://github.com/CuteLeaf/Firefly) 项目里找 `src/content/posts/` 和 `public/`。从项目根目录读取，原来能用的相对图片路径才找得到。
+假设 [Firefly](https://github.com/CuteLeaf/Firefly) 源码在 Awai 旁边的 `firefly/`。在 Awai 根目录运行以下命令。`--source` 指向包含 `src/content/posts/` 和 `public/` 的整个项目，这样才能找到随文图片。
 
 ```sh
 npm run migrate -- --from firefly --source ../firefly

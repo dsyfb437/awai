@@ -1,12 +1,13 @@
 ---
 title: 从 Hexo 迁移
-description: 核对日期、分类层级、文章资源目录和原来的固定链接。
+description: 核对永久链接、文章日期、分类和资源目录。
 order: 12
+group: 迁移
 ---
 
 ## 先看原来的固定链接
 
-假设旧站目录叫 `hexo`。在 Awai 里运行以下命令。
+假设 Hexo 源码放在 Awai 旁边的 `hexo/`。在 Awai 根目录运行以下命令，`--source` 指向含有 `_config.yml` 的目录。
 
 ```sh
 npm run migrate -- --from hexo --source ../hexo
