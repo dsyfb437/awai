@@ -1,5 +1,5 @@
 import { english } from './ui';
-import { APP_BLOG } from 'astrowind:config';
+import { APP_BLOG, SITE } from 'astrowind:config';
 import { fetchPosts } from './blog';
 import { getPermalink } from './permalinks';
 import { indexWikiPosts, resolveWikiLinks } from './wiki-links';
@@ -10,5 +10,11 @@ export async function wikiContent(html: string, cards = APP_BLOG.post.postCards)
   const find = import.meta.env.DEV
     ? indexWikiPosts(await fetchPosts())
     : (index ??= indexWikiPosts(await fetchPosts()));
-  return resolveWikiLinks(html, { find, url: (post) => getPermalink(post.permalink, 'post'), cards, english });
+  return resolveWikiLinks(html, {
+    find,
+    url: (post) => getPermalink(post.permalink, 'post'),
+    cards,
+    english,
+    timeZone: SITE.timeZone,
+  });
 }

@@ -134,7 +134,7 @@ export async function renderFeedEntries(
     : undefined;
   const entries: FeedEntry[] = [];
   for (const post of posts) {
-    const link = getPermalink(await postPath(post), 'post');
+    const link = getPermalink(postPath(post), 'post');
     const updated = post.data.updated ?? post.data.published;
     const rendered = includeContent && !post.data.password ? await render(post) : undefined;
     const base: Omit<FeedEntry, 'content' | 'isPasswordProtected'> = {

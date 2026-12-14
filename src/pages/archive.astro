@@ -1,6 +1,6 @@
 ---
 import { ui } from '~/utils/ui';
-import { APP_BLOG, I18N } from 'astrowind:config';
+import { APP_BLOG, I18N, SITE } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
@@ -10,14 +10,16 @@ const Entry = APP_BLOG.post.isEnabled ? 'a' : 'div';
 const collapsible = APP_BLOG.list.collapsibleArchive;
 const YearGroup = collapsible ? 'details' : 'div';
 const byYear = new Map<string, Post[]>();
-const monthDay = new Intl.DateTimeFormat(I18N.language, {
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'Asia/Shanghai',
-});
-const yearFormat = new Intl.DateTimeFormat(I18N.language, { year: 'numeric', timeZone: 'Asia/Shanghai' });
+const formatter = (year: boolean) => {
+  const options: Intl.DateTimeFormatOptions = year ? { year: 'numeric' } : { month: '2-digit', day: '2-digit' };
+  const day = new Intl.DateTimeFormat(I18N.language, { ...options, timeZone: 'UTC' });
+  const clock = new Intl.DateTimeFormat(I18N.language, { ...options, timeZone: SITE.timeZone });
+  return (post: Post) => (post.publishDay ? day : clock).format(post.publishDate);
+};
+const monthDay = formatter(false);
+const yearFormat = formatter(true);
 for (const post of await fetchPosts()) {
-  const year = yearFormat.format(post.publishDate);
+  const year = yearFormat(post);
   if (!byYear.has(year)) byYear.set(year, []);
   byYear.get(year)!.push(post);
 }
@@ -51,7 +53,7 @@ for (const post of await fetchPosts()) {
                     href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
                   >
                     <time class="shrink-0 text-sm tabular-nums text-muted" datetime={post.publishDate.toISOString()}>
-                      {monthDay.format(post.publishDate)}
+                      {monthDay(post)}
                     </time>
                     <span class="font-medium">{post.title}</span>
                   </Entry>

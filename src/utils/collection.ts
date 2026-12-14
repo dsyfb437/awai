@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { publishedContent } from './published-content';
+import { checkedArticles } from './post-sources';
+import { APP_BLOG, SITE } from 'astrowind:config';
+import { includeProtectedPosts } from '~site/settings';
 
 const metadataDefinition = () =>
   z
@@ -50,7 +53,11 @@ const metadataDefinition = () =>
 
 export function articleCollection(base: string, pattern: string | string[] = '**/*.{md,mdx}') {
   return defineCollection({
-    loader: publishedContent(glob({ pattern, base })),
+    loader: checkedArticles(publishedContent(glob({ pattern, base })), base, pattern, {
+      site: SITE,
+      blog: APP_BLOG,
+      includeProtected: includeProtectedPosts,
+    }),
     schema: ({ image }) =>
       z.preprocess(
         (data) => {
@@ -63,7 +70,9 @@ export function articleCollection(base: string, pattern: string | string[] = '**
         z.object({
           title: z.string(),
           published: z.coerce.date(),
+          publishedDay: z.boolean().default(false),
           updated: z.coerce.date().optional(),
+          updatedDay: z.boolean().default(false),
           description: z
             .string()
             .nullish()

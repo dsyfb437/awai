@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { load } from 'js-yaml';
+import { checkOutput } from '../src/utils/release-checks.ts';
 const root = path.resolve('dist');
 const { site: config, apps } = load(readFileSync('site/config.yaml', 'utf8'));
 const prefix = '/' + (config.base || '').split('/').filter(Boolean).join('/');
@@ -22,32 +23,7 @@ function localFile(pathname) {
   return file;
 }
 const htmlFiles = walk(root).filter((f) => f.endsWith('.html'));
-const guideIds = new Map();
-let checked = 0;
-for (const file of htmlFiles) {
-  const rel = path
-    .relative(root, file)
-    .split(path.sep)
-    .join('/')
-    .replace(/index\.html$/, '');
-  const page = new URL(base + '/' + rel, origin);
-  const html = readFileSync(file, 'utf8');
-  for (const match of html.matchAll(/<(?:a|link|img|script|iframe|source)\b[^>]*?\s(?:href|src)="([^"]+)"/gi)) {
-    const url = new URL(match[1].replaceAll('&amp;', '&'), page);
-    if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol)) continue;
-    const target = localFile(url.pathname);
-    assert.ok(existsSync(target), rel + ' → ' + url.pathname);
-    if (url.hash && url.pathname.startsWith(base + '/guide/') && target.endsWith('.html')) {
-      if (!guideIds.has(target)) {
-        const ids = readFileSync(target, 'utf8').matchAll(/\sid="([^"]+)"/g);
-        guideIds.set(target, new Set(Array.from(ids, (m) => m[1])));
-      }
-      const id = decodeURIComponent(url.hash.slice(1));
-      assert.ok(guideIds.get(target).has(id), rel + ' → ' + url.pathname + '#' + id);
-    }
-    checked++;
-  }
-}
+const { references: checked } = checkOutput(root, config, config.hostedPaths);
 for (const file of [
   'rss.xml',
   'atom.xml',

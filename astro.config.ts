@@ -8,6 +8,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 
+import { releaseChecks } from './vendor/release';
 import { siteMapIntegrations } from './src/utils/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
@@ -85,6 +86,7 @@ export function defineTheme(options: ThemeOptions = {}) {
     publicDir: options.publicDir ?? './public',
     cacheDir,
     output: 'static',
+    prerenderConflictBehavior: 'error',
 
     // Prefetch a link when the reader hovers over it or gives it keyboard focus.
     prefetch: {
@@ -171,6 +173,7 @@ export function defineTheme(options: ThemeOptions = {}) {
       ...(options.extra ?? []),
       siteSearch(settings.APP_BLOG.post.spoilers),
       localFonts(profile, settings.UI.fonts),
+      releaseChecks(settings.SITE.hostedPaths),
     ],
 
     image: {

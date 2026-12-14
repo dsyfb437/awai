@@ -85,7 +85,9 @@ const sizes = [
         Boolean(showMetadata) && (
           <div class="entry-meta">
             {display.showDate && (
-              <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate)}</time>
+              <time datetime={post.publishDate.toISOString()}>
+                {getFormattedDate(post.publishDate, post.publishDay)}
+              </time>
             )}
             {display.showCategory && post.category && <span>{post.category.title}</span>}
             {tags.map((tag) => (

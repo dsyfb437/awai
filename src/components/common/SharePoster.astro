@@ -17,7 +17,7 @@ const { post, url } = Astro.props;
   data-url={url.toString()}
   data-title={post.title}
   data-site={SITE.name}
-  data-date={getFormattedDate(post.publishDate)}
+  data-date={getFormattedDate(post.publishDate, post.publishDay)}
   data-summary={post.description || post.excerpt || ''}
 >
   <button

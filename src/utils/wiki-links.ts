@@ -1,3 +1,4 @@
+import { calendarDay } from './post-date.ts';
 import { slug } from 'github-slugger';
 import { h } from 'hastscript';
 import { toHtml } from 'hast-util-to-html';
@@ -49,8 +50,8 @@ export function indexWikiPosts(posts: Post[]) {
   };
 }
 
-function card(post: Post, href: string, title: string, english: boolean) {
-  const date = post.publishDate.toISOString().slice(0, 10);
+function card(post: Post, href: string, title: string, english: boolean, timeZone: string) {
+  const date = calendarDay(post.publishDate, timeZone, post.publishDay);
   const meta = [date, post.category?.title].filter(Boolean).join(' · ');
   const img = typeof post.image === 'string' ? post.image : post.image?.src;
   const cover = img && /^(?:\/(?!\/)|https?:\/\/)/i.test(img) && !post.protection;
@@ -85,9 +86,10 @@ interface WikiOptions {
   url: (post: Post) => string;
   cards: boolean;
   english?: boolean;
+  timeZone?: string;
 }
 
-export function resolveWikiLinks(html: string, { find, url, cards, english = false }: WikiOptions) {
+export function resolveWikiLinks(html: string, { find, url, cards, english = false, timeZone = 'UTC' }: WikiOptions) {
   return html.replace(/<aw-ref data-wiki="([ci])([\w-]+)">[^<]*<\/aw-ref>/g, (_, kind, data) => {
     const raw = Buffer.from(data, 'base64url').toString('utf8');
     const [destination, ...labels] = raw.split('|');
@@ -106,7 +108,7 @@ export function resolveWikiLinks(html: string, { find, url, cards, english = fal
     const hash = heading ? slug(heading) : '';
     const href = target + (hash ? '#' + hash : '');
     if (!href) return toHtml({ type: 'text', value: title });
-    if (kind === 'c' && cards && post && !heading) return toHtml(card(post, href, title, english));
+    if (kind === 'c' && cards && post && !heading) return toHtml(card(post, href, title, english, timeZone));
     return toHtml(h('a', { href }, title));
   });
 }

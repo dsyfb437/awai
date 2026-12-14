@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "0.1.0-beta.13",
+  "version": "0.1.0-beta.14",
   "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -23,6 +23,8 @@
     "new-dynamic": "node scripts/new-entry.mjs dynamic",
     "start": "astro dev",
     "build": "astro build --force",
+    "doctor": "node scripts/doctor.mjs",
+    "test:doctor": "node --test scripts/doctor.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "npm run check:astro && npm run check:eslint && npm run check:prettier",
@@ -33,7 +35,7 @@
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
-    "check:demo": "npm run test:upgrade && npm run test:posts && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
+    "check:demo": "npm run test:doctor && npm run test:upgrade && npm run test:posts && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",
@@ -108,6 +110,7 @@
     "sirv": "^3.0.2",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
+    "tinyglobby": "0.2.17",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.66.0",
     "@types/sanitize-html": "2.16.2",

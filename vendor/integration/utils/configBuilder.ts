@@ -1,4 +1,6 @@
 import merge from 'lodash.merge';
+import { checkKeys, checkSiteAddress } from './config-keys.ts';
+import { postRoutePrefix } from '../../../src/utils/blog-routes.ts';
 
 import type { MetaData } from '~/types';
 
@@ -16,6 +18,8 @@ export type Config = {
 export interface SiteConfig {
   author?: string;
   name: string;
+  timeZone: string;
+  hostedPaths: string[];
   site?: string;
   base?: string;
   trailingSlash?: boolean;
@@ -143,6 +147,8 @@ const DEFAULT_SITE_NAME = 'Website';
 const getSite = (config: Config) => {
   const _default = {
     name: DEFAULT_SITE_NAME,
+    timeZone: 'UTC',
+    hostedPaths: [],
     site: undefined,
     base: '/',
     trailingSlash: false,
@@ -150,7 +156,25 @@ const getSite = (config: Config) => {
     googleSiteVerificationId: '',
   };
 
-  return merge({}, _default, config?.site ?? {}) as SiteConfig;
+  checkKeys(config?.site, { ..._default, author: '' }, 'site');
+  const value = merge({}, _default, config?.site ?? {}) as SiteConfig;
+  checkSiteAddress(value.site, value.base);
+  if (
+    !value.hostedPaths.every(
+      (p) =>
+        typeof p === 'string' &&
+        /^\/[\w-]+(?:\/[\w-]+)*\/?$/.test(p) &&
+        !((value.base || '/') + '/').startsWith(p.replace(/\/$/, '') + '/')
+    )
+  )
+    throw new Error("site.hostedPaths 请填写单独部署的子目录，如 ['/wiki/']，不能包含站点自身");
+  if (!value.name.trim()) throw new Error('site.name 不能为空');
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value.timeZone });
+  } catch {
+    throw new Error('site.timeZone 请填写有效的时区，如 Asia/Shanghai 或 UTC');
+  }
+  return value;
 };
 
 const getMetadata = (config: Config) => {
@@ -171,6 +195,31 @@ const getMetadata = (config: Config) => {
     },
   };
 
+  checkKeys(
+    config?.metadata,
+    {
+      ..._default,
+      canonical: '',
+      ignoreTitleTemplate: false,
+      openGraph: {
+        ..._default.openGraph,
+        url: '',
+        siteName: '',
+        locale: '',
+        images: [{ url: '', width: 0, height: 0 }],
+        article: {
+          publishedTime: undefined,
+          modifiedTime: undefined,
+          expirationTime: undefined,
+          authors: [],
+          section: '',
+          tags: [],
+        },
+      },
+      twitter: { handle: '', site: '', cardType: '' },
+    },
+    'metadata'
+  );
   return merge({}, _default, config?.metadata ?? {}) as MetaDataConfig;
 };
 
@@ -180,6 +229,7 @@ const getI18N = (config: Config) => {
     textDirection: 'ltr',
   };
 
+  checkKeys(config?.i18n, _default, 'i18n');
   const value = merge({}, _default, config?.i18n ?? {});
 
   if (typeof value.language !== 'string' || !Intl.getCanonicalLocales(value.language).length)
@@ -282,12 +332,13 @@ const getAppBlog = (config: Config) => {
     },
   };
 
+  checkKeys(config?.apps, { blog: _default }, 'apps');
   const blog = merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
-  for (const key of Object.keys(_default.list) as (keyof typeof _default.list)[]) {
-    if (typeof _default.list[key] === 'boolean' && typeof blog.list[key] !== 'boolean') {
-      throw new Error('apps.blog.list.' + key + ' 请填写 true 或 false');
-    }
-  }
+  if (!Number.isSafeInteger(blog.postsPerPage) || blog.postsPerPage < 1)
+    throw new Error('apps.blog.postsPerPage 请填写正整数');
+  if (!['build', 'refresh', 'off'].includes(blog.randomCoverMode))
+    throw new Error('apps.blog.randomCoverMode 请填写 build、refresh 或 off');
+  postRoutePrefix(blog.post.permalink);
   if (!['list', 'grid', 'columns'].includes(blog.list.layout))
     throw new Error('apps.blog.list.layout 请填写 list、grid 或 columns');
   if (!['inherit', 'list', 'grid', 'columns'].includes(blog.list.mobileLayout)) {
@@ -305,11 +356,6 @@ const getAppBlog = (config: Config) => {
   }
   for (const key of ['relatedPostsCount', 'randomPostsCount'] as const) {
     if (!Number.isSafeInteger(blog[key]) || blog[key] < 0) throw new Error('apps.blog.' + key + ' 须为非负整数');
-  }
-  for (const key of Object.keys(_default.post) as (keyof typeof _default.post)[]) {
-    if (typeof _default.post[key] === 'boolean' && typeof blog.post[key] !== 'boolean') {
-      throw new Error('apps.blog.post.' + key + ' 请填写 true 或 false，不要加引号');
-    }
   }
   if (!['github', 'obsidian', 'vitepress', 'docusaurus'].includes(blog.post.calloutTheme)) {
     throw new Error('apps.blog.post.calloutTheme 请选择 github、obsidian、vitepress 或 docusaurus');
@@ -349,7 +395,10 @@ const getUI = (config: Config) => {
     theme: 'system',
     fonts: { body: 'inter', heading: 'inherit', subset: true },
   };
+  checkKeys(config?.ui, _default, 'ui');
   const ui = merge({}, _default, config?.ui ?? {}) as UIConfig;
+  if (!['system', 'light', 'dark', 'light:only', 'dark:only'].includes(ui.theme))
+    throw new Error('ui.theme 请填写 system、light、dark、light:only 或 dark:only');
   if (typeof ui.fonts?.subset !== 'boolean') throw new Error('ui.fonts.subset 请填写 true 或 false');
   for (const slot of ['body', 'heading'] as const) {
     const font = ui.fonts[slot];
@@ -374,14 +423,25 @@ const getAnalytics = (config: Config) => {
     },
   };
 
+  checkKeys(config?.analytics, _default, 'analytics');
   return merge({}, _default, config?.analytics ?? {}) as AnalyticsConfig;
 };
 
-export default (config: Config) => ({
-  SITE: getSite(config),
-  I18N: getI18N(config),
-  METADATA: getMetadata(config),
-  APP_BLOG: getAppBlog(config),
-  UI: getUI(config),
-  ANALYTICS: getAnalytics(config),
-});
+export default (config: Config) => {
+  checkKeys(config, {
+    site: undefined,
+    metadata: undefined,
+    i18n: undefined,
+    apps: undefined,
+    ui: undefined,
+    analytics: undefined,
+  });
+  return {
+    SITE: getSite(config),
+    I18N: getI18N(config),
+    METADATA: getMetadata(config),
+    APP_BLOG: getAppBlog(config),
+    UI: getUI(config),
+    ANALYTICS: getAnalytics(config),
+  };
+};

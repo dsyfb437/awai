@@ -17,6 +17,8 @@ export interface Post {
 
   publishDate: Date;
   updateDate?: Date;
+  publishDay?: boolean;
+  updateDay?: boolean;
 
   title: string;
   /** Intro written by the author, shown under the article title. */

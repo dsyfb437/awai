@@ -1,13 +1,21 @@
-import { I18N } from 'astrowind:config';
+import { I18N, SITE } from 'astrowind:config';
 
 export const formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(I18N?.language, {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: SITE.timeZone,
+});
+
+const dayFormatter = new Intl.DateTimeFormat(I18N.language, {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
   timeZone: 'UTC',
 });
 
-export const getFormattedDate = (date: Date): string => (date ? formatter.format(date) : '');
+export const getFormattedDate = (date: Date, dateOnly = false): string =>
+  date ? (dateOnly ? dayFormatter : formatter).format(date) : '';
 
 export { truncateAtWord } from './text';
 

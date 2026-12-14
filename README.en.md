@@ -44,7 +44,7 @@ For a clean start, set [site/preset.ts](./site/preset.ts) to `minimal` and resta
 
 ## Updating Awai
 
-Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.13` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
+Run `npm run theme:check` to review the changes. Run `npm run theme:update`, then `npm ci` and `npm run build` before publishing. To pin a release, append `-- v0.1.0-beta.14` to the check and update commands. To undo the last update, run `npm run theme:rollback`, reinstall dependencies and rebuild.
 
 Awai leaves `src/content/`, `public/`, and `site/` alone. If both you and Awai changed a theme file, the update stops before writing files. For beta.12 or earlier, run the new [upgrade script](./scripts/upgrade.mjs) from your existing blog directory with `node ../awai-updater/scripts/upgrade.mjs check`, then replace `check` with `apply`. [Upgrade guide (中文)](./docs/guide/deployment.md#更新已有博客)
 
@@ -60,9 +60,13 @@ Create a draft with `npm run new-post -- hello "My first post"`. Run `npm run de
 
 ## Deployment
 
+Run `npm run doctor` to build the site and check configuration keys, duplicate slugs, generated post URLs, local links, anchors and images. It works without contacting link targets. The production check also rejects placeholder domains and localhost.
+
+Set `site.timeZone` in `site/config.yaml` for dated permalinks, archive entries and timestamps. Existing configs without this field use UTC. A calendar date like `2026-01-01` stays on that day. Before switching time zones, compare your old and new sitemaps. List separately deployed paths on the same domain in `site.hostedPaths`, for example `['/wiki/']`.
+
 For **GitHub Pages**, select **GitHub Actions** in **Settings → Pages**, then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow uses the site's Pages URL and base path.
 
-For another static host, set your origin and base path in `site/config.yaml`, run `npm run build`, and publish `dist/`. Use `npm run preview` to check the production build locally.
+For another static host, set your origin and base path in `site/config.yaml`, run `npm run doctor -- --production`, and publish `dist/`. Use `npm run preview` to check the production build locally.
 
 ## Credits and license
 

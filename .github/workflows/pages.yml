@@ -42,7 +42,7 @@ jobs:
           config.site.base = process.env.PAGES_BASE || '/';
           fs.writeFileSync(file, yaml.dump(config));
           JS
-      - run: npm run build
+      - run: npm run doctor -- --production
       - run: npm run check:demo
       - uses: actions/upload-pages-artifact@v4
         with:

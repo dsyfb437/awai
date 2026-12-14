@@ -40,6 +40,6 @@ const trail = showTrail
       </span>
     )
   }
-  <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate)}</time>
+  <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate, post.publishDay)}</time>
   <slot />
 </div>

@@ -8,9 +8,7 @@ export async function GET() {
   const entries = (await publishedEntries())
     .filter((p) => !p.data.password)
     .sort((a, b) => +b.data.published - +a.data.published);
-  const articles = await Promise.all(
-    entries.map(async (p) => '- [' + p.data.title + '](' + absolute(getPermalink(await postPath(p), 'post')) + ')')
-  );
+  const articles = entries.map((p) => '- [' + p.data.title + '](' + absolute(getPermalink(postPath(p), 'post')) + ')');
   const links = enabledSections.map((s) => '- [' + sectionTitles[s] + '](' + absolute(getPermalink(s)) + ')');
   return new Response(
     [

@@ -16,12 +16,18 @@ site:
   site: 'https://example.org'
   base: '/'
   trailingSlash: true
+  timeZone: Asia/Shanghai
+  hostedPaths: []
 
 metadata:
   description: 一些读书笔记。
 ```
 
 `name` 用在导航和浏览器标题，`author` 用作默认署名。换域名时也要更新 `site`，因为文章的规范网址、订阅链接和分享图都从这里生成。放在 `https://example.org/notes/` 时，`site` 仍填域名，`base` 填 `/notes/`。仓库自带的 Pages 工作流会在部署时填入实际值。
+
+`timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。旧版配置未填写时用 UTC。关于页的建站天数仍使用 `site/sections.ts` 的 `profile.timezone`。
+
+如果博客部署在域名根目录，而 `/wiki/` 是另一份独立部署，可以写 `hostedPaths: ['/wiki/']`。这样[发布前检查](deployment.md#发布前检查)会跳过这个子目录。普通博客保留空数组即可。这个选项只影响检查，跳转和部署仍需自己配置。
 
 在 `public/favicon.svg` 替换标签页小图标。如果要换掉导航里的文字标志，入口是 `site/components/Logo.astro`。
 

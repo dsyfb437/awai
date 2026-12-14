@@ -7,7 +7,13 @@ import type { AstroConfig, AstroIntegration } from 'astro';
 import configBuilder, { type Config } from './utils/configBuilder.ts';
 import loadConfig from './utils/loadConfig.ts';
 
-export const readThemeConfig = (file: string) => configBuilder(loadConfig(file) as Config);
+export const readThemeConfig = (file: string) => {
+  try {
+    return configBuilder(loadConfig(file) as Config);
+  } catch (error) {
+    throw new Error(file + '\n' + (error instanceof Error ? error.message : String(error)), { cause: error });
+  }
+};
 
 export default ({
   config: _themeConfig = 'src/config.yaml',

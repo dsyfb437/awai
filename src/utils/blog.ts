@@ -7,44 +7,9 @@ import { coverPlaceholder } from './cover-placeholder';
 import { listOrder, withPostLinks } from './post-navigation';
 import { countPostCharacters } from '~/features/utils/site-stats';
 import { APP_BLOG, SITE } from 'astrowind:config';
-import { postRoutePrefix } from './blog-routes';
+import { postRoutePrefix, postPermalink } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
-import { getAsset, cleanSlug, trimSlash, POST_PERMALINK_PATTERN } from './permalinks';
-
-const generatePermalink = async ({
-  id,
-  slug,
-  publishDate,
-  category,
-}: {
-  id: string;
-  slug: string;
-  publishDate: Date;
-  category: string | undefined;
-}) => {
-  const year = String(publishDate.getFullYear()).padStart(4, '0');
-  const month = String(publishDate.getMonth() + 1).padStart(2, '0');
-  const day = String(publishDate.getDate()).padStart(2, '0');
-  const hour = String(publishDate.getHours()).padStart(2, '0');
-  const minute = String(publishDate.getMinutes()).padStart(2, '0');
-  const second = String(publishDate.getSeconds()).padStart(2, '0');
-
-  const permalink = POST_PERMALINK_PATTERN.replace('%slug%', slug)
-    .replace('%id%', id)
-    .replace('%category%', category || '')
-    .replace('%year%', year)
-    .replace('%month%', month)
-    .replace('%day%', day)
-    .replace('%hour%', hour)
-    .replace('%minute%', minute)
-    .replace('%second%', second);
-
-  return permalink
-    .split('/')
-    .map((el) => trimSlash(el))
-    .filter((el) => !!el)
-    .join('/');
-};
+import { getAsset, cleanSlug, POST_PERMALINK_PATTERN } from './permalinks';
 
 async function getCoverUrls(cover: string, id: string): Promise<string[]> {
   if (APP_BLOG.randomCoverMode === 'off') return [];
@@ -67,7 +32,7 @@ async function getCoverUrls(cover: string, id: string): Promise<string[]> {
 }
 
 export function postPath({ id, data }: CollectionEntry<'posts'>) {
-  return generatePermalink({ id, slug: id, publishDate: data.published, category: cleanSlug(data.category ?? '') });
+  return postPermalink(POST_PERMALINK_PATTERN, SITE.timeZone, id, data);
 }
 
 export function postAuthor({ data }: CollectionEntry<'posts'>, fallback = SITE.author ?? '') {
@@ -114,10 +79,12 @@ export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise
     sourcePath: post.filePath?.replaceAll('\\', '/').split('src/content/posts/').at(-1),
     hasWikiLinks: APP_BLOG.post.wikiLinks && post.body?.includes('[['),
     slug: slug,
-    permalink: await postPath(post),
+    permalink: postPath(post),
 
     publishDate: publishDate,
     updateDate: updateDate,
+    publishDay: data.publishedDay,
+    updateDay: data.updatedDay,
 
     title: title,
     description,

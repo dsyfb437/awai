@@ -88,7 +88,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
                   >
                     <span class="text-xl font-medium">{data.title}</span>
                     <time class="text-sm tabular-nums text-muted" datetime={data.published.toISOString()}>
-                      {getFormattedDate(data.published)}
+                      {getFormattedDate(data.published, data.publishedDay)}
                     </time>
                   </a>
                 </li>

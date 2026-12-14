@@ -382,7 +382,10 @@ function inspect(root, action, target, options, state) {
   const report = { version: next, ...plan(root, base, upstream, bundledSite) };
   const { changes, conflicts, settings, overrides } = report;
   log('Awai ' + from + (next === from ? '  已是当前版本' : ' → ' + next));
-  if (next !== from) log('https://github.com/dsyfb437/awai/compare/' + from + '...' + next);
+  if (next !== from) {
+    log('https://github.com/dsyfb437/awai/compare/' + from + '...' + next);
+    log('升级说明 https://github.com/dsyfb437/awai/blob/' + next + '/docs/guide/deployment.md');
+  }
   for (const { file, before, after } of changes) log((before === null ? '+ ' : after === null ? '- ' : '~ ') + file);
   if (settings.length) log('以下配置示例有更新，请按需对照，原文件保留。\n  ' + settings.join('\n  '));
   if (overrides.length) log('保留本地改动\n  ' + overrides.join('\n  '));

@@ -5,6 +5,8 @@ site:
   site: 'https://example.org'
   base: '/' # 放在 example.org/notes/ 时填 /notes/
   trailingSlash: true
+  hostedPaths: [] # 同一域名下由其他项目部署的子目录，如 ['/wiki/']。不在本次构建里查找这些页面
+  timeZone: Asia/Shanghai # 文章日期、归档和固定链接共用。只写年月日的稿件保留原日期，旧站省略时使用 UTC
 
 metadata:
   description: '用 Markdown 和 MDX 写作。' # 首页、搜索引擎摘要和订阅的默认简介

@@ -4,6 +4,7 @@ import type { FontDetails } from 'takumi-js';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import * as fs from 'node:fs';
+import { calendarDay } from '~/utils/post-date';
 import { SITE } from 'astrowind:config';
 import { APP_BLOG } from 'astrowind:config';
 import { generateOgImages } from '~site/sections';
@@ -75,7 +76,7 @@ export async function GET({ props }: APIContext) {
             [
               post.data.category,
               post.data.author || SITE.author || SITE.name,
-              post.data.published.toISOString().slice(0, 10),
+              calendarDay(post.data.published, SITE.timeZone, post.data.publishedDay),
             ]
               .filter(Boolean)
               .join('   ·   '),

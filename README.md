@@ -65,9 +65,11 @@ npm run dev
 
 ## 部署
 
+本地运行 `npm run doctor`。它会重新构建，检查配置、重复文章地址、站内链接和图片，核对源稿与实际生成的文章页。[怎样看检查结果](./docs/guide/deployment.md#发布前检查)
+
 **GitHub Pages**　在仓库的 **Settings → Pages** 把 **Source** 设为 **GitHub Actions**，然后推送到 `main`。也可以在 **Actions → Deploy to GitHub Pages** 手动运行。工作流会读取 Pages 分配的域名和路径。
 
-**其他静态托管**　在 `site/config.yaml` 填好域名和路径，运行 `npm run build`，上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide/deployment.md)
+**其他静态托管**　在 `site/config.yaml` 填好域名和路径，运行 `npm run doctor -- --production`，通过后上传 `dist/`。本地检查成品用 `npm run preview`。[部署说明](./docs/guide/deployment.md)
 
 ## 致谢与许可
 

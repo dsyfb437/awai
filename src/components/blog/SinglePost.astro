@@ -38,7 +38,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
           display.showUpdated && post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
             <span>
               {ui('更新于', 'Updated')}{' '}
-              <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate)}</time>
+              <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate, post.updateDay)}</time>
             </span>
           )
         }

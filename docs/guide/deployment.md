@@ -13,12 +13,36 @@ aliases: [发布到静态托管, 更新主题]
 
 ```sh
 npm run check
-npm run build
+npm run doctor
 npm run check:demo
 npm run preview
 ```
 
-`check` 检查 Astro、ESLint 和格式，`build` 生成 `dist/` 和 Pagefind 索引，`check:demo` 检查成品里的站内链接、手册小节、订阅、索引和文章统计。用 `npm run test:upgrade` 单独测试升级和回退。需要单独测试翻篇、组图和仓库卡时，运行 `npm run test:posts` 即可，测试使用临时样本。`check:demo` 还会逐篇检查翻篇顺序、各篇字数之和、口令页的索引设置和阅读量开关。最后一条用于打开构建好的站点。可以依次点一次首页、文章、小节搜索和 RSS，再到手机尺寸看导航。
+`npm run check` 检查类型、代码和格式。`npm run doctor` 重新构建、生成 Pagefind 索引，并核对这一次的 `dist/`。通过后可以直接用 `npm run preview` 看成品，命令不会上传文件。
+
+`npm run check:demo` 多跑一轮测试，检查手册目录、订阅、文章统计、翻篇顺序、口令页和阅读量开关。它使用已经生成的成品，改过文章要先重新构建。
+
+## 发布前检查
+
+日常用的 `npm run build` 也会检查配置、源稿和成品。正式发布前，可以用下面的命令代替本地构建。
+
+```sh
+npm run doctor -- --production
+```
+
+这一步还会拦下示例域名和本机地址。先把 `site/config.yaml` 里的 `site.site` 换成实际域名。如果域名由 GitHub Pages 分配，工作流会先写好地址和子目录，再执行检查。
+
+| 终端提示     | 先看哪里                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| 未知配置项   | 按报错给出的路径在 `site/config.yaml` 里找。比如 `showWordCout` 少写了一个 `n`，应为 `showWordCount` |
+| 重复的 slug  | 查看列出的两个文件，保留已发布文章的旧地址，给另一篇单独取名。草稿也占用标识                         |
+| 文章路径冲突 | 对照 `apps.blog.post.permalink`，检查分类和嵌套目录拼成的完整地址                                    |
+| 文件不存在   | 从箭头左边的页面找右边的链接。先核对文件名大小写、子目录和随文图片路径                               |
+| 找不到锚点   | 打开目标页，复制新标题旁的小节链接。改过标题后旧锚点可能已经失效                                     |
+
+检查会按当前文章集合和发布开关生成一份清单，再逐篇核对文章 ID、网址、HTML 和 `api/allPostMeta.json`。草稿会排除，口令页按 `includeProtectedPosts` 处理。上次生成的 `dist/` 可能还在，只有本次命令成功后才能上传。
+
+链接检查读取成品 HTML 里的站内链接、锚点和图片等资源，包括 `srcset`。它不会访问外站，也无法检查浏览器运行脚本后才出现的链接或解锁后的正文。同一域名下另有独立部署的项目时，见[站点路径设置](site-and-navigation.md#站名署名和域名)。
 
 ## GitHub Pages
 
@@ -30,7 +54,7 @@ npm run preview
 
 ## 其他静态托管
 
-选择 Node.js 24，安装命令用 `npm ci`，构建命令用 `npm run build`，输出目录填 `dist`。若直接上传文件，上传 `dist/` **里面**的内容。修改文章或设置都要重新构建并部署。
+选择 Node.js 24，安装命令用 `npm ci`，构建命令用 `npm run doctor -- --production`，输出目录填 `dist`。若直接上传文件，上传 `dist/` **里面**的内容。修改文章或设置都要重新构建并部署。
 
 网址如果是 `https://example.org/notes/`，`site.site` 填 `https://example.org`，`site.base` 填 `/notes/`。页面能打开但样式或图片报 404 时，先看看失败的请求是否带上 `/notes/`。
 
@@ -46,16 +70,16 @@ npm run theme:check
 
 ### 安装更新
 
-先保存手头的工作，停掉本地预览。可以给项目做一次备份，或把改动提交到自己的分支。指定刚看过的版本，就能确保安装的版本与检查时一致。下面以 beta.13 为例。
+先保存手头的工作，停掉本地预览。可以给项目做一次备份，或把改动提交到自己的分支。指定刚看过的版本，就能确保安装的版本与检查时一致。下面以 beta.14 为例。
 
 ```sh
-npm run theme:update -- v0.1.0-beta.13
+npm run theme:update -- v0.1.0-beta.14
 npm ci
-npm run build
+npm run doctor
 npm run preview
 ```
 
-省略 `-- v0.1.0-beta.13` 会选择当前最新版本。`theme:check` 也接受同样的版本参数。刷新首页、打开一篇文章，确认菜单、图片、订阅和评论都正常，再按原来的方式发布。升级命令只改本地源码，不会替你提交或推送。
+省略 `-- v0.1.0-beta.14` 会选择当前最新版本。`theme:check` 也接受同样的版本参数。刷新首页、打开一篇文章，确认菜单、图片、订阅和评论都正常，再按原来的方式发布。升级命令只改本地源码，不会替你提交或推送。
 
 - 文章、动态和随文图片放在 `src/content/`，其他静态文件放在 `public/`。这两处和 `site/`、`.env`、`.github/`、文档都由你维护。新版的配置示例有变化时，检查结果会列出文件名，可以打开版本对比链接按需补上。
 - 升级范围包括 `src/` 中的主题代码、`vendor/`、`scripts/`、许可文件、根目录的 Astro、TypeScript、ESLint、Prettier 配置和两份 npm 清单。只处理发布标签之间有变动的文件。自己加的文件会保留，除非它和新版新增的文件同名且内容不同，这时会提示冲突。
@@ -76,6 +100,13 @@ npm run build
 回退读取最近一次成功升级前的本机备份，恢复源码时不用联网。安装依赖时可能需要网络。升级后新写的文章会保留。如果又改了需要还原的主题文件，先把改动另存，恢复到升级后的内容再执行回退。升级中断时也可以用回退命令恢复。
 
 备份按项目的绝对路径分开保存，升级成功时会打印路径。切换电脑、移动项目或清理本地状态目录前，请另存备份。Windows 默认放在 `%LOCALAPPDATA%/awai/`，其他系统默认放在 `~/.local/state/awai/`。设置过 `XDG_STATE_HOME` 时优先使用该目录。
+
+### 从 beta.13 升到 beta.14
+
+1. 按上面的步骤更新并运行 `npm ci`。如果之前改过配置键名，按检查结果修正拼写。自定义参数可以放在自己的 `site/*.ts` 文件里。
+2. 旧站没有 `site.timeZone` 时沿用 UTC。地址里含年份、月份或日期的站点，先看之前在哪里构建。原来按北京时间生成的地址可设置 `site.timeZone: Asia/Shanghai`。用旧站的 `sitemap-0.xml` 对照新站，重点检查跨年和午夜附近的文章。若要换地址，先准备好重定向。
+3. 运行 `npm run doctor`，在本地核对报错里的源稿、文章数和网址。示例域名可用于本地试用。
+4. 更新器会保留自己的 `.github/` 和 `docs/`。若沿用旧的 Pages 工作流，可把写入域名后的 `npm run build` 换成 `npm run doctor -- --production`。本地手册可按需对照[本版文档](https://github.com/dsyfb437/awai/tree/v0.1.0-beta.14/docs/guide)。
 
 ### 从 beta.12 升到 beta.13
 
