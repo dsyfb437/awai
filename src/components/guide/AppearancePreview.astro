@@ -62,7 +62,7 @@ const samples = await Promise.all(
         ))
       }
     </fieldset>
-    <p class="caption" data-explanation aria-live="polite">每篇文章占一行，有封面时放在标题左侧。</p>
+    <p class="caption" data-explanation aria-live="polite">每篇文章占一行，封面位置跟随站点配置。</p>
     <div class="layout-sample not-prose">
       <List posts={examples} preview showCovers />
     </div>
@@ -126,7 +126,7 @@ const samples = await Promise.all(
             ? '每行两篇，顶部对齐。摘要短的那篇下方会留白。'
             : layout === 'columns'
               ? '先排满左栏，再排右栏。两栏各自往下排，行间留白更少。'
-              : '每篇文章占一行，有封面时放在标题左侧。';
+              : '每篇文章占一行，封面位置跟随站点配置。';
         const theme = choose('calloutTheme');
         this.querySelectorAll<HTMLElement>('.sample').forEach((node) => (node.hidden = node.dataset.theme !== theme));
         status.textContent = '复制';
@@ -223,7 +223,8 @@ const samples = await Promise.all(
     padding-bottom: 1.3rem;
   }
   .layout-sample :global(.journal[data-layout='list'] .has-cover) {
-    grid-template-columns: 32% minmax(0, 1fr);
+    --thumb: 32%;
+    --cover-order: 1;
     column-gap: clamp(0.8rem, 2vw, 1.6rem);
   }
   .layout-sample :global(.journal .entry) {

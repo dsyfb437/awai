@@ -2,7 +2,7 @@
 import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
-import { getFormattedDate } from '~/utils/utils';
+import { getJournalDate } from '~/utils/utils';
 import PostThumbnail from '~/components/blog/PostThumbnail.astro';
 import PostTitleText from '~/components/blog/PostTitleText.astro';
 import type { Post } from '~/types';
@@ -19,7 +19,7 @@ interface Props {
 const { post, priority = false, showCover = true, preview = false } = Astro.props;
 const image = showCover ? await findImage(post.image) : undefined;
 const href = !preview && APP_BLOG.post.isEnabled && post.permalink ? getPermalink(post.permalink, 'post') : undefined;
-const Entry = href ? 'a' : 'div';
+const TitleLink = href ? 'a' : 'span';
 const headingId = 'title-' + post.id;
 const display = APP_BLOG.list;
 const tags = post.tags?.slice(0, display.tagCount) ?? [];
@@ -42,8 +42,8 @@ const sizes = [
 ].join(', ');
 ---
 
-<article>
-  <Entry class:list={['entry', image && 'has-cover']} href={href} aria-labelledby={href ? headingId : undefined}>
+<article data-id={post.id}>
+  <div class:list={['entry', image && 'has-cover']}>
     {
       image && (
         <div class="cover">
@@ -72,7 +72,7 @@ const sizes = [
             </span>
           )
         }
-        <PostTitleText title={post.title} />
+        <TitleLink href={href} class="entry-title"><PostTitleText title={post.title} /></TitleLink>
       </h2>
       {
         post.excerpt && (
@@ -88,11 +88,17 @@ const sizes = [
         Boolean(showMetadata) && (
           <div class="entry-meta">
             {display.showDate && post.publishDate && (
-              <time datetime={post.publishDate.toISOString()}>
-                {getFormattedDate(post.publishDate, post.publishDay)}
-              </time>
+              <time datetime={post.publishDate.toISOString()}>{getJournalDate(post.publishDate, post.publishDay)}</time>
             )}
-            {display.showCategory && post.category && <span>{post.category.title}</span>}
+            {display.showCategory &&
+              post.category &&
+              (APP_BLOG.category.isEnabled && !preview ? (
+                <a class="entry-category" href={getPermalink(post.category.title, 'category')}>
+                  {post.category.title}
+                </a>
+              ) : (
+                <span class="entry-category">{post.category.title}</span>
+              ))}
             {tags.map((tag) => (
               <span>#{tag.title}</span>
             ))}
@@ -112,7 +118,7 @@ const sizes = [
         )
       }
     </div>
-  </Entry>
+  </div>
 </article>
 
 <style>
@@ -169,9 +175,25 @@ const sizes = [
     font-size: 0.875rem;
     overflow-wrap: anywhere;
   }
-  a.entry:focus-visible {
+  .entry {
+    position: relative;
+  }
+  a.entry-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.6rem;
+  }
+  a.entry-category {
+    position: relative;
+    z-index: 1;
+  }
+  .entry:has(.entry-title:focus-visible) {
     outline: 2px solid var(--color-link, currentColor);
     outline-offset: 5px;
+  }
+  .entry-title:focus-visible {
+    outline: none;
   }
   @media (min-width: 36rem) {
     .copy h2 {

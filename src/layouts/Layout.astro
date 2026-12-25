@@ -1,4 +1,5 @@
 ---
+import '~/assets/styles/awai.css';
 import '~site/site.css';
 
 import SiteFonts from '~/components/common/SiteFonts.astro';
@@ -31,7 +32,7 @@ const { language, textDirection } = I18N;
 ---
 
 <!doctype html>
-<html lang={Astro.props.lang || language} dir={textDirection} class="2xl:text-[20px]">
+<html lang={Astro.props.lang || language} dir={textDirection}>
   <head>
     <CommonMeta />
     <Favicons />
@@ -50,9 +51,12 @@ const { language, textDirection } = I18N;
     <slot name="head" />
   </head>
 
-  <body class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
+  <body id="awai-shore" class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
     <slot />
 
     <Intersect />
+    <script>
+      import '~/scripts/reading.mjs';
+    </script>
   </body>
 </html>

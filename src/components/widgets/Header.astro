@@ -36,6 +36,7 @@ export interface Props {
   showToggleTheme?: boolean;
   showRssFeed?: boolean;
   showSearch?: boolean;
+  showLinkIcons?: boolean;
   position?: string;
 }
 
@@ -50,6 +51,7 @@ const {
   showToggleTheme = true,
   showRssFeed = true,
   showSearch = false,
+  showLinkIcons = true,
   position = 'center',
 } = Astro.props;
 
@@ -96,6 +98,7 @@ const persistKey = `header-${Array.from(
     showToggleTheme,
     showRssFeed,
     showSearch,
+    showLinkIcons,
     position,
   })
 )
@@ -135,7 +138,9 @@ const persistKey = `header-${Array.from(
                       aria-controls={`${id}-group-${index}`}
                       class={menuItemClass}
                     >
-                      {icon && <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />}
+                      {showLinkIcons && icon && (
+                        <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />
+                      )}
                       {text}
                       <Icon
                         name="tabler:chevron-down"
@@ -161,7 +166,7 @@ const persistKey = `header-${Array.from(
                             data-astro-reload={fullLoad || undefined}
                             data-astro-prefetch={fullLoad ? 'false' : undefined}
                           >
-                            {itemIcon && (
+                            {showLinkIcons && itemIcon && (
                               <InlineIcon name={itemIcon} class="size-4 shrink-0 opacity-75" aria-hidden="true" />
                             )}
                             {text2}
@@ -180,7 +185,9 @@ const persistKey = `header-${Array.from(
                     data-astro-reload={reload || undefined}
                     data-astro-prefetch={reload ? 'false' : undefined}
                   >
-                    {icon && <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />}
+                    {showLinkIcons && icon && (
+                      <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />
+                    )}
                     {text}
                   </a>
                 )}
@@ -192,8 +199,32 @@ const persistKey = `header-${Array.from(
       <div class="nav-tools flex items-center">
         {
           showSearch && (
-            <a href={getPermalink('/search')} aria-label={ui('搜索文章', 'Search posts')} class={toolClass}>
-              <Icon name="tabler:search" class="size-5" aria-hidden="true" />
+            <a
+              data-search-link
+              href={getPermalink('/search')}
+              aria-label={ui('搜索文章', 'Search posts')}
+              class={toolClass}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+                fill="none"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <>
+                  <g class="aw-lens">
+                    <>
+                      <circle cx="10" cy="10" r="7" />
+                      <path class="aw-shine" pathLength="1" d="M6.2 10a3.8 3.8 0 0 1 3.8-3.8" />
+                    </>
+                  </g>
+                  <path d="m15 15 6 6" />
+                </>
+              </svg>
             </a>
           )
         }

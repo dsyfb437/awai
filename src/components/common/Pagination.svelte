@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { mark } from '~/utils/marks.mjs';
   import { ui } from '~/utils/ui';
   import PageJump from './PageJump.svelte';
 
@@ -46,6 +47,7 @@
     </svg>
   {:else}
     {page}
+    {#if page === currentPage}{@html mark("page")}{/if}
   {/if}
 {/snippet}
 

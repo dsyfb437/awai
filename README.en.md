@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.0.0"><img alt="Awai 1.0.0" src="https://img.shields.io/badge/Awai-1.0.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.0"><img alt="Awai 1.1.0" src="https://img.shields.io/badge/Awai-1.1.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -19,7 +19,7 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai demo with three seaside illustrations to the left of the post titles and excerpts">
+    <img src="./docs/preview/desktop.webp" alt="Awai demo with three seaside illustrations to the right of the post titles and excerpts">
   </picture>
 </a>
 
@@ -29,7 +29,7 @@
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.0.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.0.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.1.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

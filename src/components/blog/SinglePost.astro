@@ -4,6 +4,7 @@ import { APP_BLOG } from 'astrowind:config';
 import PostMeta from '~/components/blog/PostMeta.astro';
 import PostTitleText from '~/components/blog/PostTitleText.astro';
 import PostCover from '~/components/blog/PostCover.astro';
+import ToBlogLink from './ToBlogLink.astro';
 import PostBody from '~/components/blog/PostBody.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SharePoster from '~/components/common/SharePoster.astro';
@@ -15,7 +16,7 @@ import PostNotice from './PostNotice.astro';
 import PostViews from './PostViews.astro';
 import { license, commentsEnabled, postViewService } from '~site/settings';
 import { getPermalink } from '~/utils/permalinks';
-import { getFormattedDate } from '~/utils/utils';
+import { getJournalDate } from '~/utils/utils';
 import type { Post } from '~/types';
 
 export interface Props {
@@ -29,7 +30,7 @@ const showComments = post.commentsEnabled && commentsEnabled;
 const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
 ---
 
-<section class="mx-auto pt-9 pb-10 sm:pt-16 sm:pb-14">
+<section class="reader mx-auto pt-9 pb-10 sm:pt-16 sm:pb-14">
   <article data-post-id={encodeURIComponent(post.id)}>
     <header class="reading-column">
       <PostMeta {post} showTrail>
@@ -38,7 +39,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
           display.showUpdated && post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
             <span>
               {ui('更新于', 'Updated')}{' '}
-              <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate, post.updateDay)}</time>
+              <time datetime={post.updateDate.toISOString()}>{getJournalDate(post.updateDate, post.updateDay)}</time>
             </span>
           )
         }
@@ -52,7 +53,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
           }
           {
             display.showReadingTime && Boolean(post.readingTime) && (
-              <span>
+              <span class="read-time">
                 {ui('约 ', '')}
                 {post.readingTime}
                 {ui(' 分钟', ' min read')}
@@ -64,7 +65,13 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
               <PostViews service={postViewService} path={commentPath} {url} />
             )
           }
-          {showComments && <a href="#post-comments">{ui('评论', 'Comments')}</a>}
+          {
+            showComments && (
+              <a class="comment-link" href="#post-comments">
+                {ui('评论', 'Comments')}
+              </a>
+            )
+          }
         </span>
       </PostMeta>
       <h1
@@ -144,6 +151,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
         </p>
       )
     }
+    <ToBlogLink />
     <PostNavigation {post} />
   </article>
   {

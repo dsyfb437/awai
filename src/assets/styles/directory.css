@@ -1,0 +1,415 @@
+#awai-shore #aw-main > .site-section:not(.reader) {
+  width: var(--page-width);
+  padding-inline: 0;
+  max-width: none;
+  padding-block: clamp(30px, 3.2vw, 45px) clamp(52px, 6vw, 74px);
+}
+#awai-shore #aw-main > .site-section.reader > header {
+  width: var(--measure);
+  margin-inline: auto;
+}
+#awai-shore #aw-main > .site-section > header {
+  max-width: none;
+}
+#awai-shore #aw-main .section-directory li {
+  border-color: var(--aw-line);
+}
+#awai-shore #aw-main .section-avatar {
+  background: var(--aw-soft);
+}
+#awai-shore #aw-main .section-filter {
+  border: 0;
+  border-radius: 7px;
+  padding-inline: 12px;
+  min-height: 40px;
+}
+#awai-shore #aw-main .section-filter[aria-pressed='true'] {
+  background: var(--aw-soft);
+  color: var(--aw-link);
+  font-weight: 620;
+}
+#awai-shore #aw-main .section-subtitle {
+  color: var(--aw-title);
+  font: 640 20px/1.48 var(--aw-display);
+}
+#awai-shore #aw-main label.section-search,
+#awai-shore #aw-main .section-select {
+  border: 0;
+  border-bottom: 1px solid var(--aw-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--aw-dim);
+  background-color: transparent;
+  padding-inline-start: 0;
+  min-height: 50px;
+}
+#awai-shore #aw-main label.section-search:focus-within,
+#awai-shore #aw-main .section-select:focus-visible {
+  border-color: var(--aw-blue);
+  box-shadow: 0 1px 0 var(--aw-blue);
+}
+#awai-shore #aw-main label.section-search input {
+  font: 400 16px/1.7 var(--aw-text);
+  color: var(--aw-title);
+  outline: 0;
+}
+#awai-shore #aw-main label.section-search input::placeholder {
+  color: var(--aw-dim);
+}
+#awai-shore #aw-main label.section-search input::-webkit-search-cancel-button {
+  appearance: auto;
+  cursor: pointer;
+}
+#awai-shore #aw-main .section-select option {
+  color: var(--aw-title);
+  background: var(--aw-paper);
+}
+#awai-shore #aw-main .site-section > header h1 + div {
+  font: 400 16px/1.75 var(--aw-text);
+  color: var(--aw-dim);
+}
+#awai-shore #aw-main .site-section > header:has(h1) {
+  margin-bottom: 30px;
+}
+#awai-shore #aw-main .site-section > header .aw-page-label:has([data-mark='search']) {
+  margin-left: -0.28em;
+}
+#awai-shore #aw-main .site-section > header .aw-page-label:has([data-mark='friends']) {
+  margin-left: -0.13em;
+}
+#awai-shore
+  #aw-main
+  .site-section
+  > header
+  .aw-page-label:has(
+    [data-mark='categories'],
+    [data-mark='tags'],
+    [data-mark='projects'],
+    [data-mark='bookmarks'],
+    [data-mark='about']
+  ) {
+  margin-left: -0.34em;
+}
+
+/* A date is always on the baseline of the first line of a title. */
+#awai-shore .aw-direction {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  vertical-align: middle;
+}
+#awai-shore :is(aw-archive, .aw-dates) ul,
+#awai-shore .aw-find ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+#awai-shore :is(aw-archive, .aw-dates) li {
+  border: 0;
+  margin: 0;
+}
+#awai-shore :is(aw-archive, .aw-dates) li > a {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 24px;
+  column-gap: clamp(12px, 1.9vw, 25px);
+  min-height: 52px;
+  padding: 11px 0;
+  align-items: baseline;
+  color: var(--aw-title);
+  text-decoration: none;
+  font: 540 17px/1.68 var(--aw-display);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+#awai-shore :is(aw-archive, .aw-dates) li > a span {
+  font: inherit;
+  text-wrap: pretty;
+}
+#awai-shore :is(aw-archive, .aw-dates) time {
+  font: 450 14px/1.7 var(--aw-text);
+  color: var(--aw-dim);
+  font-variant-numeric: tabular-nums;
+}
+#awai-shore :is(aw-archive, .aw-dates) li > a .aw-direction {
+  color: var(--aw-link);
+  opacity: 0;
+  align-self: center;
+  justify-self: end;
+}
+#awai-shore :is(aw-archive, .aw-dates) li > a:focus-visible .aw-direction {
+  opacity: 1;
+}
+@media (hover: hover) {
+  #awai-shore :is(aw-archive, .aw-dates) li > a:hover .aw-direction {
+    opacity: 1;
+  }
+}
+#awai-shore #aw-main aw-archive section {
+  margin: 0;
+}
+#awai-shore #aw-main aw-archive section + section {
+  margin-top: 34px;
+}
+#awai-shore #aw-main aw-archive section > div {
+  display: grid;
+  grid-template-columns: 7.3rem 1fr;
+  gap: 24px;
+}
+#awai-shore #aw-main aw-archive section h2 {
+  font: 640 18px/1.6 var(--aw-display);
+  padding-top: 11px;
+  color: var(--aw-title);
+  font-variant-numeric: tabular-nums;
+}
+#awai-shore #aw-main aw-archive section ul {
+  min-width: 0;
+}
+#awai-shore #aw-main aw-archive [data-filter] {
+  color: var(--aw-dim);
+  margin-block: 0 22px;
+  padding-block: 8px 14px;
+  border-bottom: 1px solid var(--aw-line);
+}
+#awai-shore #aw-main aw-archive [data-filter] a {
+  color: var(--aw-link);
+  text-decoration: none;
+  min-height: 40px;
+  line-height: 40px;
+}
+#awai-shore #aw-main aw-archive [data-filter] a::before {
+  content: '←';
+  margin-right: 0.5em;
+}
+#awai-shore:has([data-mark='categories'], [data-mark='tags']) #aw-main .site-section > ul {
+  gap: 0 clamp(34px, 7vw, 96px);
+}
+#awai-shore:has([data-mark='categories'], [data-mark='tags']) #aw-main .site-section > ul li {
+  border-color: var(--aw-line);
+}
+#awai-shore:has([data-mark='categories'], [data-mark='tags']) #aw-main .site-section > ul a {
+  font: 555 17px/1.55 var(--aw-display);
+  text-decoration: none;
+  color: var(--aw-title);
+}
+#awai-shore:has([data-mark='tags']) #aw-main .site-section > ul a span:first-child::before {
+  content: '#';
+  color: var(--aw-dim);
+  margin-right: 0.38em;
+  font-weight: 400;
+}
+
+#awai-shore .aw-find {
+  display: block;
+  max-width: var(--aw-list);
+  font: 400 16px/1.7 var(--aw-text);
+  color: var(--aw-body);
+  overflow-wrap: anywhere;
+}
+.aw-find aw-search {
+  display: block;
+}
+#awai-shore .aw-find [hidden] {
+  display: none !important;
+}
+#awai-shore .aw-find .section-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-block-end: 1px solid var(--aw-line);
+  padding: 0 0 6px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#awai-shore .aw-find .section-search:focus-within {
+  border-color: var(--aw-blue);
+  box-shadow: 0 1px 0 var(--aw-blue);
+}
+#awai-shore .aw-find .section-search input {
+  color: var(--aw-title);
+  font: 480 clamp(17px, 1.6vw, 20px)/1.6 var(--aw-text);
+  display: block;
+  min-width: 0;
+  flex: 1;
+  height: 50px;
+  outline: 0;
+  box-shadow: none;
+  caret-color: var(--aw-link);
+  padding: 0;
+  background: none;
+  border: 0;
+  letter-spacing: 0;
+}
+#awai-shore .aw-find input::placeholder {
+  font-weight: 400;
+  opacity: 1;
+  color: var(--aw-dim);
+}
+.aw-find input::-webkit-search-cancel-button {
+  appearance: auto;
+  cursor: pointer;
+}
+#awai-shore .aw-find form button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-inline-end: 0;
+  color: var(--aw-link);
+  display: grid;
+  place-items: center;
+  background: none;
+  cursor: pointer;
+  border: none;
+}
+#awai-shore .aw-find form button svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.65;
+}
+#awai-shore .aw-find [role='status'] {
+  color: var(--aw-dim);
+  font-size: 14px;
+  margin: 24px 0 2px;
+}
+.aw-find [role='status']:empty {
+  display: none;
+}
+#awai-shore .aw-find .section-row {
+  padding: 21px 0 24px;
+  border: 0;
+  margin: 0;
+}
+#awai-shore .aw-find .section-row + .section-row {
+  border-top: 1px solid var(--aw-line);
+}
+#awai-shore .aw-find .section-row a {
+  color: var(--aw-link);
+  text-decoration: none;
+}
+#awai-shore .aw-find .section-row > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--aw-title);
+  font: 650 20px/1.52 var(--aw-display);
+  letter-spacing: -0.014em;
+}
+#awai-shore .aw-find .section-note {
+  font: 400 16px/1.78 var(--aw-text);
+  margin: 7px 0 0;
+  color: var(--aw-body);
+  text-wrap: pretty;
+}
+#awai-shore .aw-find .section-row > ul {
+  margin: 10px 0 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 22px;
+  font-size: 14px;
+}
+.aw-find .section-row > ul a::before {
+  content: '↳';
+  margin-right: 0.45em;
+  color: var(--aw-dim);
+}
+.aw-find mark {
+  background: var(--aw-soft);
+  color: inherit;
+  box-shadow: 0 0 0 0.06em var(--aw-soft);
+  border-radius: 0.17em;
+}
+#awai-shore .aw-find .aw-recent {
+  padding: 0;
+  margin: 35px 0 0;
+}
+.aw-recent header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+#awai-shore .aw-recent header h2 {
+  color: var(--aw-dim);
+  font: 520 15px/1.6 var(--aw-text);
+  letter-spacing: 0;
+}
+#awai-shore :is(.aw-recent header a, .aw-elsewhere) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--aw-link);
+  font-size: 14px;
+  text-decoration: none;
+}
+.aw-find .aw-elsewhere {
+  margin-top: 15px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #awai-shore .aw-direction {
+    transition:
+      opacity 0.15s var(--aw-ease),
+      transform 0.18s var(--aw-ease);
+  }
+  #awai-shore :is(a, button):is(:hover, :focus-visible) .aw-direction {
+    transform: translateX(3px);
+  }
+}
+@media (max-width: 780px) {
+  #awai-shore #aw-main aw-archive section > div {
+    display: block;
+  }
+  #awai-shore #aw-main aw-archive section h2 {
+    padding-top: 0;
+  }
+  #awai-shore #aw-main .site-section > header:has(h1) {
+    margin-bottom: 22px;
+  }
+  #awai-shore :is(aw-archive, .aw-dates) li > a {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 15px;
+    padding: 12px 0;
+    font-size: 16px;
+  }
+  #awai-shore :is(aw-archive, .aw-dates) li > a .aw-direction {
+    display: none;
+  }
+  #awai-shore .aw-find .section-row > a {
+    font-size: 18px;
+  }
+  #awai-shore .aw-find .section-row > ul a {
+    display: inline-block;
+    padding: 7px 0;
+  }
+}
+@media (forced-colors: active) {
+  #awai-shore .aw-find .section-search:focus-within {
+    border-color: Highlight;
+  }
+  .aw-find mark {
+    outline: 1px solid Highlight;
+  }
+}
+
+#awai-shore .aw-dates time {
+  font:
+    500 15px/1.7 var(--numbers),
+    var(--ui);
+}
+#awai-shore aw-archive time {
+  min-width: 3.3rem;
+}
+@media (scripting: none) {
+  #awai-shore .aw-find .section-search {
+    display: none;
+  }
+}

@@ -1,5 +1,11 @@
 # 版本验证记录
 
+## [1.1.0](https://github.com/dsyfb437/awai/tree/v1.1.0)
+
+- 在 Windows 的 Chrome 159 下检查手机和桌面首页、键盘导航、分页、目录、搜索、代码折叠、图片查看和关闭 JavaScript 的阅读路径。覆盖 320 至 1590 像素宽的窗口。上一版的 Firefox 和 WebKit 记录仅适用于当时的版本。
+- 构建空站、单篇文章和子目录站点。检查草稿、口令文章、可选栏目、MDX 入口及从 Hexo、Firefly 和 Fuwari 导入的样本。
+- 从 `v0.1.0-beta.18` 升级到 1.1.0 后回退，核对配置、文章和静态资源。
+
 ## [1.0.0](https://github.com/dsyfb437/awai/tree/v1.0.0)
 
 ### 建站与阅读

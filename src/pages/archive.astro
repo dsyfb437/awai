@@ -1,4 +1,5 @@
 ---
+import Arrow from '~/components/common/Arrow.astro';
 import { ui } from '~/utils/ui';
 import { APP_BLOG, I18N, SITE } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
@@ -57,6 +58,7 @@ for (const post of await fetchPosts()) {
                       {monthDay(post)}
                     </time>
                     <span class="min-w-0 font-medium">{post.title}</span>
+                    {APP_BLOG.post.isEnabled && <Arrow />}
                   </Entry>
                 </li>
               ))}

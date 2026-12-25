@@ -46,11 +46,12 @@ export const headerData = {
             : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
+  showLinkIcons: false, // 只保留文字和展开箭头，改成 true 可显示每项配置的图标
   showSearch: true, // 右上角的站内搜索入口
   showToggleTheme: true, // 让读者手动切换明暗模式
   hideOnScroll: false, // 搭配 isSticky，向下滚动时收起导航
   isFullWidth: false, // 是否让导航内容占满可用宽度
-  position: 'left', // 桌面菜单的位置，可选 left、center、right
+  position: 'center', // 桌面菜单的位置，可选 left、center、right
 
   showRssFeed: false,
   isSticky: true,

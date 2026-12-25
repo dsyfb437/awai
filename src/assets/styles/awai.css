@@ -1,0 +1,244 @@
+@import './index-layout.css';
+@import './reading.css';
+@import './directory.css';
+
+@font-face {
+  font-family: 'Awai Soft';
+  src: url(../type/soft.woff2) format('woff2');
+  font-weight: 650 900;
+  font-display: swap;
+  unicode-range: U+3000-30ff, U+3400-9fff, U+ff00-ffef;
+}
+@font-face {
+  font-family: 'Awai Glint';
+  src: url(../type/glint.woff2) format('woff2');
+  font-weight: 650 900;
+  font-display: swap;
+  unicode-range: U+0000-00ff, U+2000-206f;
+}
+@font-face {
+  font-family: 'Awai Text';
+  src: url(../type/nunito.woff2) format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0000-00ff, U+2000-206f;
+}
+@font-face {
+  font-family: 'Awai Date';
+  src: url(../type/figures.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-palette-values --night-blue {
+  font-family: 'Awai Glint', 'Awai Soft';
+  base-palette: 1;
+}
+
+:root {
+  --aw-list: 52rem;
+  --page-width: min(100% - clamp(40px, 10vw, 120px), var(--aw-list));
+  --aw-paper: var(--aw-color-bg-page);
+  --aw-title: var(--aw-color-text-heading);
+  --aw-body: var(--aw-color-text-default);
+  --aw-dim: var(--aw-color-text-muted);
+  --aw-link: var(--aw-color-link, var(--aw-color-primary));
+  --aw-blue: light-dark(#168abe, #6ccdf4);
+  --aw-line: light-dark(#d9e5ea, #324957);
+  --aw-soft: light-dark(#edf7fb, #203848);
+  --aw-curve: 12px;
+  --aw-ease: cubic-bezier(0.2, 0.8, 0.22, 1);
+}
+#awai-shore {
+  --aw-text: var(--aw-font-sans), 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --aw-display: var(--aw-font-heading, var(--aw-text)), var(--aw-text);
+  --ui: var(--aw-text);
+  --copy: var(--aw-prose-font, var(--aw-text));
+  --numbers: 'Awai Date';
+  --ns: 16px;
+  min-height: 100svh;
+  font: 440 1rem/1.65 var(--ui);
+  letter-spacing: normal;
+}
+html.dark #awai-shore :is(.entry h2, .reader h1, .post-prose :is(h2, h3, h4), .aw-page-label, .brand) {
+  font-palette: --night-blue;
+}
+#awai-shore
+  :is(
+    .nav-shell,
+    .journal-index,
+    #aw-main > .site-section:not(.reader),
+    #aw-main > nav[aria-label='Breadcrumb'],
+    footer.not-prose > div.relative
+  ) {
+  width: var(--page-width);
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+#awai-shore #aw-main > .site-section > header {
+  max-width: none;
+  text-align: start;
+}
+#awai-shore .aw-page-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  vertical-align: middle;
+  font: 740 clamp(1.7rem, 3vw, 2.1rem)/1.4 var(--aw-display);
+  letter-spacing: 0;
+}
+#awai-shore .aw-page-label .aw-mark {
+  width: 1.6em;
+  height: auto;
+}
+.aw-mark {
+  display: block;
+  overflow: visible;
+  flex: none;
+  pointer-events: none;
+  color: var(--aw-title);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aw-mark .aw-blue {
+  stroke: var(--aw-blue);
+}
+.aw-mark circle {
+  fill: var(--aw-blue);
+  stroke: none;
+}
+#awai-shore .nav-bar {
+  box-sizing: border-box;
+  min-height: 72px;
+}
+#awai-shore .brand img {
+  width: 32px;
+  height: 32px;
+}
+#awai-shore .brand > span {
+  font: 740 22px/1.35 var(--aw-display);
+  letter-spacing: -0.012em;
+}
+#awai-shore .nav-tools {
+  gap: 3px;
+}
+#awai-shore .nav-tools :is(a, button),
+#awai-shore .nav-toggle button {
+  color: var(--aw-title);
+}
+@media (min-width: 64rem) {
+  #awai-shore .nav-bar {
+    min-height: 84px;
+    column-gap: 16px;
+  }
+  #awai-shore .nav-bar[data-position='center']:not(:has(.nav-actions)) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  #awai-shore .nav-bar .brand {
+    max-width: 100%;
+  }
+  #awai-shore .navigation > ul {
+    gap: 10px;
+    font: 530 16px/1.5 var(--ui);
+    color: var(--aw-title);
+  }
+  #awai-shore .navigation > ul > li > :is(a, button) {
+    padding-inline: 10px;
+    gap: 5px;
+    font-weight: inherit;
+    background: none;
+  }
+  #awai-shore .nav-tools {
+    margin-inline-end: -10px;
+  }
+  #awai-shore .dropdown-menu {
+    padding: 5px;
+    border-radius: 12px;
+    box-shadow:
+      0 3px 7px #091f3009,
+      0 10px 24px #0b2b4214;
+    background: var(--aw-paper);
+    border-color: var(--aw-line);
+  }
+  #awai-shore .dropdown-menu a {
+    padding-inline: 13px;
+    border-radius: 8px;
+  }
+}
+@media (max-width: 359px) {
+  #awai-shore .brand > span {
+    font-size: 19px;
+  }
+}
+.aw-shine {
+  opacity: 0;
+  stroke: var(--aw-blue);
+  stroke-width: 1.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #header .dropdown > button svg:last-child {
+    transition: transform 0.21s var(--aw-ease);
+  }
+  #header .dropdown > button[aria-expanded='true'] svg:last-child {
+    transform: rotate(180deg);
+  }
+  #header .nav-tools :is(a, button):active {
+    scale: 0.94;
+  }
+  #header .nav-tools :is(a, button) {
+    transition: scale 0.14s var(--aw-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .aw-lens {
+      transform-origin: 15px 15px;
+      transition: transform 0.23s var(--aw-ease);
+    }
+    [data-search-link]:hover .aw-lens {
+      transform: scale(1.15);
+    }
+    [data-search-link]:hover .aw-shine {
+      animation: aw-reflection 0.41s ease-in-out both;
+    }
+    [data-aw-toggle-color-scheme] > span {
+      transition: rotate 0.28s var(--aw-ease);
+    }
+    [data-aw-toggle-color-scheme]:hover > span {
+      rotate: 22.5deg;
+    }
+    html.dark [data-aw-toggle-color-scheme]:hover > span {
+      rotate: -14deg;
+    }
+  }
+}
+@keyframes aw-reflection {
+  0% {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  46% {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 1;
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+#awai-shore footer.not-prose {
+  margin: auto auto 0;
+  width: var(--page-width);
+  border-color: var(--aw-line);
+  color: var(--aw-dim);
+}
+#awai-shore footer.not-prose > div.relative {
+  width: 100%;
+}
+#awai-shore footer.not-prose a {
+  text-decoration: none;
+}

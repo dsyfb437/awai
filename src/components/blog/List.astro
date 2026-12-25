@@ -25,7 +25,7 @@ const mobile = options.mobileLayout === 'inherit' ? options.layout : options.mob
   class="journal"
   data-layout={preview ? 'list' : options.layout}
   data-mobile={preview ? 'list' : mobile}
-  data-side={preview ? 'left' : options.coverPosition}
+  data-side={options.coverPosition}
   data-compact={options.mobileLayout === 'list' || options.allowLayoutSwitch ? '' : undefined}
 >
   {

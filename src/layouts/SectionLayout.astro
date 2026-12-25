@@ -3,7 +3,8 @@ import { ui } from '~/utils/ui';
 import Layout from '~/layouts/PageLayout.astro';
 import Headline from '~/components/blog/Headline.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import { getHomePermalink } from '~/utils/permalinks';
+import { mark } from '~/utils/marks.mjs';
+import { getHomePermalink, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
 import '~/assets/styles/sections.css';
 
 interface Props {
@@ -30,6 +31,22 @@ const {
   indexTitle = false,
   parent,
 } = Astro.props;
+const symbols = {
+  archive: 'archive',
+  search: 'search',
+  about: 'about',
+  friends: 'friends',
+  guestbook: 'message',
+  dynamic: 'dynamic',
+  projects: 'projects',
+  booknav: 'bookmarks',
+  bangumi: 'bangumi',
+};
+const catalog = [
+  ...Object.entries(symbols),
+  ...taxonomyPages.filter((p) => p.enabled).map((p) => [p.path, p.type === 'category' ? 'categories' : 'tags']),
+];
+const symbol = catalog.find(([name]) => trimSlash(getPermalink(name)) === trimSlash(Astro.url.pathname))?.[1];
 const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(parent ? [parent] : []), { text: title }];
 ---
 
@@ -39,19 +56,22 @@ const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(pa
     data-pagefind-body={indexContent ? '' : undefined}
     class:list={[
       'site-section mx-auto py-12 sm:py-16 lg:py-20',
-      !fullWidth && ['px-6', wide ? 'max-w-5xl' : 'max-w-3xl'],
+      fullWidth ? 'reader' : ['px-6', wide ? 'max-w-5xl' : 'max-w-3xl'],
     ]}
   >
     {
       !bodyHeading && (
         <Headline>
-          {indexTitle ? (
-            <span data-pagefind-meta="title" data-pagefind-body>
-              {title}
-            </span>
-          ) : (
-            title
-          )}
+          <span class="aw-page-label">
+            {symbol && <Fragment set:html={mark(symbol)} />}
+            {indexTitle ? (
+              <span data-pagefind-meta="title" data-pagefind-body>
+                {title}
+              </span>
+            ) : (
+              title
+            )}
+          </span>
           <Fragment slot="subtitle">{showDescription && description}</Fragment>
         </Headline>
       )

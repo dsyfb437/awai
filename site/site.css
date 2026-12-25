@@ -2,14 +2,15 @@
 
 /* 标题字体、正文栏宽、链接色。正文、文章标题与文末信息共用这一栏宽。 */
 :root {
-  --aw-font-heading: var(--font-inter);
-  --aw-reading-width: 43rem;
-  --aw-color-link: #396477;
+  --aw-font-heading: 'Awai Glint', 'Awai Soft', var(--font-inter);
+  --aw-prose-font: 'Awai Text', var(--aw-font-sans), 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --aw-reading-width: 52rem;
+  --aw-color-link: #086c91;
 }
 
 /* 深色背景单独配色，保证链接清晰。 */
 .dark {
-  --aw-color-link: #9ec9d7;
+  --aw-color-link: #86d7f4;
 }
 
 aw-photo-grid a {

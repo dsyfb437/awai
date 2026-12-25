@@ -77,6 +77,7 @@ async function probe(browser, enabled) {
     }
     await go('');
     const covers = page.locator('.journal-list .cover img');
+    assert.equal(await page.locator('.journal-list > li').count(), 5);
     assert.equal(await covers.count(), 3);
     assert.equal(await covers.first().getAttribute('fetchpriority'), 'high');
     assert.equal(await covers.first().getAttribute('loading'), 'eager');

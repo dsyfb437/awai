@@ -1,0 +1,543 @@
+#awai-shore .post-prose blockquote {
+  position: relative;
+  border: 0;
+  background: none;
+  margin: 1.65em 0;
+  padding: 0 0 0 1.95em;
+  font: 400 0.966em/1.85 var(--aw-text);
+  color: var(--aw-body);
+  quotes: none;
+}
+#awai-shore .post-prose blockquote::before {
+  content: '';
+  position: absolute;
+  top: 0.38em;
+  left: 0;
+  width: 1.15em;
+  height: 1.15em;
+  background: var(--aw-link);
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M3.5 15Q2.5 9 8 5M14.5 15Q13.5 9 19 5'/%3E%3C/g%3E%3Ccircle cx='6' cy='15.5' r='3.8'/%3E%3Ccircle cx='17' cy='15.5' r='3.8'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+#awai-shore .post-prose blockquote::after {
+  content: '';
+  position: absolute;
+  top: 1.94em;
+  bottom: 0.32em;
+  left: 0.54em;
+  width: 2px;
+  background: var(--aw-line);
+  border-radius: 2px;
+}
+#awai-shore .post-prose blockquote p {
+  margin: 1em 0;
+  font: inherit;
+  color: inherit;
+  text-wrap: balance;
+  line-break: strict;
+}
+#awai-shore .post-prose blockquote p::before,
+#awai-shore .post-prose blockquote p::after {
+  content: none;
+}
+#awai-shore .post-prose blockquote > :first-child {
+  margin-top: 0;
+}
+#awai-shore .post-prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+#awai-shore #aw-main .post-prose :is(h2, h3, h4) {
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+#awai-shore .post-prose :is(hr, th, td) {
+  border-color: var(--aw-line);
+}
+#awai-shore .post-prose :not(pre) > code {
+  color: var(--aw-title);
+  background: var(--aw-soft);
+  font-size: 0.91em;
+  border-radius: 5px;
+}
+#awai-shore .post-prose figcaption:not(.header) {
+  color: var(--aw-dim);
+}
+#awai-shore .post-prose :is(ol, ul) li::marker {
+  color: var(--aw-dim);
+}
+#awai-shore .post-prose [data-pagefind-body] a:not(.heading-permalink, :has(img)) {
+  color: var(--aw-link);
+  text-decoration: none;
+}
+#awai-shore article [data-post-navigation] a {
+  color: var(--aw-title);
+  text-decoration: none;
+}
+#awai-shore article [data-post-navigation] [aria-hidden] {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #awai-shore article [data-post-navigation] [aria-hidden] {
+    transition: transform 0.18s var(--aw-ease);
+  }
+  #awai-shore article [data-post-navigation] [rel='prev']:is(:focus-visible, :hover) [aria-hidden] {
+    transform: translateX(-3px);
+  }
+  #awai-shore article [data-post-navigation] [rel='next']:is(:focus-visible, :hover) [aria-hidden] {
+    transform: translateX(3px);
+  }
+}
+
+/* Keep the configured callout theme identical to the guide preview. */
+/* Leave token colours, scrolling, folding and copy semantics to Expressive Code. */
+#awai-shore .post-prose .expressive-code {
+  --ec-frm-frameBoxShdCssVal: none;
+  --ec-brdWd: 0px;
+  --ec-brdRad: var(--aw-curve);
+  --ec-frm-edBg: light-dark(#f4f8fa, #182938);
+  --ec-codeBg: var(--ec-frm-edBg);
+  --ec-codePadBlk: 14px;
+  --ec-codePadInl: 18px;
+  --ec-codeFontSize: 14px;
+  --ec-codeLineHt: 1.78;
+  --ec-uiFontFml: var(--aw-text);
+  --ec-focusBrd: var(--aw-link);
+  --ec-lnFg: var(--aw-dim);
+  --ec-gtrBrdCol: var(--aw-line);
+  --ec-frm-tooltipSuccessBg: var(--aw-link);
+  margin: 1.48em 0;
+  letter-spacing: normal;
+}
+#awai-shore .expressive-code figure.frame {
+  box-shadow: none;
+  background: var(--ec-codeBg);
+  border-radius: var(--aw-curve);
+}
+#awai-shore .expressive-code .frame.has-title .header {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--aw-line);
+  min-height: 45px;
+  margin: 0 16px;
+  padding: 0 40px 0 0;
+  overflow: visible;
+}
+#awai-shore .expressive-code .frame.has-title .header .title {
+  background: none;
+  color: var(--aw-dim);
+  font: 550 14px/1.55 var(--aw-text);
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+}
+#awai-shore .expressive-code .frame.has-title .header .title::after {
+  content: none;
+}
+#awai-shore .expressive-code .frame.has-title .copy {
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-end: 3px;
+}
+#awai-shore .expressive-code .frame.has-title .copy button {
+  opacity: 1;
+  width: 44px;
+  height: 44px;
+  color: var(--aw-dim);
+  background: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+#awai-shore .expressive-code .copy button:focus-visible {
+  outline: 2px solid var(--aw-link);
+  outline-offset: -5px;
+}
+#awai-shore .expressive-code .copy button div {
+  background: none;
+}
+#awai-shore .expressive-code .copy .feedback {
+  color: var(--aw-paper);
+  top: 50%;
+  translate: 0 -50%;
+  margin-block: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #awai-shore .expressive-code .copy * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#awai-shore .expressive-code .frame.has-title .copy button::before {
+  content: none;
+}
+#awai-shore .expressive-code .frame.has-title .copy button::after {
+  width: 17px;
+  height: 17px;
+  margin: auto;
+  background-color: var(--aw-dim);
+}
+#awai-shore .expressive-code .frame.has-title .copy button:is(:hover, :focus-visible)::after {
+  background-color: var(--aw-link);
+}
+#awai-shore .expressive-code .frame .gutter {
+  border-color: var(--aw-line);
+}
+#awai-shore .expressive-code .gutter .ln {
+  color: var(--aw-dim);
+  font-size: 0.9em;
+}
+#awai-shore .expressive-code .frame .fold-toggle {
+  font: 500 14px/1.5 var(--aw-text);
+  min-height: 42px;
+  color: var(--aw-link);
+  background: none;
+  letter-spacing: 0;
+}
+#awai-shore .expressive-code .frame .fold-toggle::before,
+#awai-shore .expressive-code .frame .fold-toggle::after {
+  background: var(--aw-line);
+  opacity: 1;
+}
+@media (max-width: 560px) {
+  #awai-shore .post-prose .expressive-code {
+    --ec-codeFontSize: 13px;
+    --ec-codePadInl: 12px;
+  }
+  #awai-shore .post-prose blockquote {
+    padding-inline-start: 1.7em;
+  }
+}
+
+/* The article stays centred whether it has an outline or not. */
+#awai-shore .reader {
+  --measure: min(var(--aw-reading-width, 52rem), var(--page-width));
+  --aw-body: light-dark(#293f4d, #d0dee7);
+  --reading-size: 18px;
+  --leading: 1.88;
+  width: 100%;
+  max-width: none;
+  padding-top: clamp(42px, 6.2vh, 64px);
+  padding-bottom: 52px;
+}
+#awai-shore .reader article {
+  position: relative;
+}
+#awai-shore .reader .post-meta {
+  margin-bottom: 12px;
+}
+#awai-shore .reader .post-meta a {
+  position: relative;
+  text-decoration: none;
+}
+#awai-shore .reader .read-time {
+  color: var(--aw-dim);
+  font: 450 14px/22px var(--ui);
+}
+#awai-shore .reader article[data-post-id] > header h1 {
+  margin: 0;
+  font: 746 1em/1.38 var(--aw-display);
+  letter-spacing: -0.006em;
+  font-size: clamp(30px, 3.35vw, 40px);
+  line-height: 1.38;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#awai-shore .reader aw-post-body .post-prose {
+  font-size: var(--reading-size);
+  line-height: var(--leading);
+  letter-spacing: 0.008em;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] p {
+  margin-block: 1em;
+  line-break: strict;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] :is(h2, h3, h4) {
+  margin: 1.95em 0 0.66em;
+  line-height: 1.46;
+  scroll-margin-top: 4.5rem;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] > :first-child {
+  margin-top: 0;
+}
+#awai-shore .reader .post-prose .heading-permalink {
+  color: var(--aw-dim);
+  font:
+    600 0.76em/1 var(--copy),
+    var(--ui);
+}
+#awai-shore .reader .post-prose .katex {
+  font-size: 1.06em;
+}
+#awai-shore .reader .post-prose .katex-display > .katex {
+  font-size: 1.12em;
+}
+/* KaTeX's fraction boxes can extend beyond the visible glyphs. Give them
+   vertical room without increasing inline leading. Only long lines scroll. */
+#awai-shore .reader .post-prose :is(.katex-display, :not(.katex-display) > .katex) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.45em;
+}
+#awai-shore .reader .post-prose :not(.katex-display) > .katex {
+  margin-block: -0.33em;
+}
+#awai-shore .reader .post-prose .post-figure img {
+  outline: 1px solid light-dark(#0e2c4111, #edf8ff19);
+  outline-offset: -1px;
+}
+#awai-shore .reader .post-prose [data-live-badge] img {
+  margin: 0;
+}
+#awai-shore .reader .post-prose .expressive-code pre {
+  padding-block: 0;
+}
+#awai-shore .reader .post-prose .expressive-code .frame {
+  margin: 0;
+}
+#awai-shore .reader .post-prose .callout .callout-content p {
+  margin: 0.3em 0 0;
+  font-size: 0.96em;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] blockquote p {
+  font: inherit;
+  margin: 0.75em 0;
+  text-wrap: balance;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] blockquote p:first-child {
+  margin-top: 0;
+}
+#awai-shore .reader .post-prose [data-pagefind-body] blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Let the original post component handle disclosure, focus and scroll tracking. */
+#awai-shore .reader .post-outline summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 36px;
+  font: 640 15px/1.5 var(--ui);
+  letter-spacing: 0.025em;
+}
+#awai-shore .reader .outline-chevron {
+  color: var(--aw-dim);
+  width: 14px;
+  height: 14px;
+}
+#awai-shore .reader .post-outline ul {
+  padding-left: 25px;
+  margin: 8px 0 0;
+}
+#awai-shore .reader .post-outline li a {
+  display: block;
+  font:
+    480 14.5px/1.55 var(--copy),
+    var(--ui);
+  padding-block: 7px;
+  min-height: 36px;
+  letter-spacing: 0;
+  color: var(--aw-dim);
+}
+#awai-shore .reader .post-outline li a[aria-current] {
+  color: var(--aw-title);
+  font-weight: 650;
+}
+@media (min-width: 72rem) {
+  #awai-shore .reader aw-post-body {
+    display: grid;
+    grid-template-columns: 1fr var(--measure) 1fr;
+    width: 100%;
+  }
+  #awai-shore .reader aw-post-body .post-outline {
+    --gutter: clamp(30px, calc(15vw - 142px), 78px);
+    grid-column: 3;
+    align-self: start;
+    min-width: 0;
+    width: auto;
+    max-width: calc(14rem + var(--gutter));
+    padding: 0 16px 4px var(--gutter);
+    position: sticky;
+    top: 5.6rem;
+    max-height: calc(100dvh - 6rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--aw-line) transparent;
+  }
+}
+@media (width < 72rem) {
+  #awai-shore .reader .post-outline summary {
+    min-height: 44px;
+    font-size: 14px;
+    gap: 5px;
+    color: var(--aw-dim);
+  }
+  #awai-shore .reader .post-outline ul {
+    margin: 0 0 26px;
+  }
+  #awai-shore .reader .post-outline li a {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}
+
+/* One quiet line between the post and the next two titles. */
+#awai-shore .reader .back-to-list {
+  margin-top: 42px;
+  border-top: 1px solid var(--aw-line);
+  position: relative;
+}
+#awai-shore .reader [data-list] {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 11px 20px;
+  background: var(--aw-paper);
+  color: var(--aw-dim);
+  font: 500 14px/22px var(--ui);
+  text-decoration: none;
+}
+#awai-shore .reader [data-post-navigation] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 40px 0 0;
+}
+#awai-shore .reader [data-post-navigation] a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#awai-shore .reader [data-post-navigation] [rel='next'] {
+  grid-column: 2;
+  text-align: end;
+  align-items: end;
+}
+#awai-shore .reader [data-post-navigation] a > span:first-child {
+  color: var(--aw-dim);
+  font: 460 14px/1.5 var(--ui);
+}
+#awai-shore .reader [data-post-navigation] a > span:last-child {
+  color: var(--aw-title);
+  font: 680 18px/1.55 var(--aw-display);
+  text-wrap: balance;
+  margin: 0;
+}
+#awai-shore .reader [data-post-navigation] a:only-child {
+  grid-column: 1/-1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #awai-shore .reader .outline-chevron {
+    transition: transform 0.18s var(--aw-ease);
+  }
+}
+@media (max-width: 780px) {
+  #awai-shore .reader {
+    padding-top: 34px;
+    padding-bottom: 58px;
+    --reading-size: 17px;
+  }
+  #awai-shore .reader article[data-post-id] > header h1 {
+    font-size: clamp(24px, 6.9vw, 32px);
+  }
+  #awai-shore .reader .post-meta {
+    gap: 11px;
+  }
+  #awai-shore .reader .post-prose .heading-permalink {
+    min-width: 1.42em;
+    min-height: 1.42em;
+  }
+  #awai-shore .reader [data-post-navigation] a > span:last-child {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #awai-shore .reader .post-meta {
+    column-gap: 9px;
+  }
+  #awai-shore .reader [data-list] {
+    white-space: nowrap;
+  }
+}
+@media print {
+  #awai-shore .reader .post-outline,
+  #awai-shore .reader .back-to-list,
+  #awai-shore .reader .section-comments {
+    display: none;
+  }
+}
+
+#awai-shore .reader .reading-column {
+  width: var(--measure);
+}
+#awai-shore .reader .post-prose {
+  font-family: var(--copy);
+  color: var(--aw-body);
+}
+#awai-shore .reader .post-prose :is(h2, h3, h4) {
+  font-family: var(--aw-display);
+  font-weight: 746;
+  color: var(--aw-title);
+}
+#awai-shore .reader .post-meta {
+  font: 450 14px/22px var(--ui);
+  color: var(--aw-dim);
+  align-items: center;
+}
+#awai-shore .reader .post-meta a {
+  color: var(--aw-link);
+}
+#awai-shore .reader .post-outline summary {
+  border: none;
+}
+#awai-shore .reader .post-outline summary svg:first-child {
+  display: none;
+}
+#awai-shore .reader .post-outline ul {
+  position: relative;
+}
+#awai-shore .reader .post-outline:has(.aw-track) a[aria-current]::before {
+  content: none;
+}
+.aw-mark.aw-track {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  height: 100%;
+  width: 26px;
+  stroke-width: 1.65;
+}
+.aw-track path:first-child {
+  stroke: var(--aw-line);
+}
+@media (min-width: 72rem) {
+  #awai-shore .reader aw-post-body .post-prose {
+    width: 100%;
+  }
+}
+#awai-shore .reader .section-comments {
+  border-color: var(--aw-line);
+}
+#awai-shore .reader .section-comments #post-comments {
+  scroll-margin-top: 96px;
+}
+#awai-shore .reading-extras {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+#awai-shore .reading-extras section > div {
+  padding-inline: 0;
+}
+#awai-shore .reading-extras h2 {
+  font-size: 1.45rem;
+}
+#awai-shore .reading-extras h3 {
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+#awai-shore .reading-extras p {
+  font-size: 0.95rem;
+}

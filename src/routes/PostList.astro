@@ -39,8 +39,8 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <section class="journal-index" aria-labelledby="journal-heading">
-    <header class="journal-opening">
+  <section class="journal-index" data-home aria-labelledby="journal-heading">
+    <header class:list={['journal-opening', !APP_BLOG.list.showDescription && 'sr-only']}>
       <h1 id="journal-heading">{ui('文章', 'Posts')}</h1>
       {APP_BLOG.list.showDescription && METADATA.description && <p>{METADATA.description}</p>}
     </header>
@@ -66,7 +66,7 @@ const metadata = {
       width: min(var(--container-blog, 62rem), calc(100% - 4rem));
     }
   }
-  .journal-opening {
+  .journal-opening:not(.sr-only) {
     padding-block: clamp(4.25rem, 8vw, 7rem) clamp(2.5rem, 4.5vw, 4rem);
   }
   .journal-opening h1 {

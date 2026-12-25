@@ -7,7 +7,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import Protected from '~site/components/Protected.astro';
 import PostContent from '~/components/blog/PostContent.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
-import ToBlogLink from '~/components/blog/ToBlogLink.astro';
 
 import { generateOgImages } from '~site/sections';
 import { getAsset, getCanonical, getPermalink } from '~/utils/permalinks';
@@ -109,6 +108,5 @@ const articleSchema = {
         ))
     }
   </SinglePost>
-  <ToBlogLink />
-  <RelatedPosts post={post} />
+  <div class="reading-extras"><RelatedPosts post={post} /></div>
 </Layout>

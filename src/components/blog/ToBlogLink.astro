@@ -1,22 +1,8 @@
 ---
 import { ui } from '~/utils/ui';
-import { Icon } from 'astro-icon/components';
 import { getBlogPermalink } from '~/utils/permalinks';
-import { I18N } from 'astrowind:config';
-import Button from '~/components/ui/Button.astro';
-
-const { textDirection } = I18N;
 ---
 
-<div class="reading-column pt-4 pb-12 md:pb-16">
-  <Button variant="tertiary" class="px-3 md:px-3" href={getBlogPermalink()}>
-    {
-      textDirection === 'rtl' ? (
-        <Icon name="tabler:chevron-right" class="w-5 h-5 mr-1 -ml-1.5 rtl:-mr-1.5 rtl:ml-1" />
-      ) : (
-        <Icon name="tabler:chevron-left" class="w-5 h-5 mr-1 -ml-1.5 rtl:-mr-1.5 rtl:ml-1" />
-      )
-    }
-    {ui('返回文章列表', 'Back to all posts')}
-  </Button>
+<div class="reading-column back-to-list" data-pagefind-ignore>
+  <a href={getBlogPermalink()} data-list>{ui('返回文章列表', 'Back to all posts')}</a>
 </div>

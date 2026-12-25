@@ -5,7 +5,10 @@ import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getAsset, getPermalink } from '~/utils/permalinks';
-const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => ({
+import { getJournalDate } from '~/utils/utils';
+import Arrow from '~/components/common/Arrow.astro';
+const entries = APP_BLOG.post.isEnabled ? await fetchPosts() : [];
+const posts = entries.map((post) => ({
   title: post.title,
   url: getPermalink(post.permalink, 'post'),
   excerpt: post.excerpt ?? '',
@@ -14,41 +17,72 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
 ---
 
 <Layout title={ui('搜索', 'Search')}>
-  <aw-search data-index={getAsset('/pagefind/pagefind.js')}>
-    <noscript>
-      <p class="text-muted">
-        {ui('全文搜索需要启用 JavaScript。', 'Full-text search requires JavaScript.')}
-        <a class="text-link" href={getPermalink('/archive')}>{ui('浏览归档', 'Browse the archive')}</a>
-      </p>
-    </noscript>
-    <form method="get" action={getPermalink('/search')} role="search" class="section-search">
-      <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
-      <input
-        type="search"
-        name="q"
-        aria-label={ui('搜索文章和页面', 'Search posts and pages')}
-        placeholder={ui('搜索文章和页面', 'Search posts and pages')}
-        autocomplete="off"
-      />
-      <button type="submit" class="text-sm font-semibold text-link">{ui('搜索', 'Search')}</button>
-    </form>
-    <script type="application/json" is:inline set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
-    <p class="my-5 text-sm text-muted" role="status" aria-live="polite"></p>
-    {/* Without a single body marker Pagefind falls back to indexing every menu and footer. */}
-    <ul data-pagefind-body={posts.length ? undefined : ''}></ul>
-    <template>
-      <li class="section-row">
-        <a class="block wrap-anywhere text-lg font-semibold"></a>
-        <p class="section-note" hidden></p>
-        <ul
-          hidden
-          aria-label={ui('同页其他匹配小节', 'Other matches on this page')}
-          class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"
-        >
-        </ul>
-      </li>
-    </template>
-  </aw-search>
+  <div class="aw-find">
+    <aw-search data-index={getAsset('/pagefind/pagefind.js')}>
+      <noscript>
+        <p class="text-muted">
+          {ui('全文搜索需要启用 JavaScript。', 'Full-text search requires JavaScript.')}
+          <a class="text-link" href={getPermalink('/archive')}>{ui('浏览归档', 'Browse the archive')}</a>
+        </p>
+      </noscript>
+      <form method="get" action={getPermalink('/search')} role="search" class="section-search">
+        <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
+        <input
+          type="search"
+          name="q"
+          aria-label={ui('搜索文章和页面', 'Search posts and pages')}
+          placeholder={ui('搜索文章和页面', 'Search posts and pages')}
+          autocomplete="off"
+        />
+        <button type="submit" class="text-sm font-semibold text-link">{ui('搜索', 'Search')}</button>
+      </form>
+      <script type="application/json" is:inline set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
+      <p class="my-5 text-sm text-muted" role="status" aria-live="polite"></p>
+      {/* Without a single body marker Pagefind falls back to indexing every menu and footer. */}
+      <ul data-pagefind-body={posts.length ? undefined : ''}></ul>
+      <template>
+        <li class="section-row">
+          <a class="block wrap-anywhere text-lg font-semibold"></a>
+          <p class="section-note" hidden></p>
+          <ul
+            hidden
+            aria-label={ui('同页其他匹配小节', 'Other matches on this page')}
+            class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"
+          >
+          </ul>
+        </li>
+      </template>
+    </aw-search>
+    {
+      entries.length > 0 && (
+        <section class="aw-recent">
+          <header>
+            <>
+              <h2>{ui('最近的文章', 'Recent posts')}</h2>
+              <a href={getPermalink('/archive')}>
+                {ui('全部归档', 'All posts')}
+                <Arrow />
+              </a>
+            </>
+          </header>
+          <ul class="aw-dates">
+            {entries.slice(0, 3).map((entry, i) => (
+              <li>
+                <a href={posts[i].url}>
+                  <time datetime={entry.publishDate.toISOString()}>
+                    {getJournalDate(entry.publishDate, entry.publishDay)}
+                  </time>
+                  <span>{entry.title}</span>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <a class="aw-elsewhere" href={getPermalink('/archive')} hidden>{ui('浏览归档', 'Browse the archive')}<Arrow /></a>
+  </div>
 </Layout>
 <style>
   @media (scripting: none) {
@@ -168,12 +202,16 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
       const catalog = new Map(posts.map((post) => [pageKey(post.url), post]));
       this.listeners = new AbortController();
       const options = { signal: this.listeners.signal };
+      const recent = this.parentElement!.querySelector<HTMLElement>('.aw-recent');
+      const elsewhere = this.parentElement!.querySelector<HTMLElement>('.aw-elsewhere')!;
       const search = async () => {
         clearTimeout(this.timer);
         this.timer = undefined;
         const query = input.value.trim(),
           ticket = ++this.revision;
         list.replaceChildren();
+        if (recent) recent.hidden = Boolean(query);
+        elsewhere.hidden = true;
         if (!query) {
           status.textContent = '';
           return;
@@ -216,8 +254,25 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
             item.append(link);
             links.append(item);
           }
+          if (query.length <= 128) {
+            const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const pattern = new RegExp(escaped, 'giu');
+            for (const node of fragment.querySelectorAll('a,p')) {
+              const text = node.textContent ?? '';
+              let offset = 0;
+              const runs = document.createDocumentFragment();
+              for (const match of text.matchAll(pattern)) {
+                const mark = document.createElement('mark');
+                mark.textContent = match[0];
+                runs.append(text.slice(offset, match.index), mark);
+                offset = match.index + match[0].length;
+              }
+              if (offset) node.replaceChildren(runs, text.slice(offset));
+            }
+          }
           list.append(fragment);
         }
+        elsewhere.hidden = matches.size > 0;
         status.textContent = unavailable
           ? ui(
               '全文索引暂时不可用，当前只搜索文章和小节标题。',
@@ -242,7 +297,7 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
         syncUrl();
         void search();
       };
-      this.addEventListener(
+      this.parentElement!.addEventListener(
         'keydown',
         (event) => {
           if (event.isComposing || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
@@ -253,11 +308,14 @@ const posts = (APP_BLOG.post.isEnabled ? await fetchPosts() : []).map((post) => 
               submit();
             } else return;
             event.preventDefault();
-          } else if (event.key === 'ArrowDown' && event.target === input && this.timer === undefined) {
-            const first = list.querySelector('a');
-            if (first) {
+          } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && this.timer === undefined) {
+            const group = !input.value.trim() && recent && !recent.hidden ? recent.querySelector('ul') : list;
+            const items: HTMLElement[] = [input, ...Array.from(group?.querySelectorAll('a') ?? [])];
+            const index = items.indexOf(event.target as HTMLElement);
+            const target = items[index + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (index >= 0 && target) {
               event.preventDefault();
-              first.focus();
+              target.focus();
             }
           }
         },

@@ -17,6 +17,16 @@ const dayFormatter = new Intl.DateTimeFormat(I18N.language, {
 export const getFormattedDate = (date: Date, dateOnly = false): string =>
   date ? (dateOnly ? dayFormatter : formatter).format(date) : '';
 
+// Compact dates keep the calendar day of a date-only Markdown field.
+const numericDate = (timeZone: string) =>
+  new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone });
+const localDay = numericDate(SITE.timeZone),
+  plainDay = numericDate('UTC');
+export const getJournalDate = (date: Date, dateOnly = false) =>
+  I18N.language.startsWith('zh')
+    ? (dateOnly ? plainDay : localDay).format(date).replaceAll('-', '.')
+    : getFormattedDate(date, dateOnly);
+
 export { truncateAtWord } from './text';
 
 export const trim = (str = '', ch?: string) => {
