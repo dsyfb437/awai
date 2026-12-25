@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.0"><img alt="Awai 1.1.0" src="https://img.shields.io/badge/Awai-1.1.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.1"><img alt="Awai 1.1.1" src="https://img.shields.io/badge/Awai-1.1.1-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -29,7 +29,7 @@
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.1.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.1.1 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.1.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

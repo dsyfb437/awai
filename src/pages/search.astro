@@ -329,7 +329,11 @@ const posts = entries.map((post) => ({
         },
         options
       );
+      // The form is usable before the search module arrives. Keep a visitor's
+      // input, including IME composition and the debounce window during navigation.
+      let edited = input.value.length > 0;
       const schedule = (event: Event) => {
+        edited = true;
         ++this.revision;
         clearTimeout(this.timer);
         if (event instanceof InputEvent && event.isComposing) return;
@@ -340,12 +344,13 @@ const posts = entries.map((post) => ({
       document.addEventListener(
         'astro:page-load',
         () => {
-          if (input.value !== (new URLSearchParams(location.search).get('q') || '')) restore();
+          if (!edited && input.value !== (new URLSearchParams(location.search).get('q') || '')) restore();
         },
         options
       );
       window.addEventListener('popstate', restore, options);
-      restore();
+      if (edited) submit();
+      else restore();
     }
     disconnectedCallback() {
       ++this.revision;

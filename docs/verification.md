@@ -1,5 +1,9 @@
 # 版本验证记录
 
+## [1.1.1](https://github.com/dsyfb437/awai/tree/v1.1.1)
+
+在 Chrome 中暂缓加载搜索脚本，先填入关键词，再放行脚本，核对输入框、网址和搜索结果。继续测试方向键选中结果和 Esc 清空搜索。
+
 ## [1.1.0](https://github.com/dsyfb437/awai/tree/v1.1.0)
 
 - 在 Windows 的 Chrome 159 下检查手机和桌面首页、键盘导航、分页、目录、搜索、代码折叠、图片查看和关闭 JavaScript 的阅读路径。覆盖 320 至 1590 像素宽的窗口。上一版的 Firefox 和 WebKit 记录仅适用于当时的版本。

@@ -136,9 +136,26 @@ async function probe(browser, enabled) {
     await focus(page, 'aw-social-share input');
     assert.match(await first('aw-social-share input').inputValue(), /\/posts\/markdown\/?$/);
 
-    await go('search/');
+    // Type into the server-rendered form before the search module is ready.
     const input = 'aw-search input';
-    await first(input).fill('showToc');
+    const pending = Promise.withResolvers();
+    await page.route(
+      /\/_astro\/search\.astro[^/]*\.js$/,
+      async (route) => {
+        await pending.promise;
+        await route.continue();
+      },
+      { times: 1 }
+    );
+    try {
+      await page.goto(url('search/'), { waitUntil: 'commit' });
+      await first(input).fill('showToc');
+    } finally {
+      pending.resolve();
+    }
+    await page.waitForLoadState('load');
+    await noOverflow(page);
+    assert.equal(await first(input).inputValue(), 'showToc');
     await visible('aw-search .section-row a');
     await press(input, 'ArrowDown');
     await focus(page, 'aw-search .section-row a');
