@@ -1,0 +1,66 @@
+---
+import { ui } from '~/utils/ui';
+import { I18N } from 'astrowind:config';
+---
+
+<aside
+  data-demo-privacy
+  data-base={I18N.rootBase || '/'}
+  data-no-recording
+  hidden
+  aria-label={ui('访问统计', 'Analytics')}
+>
+  <p>
+    <span data-offer>
+      {
+        ui(
+          '演示站用 Umami 统计访问和功能使用情况。你也可以允许作者回看本次在首页和指南里的点击与滚动。搜索、留言和建站向导不回放。',
+          'This demo uses Umami for page and feature counts. You can also share a replay of clicks and scrolling on the home page and in the guide. Search, comments and the setup wizard are excluded.'
+        )
+      }
+    </span>
+    <span data-allowed hidden>
+      {
+        ui(
+          '已允许本次浏览的点击热图和回放，仅限首页和指南，搜索、留言和建站向导除外。',
+          'Heatmaps and replays are allowed for this visit on the home page and in the guide. Search, comments and the setup wizard are excluded.'
+        )
+      }
+    </span>
+  </p>
+  <button type="button">
+    <span data-enable>{ui('允许本次回放', 'Allow replay for this visit')}</span>
+    <span data-stop hidden>{ui('停止回放', 'Stop replay')}</span>
+  </button>
+</aside>
+
+<style>
+  aside:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    max-width: 66rem;
+    margin: 1rem auto;
+    padding: 0 1.5rem;
+    font-size: 0.825rem;
+    line-height: 1.65;
+    color: var(--aw-color-text-muted);
+  }
+  p {
+    flex: 1 1 29rem;
+    margin: 0;
+  }
+  button {
+    color: var(--aw-color-primary);
+    font-weight: 600;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+</style>

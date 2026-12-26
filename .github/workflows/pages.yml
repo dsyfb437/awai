@@ -45,6 +45,7 @@ jobs:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
           AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
+          AWAI_DEMO_UMAMI: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_UMAMI || '' }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -64,18 +65,34 @@ jobs:
             config.metadata.openGraph.images = [{ url, width: 1280, height: 640 }];
             // Only change the build tree. A fork, local checkout or downloaded
             // starter must never send comments to the upstream demo.
+            const path = 'site/services.ts';
+            let services = fs.readFileSync(path, 'utf8');
             const endpoint = process.env.AWAI_DEMO_TWIKOO?.trim();
             if (endpoint) {
               const url = new URL(endpoint);
               if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
                 throw new Error('Check the public Twikoo endpoint');
               }
-              const path = 'site/services.ts';
-              const services = fs.readFileSync(path, 'utf8');
               const key = "envId: ''";
               if (services.split(key).length !== 2) throw new Error('Check the Twikoo configuration');
-              fs.writeFileSync(path, services.replace(key, () => 'envId: ' + JSON.stringify(endpoint)));
+              services = services.replace(key, () => 'envId: ' + JSON.stringify(endpoint));
             }
+            const analytics = process.env.AWAI_DEMO_UMAMI?.trim();
+            if (analytics) {
+              const { scriptUrl, websiteId } = JSON.parse(analytics);
+              const url = new URL(scriptUrl);
+              if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
+                  !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(websiteId)) {
+                throw new Error('Check the public Umami script URL and website ID');
+              }
+              const key = "scriptUrl: '', websiteId: ''";
+              if (services.split(key).length !== 2) throw new Error('Check the Umami configuration');
+              const options = { scriptUrl: url.href, websiteId, excludeSearch: true, keepCampaigns: true, doNotTrack: true };
+              services = services.replace(key, () => '...' + JSON.stringify(options));
+              // Only the deployed demo gets the opt-in replay controls and feature events.
+              fs.cpSync('scripts/demo-insights', 'site/extensions', { recursive: true, force: false, errorOnExist: true });
+            }
+            fs.writeFileSync(path, services);
           }
           fs.writeFileSync(file, yaml.dump(config));
           JS
@@ -87,6 +104,7 @@ jobs:
         if: github.repository == 'dsyfb437/awai'
         env:
           AWAI_DEMO_TWIKOO: ${{ vars.AWAI_DEMO_TWIKOO }}
+          AWAI_DEMO_UMAMI: ${{ vars.AWAI_DEMO_UMAMI }}
         run: |
           npm run check:demo
           if [ -n "$AWAI_DEMO_TWIKOO" ]; then

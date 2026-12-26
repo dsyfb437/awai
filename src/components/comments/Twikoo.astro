@@ -7,6 +7,11 @@ const { sdkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js'
 if ('lang' in clientConfig && clientConfig.lang === 'auto') {
   const tag = languageOf(I18N.language);
   Object.assign(clientConfig, { lang: tag === 'ja' ? 'ja-JP' : tag });
+  // Twikoo's dashboard supplies one placeholder for every language. Pass a
+  // per-edition hint unless the author set one or the site has only one language.
+  if (I18N.locales.length && !('placeholder' in clientConfig)) {
+    Object.assign(clientConfig, { placeholder: ui('写点什么吧…') });
+  }
 }
 interface Props {
   path: string;

@@ -50,6 +50,24 @@ for (const locale of ['', ...(i18n?.locales ?? [])]) {
   const directory = path.join(root, locale);
   const home = readFileSync(path.join(directory, 'index.html'), 'utf8');
   assert.ok(home.includes('lang="' + lang + '"'), lang + ' lang');
+  if (process.env.AWAI_DEMO_UMAMI) {
+    const { scriptUrl, websiteId } = JSON.parse(process.env.AWAI_DEMO_UMAMI);
+    const trackers = home.match(/<script\b[^>]*\sdata-website-id="[^"]+"[^>]*>/g) ?? [];
+    assert.equal(trackers.length, 1, lang + ' demo tracker');
+    for (const attr of [
+      'src="' + scriptUrl + '"',
+      'data-website-id="' + websiteId + '"',
+      'data-domains="' + new URL(origin).hostname + '"',
+      'data-exclude-search="true"',
+      'data-keep-campaigns="true"',
+      'data-do-not-track="true"',
+      'data-auto-pageview="false"',
+    ]) {
+      assert.ok(trackers[0].includes(attr), lang + ' ' + attr);
+    }
+    assert.ok(home.includes('data-demo-privacy'), lang + ' replay controls');
+    assert.ok(!home.includes('/recorder.js'), lang + ' no automatic replay');
+  }
   for (const file of ['rss.xml', 'atom.xml', 'pagefind/pagefind.js', 'api/site-stats.json', 'sitemap-index.xml'])
     assert.ok(existsSync(path.join(directory, file)), lang + ' ' + file);
   assert.equal(

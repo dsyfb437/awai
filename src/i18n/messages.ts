@@ -204,6 +204,7 @@ export const messages: Record<string, [string, string, string]> = {
     '這裡的留言會公開顯示。',
   ],
   评论系统: ['Comment service', 'コメントシステム', '留言系統'],
+  '写点什么吧…': ['Write a comment…', 'コメントを書く…', '寫點什麼吧…'],
   正在加载: ['Loading', '読み込み中', '正在載入'],
   ' 加载失败': [' could not be loaded', ' の読み込みに失敗しました', ' 載入失敗'],
   重试加载: ['Try again', '再試行', '重新載入'],

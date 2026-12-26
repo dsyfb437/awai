@@ -91,6 +91,17 @@ const count = (dist) =>
 const article = '---\ntitle: 清晨的车站\npublished: 2026-01-01T00:30:00+08:00\n---\n\n旅途从这里开始。\n';
 const story = 'src/content/posts/first-note.md';
 
+function useTwikoo(dir) {
+  const file = 'site/services.ts';
+  write(dir, file, read(dir, file).replace("envId: ''", "envId: 'https://comments.example.org'"));
+}
+
+function twikooOptions(html) {
+  const attributes = html.match(/<firefly-twikoo\b[^>]*\bdata-config="([^"]+)"/)?.[1];
+  assert.ok(attributes, 'Missing Twikoo configuration');
+  return JSON.parse(attributes.replaceAll('&quot;', '"'));
+}
+
 function checkLanguages() {
   const dir = copySite(root, '译文');
   const file = 'site/config.yaml';
@@ -106,6 +117,13 @@ function checkLanguages() {
   config.i18n = { language: 'zh-CN', textDirection: 'ltr', locales: ['en', 'ja', 'zh-TW'] };
   config.apps.blog.post.permalink = '/writing/%year%/%slug%';
   write(dir, file, dump(config));
+  useTwikoo(dir);
+  const commentHints = {
+    'zh-CN': '写点什么吧…',
+    en: 'Write a comment…',
+    'ja-JP': 'コメントを書く…',
+    'zh-TW': '寫點什麼吧…',
+  };
   const entries = [
     ['', 'chuan', 2024, '下一班车'],
     ['en', 'crossing', 2025, 'Over the bridge'],
@@ -134,6 +152,10 @@ function checkLanguages() {
     const edition = join(dist, tag);
     const html = read(edition, 'writing/' + year + '/' + slug + '/index.html');
     assert.ok(html.includes(title));
+    const options = twikooOptions(html);
+    const lang = tag === 'ja' ? 'ja-JP' : tag || 'zh-CN';
+    assert.equal(options.lang, lang);
+    assert.equal(options.placeholder, commentHints[lang]);
     for (const [locale, name, date] of entries) {
       const route = ['/notes', locale, 'writing', date, name].filter(Boolean).join('/');
       assert.ok(html.includes('href="https://journal.awai.cn' + route + '"'), route);
@@ -236,6 +258,7 @@ function checkStart() {
   run(dir, 'scripts/setup.mjs', '--yes', '--appearance', 'awai-style.yaml');
   dist = build(dir);
   const styled = read(dist, 'index.html');
+  assert.doesNotMatch(styled, /data-demo-privacy|data-website-id=|\/recorder\.js/);
   for (const expected of [
     '窗边 #1',
     'data-layout="grid"',
@@ -261,7 +284,9 @@ function checkStart() {
   assert.ok(!existsSync(join(dist, 'posts/hidden')));
   write(dir, 'site/config.yaml', config);
   run(dir, 'scripts/setup.mjs', '--yes', '--url', 'https://blog.awai.cn', '--sections', 'none');
+  useTwikoo(dir);
   dist = build(dir);
+  assert.equal(twikooOptions(read(dist, 'posts/first-note/index.html')).placeholder, undefined);
   for (const section of Object.keys(sectionNames)) assert.ok(!existsSync(join(dist, section)), section);
   assert.ok(!existsSync(join(dist, 'api/dynamic.json')));
   assert.equal(count(dist), 1);

@@ -13,6 +13,9 @@ import { umami } from '~site/services';
       data-domains={new URL(SITE.site!).hostname}
       data-auto-pageview="false"
       data-before-send="blogUmamiBeforeSend"
+      data-exclude-search={'excludeSearch' in umami && umami.excludeSearch ? 'true' : undefined}
+      data-keep-campaigns={'keepCampaigns' in umami && umami.keepCampaigns ? 'true' : undefined}
+      data-do-not-track={'doNotTrack' in umami && umami.doNotTrack ? 'true' : undefined}
     />
   )
 }
@@ -22,13 +25,23 @@ import { umami } from '~site/services';
   type Umami = { track: (update: (payload: Payload) => Payload) => Promise<unknown> };
   const tracker = document.querySelector<HTMLScriptElement>('script[data-website-id][data-auto-pageview="false"]');
   const domains = tracker?.dataset.domains?.split(',');
-  if (tracker && (!domains || domains.includes(location.hostname))) {
+  const optedOut =
+    tracker?.dataset.doNotTrack === 'true' &&
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  if (tracker && !optedOut && (!domains || domains.includes(location.hostname))) {
     const blogWindow = window as Window & {
       umami?: Umami;
       blogUmamiBeforeSend?: (type: string, payload: Payload) => Payload;
     };
     type View = { url: string; title: string; referrer: string };
     let currentView: View | undefined;
+    // Manual pageviews override the SDK's URL, so honor its privacy setting here as well.
+    const excludeSearch = tracker.dataset.excludeSearch === 'true';
+    const initialReferrer = () => {
+      if (!excludeSearch || !document.referrer) return document.referrer;
+      const from = new URL(document.referrer);
+      return from.origin === location.origin ? from.origin + from.pathname : from.origin;
+    };
     // Named events also need the current page after the browser traverses its history.
     blogWindow.blogUmamiBeforeSend = (type, payload) =>
       type === 'event' && payload.name && currentView ? { ...payload, ...currentView } : payload;
@@ -40,10 +53,27 @@ import { umami } from '~site/services';
       }
     });
     const pageView = () => {
-      const url = location.origin + location.pathname + location.search;
+      const page = new URL(location.href);
+      page.hash = '';
+      page.search = '';
+      if (!excludeSearch) page.search = location.search;
+      else if (tracker.dataset.keepCampaigns === 'true') {
+        const params = new URLSearchParams(location.search);
+        for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+          const tag = params.get(key);
+          if (tag && /^[\p{L}\p{N} ._-]{1,80}$/u.test(tag)) page.searchParams.set(key, tag);
+        }
+      }
+      const url = page.href;
       if (url === currentView?.url) return;
-      const view = { url, title: document.title, referrer: currentView?.url ?? document.referrer };
+      const view = { url, title: document.title, referrer: currentView?.url ?? initialReferrer() };
       currentView = view;
+      if (history.state?.awaiResumeView === page.pathname) {
+        const state = { ...history.state };
+        delete state.awaiResumeView;
+        history.replaceState(state, '');
+        return;
+      }
       void ready.then((client) => client?.track((payload) => ({ ...payload, ...view })));
     };
     // The router fires after the title and content have changed, including on Back/Forward.

@@ -18,6 +18,8 @@ aliases: [接入服务]
 2. 将这个值填入 `twikoo.envId`。`lang: 'auto'` 跟随当前站点语言。想固定使用简体中文，填 `lang: 'zh-CN'`。若服务设置了允许访问的域名，加上博客的正式域名。
 3. 打开一篇允许评论的文章，滚到文末，或打开 `/guestbook/`。在自己的留言页发一条测试留言，再用另一浏览器确认。
 
+多语言站点使用 `lang: 'auto'` 时，评论框的提示也跟着页面切换。要沿用 Twikoo 后台的统一提示，在 `twikoo` 里加上 `placeholder: null`。单语言站点默认沿用后台设置。
+
 ### Giscus
 
 1. 在一个公开 GitHub 仓库的 **Settings → General → Features** 打开 **Discussions**，安装 [giscus](https://github.com/apps/giscus) 并为该仓库授权。
@@ -102,6 +104,8 @@ export const umami = {
 ```
 
 核对 `site/config.yaml` 的 `site.site` 与正式域名，然后部署。从正式站首页点进文章，在 Umami 的实时视图核对两个页面。默认不会把 `localhost` 当成正式站点上报。两项留空时不会加载统计脚本。已有服务只想暂停时，改为 `enabled: false` 即可。
+
+不想记录站内搜索词，可以在 `umami` 中加上 `excludeSearch: true`。这样 `/search/?q=astro` 只记为 `/search/`，外站来源只保留域名。还需要区分推广链接时，再加 `keepCampaigns: true`，保留 `utm_source`、`utm_medium`、`utm_campaign` 和 `utm_content`。加上 `doNotTrack: true` 可以跳过开启了“请勿跟踪”的浏览器。
 
 ## RSS、Atom 与分享预览
 

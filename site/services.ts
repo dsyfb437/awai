@@ -52,6 +52,8 @@ export const disqus = { shortname: '' };
 
 // 在 Umami 后台添加网站，把跟踪代码里的 src 与 data-website-id 分别填在这里。
 // enabled 设为 false 可暂停统计并保留地址。两项齐全才会插入脚本，浏览器以 site/config.yaml 的正式域名为记录范围。
+// 可加 excludeSearch: true 去掉网址中的查询参数，或加 doNotTrack: true 跳过启用了“请勿跟踪”的浏览器。
+// 配合 excludeSearch 使用 keepCampaigns: true 可保留推广渠道、媒介、活动和内容这四个 UTM 标签。
 export const umami = { enabled: true, scriptUrl: '', websiteId: '' };
 
 // 文章没有 image 时使用。按顺序填写能够直接返回图片或重定向到图片的 HTTP(S) 地址。
