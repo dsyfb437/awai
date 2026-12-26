@@ -41,7 +41,7 @@ comment: false
 
 `pinned: true` 把文章放到首页列表最前面。多篇置顶时，先显示发布时间较晚的文章。归档、订阅和文末翻篇仍按发布时间排序。
 
-`lang: ja` 会为这一页标注日语，导航等界面文字保持原样。转载时可填 `sourceLink: https://example.org/original`，页末会给出原文链接。若还要指定搜索引擎使用的规范地址，另填 `metadata.canonical`。
+`lang: ja` 会为这一页标注日语，导航等界面文字保持原样。多语言站点可以在两篇文章里填相同的 `translationKey`，[让原文与译文互相链接](languages.md)。转载时可填 `sourceLink: https://example.org/original`，页末会给出原文链接。若还要指定搜索引擎使用的规范地址，另填 `metadata.canonical`。
 
 相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。省略序号的排在最后，同序号按日期从新到旧排列。至少两篇时，正文前会出现一份可展开的系列目录。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
 

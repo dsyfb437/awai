@@ -56,8 +56,11 @@ jobs:
           config.site.base = process.env.PAGES_BASE || '/';
           // Only the upstream demo uses Awai's own social preview.
           if (process.env.GITHUB_REPOSITORY === 'dsyfb437/awai' && config.site.preset === 'demo') {
+            config.i18n.locales = ['en'];
             fs.copyFileSync('docs/preview/awai.png', 'public/awai.png');
-            const url = posix.join('/', config.site.base, 'awai.png');
+            fs.copyFileSync('docs/preview/awai.png', 'public/awai-zh-CN.png');
+            fs.copyFileSync('docs/preview/awai-en.png', 'public/awai-en.png');
+            const url = posix.join('/', config.site.base, 'awai-{lang}.png');
             config.metadata.openGraph.images = [{ url, width: 1280, height: 640 }];
             // Only change the build tree. A fork, local checkout or downloaded
             // starter must never send comments to the upstream demo.
@@ -88,6 +91,7 @@ jobs:
           npm run check:demo
           if [ -n "$AWAI_DEMO_TWIKOO" ]; then
             grep -Fq "$AWAI_DEMO_TWIKOO" dist/guestbook/index.html
+            grep -Fq "$AWAI_DEMO_TWIKOO" dist/en/guestbook/index.html
             grep -Fq 'firefly-twikoo' dist/guestbook/index.html
           fi
           # Read the published commit only. Never include working files, the

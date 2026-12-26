@@ -11,7 +11,7 @@ export const viewCounter: Counter | 'auto' | 'none' = 'auto';
 // Twikoo 已部署的 HTTPS 服务地址，或云开发环境 ID。留空时不加载 SDK。
 export const twikoo = {
   envId: '',
-  lang: 'zh-CN',
+  lang: 'auto', // 跟随当前页面语言，也可填具体语言，如 'zh-CN'、'en'、'ja-JP'。
   sdkUrl: 'https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js', // 自托管时改为同版本的浏览器脚本地址
 };
 

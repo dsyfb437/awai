@@ -16,7 +16,7 @@ export function encodedMail(href: string) {
 // Only process actual email anchors. Examples inside code and other URLs
 // keep their spelling. Plain-text addresses are not a secret.
 export const emailLinks: RehypePlugin = () => (tree, file) => {
-  if (!/(?:^|\/)src\/content\/(?:posts|spec)\//.test(file.path.replaceAll('\\', '/'))) return;
+  if (!/(?:^|\/)src\/content\/(?:locales\/[^/]+\/)?(?:posts|spec)\//.test(file.path.replaceAll('\\', '/'))) return;
   visit(tree, 'element', (node) => {
     const props = node.properties;
     if (node.tagName !== 'a' || typeof props.href !== 'string') return;

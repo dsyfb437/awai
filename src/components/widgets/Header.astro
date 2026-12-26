@@ -1,4 +1,6 @@
 ---
+import LanguageMenu from '~/components/common/LanguageMenu.astro';
+import { languageLinks } from '~/utils/editions';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import InlineIcon from '~site/components/Icon.astro';
@@ -95,6 +97,7 @@ const isActive = (href?: string) => typeof href === 'string' && `/${trimSlash(hr
 // so the name must change whenever the header content does: otherwise a page
 // with its own menu (the demo homes, the landing pages) would keep showing the
 // header of the page the visitor came from. Hash the props that shape the markup.
+const versions = await languageLinks(Astro.url.pathname);
 const persistKey = `header-${Array.from(
   JSON.stringify({
     links,
@@ -103,6 +106,7 @@ const persistKey = `header-${Array.from(
     hideOnScroll,
     isDark,
     isFullWidth,
+    versions,
     showToggleTheme,
     showRssFeed,
     showSearch,
@@ -129,7 +133,7 @@ const persistKey = `header-${Array.from(
       <a
         class="brand flex min-h-11 min-w-0 items-center"
         href={getHomePermalink()}
-        aria-label={ui(`${SITE.name} 首页`, `${SITE.name} home`)}
+        aria-label={SITE.name + ' ' + ui('首页', 'home')}
       >
         {
           UI.avatar && (
@@ -247,6 +251,7 @@ const persistKey = `header-${Array.from(
             </a>
           )
         }
+        {versions.length > 0 && <LanguageMenu links={versions} class={toolClass} />}
         {showToggleTheme && <ToggleTheme class={toolClass} iconClass="size-5" />}
         {
           showRssFeed && (
@@ -412,6 +417,7 @@ const persistKey = `header-${Array.from(
       const header = this.querySelector<HTMLElement>('header');
       const toggle = this.querySelector<HTMLButtonElement>('[data-aw-toggle-menu]');
       const nav = this.querySelector<HTMLElement>('nav');
+      const languages = this.querySelector<HTMLDetailsElement>('details[data-languages]');
 
       const setMenu = (expanded: boolean) => {
         if (!expanded) this.closeOpenDropdown();
@@ -423,7 +429,10 @@ const persistKey = `header-${Array.from(
         nav?.classList.toggle('hidden', !expanded);
         document.body.classList.toggle('overflow-hidden', expanded);
       };
-      const closeMenu = () => setMenu(false);
+      const closeMenu = () => {
+        if (languages) languages.open = false;
+        setMenu(false);
+      };
       this.updateActiveLinks();
       document.addEventListener('astro:before-swap', closeMenu, { signal });
       document.addEventListener('astro:page-load', () => this.updateActiveLinks(), { signal });
@@ -468,6 +477,7 @@ const persistKey = `header-${Array.from(
         'pointerdown',
         (event) => {
           if (!nav?.contains(event.target as Node)) open();
+          if (languages?.open && !languages.contains(event.target as Node)) languages.open = false;
         },
         { signal }
       );
@@ -519,6 +529,11 @@ const persistKey = `header-${Array.from(
         'keydown',
         (event) => {
           if (event.key !== 'Escape') return;
+          if (languages?.open) {
+            languages.open = false;
+            languages.querySelector('summary')?.focus();
+            return;
+          }
           const expanded = dropdowns.find((button) => button.getAttribute('aria-expanded') === 'true');
           if (expanded) {
             open();

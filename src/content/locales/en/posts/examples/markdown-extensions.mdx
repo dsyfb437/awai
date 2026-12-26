@@ -1,0 +1,207 @@
+---
+slug: markdown-extensions
+published: 2026-12-04
+updated: 2026-12-14
+seriesOrder: 2
+title: "Markdown extensions and MDX"
+description: "Add a callout, highlight a line of code or import an interactive component."
+category: Writing
+tags: ["Markdown","MDX"]
+series: Writing guide
+---
+
+import { Badge, Steps, StepItem, Timeline, TimelineItem, TabGroup, Showcase, ShowcaseItem, GithubStats } from '~/components/awai-mdx';
+import ReadingPreview from '~/components/examples/ReadingPreview.astro';
+
+## Callouts
+
+```markdown
+:::note[Image paths]
+`./images/` is relative to the directory containing this post.
+:::
+```
+
+:::note[Image paths]
+`./images/` is relative to the directory containing this post.
+:::
+
+:::tip[Sharing a section]
+Use the hash next to a heading to copy a link to that section.
+:::
+
+Four spaces of indentation under `??? tip` will give you a collapsible note. Try this one.
+
+??? tip "Can it start out open?"
+    Add a plus sign, like this: `???+ tip`. For a plain note use `!!! tip`.
+
+## Highlighting a line
+
+Start a fenced block with `css title="article.css" {3}`. The language controls syntax highlighting, the filename appears above the code, and the number marks a line.
+
+```css title="article.css" {3}
+article {
+  max-width: 65ch;
+  line-height: 1.75;
+  margin-inline: auto;
+}
+```
+
+## Grouping commands
+
+Pick a package manager to copy its command.
+
+::: code-group labels=[npm, pnpm, Yarn]
+
+```sh
+npm run dev
+```
+
+```sh
+pnpm dev
+```
+
+```sh
+yarn dev
+```
+
+:::
+
+## Folding long code blocks
+
+The default threshold is 15 lines. The first eight stay visible and the copy button still copies the entire block.
+
+```css title="figure.css"
+figure {
+  max-width: 42rem;
+  margin: 2rem auto;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+```
+
+Put `nocollapse` after the language to keep a block open. Change the defaults in `site/code.ts`.
+
+## Linking to a post
+
+`[[markdown#tables|table syntax]]` opens [[markdown#tables|table syntax]]. Put `[[markdown]]` on its own line to include the summary.
+
+[[markdown]]
+
+## Mermaid flowcharts
+
+This chart follows the page when you switch between light and dark themes.
+
+```mermaid
+flowchart LR
+  accTitle: Publishing a draft
+  A[Draft] --> B[Preview] --> C[Publish]
+```
+
+## PlantUML sequence diagrams
+
+A feed reader checks for new posts.
+
+```plantuml title="Checking a feed"
+@startuml
+Reader -> Blog: Request feed
+Blog --> Reader: Send latest posts
+Reader --> Visitor: Show unread items
+@enduml
+```
+
+## Two pictures side by side
+
+Write one image per line between `[grid]` and `[/grid]`. Open the first photo to browse the pair.
+
+```markdown
+[grid]
+![A notebook by the window](/media/notebook.webp)
+![A street at dusk](/media/evening.webp)
+[/grid]
+```
+
+[grid]
+![A notebook by the window](/media/notebook.webp)
+![A street at dusk](/media/evening.webp)
+[/grid]
+
+## Spoilers
+
+Use `:spoiler[...]` in a book review. Click to reveal, then click again to hide.
+
+:spoiler[The letter I mailed to my future self came back the very next day.]
+
+## A repository card
+
+::github{repo="dsyfb437/awai" description="Source and documentation for Awai"}
+
+## Using components in MDX
+
+Save the post as `.mdx`. Import the component at the top of the file and use it in the body. Try reading the same line at three sizes.
+
+<ReadingPreview>On the way back I remembered to sit on the left. It was dark.</ReadingPreview>
+
+```mdx
+import ReadingPreview from '~/components/examples/ReadingPreview.astro';
+
+<ReadingPreview>Your text goes here.</ReadingPreview>
+```
+
+### A travel diary
+
+<Badge type="tip">Before leaving</Badge> Write down the train number and your hotel address. Pick the photos when you get home.
+
+<Steps>
+  <StepItem title="Choose your photos">
+    Sort them by time and pick a few that tell the story of the day.
+  </StepItem>
+  <StepItem title="Write captions">
+    A few years from now you might not remember the name of that street.
+  </StepItem>
+</Steps>
+
+Two stops make a short timeline.
+
+<Timeline>
+  <TimelineItem date="09:20" title="The station" icon="flag">
+    It was still raining when I got off the train.
+  </TimelineItem>
+  <TimelineItem date="17:40" title="The river" icon="book" type="note">
+    I bought a book at the stall under the bridge.
+  </TimelineItem>
+</Timeline>
+
+### Comparing Markdown and MDX
+
+<TabGroup labels={['Markdown', 'MDX']}>
+
+```markdown nobadge
+**Before leaving** Write down the train number.
+```
+
+```mdx nobadge
+<Badge type="tip">Before leaving</Badge> Write down the train number.
+```
+
+</TabGroup>
+
+### A small directory
+
+<Showcase columns={2}>
+  <ShowcaseItem title="Archive" href="/archive/" desc="Browse older posts by date." />
+  <ShowcaseItem title="Astro docs" href="https://docs.astro.build/en/guides/markdown-content/" desc="Read about Markdown and MDX." />
+</Showcase>
+
+<GithubStats user="withastro" title="Astro on GitHub" compact />

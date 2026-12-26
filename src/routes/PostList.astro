@@ -18,10 +18,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
 
-const pageLabel = ui(`第 ${currentPage} 页`, `Page ${currentPage}`);
+const pageLabel = ui('第 {n} 页', 'Page {n}').replace('{n}', String(currentPage));
 
 const metadata = {
-  title: currentPage === 1 ? SITE.name : ui(`文章 · ${pageLabel}`, `Posts · ${pageLabel}`),
+  title: currentPage === 1 ? SITE.name : ui('文章', 'Posts') + ' · ' + pageLabel,
   ignoreTitleTemplate: currentPage === 1,
   description: METADATA.description,
   robots: {

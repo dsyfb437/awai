@@ -55,6 +55,8 @@ metadata:
 
 这里填的是图片的公开路径。如果博客放在 `https://example.org/notes/`，就写 `/notes/share.png`。只改 `openGraph` 这一项，保留原来的 `description` 和 `robots`。
 
+[多语言站点](languages.md)可以写 `url: '/notes/share-{lang}.png'`。发布简中和英文两版时，分别放好 `public/share-zh-CN.png` 和 `public/share-en.png`。如果共用一张图，保持原来的写法即可。
+
 可以在构建后的 `dist/index.html` 里搜 `og:image`，打开里面的网址确认图片能正常显示。文章有自己的分享图时，优先用文章那张。
 
 ## 首页与归档
@@ -114,7 +116,9 @@ const links = [
 
 ## 界面语言和字体
 
-在 `site/config.yaml` 修改 `i18n.language`。默认值 `zh-CN` 使用中文。填 `en` 或 `en-US` 后，导航、日期、翻页、搜索和文章操作会改用英文。单篇文章的 `lang` 只标明正文语言。站名、简介、自己改过的菜单、示例文章和手册仍使用原文。第三方评论框的语言在 `site/services.ts` 里单独设置。
+在 `site/config.yaml` 修改 `i18n.language`。简体中文用 `zh-CN`，繁體中文用 `zh-TW`，英文用 `en`，日文用 `ja`。文章里的 `lang` 只标明正文语言。自己填写的站名、简介和菜单沿用原文。第三方评论框的语言在 `site/services.ts` 里单独设置。
+
+要同时发布几种语言的文章，见[给文章加一篇译文](languages.md)。
 
 想沿用系统字体，把 `ui.fonts.body` 改成 `system` 就行。标题单独用衬线字可以这样写。
 

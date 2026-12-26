@@ -11,12 +11,6 @@ import type { codeConfig } from '../../site/code';
 
 const languageNames: Record<string, string> = { cpp: 'C++', sh: 'Shell', bash: 'Bash' };
 
-pluginFramesTexts.addLocale('zh', {
-  copyButtonTooltip: '复制代码',
-  copyButtonCopied: '已复制',
-  terminalWindowFallbackTitle: '终端',
-});
-
 // Reuse the project's icon set at build time. Only the selected glyph gets shipped.
 const iconNames: Record<string, string> = {
   js: 'javascript',
@@ -48,11 +42,18 @@ const iconNames: Record<string, string> = {
 export function createPostCodeOptions(
   expressiveCodeConfig: typeof codeConfig & { compactFold?: boolean },
   languageIcons = true,
-  english = false
+  english = false,
+  messages: Record<string, string> = {}
 ) {
+  const t = (key: string) => messages[key] ?? key;
+  pluginFramesTexts.addLocale('zh', {
+    copyButtonTooltip: t('复制代码'),
+    copyButtonCopied: t('已复制'),
+    terminalWindowFallbackTitle: t('终端'),
+  });
   const compact = expressiveCodeConfig.compactFold;
   pluginCollapsibleSectionsTexts.addLocale('zh', {
-    collapsedLines: compact ? '展开 {lineCount} 行' : '展开 {lineCount} 行代码',
+    collapsedLines: t(compact ? '展开 {lineCount} 行' : '展开 {lineCount} 行代码'),
   });
   const folding = expressiveCodeConfig.pluginCollapsible;
   const postCode = definePlugin({
@@ -160,11 +161,13 @@ export function createPostCodeOptions(
             summary.children = [
               h('span.fold-chevron', { ariaHidden: 'true' }),
               h('span.fold-more', label.children),
-              h('span.fold-less', english ? 'Collapse code' : '收起代码'),
+              h('span.fold-less', english ? 'Collapse code' : t('收起代码')),
             ];
           } else if (summary) {
             summary.properties.dataPagefindIgnore = true;
-            select('.code', summary)?.children.push(h('span.fold-open-label', english ? 'Collapse code' : '收起代码'));
+            select('.code', summary)?.children.push(
+              h('span.fold-open-label', english ? 'Collapse code' : t('收起代码'))
+            );
           }
         }
       },

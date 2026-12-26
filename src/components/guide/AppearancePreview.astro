@@ -1,4 +1,5 @@
 ---
+import { ui, english } from '~/utils/ui';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import rehypeCallouts from 'rehype-callouts';
 import github from 'rehype-callouts/theme/github?raw';
@@ -11,7 +12,7 @@ import { fetchPosts } from '~/utils/blog';
 import { chapters } from '~/utils/guide';
 import { calloutOptions, calloutThemes } from '~/utils/callout-options';
 
-const layouts = { list: '列表', grid: '网格', columns: '分栏' };
+const layouts = { list: ui('列表', 'List'), grid: ui('网格', 'Grid'), columns: ui('分栏', 'Columns') };
 const labels = { github: 'GitHub', obsidian: 'Obsidian', vitepress: 'VitePress', docusaurus: 'Docusaurus' };
 const css = { github, obsidian, vitepress, docusaurus };
 const posts = (await fetchPosts()).filter((post) => !post.protection).slice(0, 4);
@@ -26,9 +27,15 @@ const samples = await Promise.all(
   calloutThemes.map(async (theme) => {
     const renderer = await createMarkdownProcessor({
       syntaxHighlight: false,
-      rehypePlugins: [[rehypeCallouts, calloutOptions(theme)]],
+      rehypePlugins: [[rehypeCallouts, calloutOptions(theme, english)]],
     });
-    const { code } = await renderer.render('> [!TIP]\n> 不填摘要时，文章列表会显示正文里第一段有文字的内容。');
+    const { code } = await renderer.render(
+      '> [!TIP]\n> ' +
+        ui(
+          '不填摘要时，文章列表会显示正文里第一段有文字的内容。',
+          'Leave the summary blank to use the first paragraph of text.'
+        )
+    );
     const prefix = 'sample-' + theme + '-';
     const styles = css[theme]
       .replaceAll('.callout', '.' + prefix + 'callout')
@@ -44,10 +51,10 @@ const samples = await Promise.all(
 ---
 
 <aw-appearance data-pagefind-ignore>
-  <section aria-labelledby="首页布局">
-    <h2 id="首页布局">首页布局</h2>
+  <section aria-labelledby={english ? 'home-layout' : '首页布局'}>
+    <h2 id={english ? 'home-layout' : ui('首页布局', 'Home layout')}>{ui('首页布局', 'Home layout')}</h2>
     <fieldset class="choices not-prose" hidden>
-      <legend class="sr-only">文章排列</legend>
+      <legend class="sr-only">{ui('文章排列', 'Layout')}</legend>
       {
         Object.entries(layouts).map(([key, label]) => (
           <label>
@@ -62,16 +69,24 @@ const samples = await Promise.all(
         ))
       }
     </fieldset>
-    <p class="caption" data-explanation aria-live="polite">每篇文章占一行，封面位置跟随站点配置。</p>
+    <p class="caption" data-explanation aria-live="polite">
+      {ui('每篇文章占一行，封面位置跟随站点配置。', 'One post per row. The site settings control the cover position.')}
+    </p>
     <div class="layout-sample not-prose">
       <List posts={examples} preview showCovers />
     </div>
-    {useChapters && <p class="caption">公开文章不足三篇，先用手册章节试排。</p>}
+    {
+      useChapters && (
+        <p class="caption">
+          {ui('公开文章不足三篇，先用手册章节试排。', 'Fewer than three public posts. Showing guide chapters instead.')}
+        </p>
+      )
+    }
   </section>
-  <section aria-labelledby="提示框">
-    <h2 id="提示框">提示框</h2>
+  <section aria-labelledby={english ? 'callouts' : '提示框'}>
+    <h2 id={english ? 'callouts' : '提示框'}>{ui('提示框', 'Callouts')}</h2>
     <fieldset class="choices not-prose" hidden>
-      <legend class="sr-only">提示框风格</legend>
+      <legend class="sr-only">{ui('提示框风格', 'Callout styles')}</legend>
       {
         calloutThemes.map((theme) => (
           <label>
@@ -93,7 +108,7 @@ const samples = await Promise.all(
       <span>site/config.yaml</span>
       <button type="button" hidden>
         <Icon name="tabler:copy" class="size-4" aria-hidden="true" />
-        <span aria-live="polite">复制</span>
+        <span aria-live="polite">{ui('复制', 'Copy')}</span>
       </button>
     </div>
     <pre
@@ -102,6 +117,7 @@ const samples = await Promise.all(
 </aw-appearance>
 
 <script>
+  import { ui } from '~/utils/ui';
   class Appearance extends HTMLElement {
     private events?: AbortController;
     private timer?: number;
@@ -123,13 +139,22 @@ const samples = await Promise.all(
         list.dataset.layout = list.dataset.mobile = layout;
         hint.textContent =
           layout === 'grid'
-            ? '每行两篇，顶部对齐。摘要短的那篇下方会留白。'
+            ? ui(
+                '每行两篇，顶部对齐。摘要短的那篇下方会留白。',
+                'Two posts per row, aligned at the top. Shorter excerpts leave space below.'
+              )
             : layout === 'columns'
-              ? '先排满左栏，再排右栏。两栏各自往下排，行间留白更少。'
-              : '每篇文章占一行，封面位置跟随站点配置。';
+              ? ui(
+                  '先排满左栏，再排右栏。两栏各自往下排，行间留白更少。',
+                  'Posts flow down the left column, then the right. Each column has its own spacing.'
+                )
+              : ui(
+                  '每篇文章占一行，封面位置跟随站点配置。',
+                  'One post per row. The site settings control the cover position.'
+                );
         const theme = choose('calloutTheme');
         this.querySelectorAll<HTMLElement>('.sample').forEach((node) => (node.hidden = node.dataset.theme !== theme));
-        status.textContent = '复制';
+        status.textContent = ui('复制', 'Copy');
       };
       this.addEventListener('change', refresh, { signal });
       button.addEventListener(
@@ -138,16 +163,16 @@ const samples = await Promise.all(
           clearTimeout(this.timer);
           try {
             await navigator.clipboard.writeText(code.textContent || '');
-            status.textContent = '已复制';
+            status.textContent = ui('已复制', 'Copied');
           } catch {
             const range = document.createRange();
             range.selectNodeContents(code);
             const selection = window.getSelection();
             selection?.removeAllRanges();
             selection?.addRange(range);
-            status.textContent = '请手动复制';
+            status.textContent = ui('请手动复制', 'Select and copy manually');
           }
-          this.timer = window.setTimeout(() => (status.textContent = '复制'), 2200);
+          this.timer = window.setTimeout(() => (status.textContent = ui('复制', 'Copy')), 2200);
         },
         { signal }
       );

@@ -18,6 +18,7 @@ export interface SourcePost {
   file: string;
   id: string;
   route: string;
+  translationKey?: string;
 }
 type Dates = { published: Date; publishedDay: boolean; updated?: Date; updatedDay: boolean };
 
@@ -99,7 +100,8 @@ export async function scanPosts(dir: string, pattern: string | string[], policy:
     const key = route.normalize('NFC').toLowerCase();
     if (routes.has(key)) throw new Error('文章路径冲突 /' + route + '，请检查 ' + routes.get(key) + ' 和 ' + file);
     routes.set(key, file);
-    sources.push({ file, id, route });
+    const translationKey = typeof meta.translationKey === 'string' ? meta.translationKey.trim() : '';
+    sources.push({ file, id, route, ...(translationKey ? { translationKey } : {}) });
   }
   return { dates, sources };
 }

@@ -8,7 +8,7 @@ export const guideLinks =
   () =>
   (tree, file) => {
     const source = file.path.replaceAll('\\', '/');
-    if (!/(?:^|\/)docs\/guide\/[^/]+\.md$/.test(source)) return;
+    if (!/(?:^|\/)docs\/(?:en\/)?guide\/[^/]+\.md$/.test(source)) return;
     const reference = source.endsWith('/reference.md');
     visit(tree, 'element', (node) => {
       // Keep the Markdown table usable on GitHub. Each YAML key is also a
@@ -23,7 +23,7 @@ export const guideLinks =
         const prefix = key.value.slice(0, offset);
         node.properties.id = key.value;
         cell.children = [
-          h('a', { href: '#' + key.value, title: '定位到 ' + key.value }, [
+          h('a', { href: '#' + key.value, title: (source.includes('/docs/en/') ? 'Go to ' : '定位到 ') + key.value }, [
             h('code', [h('span', prefix), key.value.slice(offset)]),
           ]),
         ];

@@ -1,0 +1,61 @@
+---
+import type { languageLinks } from '~/utils/editions';
+interface Props {
+  links: Awaited<ReturnType<typeof languageLinks>>;
+  class: string;
+}
+const { links, class: style } = Astro.props;
+const others = links.filter((item) => !item.current);
+const tag = links.find((item) => item.current)?.tag;
+const code = { en: 'EN', ja: '日本語', 'zh-CN': '简中', 'zh-TW': '繁中' };
+---
+
+{
+  others.length === 1 ? (
+    <a
+      class:list={[style, 'text-sm font-medium']}
+      data-aw-locale
+      data-astro-reload
+      data-astro-prefetch="false"
+      href={others[0].href}
+      lang={others[0].tag}
+      hreflang={others[0].tag}
+      aria-label={others[0].title}
+      title={others[0].title}
+    >
+      {code[others[0].tag]}
+    </a>
+  ) : (
+    tag && (
+      <details class="relative" data-languages>
+        <summary
+          class:list={[style, 'cursor-pointer list-none text-sm font-medium']}
+          aria-label={links.find((item) => item.current)?.label}
+        >
+          {code[tag]}
+        </summary>
+        <div class="absolute end-0 top-full z-50 min-w-32 rounded-xl border border-current/10 bg-page p-1.5 shadow-lg">
+          {others.map((link) => (
+            <a
+              data-aw-locale
+              data-astro-reload
+              data-astro-prefetch="false"
+              class="block whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-current/5"
+              href={link.href}
+              lang={link.tag}
+              hreflang={link.tag}
+              title={link.title}
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </details>
+    )
+  )
+}
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

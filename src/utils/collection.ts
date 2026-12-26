@@ -1,9 +1,11 @@
+import { ui } from './ui';
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { publishedContent } from './published-content';
 import { checkedArticles } from './post-sources';
-import { APP_BLOG, SITE } from 'astrowind:config';
+import { localizedContent } from '../i18n/locales';
+import { APP_BLOG, SITE, I18N } from 'astrowind:config';
 import { includeProtectedPosts } from '~site/settings';
 
 const metadataDefinition = () =>
@@ -52,6 +54,7 @@ const metadataDefinition = () =>
     .optional();
 
 export function articleCollection(base: string, pattern: string | string[] = '**/*.{md,mdx}') {
+  if (I18N.folder) base = localizedContent('posts', I18N.folder);
   return defineCollection({
     loader: checkedArticles(publishedContent(glob({ pattern, base })), base, pattern, {
       site: SITE,
@@ -81,6 +84,7 @@ export function articleCollection(base: string, pattern: string | string[] = '**
           comment: z.boolean().default(true),
           pinned: z.boolean().default(false),
           lang: z.string().trim().optional(),
+          translationKey: z.string().trim().min(1).optional(),
           sourceLink: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
           outdatedAfterDays: z.number().int().nonnegative().optional(),
           imageCaptions: z.boolean().optional(),
@@ -106,6 +110,7 @@ export function articleCollection(base: string, pattern: string | string[] = '**
 const projectUrl = z.union([z.url({ protocol: /^(?:https?|mailto)$/ }), z.string().regex(/^\/(?![\\/])[^\s\\]*$/)]);
 
 export function projectCollection(base: string, pattern: string | string[] = '**/*.{md,mdx}') {
+  if (I18N.folder) base = localizedContent('projects', I18N.folder);
   return defineCollection({
     loader: publishedContent(glob({ pattern, base })),
     schema: ({ image }) =>
@@ -116,12 +121,12 @@ export function projectCollection(base: string, pattern: string | string[] = '**
         order: z.number().optional(),
         lang: z.string().trim().optional(),
         image: z.union([z.string().regex(/^(?:$|\/|https?:\/\/)/i), image()]).optional(),
-        status: z.string().default('进行中'),
+        status: z.string().default(ui('进行中')),
         tags: z.array(z.string()).default([]),
         draft: z.boolean().default(false),
         link: z
           .union([
-            projectUrl.transform((value) => [{ label: '项目地址', value, icon: '' }]),
+            projectUrl.transform((value) => [{ label: ui('项目地址', 'Project link'), value, icon: '' }]),
             z.array(
               z.object({
                 label: z.string().trim().min(1),
@@ -136,6 +141,7 @@ export function projectCollection(base: string, pattern: string | string[] = '**
 }
 
 export function dynamicCollection(base: string, pattern: string | string[] = '**/*.md') {
+  if (I18N.folder) base = localizedContent('dynamic', I18N.folder);
   return defineCollection({
     loader: publishedContent(glob({ pattern, base })),
     schema: z.object({

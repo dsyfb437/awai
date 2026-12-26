@@ -4,7 +4,8 @@ import '~site/site.css';
 
 import SiteFonts from '~/components/common/SiteFonts.astro';
 
-import { APP_BLOG, I18N, UI } from 'astrowind:config';
+import { languageLinks } from '~/utils/editions';
+import { APP_BLOG, I18N, UI, SITE } from 'astrowind:config';
 import { accentStyle, readingStyle } from '~/utils/appearance';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
@@ -30,6 +31,7 @@ export interface Props {
 
 const { metadata = {}, analytics = true } = Astro.props;
 import.meta.glob('~site/extensions/style.css', { eager: true });
+const versions = await languageLinks(Astro.url.pathname);
 const { language, textDirection } = I18N;
 const appearance = [UI.accent !== 'default' && accentStyle(UI.accent), readingStyle(UI.reading)]
   .filter(Boolean)
@@ -54,6 +56,19 @@ const appearance = [UI.accent !== 'default' && accentStyle(UI.accent), readingSt
     <ClientRouter fallback="swap" />
 
     <!-- Extra head content from pages: structured data, rel=prev/next, … -->
+    {
+      versions.some((v) => !v.current && v.match) &&
+        versions
+          .filter((v) => v.match)
+          .map((v) => (
+            <>
+              <link data-aw-locale rel="alternate" hreflang={v.tag} href={new URL(v.href, SITE.site).href} />
+              {v.primary && (
+                <link data-aw-locale rel="alternate" hreflang="x-default" href={new URL(v.href, SITE.site).href} />
+              )}
+            </>
+          ))
+    }
     <slot name="head" />
   </head>
 

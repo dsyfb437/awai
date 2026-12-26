@@ -1,0 +1,25 @@
+---
+title: 'Comments and feeds'
+description: 'Connect your own services and check the public URLs.'
+order: 8
+group: Your site
+---
+
+## Pick a comment service
+
+Open `site/services.ts`. The live demo’s guestbook accepts public comments. Its service address is injected on the official deployment only. A fresh copy of the demo stores sample messages in the current browser.
+
+- **Twikoo**. Set `twikoo.envId` to your service endpoint or environment ID. Allow the blog’s origin in the service settings. Leave `twikoo.lang` set to `'auto'` to match each edition, or choose a fixed language such as `'en'`.
+- **Giscus**. Enable GitHub Discussions, install the app and copy the repository, category and IDs from the [configuration page](https://giscus.app/).
+- **Waline** and **Artalk**. Supply the URL of a public server you control. Match the site name and language to that server.
+- **Disqus**. Enter the site shortname.
+
+Keep your chosen services in `commentOrder`. Check an existing thread after changing permalinks. Widget languages belong to the providers. Never put an admin password or a private key in a client-side setting.
+
+## Counts and analytics
+
+`viewCounter` can use a configured counter or be set to `none`. If you use Umami, supply your script URL and website ID in `site/services.ts` and check a page view on the real domain. Local previews are a poor way to measure public traffic.
+
+## Subscriptions
+
+The feeds are `rss.xml` and `atom.xml` under each edition. Set `apps.blog.feed.contentMode` to `summary` for excerpts, or `full` for full posts. Open both files on the deployed site and check an article link and its image.

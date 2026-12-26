@@ -1,7 +1,13 @@
 ---
 import { ui } from '~/utils/ui';
 import { twikoo } from '~site/services';
+import { I18N } from 'astrowind:config';
+import { languageOf } from '~/i18n/locales';
 const { sdkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js', ...clientConfig } = twikoo;
+if ('lang' in clientConfig && clientConfig.lang === 'auto') {
+  const tag = languageOf(I18N.language);
+  Object.assign(clientConfig, { lang: tag === 'ja' ? 'ja-JP' : tag });
+}
 interface Props {
   path: string;
 }

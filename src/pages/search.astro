@@ -279,7 +279,10 @@ const posts = entries.map((post) => ({
               'Full-text search is unavailable. Showing matches in post titles and headings.'
             )
           : matches.size
-            ? ui(`找到 ${matches.size} 个结果`, `${matches.size} ${matches.size === 1 ? 'result' : 'results'}`)
+            ? ui('找到 {n} 个结果', matches.size === 1 ? '{n} result' : '{n} results').replace(
+                '{n}',
+                String(matches.size)
+              )
             : ui('没有找到相关结果。', 'No results found.');
       };
       const restore = () => {

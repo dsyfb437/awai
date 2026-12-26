@@ -15,7 +15,7 @@ aliases: [接入服务]
 ### Twikoo
 
 1. 按 [Twikoo 部署说明](https://twikoo.js.org/backend.html)部署服务，取得 HTTPS 服务地址或云开发环境 ID。
-2. 将这个值填入 `twikoo.envId`，中文界面保留 `lang: 'zh-CN'`。若服务设置了允许访问的域名，加上博客的正式域名。
+2. 将这个值填入 `twikoo.envId`。`lang: 'auto'` 跟随当前站点语言。想固定使用简体中文，填 `lang: 'zh-CN'`。若服务设置了允许访问的域名，加上博客的正式域名。
 3. 打开一篇允许评论的文章，滚到文末，或打开 `/guestbook/`。在自己的留言页发一条测试留言，再用另一浏览器确认。
 
 ### Giscus

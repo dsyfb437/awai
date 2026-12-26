@@ -1,8 +1,11 @@
+import { copyText } from './copy.ts';
 import { JSON_SCHEMA, load } from 'js-yaml';
 import { marked, type Token } from 'marked';
 
 export interface TrialPost {
   title: string;
+  lang?: string;
+  translationKey?: string;
   description: string;
   date: string;
   category: string;
@@ -36,18 +39,20 @@ function plain(tokens: Token[] = [], depth = 0): string {
 
 export function readPost(file: string, input: string): TrialPost {
   const raw = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  if (!raw.trim() || raw.includes('\0')) throw new Error('请选择有内容的 UTF-8 文本。');
+  if (!raw.trim() || raw.includes('\0'))
+    throw new Error(copyText('请选择有内容的 UTF-8 文本。', 'Choose a nonempty UTF-8 text file.'));
   const front = raw.match(/^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m);
   const hasHeader = front && front.index === 0;
   let meta: Record<string, unknown> = {};
-  if (/^---[ \t]*\n/.test(raw) && !hasHeader) throw new Error('请检查文章开头的 YAML。');
+  if (/^---[ \t]*\n/.test(raw) && !hasHeader)
+    throw new Error(copyText('请检查文章开头的 YAML。', 'Check the YAML at the top of the post.'));
   if (hasHeader) {
     try {
       const data = load(front[1], { schema: JSON_SCHEMA });
       if (data != null && (typeof data !== 'object' || Array.isArray(data))) throw new Error();
       meta = (data || {}) as Record<string, unknown>;
     } catch {
-      throw new Error('请检查文章开头的 YAML。');
+      throw new Error(copyText('请检查文章开头的 YAML。', 'Check the YAML at the top of the post.'));
     }
   }
   let body = hasHeader ? raw.slice(front[0].length) : raw;
@@ -61,7 +66,7 @@ export function readPost(file: string, input: string): TrialPost {
     if (token.type === 'image') pictures.push({ raw: token.raw, href: token.href });
     if (token.type === 'html') rawHtml = true;
     if (token.type === 'table') count += token.header.length * (token.rows.length + 1);
-    if (++count > 15000) throw new Error('请截取文章的一部分试排。');
+    if (++count > 15000) throw new Error(copyText('请截取文章的一部分试排。', 'Try previewing a shorter excerpt.'));
   });
   const first = tokens.find((t) => t.type !== 'space');
   let title = text(meta.title);
@@ -75,19 +80,21 @@ export function readPost(file: string, input: string): TrialPost {
   const category = meta.category ?? meta.categories;
   const stamp = text(meta.published ?? meta.date ?? meta.publishDate);
   const restriction = /\.mdx$/i.test(file)
-    ? 'MDX 组件请在本地导入'
+    ? copyText('MDX 组件请在本地导入', 'Import MDX components locally')
     : ['password', 'encrypted', 'passwordHint', 'private', 'hidden', 'protected'].some((key) =>
           Object.hasOwn(meta, key)
         )
-      ? '含访问限制，请在本地导入'
+      ? copyText('含访问限制，请在本地导入', 'Import restricted posts locally')
       : rawHtml
-        ? '含 HTML，请在本地导入'
+        ? copyText('含 HTML，请在本地导入', 'Import HTML locally')
         : '';
   return {
     file,
     body,
     pictures,
     restriction,
+    ...(text(meta.lang) ? { lang: text(meta.lang) } : {}),
+    ...(text(meta.translationKey) ? { translationKey: text(meta.translationKey) } : {}),
     summary: text(meta.description) || text(meta.excerpt) || text(meta.summary),
     tags: Array.isArray(meta.tags) ? meta.tags.slice(0, 80).map(text).filter(Boolean) : [],
     title: title || file.replace(/\.(mdx?|markdown)$/i, ''),

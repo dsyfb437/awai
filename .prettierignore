@@ -4,5 +4,6 @@ node_modules
 .changeset
 # Article bodies stay identical to the author's Markdown.
 src/content/posts/**/*
+src/content/locales/*/posts/**/*
 licenses/
 .astro/

@@ -1,10 +1,12 @@
 # Awai 发布计划
 
-当前正式版为 [v1.4.0](https://github.com/dsyfb437/awai/releases/tag/v1.4.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+当前正式版为 [v1.5.0](https://github.com/dsyfb437/awai/releases/tag/v1.5.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
 
-## 1.4 之后
+## 1.5 之后
 
-先看新用户能不能从下载的博客写完第一篇文章并发布。下一步想试试重新打开电脑里的博客目录，继续编辑和预览。保存前需要看得到具体改动，也要能保留原稿的字段和注释。目前还在考虑怎么做。
+先收集[多语言站点](docs/guide/languages.md)的使用反馈，尤其是切换译文、站内搜索和旧站升级时遇到的问题。英文手册和中文手册会一起维护。
+
+本地写作工具单独试做。博客继续直接读取 Markdown 和 MDX，使用主题不需要安装编辑器。
 
 ## 1.x 的维护重点
 

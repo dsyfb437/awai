@@ -50,15 +50,13 @@ export function indexWikiPosts(posts: Post[]) {
   };
 }
 
-function card(post: Post, href: string, title: string, english: boolean, timeZone: string) {
+function card(post: Post, href: string, title: string, english: boolean, timeZone: string, passwordLabel?: string) {
   const date = calendarDay(post.publishDate, timeZone, post.publishDay);
   const meta = [date, post.category?.title].filter(Boolean).join(' · ');
   const img = typeof post.image === 'string' ? post.image : post.image?.src;
   const cover = img && /^(?:\/(?!\/)|https?:\/\/)/i.test(img) && !post.protection;
   const description = post.protection
-    ? english
-      ? 'This post requires a password.'
-      : '这篇文章需要密码。'
+    ? (passwordLabel ?? (english ? 'This post requires a password.' : '这篇文章需要密码。'))
     : post.excerpt;
   return h('a.post-reference.not-prose', { href, dataPagefindIgnore: true }, [
     h('span.reference-copy', [
@@ -86,10 +84,14 @@ interface WikiOptions {
   url: (post: Post) => string;
   cards: boolean;
   english?: boolean;
+  passwordLabel?: string;
   timeZone?: string;
 }
 
-export function resolveWikiLinks(html: string, { find, url, cards, english = false, timeZone = 'UTC' }: WikiOptions) {
+export function resolveWikiLinks(
+  html: string,
+  { find, url, cards, english = false, passwordLabel, timeZone = 'UTC' }: WikiOptions
+) {
   return html.replace(/<aw-ref data-wiki="([ci])([\w-]+)">[^<]*<\/aw-ref>/g, (_, kind, data) => {
     const raw = Buffer.from(data, 'base64url').toString('utf8');
     const [destination, ...labels] = raw.split('|');
@@ -108,7 +110,8 @@ export function resolveWikiLinks(html: string, { find, url, cards, english = fal
     const hash = heading ? slug(heading) : '';
     const href = target + (hash ? '#' + hash : '');
     if (!href) return toHtml({ type: 'text', value: title });
-    if (kind === 'c' && cards && post && !heading) return toHtml(card(post, href, title, english, timeZone));
+    if (kind === 'c' && cards && post && !heading)
+      return toHtml(card(post, href, title, english, timeZone, passwordLabel));
     return toHtml(h('a', { href }, title));
   });
 }

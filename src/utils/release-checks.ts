@@ -19,7 +19,7 @@ function candidates(input: string) {
   return urls;
 }
 
-function inspect(html: string) {
+function inspect(html: string, skipLocaleLinks = false) {
   const page: Page = { anchors: new Set(), references: [] };
   function visit(node: DefaultTreeAdapterMap['node']) {
     if ('tagName' in node) {
@@ -30,7 +30,7 @@ function inspect(html: string) {
       if (tag === 'base' && attrs.href) page.base ??= attrs.href;
       if (tag === 'article' && attrs['data-post-id']) page.id = decodeURIComponent(attrs['data-post-id']);
       if (tag === 'a' || tag === 'area' || tag === 'link' || tag === 'image' || tag === 'use') {
-        if (attrs.href) page.references.push(attrs.href);
+        if (attrs.href && !(skipLocaleLinks && 'data-aw-locale' in attrs)) page.references.push(attrs.href);
       }
       if (['img', 'source', 'audio', 'video', 'iframe', 'script', 'track', 'input', 'embed'].includes(tag)) {
         if (attrs.src) page.references.push(attrs.src);
@@ -60,7 +60,14 @@ export function checkArticles(sources: SourcePost[], metadata: { id: string }[],
   if (errors.length) throw new Error(errors.join('\n'));
 }
 
-export function checkOutput(root: string, site: Site, hosted: string[] = [], sources?: SourcePost[]) {
+export function checkOutput(
+  root: string,
+  site: Site,
+  hosted: string[] = [],
+  sources?: SourcePost[],
+  locales: string[] = [],
+  skipLocaleLinks = false
+) {
   const origin = new URL(site.site!).origin;
   const base = '/' + (site.base ?? '').split('/').filter(Boolean).join('/');
   const prefix = base === '/' ? '' : base;
@@ -75,9 +82,9 @@ export function checkOutput(root: string, site: Site, hosted: string[] = [], sou
   let checked = 0;
   for (const file of files) {
     if (!file.endsWith('.html')) continue;
-    const page = inspect(readFileSync(join(root, file), 'utf8'));
+    const page = inspect(readFileSync(join(root, file), 'utf8'), skipLocaleLinks);
     pages.set(file, page);
-    if (page.id) {
+    if (page.id && !locales.includes(file.split('/')[0])) {
       if (articles.has(page.id)) throw new Error('重复文章页 ' + file + ' 和 ' + articles.get(page.id));
       articles.set(page.id, file);
     }

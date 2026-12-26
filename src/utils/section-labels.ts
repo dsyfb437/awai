@@ -1,7 +1,7 @@
 // The route generator also imports site/sections before the virtual Astro
 // config exists. Only translate the stock labels in the rendering layer.
 import { sectionTitles as supplied, type Section } from '~site/sections';
-import { english } from './ui';
+import { ui } from './ui';
 export * from '~site/sections';
 const names: Record<string, string> = {
   主题文档: 'Documentation',
@@ -16,5 +16,5 @@ const names: Record<string, string> = {
   支持: 'Support',
 };
 export const sectionTitles = Object.fromEntries(
-  Object.entries(supplied).map(([id, title]) => [id, english && Object.hasOwn(names, title) ? names[title] : title])
+  Object.entries(supplied).map(([id, title]) => [id, Object.hasOwn(names, title) ? ui(title, names[title]) : title])
 ) as Record<Section, string>;

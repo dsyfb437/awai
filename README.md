@@ -1,9 +1,10 @@
 <h1 align="center">Awai <sub>あわい</sub></h1>
 
-<p align="center">一个基于 AstroWind 的静态博客主题。用 Markdown 或 MDX 写作，界面可选中文和英文。</p>
+<p align="center">一个基于 AstroWind 的静态博客主题。用 Markdown 或 MDX 写作，支持简体中文、繁體中文、English 和日本語。</p>
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
+  <a href="https://azusaaa.com/awai/en/" lang="en">English demo</a> ·
   <a href="https://azusaaa.com/awai/guide/preview/">建站向导</a> ·
   <a href="https://azusaaa.com/awai/guide/">使用文档</a> ·
   <a href="https://astro.build/themes/details/awai/">Astro 主题目录</a> ·
@@ -12,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.4.0"><img alt="Awai 1.4.0" src="https://img.shields.io/badge/Awai-1.4.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.5.0"><img alt="Awai 1.5.0" src="https://img.shields.io/badge/Awai-1.5.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -42,7 +43,7 @@
 
 如果已经解压了向导生成的博客，直接[写第一篇文章](./docs/guide/getting-started.md#先在本地看草稿)即可。以下命令用于原始模板。
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.4.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.4.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.5.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.5.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci
@@ -66,6 +67,12 @@ published: 2026-12-15
 保存后从首页点进文章。用命令新建的文章默认是草稿，运行 `npm run dev:drafts` 才能看到。[如何预览和发表草稿](./docs/guide/getting-started.md#先在本地看草稿)
 
 准备发布时，先运行 `npm run doctor`，再按[部署指南](./docs/guide/deployment.md)把博客放到 GitHub Pages、Cloudflare Pages 或 Vercel。用自己的服务器也可以，上传 `dist/` 里的文件即可。
+
+## 用几种语言写作
+
+[坐哪边能看见海？](https://azusaaa.com/awai/posts/by-the-sea/)和 [Which side faces the sea?](https://azusaaa.com/awai/en/posts/by-the-sea/) 是同一篇文章。点导航栏里的语言就可以来回切换。
+
+只用一种语言时，改 `site/config.yaml` 里的 `i18n.language` 就好。想给一部分文章配译文，可以在 `i18n.locales` 里加上第二种语言，原文网址保持不变。[目录和译文的写法](./docs/guide/languages.md)
 
 ## 使用手册
 

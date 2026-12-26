@@ -1,7 +1,7 @@
+import { ui } from '~/utils/ui';
 import Panzoom from '@panzoom/panzoom';
 
 export function enableDiagram(figure: HTMLElement) {
-  const english = document.documentElement.lang.startsWith('en');
   const viewport = document.createElement('div');
   viewport.className = 'diagram-viewport';
   const plane = document.createElement('div');
@@ -10,7 +10,7 @@ export function enableDiagram(figure: HTMLElement) {
   const tools = document.createElement('div');
   tools.className = 'diagram-tools';
   tools.setAttribute('role', 'group');
-  tools.setAttribute('aria-label', english ? 'Diagram zoom' : '图表缩放');
+  tools.setAttribute('aria-label', ui('图表缩放', 'Diagram zoom'));
   figure.append(viewport, tools);
 
   // Leave touch scrolling and the ordinary lightbox link alone at 100%.
@@ -33,16 +33,16 @@ export function enableDiagram(figure: HTMLElement) {
     tools.append(el);
     return el;
   }
-  const less = button(english ? 'Zoom out' : '缩小', '−', () => zoom.zoom(zoom.getScale() - 0.5));
-  const reset = button(english ? 'Reset zoom' : '复位', '100%', () => zoom.reset());
-  const more = button(english ? 'Zoom in' : '放大', '+', () => zoom.zoom(zoom.getScale() + 0.5));
+  const less = button(ui('缩小', 'Zoom out'), '−', () => zoom.zoom(zoom.getScale() - 0.5));
+  const reset = button(ui('复位', 'Reset zoom'), '100%', () => zoom.reset());
+  const more = button(ui('放大', 'Zoom in'), '+', () => zoom.zoom(zoom.getScale() + 0.5));
   function update() {
     const scale = zoom.getScale();
     const active = scale > 1;
     more.disabled = scale >= 5;
     less.disabled = !active;
     reset.textContent = Math.round(scale * 100) + '%';
-    reset.setAttribute('aria-label', (english ? 'Reset zoom' : '复位') + ', ' + reset.textContent);
+    reset.setAttribute('aria-label', ui('复位', 'Reset zoom') + ', ' + reset.textContent);
     if (active === bound) return;
     if (active) zoom.bind();
     else zoom.destroy();

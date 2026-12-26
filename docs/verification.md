@@ -1,5 +1,14 @@
 # 版本验证记录
 
+## [1.5.0](https://github.com/dsyfb437/awai/tree/v1.5.0)
+
+- 在 `/awai/` 下构建中英文演示站。两版各 10 篇文章、18 章手册，逐项核对 98 个配置键和模板值。检查 104 个 HTML 页面、站内链接、图片、章节顺序、文章翻页与订阅。
+- 在 `/notes/` 下同时构建简中、英文、日文和繁中。给同一篇文章使用不同年份和网址，检查 `translationKey`、`hreflang`、站点地图、搜索和各自的订阅源。另有一篇只公开原文，其他版本保留草稿。切到缺少译文的语言会回到该语言首页，公开目录不能包含草稿正文。分别试过带尾斜杠和不带尾斜杠的地址。
+- 在 Chrome 159、Firefox 153、WebKit 26.5 中复查未接入外部服务的模板、导航、文章和向导下载。另用 Chrome 检查英文搜索、小屏配置表和译文切换。在英文向导里导入两篇文章和一张图，选择繁中，解压后重新构建，核对封面、译文标识、公开文章和草稿。
+- 分别用 1.4.0 和 beta.18 的旧站升级、构建、回退，核对文章、站点设置、个人扩展和静态资源。复查 Hexo、Firefly、Fuwari 的迁移样例。
+
+复查时先运行 `npm run check`、`npm run test:guide` 和 `npm run test:sites`。在模板的 `site/config.yaml` 取 `language: zh-CN`、`locales: [en]`，运行 `npm run doctor` 和 `npm run check:demo`。浏览器回归使用单独安装的 Playwright 和本地预览地址。正式演示站另行检查 Twikoo，模板的离线测试不应加载评论服务。
+
 ## [1.4.0](https://github.com/dsyfb437/awai/tree/v1.4.0)
 
 - 在 Chrome 159、Firefox 153 和 Playwright WebKit 26.5 中下载向导生成的源码包，解压核对署名、子目录、栏目、配色与草稿。检查关闭窗口后文件是否清空、试排过程有没有请求稿件里的远程图片。

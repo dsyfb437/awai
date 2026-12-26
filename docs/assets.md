@@ -16,15 +16,16 @@
 
 ## 预览图
 
-下面的截图取自 [Awai 1.4.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
+下面的截图取自 [Awai 1.5.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
 
+- [英文首页](./preview/desktop-en.webp) · [手机英文首页](./preview/mobile-en.webp) · [英文向导](./preview/trial-en.webp) · [选择语言](./preview/settings-en.webp)
 - [浅色首页](./preview/desktop.webp) · [深色首页](./preview/desktop-dark.webp) · [手机首页](./preview/mobile.webp)
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。
 - [建站向导](./preview/trial.webp) · [站点资料](./preview/settings.webp) · [手机正文预览](./preview/measure.webp)
 - 项目页示例分别引用[浅色首页](./preview/desktop.webp)和[搜索结果](./preview/search.webp)。
 - [排版预览](./preview/layouts.webp)展示首页布局选择器和生成的 YAML。[在线试排](https://azusaaa.com/awai/guide/preview/)可以使用相同的示例文章切换三种布局。
 
-[分享图](./preview/awai.png)是 1280 × 640 的首页截图。仓库和演示站共用这张图。演示站在部署时设置，复制模板建站时不会套用。想换成自己的图片，见[首页分享图](guide/site-and-navigation.md#首页分享图)。
+[中文版分享图](./preview/awai.png)和[英文版分享图](./preview/awai-en.png)都是 1280 × 640 的首页截图。演示站在部署时设置，复制模板建站时不会套用。想换成自己的图片，见[首页分享图](guide/site-and-navigation.md#首页分享图)。
 
 ## 其他资源
 

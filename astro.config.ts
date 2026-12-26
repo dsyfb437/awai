@@ -1,3 +1,5 @@
+import { dictionary } from './src/i18n/messages';
+import { selectEdition, localeBuild } from './vendor/locales';
 import path from 'path';
 import { guideLinks } from './src/utils/guide-links';
 import { emailLinks } from './src/utils/email-links';
@@ -69,10 +71,14 @@ export function defineTheme(options: ThemeOptions = {}) {
   // Keep builds, live previews and drafts independent even when node_modules is shared.
   const command = process.argv.find((arg) => ['dev', 'build', 'check', 'sync', 'preview'].includes(arg)) ?? 'dev';
   const mode = command === 'dev' && process.env.AWAI_DRAFTS === '1' ? 'drafts' : command;
-  const cacheDir = options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode);
   const config = path.join(profile, 'config.yaml');
   const settings = readThemeConfig(config);
+  const edition = selectEdition(settings);
+  const cacheDir =
+    (options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode)) +
+    (edition ? '-' + edition : '');
   if (!settings.SITE.author?.trim() && options.defaultAuthor) settings.SITE.author = options.defaultAuthor.trim();
+  const messages = dictionary(settings.I18N.language);
   const english = /^en(?:-|$)/i.test(settings.I18N.language);
   const aliases: NonNullable<InlineConfig['resolve']>['alias'] = {
     '@/components/firefly-mdx': path.join(__dirname, 'src/components/awai-mdx.ts'),
@@ -120,7 +126,7 @@ export function defineTheme(options: ThemeOptions = {}) {
         settings,
       }),
       expressiveCode(
-        createPostCodeOptions(options.code ?? codeConfig, settings.APP_BLOG.post.codeLanguageIcons, english)
+        createPostCodeOptions(options.code ?? codeConfig, settings.APP_BLOG.post.codeLanguageIcons, english, messages)
       ),
       mdx(),
       svelte(),
@@ -176,7 +182,8 @@ export function defineTheme(options: ThemeOptions = {}) {
       ...(options.extra ?? []),
       siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
       localFonts(profile, settings.UI.fonts),
-      releaseChecks(settings.SITE.hostedPaths),
+      localeBuild(settings),
+      releaseChecks(settings.SITE.hostedPaths, settings.I18N),
     ],
 
     image: {
@@ -208,7 +215,7 @@ export function defineTheme(options: ThemeOptions = {}) {
           ...(settings.APP_BLOG.post.imageGrids ? [imageGrids] : []),
           codeGroups(settings.APP_BLOG.post.codeGroups),
           ...(settings.APP_BLOG.post.wikiLinks ? [wikiLinks] : []),
-          diagramPlugin(settings.APP_BLOG.post, english),
+          diagramPlugin(settings.APP_BLOG.post, english, messages),
           excerptRemarkPlugin,
           parseDirectiveNode,
           readingTimeRemarkPlugin,
@@ -221,7 +228,7 @@ export function defineTheme(options: ThemeOptions = {}) {
           guideLinks(settings.SITE),
           ...(settings.APP_BLOG.post.emailProtection ? [emailLinks] : []),
           rehypeHeadingIds,
-          headingLinks(english),
+          headingLinks(english, messages),
           repositoryLinks(settings.APP_BLOG.post.githubCards, settings.APP_BLOG.post.githubCardStats),
           articleResources({
             base: settings.SITE.base,
@@ -230,7 +237,7 @@ export function defineTheme(options: ThemeOptions = {}) {
             noReferrerDomains: settings.APP_BLOG.post.noReferrerDomains,
           }),
           ...(settings.APP_BLOG.post.imageCaptions ? [postImageCaptions] : []),
-          [rehypeCallouts, calloutOptions(settings.APP_BLOG.post.calloutTheme, english)],
+          [rehypeCallouts, calloutOptions(settings.APP_BLOG.post.calloutTheme, english, messages)],
           rehypeKatex,
         ],
       }),

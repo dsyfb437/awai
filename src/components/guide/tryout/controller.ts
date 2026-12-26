@@ -1,3 +1,4 @@
+import { copyText, isEnglish } from './copy.ts';
 import { accentStyle, readingStyle, appearanceYaml, fontStacks, type Appearance } from '~/utils/appearance';
 import { workbench } from './workbench';
 import { imageName, imagePattern as picture } from './files';
@@ -10,25 +11,37 @@ const maxBytes = 32 * 1024 * 1024;
 function examples() {
   return [
     [
-      '坐哪边能看见海？',
-      '随笔',
+      copyText('坐哪边能看见海？', 'Which side faces the sea?'),
+      copyText('随笔', 'Notes'),
       '2026-12-07',
-      '攻略是对的，我坐的是反方向的车。',
-      '上车之前特意查了一下，靠左坐能看到海。挑了个左边靠窗的位置，一路上全是山。\n\n对面的人开始拍照的时候我才想起来看了一眼，攻略写的是回程。\n\n好在中途下去了不少人，挪到对面，刚好赶上下一段。\n\n回来的时候倒是记得坐左边了。\n\n天黑了。',
+      copyText('攻略是对的，我坐的是反方向的车。', 'The guide was right. My train was going the other way.'),
+      copyText(
+        '上车之前特意查了一下，靠左坐能看到海。挑了个左边靠窗的位置，一路上全是山。\n\n对面的人开始拍照的时候我才想起来看了一眼，攻略写的是回程。\n\n好在中途下去了不少人，挪到对面，刚好赶上下一段。\n\n回来的时候倒是记得坐左边了。\n\n天黑了。',
+        'I’d looked this up specially before I got on. Sit on the left for a view of the sea. I found a window seat on the left and spent the next half hour looking at mountains.\n\nWhen everyone across the aisle got their cameras out, I checked the guide again. It was for the return trip.\n\nQuite a few people got off at the next stop. I moved across just in time for the next stretch of coast.\n\nOn the way back I remembered to sit on the left.\n\nIt was dark.'
+      ),
     ],
     [
-      '用 RSS 看博客',
-      '博客',
+      copyText('用 RSS 看博客', 'Reading blogs with RSS'),
+      copyText('博客', 'Blogging'),
       '2026-12-06',
-      '点开页脚那个小图标，怎么是一整页 XML？',
-      '博客页脚那个带两道弧线的小图标，一般就是 RSS。它指向一份给阅读器看的文章列表。订阅几个博客以后，打开阅读器就能一起看它们最近发了什么。\n\n## 添加订阅地址\n\n在阅读器里选「添加订阅」，粘贴博客的订阅地址。有些阅读器也认识首页地址，会自己找到页面里的订阅源。',
+      copyText(
+        '点开页脚那个小图标，怎么是一整页 XML？',
+        'I clicked the little icon in the footer. Why did I get a whole page of XML?'
+      ),
+      copyText(
+        '博客页脚那个带两道弧线的小图标，一般就是 RSS。它指向一份给阅读器看的文章列表。订阅几个博客以后，打开阅读器就能一起看它们最近发了什么。\n\n## 添加订阅地址\n\n在阅读器里选「添加订阅」，粘贴博客的订阅地址。有些阅读器也认识首页地址，会自己找到页面里的订阅源。',
+        'The little icon with two arcs usually links to an RSS feed. The XML is a list of posts for your feed reader. I subscribe to a few blogs and read their latest posts in one place.\n\n## Adding a feed\n\nChoose “Add feed” in your reader and paste the address. Some readers will also accept the blog’s home page and find the feed for you.'
+      ),
     ],
     [
-      '末班车',
-      '随笔',
+      copyText('末班车', 'The last train'),
+      copyText('随笔', 'Notes'),
       '2026-11-27',
-      '还好赶上了。',
-      '跑到站台的时候，车还停在那里。上车以后才有空看一眼时间。\n\n还有七分钟发车。\n\n对面坐着一个刚跑上来的人，也在看表。过了一会儿又上来一个。大家好像都觉得自己是最后一个。\n\n真到开车的时候，门口反而一个人也没有。',
+      copyText('还好赶上了。', 'Made it.'),
+      copyText(
+        '跑到站台的时候，车还停在那里。上车以后才有空看一眼时间。\n\n还有七分钟发车。\n\n对面坐着一个刚跑上来的人，也在看表。过了一会儿又上来一个。大家好像都觉得自己是最后一个。\n\n真到开车的时候，门口反而一个人也没有。',
+        'I ran onto the platform. The train was still there. Once I was on board I had time to look at my watch.\n\nSeven minutes to go.\n\nSomeone opposite me had just run in too. He was looking at his watch. A little later someone else came running. I think each of us thought we were the last one.\n\nWhen the train finally left, there was no one at the door.'
+      ),
     ],
   ].map(
     ([title, category, date, description, body], i) =>
@@ -91,7 +104,9 @@ function mount(root: HTMLElement) {
   const adaptCover = () => {
     const stacked = canvas.clientWidth < 544 || choose('layout') !== 'list';
     coverOptions.toggleAttribute('data-stacked', stacked);
-    coverOptions.querySelector('legend')!.textContent = stacked ? '封面' : '封面位置';
+    coverOptions.querySelector('legend')!.textContent = stacked
+      ? copyText('封面', 'Covers')
+      : copyText('封面位置', 'Cover position');
   };
   const resize = new ResizeObserver(adaptCover);
   const wizard = workbench(root, signal, {
@@ -133,7 +148,11 @@ function mount(root: HTMLElement) {
     canvas.dataset.cover = style.cover;
     const resolveImage = (path: string) => images.get(imageName(path));
     if (selected >= 0) {
-      const back = element('button', 'try-back', returnToArchive ? '← 归档' : '← 文章');
+      const back = element(
+        'button',
+        'try-back',
+        returnToArchive ? copyText('← 归档', '← Archive') : copyText('← 文章', '← Posts')
+      );
       back.type = 'button';
       back.dataset.back = '';
       display.replaceChildren(back, article(posts[selected], resolveImage));
@@ -150,7 +169,12 @@ function mount(root: HTMLElement) {
       [
         message,
         missing && !sample && style.cover !== 'none'
-          ? '有 ' + missing + ' 张封面未载入。可补选同名本地图片，外链不会请求。'
+          ? copyText('有 ', 'Missing covers: ') +
+            missing +
+            copyText(
+              ' 张封面未载入。可补选同名本地图片，外链不会请求。',
+              '. Choose matching local files. Remote images are never requested.'
+            )
           : '',
       ]
         .filter(Boolean)
@@ -182,27 +206,52 @@ function mount(root: HTMLElement) {
     const documents = files.filter((f) => markdown.test(f.name));
     const pictures = files.filter((f) => picture.test(f.name));
     if (new Set(pictures.map((file) => imageName(file.name))).size !== pictures.length)
-      return note('有同名图片，请将它们改成不同的文件名再选择。');
+      return note(
+        copyText(
+          '有同名图片，请将它们改成不同的文件名再选择。',
+          'Two images have the same name. Rename one before importing.'
+        )
+      );
     const size = [...documents, ...pictures].reduce((n, f) => n + f.size, 0);
     if (documents.length > 20 || pictures.length > 40 || size > maxBytes || documents.some((f) => f.size > 1024 * 1024))
-      return note('一次可选 20 篇文章、40 张图片，共 32 MB。每篇文章不能超过 1 MB。');
+      return note(
+        copyText(
+          '一次可选 20 篇文章、40 张图片，共 32 MB。每篇文章不能超过 1 MB。',
+          'Select up to 20 posts and 40 images, 32 MB in total and 1 MB per post.'
+        )
+      );
     if (!documents.length) {
       if (!pictures.length || !posts.length || sample)
-        return note('请先选择 .md、.mdx 或 .markdown 文件，可以同时选择配图。');
+        return note(
+          copyText(
+            '请先选择 .md、.mdx 或 .markdown 文件，可以同时选择配图。',
+            'Choose a .md, .mdx or .markdown file. You can include images.'
+          )
+        );
       const next = new Map(originals);
       for (const file of pictures) next.set(imageName(file.name), file);
       if (next.size > 40 || Array.from(next.values()).reduce((sum, n) => sum + n.size, documentBytes) > maxBytes)
-        return note('最多 40 张图片，连同文章共 32 MB。请把文章和需要的图片一起重新选择。');
+        return note(
+          copyText(
+            '最多 40 张图片，连同文章共 32 MB。请把文章和需要的图片一起重新选择。',
+            'Choose the posts and up to 40 images together, 32 MB in total.'
+          )
+        );
       addImages(pictures);
       wizard.refresh(posts, sample, originals, false);
       draw();
       return;
     }
-    note('正在读取文章…');
+    note(copyText('正在读取文章…', 'Reading posts…'));
     root.setAttribute('aria-busy', 'true');
     const fail = () => {
       cancel();
-      note('读不完这些文件，请试试单篇较短的 Markdown。');
+      note(
+        copyText(
+          '读不完这些文件，请试试单篇较短的 Markdown。',
+          'Could not read these files. Try a shorter Markdown post.'
+        )
+      );
     };
     try {
       worker = new Worker(new URL('./parse.worker.ts', import.meta.url), { type: 'module' });
@@ -211,7 +260,7 @@ function mount(root: HTMLElement) {
       worker.onmessage = ({ data }: { data: { posts: TrialPost[]; errors: string[] } }) => {
         cancel();
         message = data.errors.slice(0, 2).join(' ');
-        if (!data.posts.length) return note(message || '没有可试排的文章。');
+        if (!data.posts.length) return note(message || copyText('没有可试排的文章。', 'No posts to preview.'));
         release();
         documentBytes = documents.reduce((n, f) => n + f.size, 0);
         posts = data.posts.sort((a, b) => b.date.localeCompare(a.date));
@@ -223,7 +272,8 @@ function mount(root: HTMLElement) {
           });
         } else addImages(pictures);
         wizard.refresh(posts, sample, originals, true);
-        get('[data-count]').textContent = (sample ? '示例 · ' : '') + posts.length + ' 篇文章';
+        get('[data-count]').textContent =
+          (sample ? copyText('示例 · ', 'Sample · ') : '') + posts.length + copyText(' 篇文章', ' posts');
         get('[data-outside]').textContent = '';
         instructions.hidden = true;
         options.setAttribute('aria-expanded', 'false');
@@ -231,7 +281,7 @@ function mount(root: HTMLElement) {
         resize.observe(canvas);
         show(-1);
       };
-      worker.postMessage(documents);
+      worker.postMessage({ english: isEnglish(), files: documents });
     } catch {
       fail();
     }

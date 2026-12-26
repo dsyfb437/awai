@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { load, dump } from 'js-yaml';
 import { sectionNames } from '../vendor/integration/utils/presets.ts';
 import { appearanceYaml } from '../src/utils/appearance.ts';
 import { migrate } from './migrate.mjs';
@@ -89,6 +90,67 @@ const count = (dist) =>
   Object.values(json(dist, 'pagefind/pagefind-entry.json').languages).reduce((sum, entry) => sum + entry.page_count, 0);
 const article = '---\ntitle: 清晨的车站\npublished: 2026-01-01T00:30:00+08:00\n---\n\n旅途从这里开始。\n';
 const story = 'src/content/posts/first-note.md';
+
+function checkLanguages() {
+  const dir = copySite(root, '译文');
+  const file = 'site/config.yaml';
+  const config = load(read(dir, file));
+  Object.assign(config.site, {
+    name: 'Window',
+    site: 'https://journal.awai.cn',
+    base: '/notes/',
+    preset: 'minimal',
+    sections: [],
+    trailingSlash: false,
+  });
+  config.i18n = { language: 'zh-CN', textDirection: 'ltr', locales: ['en', 'ja', 'zh-TW'] };
+  config.apps.blog.post.permalink = '/writing/%year%/%slug%';
+  write(dir, file, dump(config));
+  const entries = [
+    ['', 'chuan', 2024, '下一班车'],
+    ['en', 'crossing', 2025, 'Over the bridge'],
+    ['ja', 'kawa', 2026, '川の向こう'],
+    ['zh-TW', 'bus', 2025, '下一班車'],
+  ];
+  for (const [tag, slug, year, title] of entries) {
+    const posts = join(dir, 'src/content', tag ? 'locales/' + tag : '', 'posts');
+    mkdirSync(posts, { recursive: true });
+    for (const [id, key, draft] of [
+      [slug, 'river', false],
+      ['extra', 'second', !!tag],
+    ]) {
+      const head = dump({
+        title: draft ? 'Hidden draft 4821' : title,
+        slug: id,
+        translationKey: key,
+        published: year + '-08-01',
+        draft,
+      });
+      write(posts, id + '.md', '---\n' + head + '---\n\n' + (draft ? 'Private text 3951' : title) + '\n');
+    }
+  }
+  const dist = build(dir);
+  for (const [tag, slug, year, title] of entries) {
+    const edition = join(dist, tag);
+    const html = read(edition, 'writing/' + year + '/' + slug + '/index.html');
+    assert.ok(html.includes(title));
+    for (const [locale, name, date] of entries) {
+      const route = ['/notes', locale, 'writing', date, name].filter(Boolean).join('/');
+      assert.ok(html.includes('href="https://journal.awai.cn' + route + '"'), route);
+    }
+    assert.ok(read(edition, 'rss.xml').includes(title));
+    assert.equal(json(edition, 'api/allPostMeta.json').length, tag ? 1 : 2);
+    assert.ok(count(edition) > 0);
+  }
+  const unpaired = read(dist, 'writing/2024/extra/index.html');
+  assert.ok(!unpaired.includes('hreflang="x-default"'));
+  assert.ok(unpaired.includes('href="/notes/en"'));
+  for (const [, body] of files(dist)) {
+    assert.ok(!body.includes('Hidden draft 4821') && !body.includes('Private text 3951'));
+  }
+  run(dir, 'scripts/check-posts.mjs');
+  console.log('简中、英文、日文和繁中，子路径、同篇异址、独立订阅、草稿隔离与无译文回退通过');
+}
 
 function checkStart() {
   const dir = copySite(root, '个人博客');
@@ -459,6 +521,7 @@ async function checkUpgrade() {
 try {
   checkCompatibility();
   checkStart();
+  checkLanguages();
   await checkMigrations();
   if (previous) await checkUpgrade();
   else console.log('传入上一版的源码目录可以一并测试升级和回退。');

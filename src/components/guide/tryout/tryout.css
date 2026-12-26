@@ -332,6 +332,7 @@ aw-tryout {
     height: 2.3rem;
     cursor: pointer;
   }
+  & .try-language select,
   & [data-field],
   & [data-hex] {
     display: block;

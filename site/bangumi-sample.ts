@@ -1,3 +1,4 @@
+import { ui } from '~/utils/ui';
 import type { UserSubjectCollection } from '~/features/types/bangumi';
 import { getAsset } from '~/utils/permalinks';
 
@@ -32,11 +33,14 @@ function entry(id: number, type: 1 | 2, name: string, state: 2 | 3, cover: strin
 }
 export const sampleCollection = {
   tabs: [
-    { id: 'anime', name: '动画', count: 2 },
-    { id: 'book', name: '书籍', count: 1 },
+    { id: 'anime', name: ui('动画', 'Anime'), count: 2 },
+    { id: 'book', name: ui('书籍', 'Books'), count: 1 },
   ],
   entries: {
-    anime: [entry(253, 2, '星际牛仔', 2, 'media/evening.webp'), entry(302, 2, '龙猫', 3, 'media/notebook.webp')],
-    book: [entry(9585, 1, '三体', 2, 'media/notebook.webp')],
+    anime: [
+      entry(253, 2, ui('星际牛仔', 'Cowboy Bebop'), 2, 'media/evening.webp'),
+      entry(302, 2, ui('龙猫', 'My Neighbor Totoro'), 3, 'media/notebook.webp'),
+    ],
+    book: [entry(9585, 1, ui('三体', 'The Three-Body Problem'), 2, 'media/notebook.webp')],
   },
 };

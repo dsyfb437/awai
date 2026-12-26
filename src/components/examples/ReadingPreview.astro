@@ -1,14 +1,18 @@
-<form class="reading-preview not-prose" aria-label="阅读样张">
+---
+import { ui } from '~/utils/ui';
+---
+
+<form class="reading-preview not-prose" aria-label={ui('阅读样张', 'Reading sample')}>
   <fieldset>
-    <legend class="sr-only">预览字号</legend>
+    <legend class="sr-only">{ui('预览字号', 'Preview type size')}</legend>
     <div class="toolbar">
-      <span aria-hidden="true">字号</span>
+      <span aria-hidden="true">{ui('字号', 'Type size')}</span>
       <div class="sizes">
         {
           [
-            { value: 'small', label: '小号' },
-            { value: 'standard', label: '标准' },
-            { value: 'large', label: '大号' },
+            { value: 'small', label: ui('小号', 'Small') },
+            { value: 'standard', label: ui('标准', 'Normal') },
+            { value: 'large', label: ui('大号', 'Large') },
           ].map(({ value, label }) => (
             <label>
               <input class="sr-only" type="radio" name="reading-size" value={value} checked={value === 'standard'} />

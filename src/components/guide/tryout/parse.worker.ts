@@ -1,6 +1,9 @@
+import { copyText, setEnglish } from './copy.ts';
 import { readPost } from './parse';
 
-self.onmessage = async ({ data: files }: MessageEvent<File[]>) => {
+self.onmessage = async ({ data }: MessageEvent<{ files: File[]; english: boolean }>) => {
+  setEnglish(data.english);
+  const { files } = data;
   const posts = [];
   const errors: string[] = [];
   for (const file of files) {
@@ -8,7 +11,9 @@ self.onmessage = async ({ data: files }: MessageEvent<File[]>) => {
       posts.push(readPost(file.name, new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())));
     } catch (error) {
       const reason =
-        error instanceof Error && error.message.startsWith('请') ? error.message : '无法读取，请检查编码和文件大小。';
+        error instanceof Error && /^(?:请|Choose |Check |Try )/.test(error.message)
+          ? error.message
+          : copyText('无法读取，请检查编码和文件大小。', 'Could not read the file. Check its encoding and size.');
       errors.push(file.name + ' · ' + reason);
     }
   }

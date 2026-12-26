@@ -1,5 +1,12 @@
 # 更新记录
 
+## [v1.5.0](https://github.com/dsyfb437/awai/releases/tag/v1.5.0) · 2026-12-26
+
+- [英文演示站](https://azusaaa.com/awai/en/)上线。示例文章、使用手册、配置速查和建站向导都可以直接用英文阅读和操作。
+- 在向导里选择简体中文、繁體中文、English 或日本語。用命令行建英文站，可以运行 `npm run setup -- --language en`。
+- [给文章配译文](docs/guide/languages.md)。主站沿用原网址，译文放在语言子目录，各有一份搜索索引、RSS 和 Atom。不同网址的稿件可以用 `translationKey` 配对。只写一种语言时不显示切换按钮。
+- 更新两套演示站的[预览图](docs/assets.md)。[测试记录](docs/verification.md)包括旧站升级、带图导出和多语言子目录。
+
 ## [v1.4.0](https://github.com/dsyfb437/awai/releases/tag/v1.4.0) · 2026-12-26
 
 在[建站向导](https://azusaaa.com/awai/guide/preview/)里改好站名、署名、头像和导航，勾选想带走的文章，就能下载一个可以直接运行的博客。稿件和图片都留在浏览器里，默认按草稿导出。已有博客也可以单独下载外观设置。

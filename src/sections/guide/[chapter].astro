@@ -1,5 +1,5 @@
 ---
-import { ui } from '~/utils/ui';
+import { ui, english } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
 import PostBody from '~/components/blog/PostBody.astro';
 import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
@@ -17,7 +17,13 @@ const chapter = chapters[index];
 const { Content, getHeadings } = chapter.entry;
 const headings = [...getHeadings()];
 if (chapter.tool === 'preview') {
-  headings.unshift(...['首页布局', '提示框'].map((text) => ({ text, slug: text, depth: 2 })));
+  headings.unshift(
+    ...(english ? ['Home layout', 'Callouts'] : ['首页布局', '提示框']).map((text) => ({
+      text,
+      slug: english ? text.toLowerCase().replace(' ', '-') : text,
+      depth: 2,
+    }))
+  );
 }
 const previous = chapters[index - 1];
 const next = chapters[index + 1];

@@ -1,3 +1,4 @@
+import { dictionary } from '../../src/i18n/messages.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import { resolve } from 'node:path';
@@ -64,6 +65,7 @@ export default ({
                     return `
                     export const SITE = ${JSON.stringify(SITE)};
                     export const I18N = ${JSON.stringify(I18N)};
+                    export const TRANSLATIONS = ${JSON.stringify(dictionary(I18N.language))};
                     export const METADATA = ${JSON.stringify(METADATA)};
                     export const APP_BLOG = ${JSON.stringify(APP_BLOG)};
                     export const UI = ${JSON.stringify(UI)};

@@ -1,10 +1,11 @@
+import type { I18NConfig } from './integration/utils/configBuilder';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { checkOutput } from '../src/utils/release-checks';
 import { checkProductionAddress } from './integration/utils/config-keys';
 
-export function releaseChecks(hosted: string[] = []): AstroIntegration {
+export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): AstroIntegration {
   let manifest: URL;
   let site: { site: string; base: string; trailingSlash: boolean };
   return {
@@ -18,7 +19,14 @@ export function releaseChecks(hosted: string[] = []): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const sources = JSON.parse(readFileSync(manifest, 'utf8'));
-        const result = checkOutput(fileURLToPath(dir), site, hosted, sources);
+        const result = checkOutput(
+          fileURLToPath(dir),
+          site,
+          hosted,
+          sources,
+          languages?.folder ? [] : languages?.locales,
+          !!languages?.folder
+        );
         logger.info(
           result.posts +
             ' 篇文章与源稿一致，' +

@@ -6,7 +6,7 @@ import { load } from 'js-yaml';
 import { checkOutput } from '../src/utils/release-checks.ts';
 import { calloutThemes } from '../src/utils/callout-options.ts';
 const root = path.resolve('dist');
-const { site: config, apps } = load(readFileSync('site/config.yaml', 'utf8'));
+const { site: config, apps, i18n } = load(readFileSync('site/config.yaml', 'utf8'));
 const prefix = '/' + (config.base || '').split('/').filter(Boolean).join('/');
 const base = prefix === '/' ? '' : prefix;
 const origin = new URL(config.site).origin;
@@ -24,7 +24,7 @@ function localFile(pathname) {
   return file;
 }
 const htmlFiles = walk(root).filter((f) => f.endsWith('.html'));
-const { references: checked } = checkOutput(root, config, config.hostedPaths);
+const { references: checked } = checkOutput(root, config, config.hostedPaths, undefined, i18n?.locales);
 for (const file of [
   'rss.xml',
   'atom.xml',
@@ -45,52 +45,69 @@ for (const [setting, defaultDirectory] of [
   const enabled = settings?.isEnabled ?? true;
   assert.equal(existsSync(path.join(root, directory, 'index.html')), enabled, '索引页开关 ' + setting);
 }
-const guideDir = path.join(root, 'guide');
-if (existsSync(guideDir)) {
-  const index = readFileSync(path.join(guideDir, 'index.html'), 'utf8');
-  const chapters = readdirSync('docs/guide')
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => {
-      const source = readFileSync(path.join('docs/guide', name), 'utf8');
-      const metadata = load(source.split(/^---\s*$/m)[1]);
-      return { ...metadata, source, slug: name.slice(0, -3) };
-    })
-    .sort((a, b) => a.order - b.order);
-  assert.ok(chapters.length > 1 && new Set(chapters.map((chapter) => chapter.order)).size === chapters.length);
-  const chapterPath = (slug) => base + '/guide/' + slug + (config.trailingSlash ? '/' : '');
-  for (const [i, chapter] of chapters.entries()) {
-    assert.ok(index.includes('href="' + chapterPath(chapter.slug) + '"'), '手册入口 ' + chapter.slug);
-    const page = readFileSync(localFile(new URL(chapterPath(chapter.slug), origin).pathname), 'utf8');
-    assert.ok(
-      page.includes(chapter.title) && page.includes('data-pagefind-body') && page.includes('post-outline'),
-      chapter.slug
-    );
-    assert.equal(page.includes('<aw-reference '), chapter.tool === 'reference', chapter.slug);
-    assert.equal(page.includes('<aw-appearance '), chapter.tool === 'preview', chapter.slug);
-    assert.equal(page.includes('<aw-tryout '), chapter.tool === 'preview', chapter.slug);
-    if (chapter.tool === 'reference') {
-      const keys = [...chapter.source.matchAll(/^\|\s*`([\w.]+)`\s*\|/gm)].map((match) => match[1]);
-      const links = [...page.matchAll(/<tr\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
-      assert.deepEqual(links, keys, '每个配置项应有对应的静态锚点');
-      for (const key of keys) assert.ok(page.includes('href="#' + key + '"'), key);
-    }
-    if (chapter.tool === 'preview') {
-      for (const layout of ['list', 'grid', 'columns']) assert.ok(page.includes('value="' + layout + '"'), layout);
-      for (const theme of calloutThemes) {
-        assert.ok(page.includes('value="' + theme + '"'), theme);
-        assert.ok(page.includes('data-sample-' + theme + '-callout="tip"'), theme);
+for (const locale of ['', ...(i18n?.locales ?? [])]) {
+  const lang = locale || i18n?.language || 'en';
+  const directory = path.join(root, locale);
+  const home = readFileSync(path.join(directory, 'index.html'), 'utf8');
+  assert.ok(home.includes('lang="' + lang + '"'), lang + ' lang');
+  for (const file of ['rss.xml', 'atom.xml', 'pagefind/pagefind.js', 'api/site-stats.json', 'sitemap-index.xml'])
+    assert.ok(existsSync(path.join(directory, file)), lang + ' ' + file);
+  assert.equal(
+    (home.match(/<a\b[^>]*\sdata-aw-locale\b/g) ?? []).length,
+    i18n?.locales?.length ?? 0,
+    lang + ' language links'
+  );
+  const guideDir = path.join(directory, 'guide');
+  const docs = /^en(?:-|$)/i.test(lang) && existsSync('docs/en/guide') ? 'docs/en/guide' : 'docs/guide';
+  if (existsSync(guideDir)) {
+    const index = readFileSync(path.join(guideDir, 'index.html'), 'utf8');
+    const chapters = readdirSync(docs)
+      .filter((name) => name.endsWith('.md'))
+      .map((name) => {
+        const source = readFileSync(path.join(docs, name), 'utf8');
+        const metadata = load(source.split(/^---\s*$/m)[1]);
+        return { ...metadata, source, slug: name.slice(0, -3) };
+      })
+      .sort((a, b) => a.order - b.order);
+    assert.ok(chapters.length > 1 && new Set(chapters.map((chapter) => chapter.order)).size === chapters.length);
+    const chapterPath = (slug) =>
+      base + (locale ? '/' + locale : '') + '/guide/' + slug + (config.trailingSlash ? '/' : '');
+    for (const [i, chapter] of chapters.entries()) {
+      assert.ok(index.includes('href="' + chapterPath(chapter.slug) + '"'), '手册入口 ' + chapter.slug);
+      const page = readFileSync(localFile(new URL(chapterPath(chapter.slug), origin).pathname), 'utf8');
+      assert.ok(
+        (page.includes(chapter.title) || page.includes(chapter.title.replaceAll('&', '&amp;'))) &&
+          page.includes('data-pagefind-body') &&
+          page.includes('post-outline'),
+        chapter.slug
+      );
+      assert.equal(page.includes('<aw-reference '), chapter.tool === 'reference', chapter.slug);
+      assert.equal(page.includes('<aw-appearance '), chapter.tool === 'preview', chapter.slug);
+      assert.equal(page.includes('<aw-tryout '), chapter.tool === 'preview', chapter.slug);
+      if (chapter.tool === 'reference') {
+        const keys = [...chapter.source.matchAll(/^\|\s*`([\w.]+)`\s*\|/gm)].map((match) => match[1]);
+        const links = [...page.matchAll(/<tr\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
+        assert.deepEqual(links, keys, '每个配置项应有对应的静态锚点');
+        for (const key of keys) assert.ok(page.includes('href="#' + key + '"'), key);
       }
+      if (chapter.tool === 'preview') {
+        for (const layout of ['list', 'grid', 'columns']) assert.ok(page.includes('value="' + layout + '"'), layout);
+        for (const theme of calloutThemes) {
+          assert.ok(page.includes('value="' + theme + '"'), theme);
+          assert.ok(page.includes('data-sample-' + theme + '-callout="tip"'), theme);
+        }
+      }
+      for (const [rel, neighbour] of [
+        ['prev', chapters[i - 1]],
+        ['next', chapters[i + 1]],
+      ]) {
+        const link = [...page.matchAll(/<a\s[^>]*>/g)].find(([tag]) => tag.includes('rel="' + rel + '"'));
+        if (neighbour)
+          assert.ok(link?.[0].includes('href="' + chapterPath(neighbour.slug) + '"'), chapter.slug + ' ' + rel);
+        else assert.equal(link, undefined, chapter.slug + ' ' + rel);
+      }
+      for (const anchor of chapter.aliases || []) assert.ok(index.includes('id="' + anchor + '"'), anchor);
     }
-    for (const [rel, neighbour] of [
-      ['prev', chapters[i - 1]],
-      ['next', chapters[i + 1]],
-    ]) {
-      const link = [...page.matchAll(/<a\s[^>]*>/g)].find(([tag]) => tag.includes('rel="' + rel + '"'));
-      if (neighbour)
-        assert.ok(link?.[0].includes('href="' + chapterPath(neighbour.slug) + '"'), chapter.slug + ' ' + rel);
-      else assert.equal(link, undefined, chapter.slug + ' ' + rel);
-    }
-    for (const anchor of chapter.aliases || []) assert.ok(index.includes('id="' + anchor + '"'), anchor);
   }
 }
 const searchDir = path.join(root, 'pagefind');

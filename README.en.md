@@ -1,50 +1,50 @@
 <h1 align="center">Awai <sub>あわい</sub></h1>
 
-<p align="center">An Astro blog theme based on AstroWind, with Chinese and English interfaces. Write in Markdown or MDX and publish to any static host.</p>
+<p align="center">An Astro blog theme for writing in Markdown and MDX. Publish in English, Japanese, Simplified Chinese or Traditional Chinese.</p>
 
 <p align="center">
-  <a href="https://azusaaa.com/awai/"><strong>Live demo</strong></a> ·
-  <a href="https://azusaaa.com/awai/guide/preview/">Setup wizard</a> ·
-  <a href="https://azusaaa.com/awai/guide/">Guide (中文)</a> ·
+  <a href="https://azusaaa.com/awai/en/"><strong>Live demo</strong></a> ·
+  <a href="https://azusaaa.com/awai/en/guide/preview/">Setup wizard</a> ·
+  <a href="https://azusaaa.com/awai/en/guide/">Guide</a> ·
   <a href="https://astro.build/themes/details/awai/">Astro Themes</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
   <a href="./README.md" lang="zh-CN">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.4.0"><img alt="Awai 1.4.0" src="https://img.shields.io/badge/Awai-1.4.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.5.0"><img alt="Awai 1.5.0" src="https://img.shields.io/badge/Awai-1.5.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
 
-<a href="https://azusaaa.com/awai/">
+<a href="https://azusaaa.com/awai/en/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai demo with three seaside illustrations to the right of the post titles and excerpts">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark-en.webp">
+    <img src="./docs/preview/desktop-en.webp" alt="Awai demo with three seaside illustrations to the right of the post titles and excerpts">
   </picture>
 </a>
 
-[Mobile](./docs/preview/mobile.webp) · [Without covers](./docs/preview/plain.webp) · [Dark mode](./docs/preview/desktop-dark.webp) · [Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Layout picker](./docs/preview/layouts.webp)
+[Mobile](./docs/preview/mobile-en.webp) · [Without covers](./docs/preview/plain-en.webp) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Short essay](./docs/preview/sea-post-en.webp) · [Technical post](./docs/preview/article-en.webp) · [Layout picker](./docs/preview/layouts-en.webp)
 
-[Page two of the demo](https://azusaaa.com/awai/2/) shows posts without covers. To see your own posts, [open the setup wizard](https://azusaaa.com/awai/guide/preview/), drop in a few Markdown files and images, then try different widths, fonts and colors. The wizard uses Chinese labels. Files stay in your browser.
+[Page two of the demo](https://azusaaa.com/awai/en/2/) shows posts without covers. To see your own posts, [open the setup wizard](https://azusaaa.com/awai/en/guide/preview/), drop in a few Markdown files and images, then try different widths, fonts and colors. Files stay in your browser.
 
-[![Awai setup wizard with a live homepage preview](./docs/preview/trial.webp)](https://azusaaa.com/awai/guide/preview/)
+[![Awai setup wizard with a live homepage preview](./docs/preview/trial-en.webp)](https://azusaaa.com/awai/en/guide/preview/)
 
-Choose **站点** to enter a title, author, avatar and navigation links. Click **下载博客** to review the files and **下载源码包** to save a ZIP. Extract it, open the `awai` directory and run `npm ci`, then `npm run dev` using Node.js 24. Selected posts start as drafts unless you opt in to publishing them. Use `npm run dev:drafts` to preview drafts. Anyone with access to a public repository can read draft source files.
+Choose **Site** to enter a title, author, avatar and navigation links. Click **Get blog** to review the files and **Download ZIP** to save a ZIP. Extract it, open the `awai` directory and run `npm ci`, then `npm run dev` using Node.js 24. Selected posts start as drafts unless you opt in to publishing them. Use `npm run dev:drafts` to preview drafts. Anyone with access to a public repository can read draft source files.
 
-[Site settings](./docs/preview/settings.webp) · [Mobile reading preview](./docs/preview/measure.webp) · [Search](./docs/preview/search.webp) · [Leave feedback](https://azusaaa.com/awai/guestbook/)
+[Site settings](./docs/preview/settings-en.webp) · [Mobile reading preview](./docs/preview/measure-en.webp) · [Search](./docs/preview/search-en.webp) · [Leave feedback](https://azusaaa.com/awai/en/guestbook/)
 
-To apply only the appearance to an existing site, click **下载外观**, save `awai-style.yaml` next to `package.json` and run `npm run setup -- --appearance awai-style.yaml`. Review the changes before confirming. Restart the dev server to see your new layout.
+To apply only the appearance to an existing site, click **Save style**, save `awai-style.yaml` next to `package.json` and run `npm run setup -- --appearance awai-style.yaml`. Review the changes before confirming. Restart the dev server to see your new layout.
 
 ## Quick start
 
 Skip the following setup steps if the wizard already generated your blog.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.4.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.4.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.5.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.5.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 
-For a new blog, edit the matching keys in [site/config.yaml](./site/config.yaml). Keep the other settings in place. You can also run `npm run setup` to choose a name, URL and optional pages. The wizard prompts in Chinese.
+Run `npm run setup -- --language en` to set up an English blog. You can also edit the matching keys in [site/config.yaml](./site/config.yaml). Keep the other settings in place.
 
 ```yaml
 site:
@@ -69,11 +69,17 @@ I finally have a place to write.
 
 Run `npm run dev` and open your post from the home page. For a private preview, use `npm run new-post -- notes "Notes"` and `npm run dev:drafts`. Set `draft: false` when the post is ready. Keep unpublished files out of public repositories.
 
+## Publish a translation
+
+Try switching between [the English essay](https://azusaaa.com/awai/en/posts/by-the-sea/) and [the Chinese original](https://azusaaa.com/awai/posts/by-the-sea/) using the language link in the header.
+
+For a single language, set `i18n.language` and leave `i18n.locales` empty. For a second language, [add a translation](./docs/en/guide/languages.md). Existing post URLs stay the same.
+
 ## Customize your blog
 
 Keep custom code in `site/extensions/`. Add `style.css` for site-wide styles, `Footer.astro` above the footer or `AfterPost.astro` below the article body. The updater preserves this folder.
 
-For interactions, export a default function from `client.js` or `post.js`. Awai calls it on each page visit and runs the cleanup function you return when you leave. The article script and component skip password-protected posts. TypeScript entry points work too. [Clock and copy button examples](./docs/guide/customization.md)
+For interactions, export a default function from `client.js` or `post.js`. Awai calls it on each page visit and runs the cleanup function you return when you leave. The article script and component skip password-protected posts. TypeScript entry points work too. [Custom components and scripts](./docs/en/guide/customization.md)
 
 | To change                                                        | Edit                                       |
 | ---------------------------------------------------------------- | ------------------------------------------ |
@@ -83,9 +89,9 @@ For interactions, export a default function from `client.js` or `post.js`. Awai 
 | Content of optional pages                                        | [site/sections.ts](./site/sections.ts)     |
 | Comment providers, analytics and cover services                  | [site/services.ts](./site/services.ts)     |
 
-Browse the [writing examples](https://azusaaa.com/awai/posts/markdown-extensions/), [try section search](https://azusaaa.com/awai/search/?q=MDX) or look up a setting in the [configuration reference](https://azusaaa.com/awai/guide/reference/). The guide is in Chinese.
+Browse the [writing examples](https://azusaaa.com/awai/en/posts/markdown-extensions/), [try section search](https://azusaaa.com/awai/en/search/?q=MDX) or look up a setting in the [configuration reference](https://azusaaa.com/awai/en/guide/reference/).
 
-Moving from Hexo, Firefly or Fuwari? Run `npm run migrate -- --from hexo --source ../old-blog` with your source type and directory. This prints a read-only plan. [Migration guide](./docs/guide/migration.md)
+Moving from Hexo, Firefly or Fuwari? Run `npm run migrate -- --from hexo --source ../old-blog` with your source type and directory. This prints a read-only plan. [Migration guide](./docs/en/guide/migration.md)
 
 ## Deployment
 
@@ -95,9 +101,9 @@ Set `site.timeZone` in `site/config.yaml` for dated permalinks, archive entries 
 
 For **GitHub Pages**, select **GitHub Actions** in **Settings → Pages**, then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow uses the site's Pages URL and base path.
 
-For [Cloudflare Pages](./docs/guide/deployment.md#cloudflare-pages), [Vercel](./docs/guide/deployment.md#vercel) or another static host, set your origin and base path in `site/config.yaml`, run `npm run doctor -- --production`, and publish `dist/`. Use `npm run preview` to check the production build locally.
+For [Cloudflare Pages](./docs/en/guide/deployment.md#cloudflare-pages-and-vercel), [Vercel](./docs/en/guide/deployment.md#cloudflare-pages-and-vercel) or another static host, set your origin and base path in `site/config.yaml`, run `npm run doctor -- --production`, and publish `dist/`. Use `npm run preview` to check the production build locally.
 
-[Guide](./docs/guide.md) · [FAQ](./docs/guide/faq.md) · [Changelog](./CHANGELOG.md) · [Report a problem](https://github.com/dsyfb437/awai/issues/new/choose)
+[Guide](./docs/en/guide.md) · [FAQ](./docs/en/guide/faq.md) · [Changelog](./CHANGELOG.md) · [Report a problem](https://github.com/dsyfb437/awai/issues/new/choose)
 
 ## Credits and license
 

@@ -1,3 +1,4 @@
+import { copyText, isEnglish } from './copy.ts';
 import {
   type Appearance,
   type Reading,
@@ -34,7 +35,12 @@ const presets: Appearance[] = [
 
 function photo(file: File) {
   if (!/^image\/(png|jpe?g|webp|avif)$/i.test(file.type) || file.size > 6 * 1024 * 1024)
-    throw new Error('请选择不超过 6 MB 的 JPG、PNG、WebP 或 AVIF 头像。');
+    throw new Error(
+      copyText(
+        '请选择不超过 6 MB 的 JPG、PNG、WebP 或 AVIF 头像。',
+        'Choose a JPG, PNG, WebP or AVIF avatar under 6 MB.'
+      )
+    );
   return crop(file);
 }
 async function crop(file: File) {
@@ -119,7 +125,9 @@ export function workbench(
     else portrait.removeAttribute('src');
     portrait.hidden = !image;
     get('[data-remove-face]').hidden = !image;
-    get('[data-avatar]').textContent = image ? '更换头像' : '选择头像';
+    get('[data-avatar]').textContent = image
+      ? copyText('更换头像', 'Change avatar')
+      : copyText('选择头像', 'Pick avatar');
   }
   function mark(index: number) {
     all('[data-preset]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -147,14 +155,19 @@ export function workbench(
     cancel();
     callbacks.draw();
   }
+  const names = JSON.parse(root.dataset.navigation!) as Record<string, Record<string, string>>;
+  const nav = () => names[field('language')] ?? names['zh-CN'];
   function format() {
-    get('[data-blog]').textContent = field('name') || '我的博客';
+    get('[data-post-label]').textContent = nav()['文章'];
+    get('[data-archive-label]').textContent = nav()['归档'];
+    get('[data-blurb] h2').textContent = nav()['文章'];
+    get('[data-blog]').textContent = field('name') || nav()['我的博客'];
     get('[data-blurb] p').textContent = field('description');
     const bar = get('[data-nav]');
-    const labels = sections.length > 3 ? ['栏目'] : sections.map((key) => sectionNames[key]);
+    const labels = sections.length > 3 ? [nav()['栏目']] : sections.map((key) => nav()[sectionNames[key]]);
     bar.replaceChildren(...labels.map((title) => element('span', '', title)));
     get('[data-summary]').textContent =
-      (field('name') || '我的博客') + (field('author') ? ' · ' + field('author') : '');
+      (field('name') || nav()['我的博客']) + (field('author') ? ' · ' + field('author') : '');
     get('.try-picker').hidden = !input('[value=custom]').checked;
   }
 
@@ -164,19 +177,24 @@ export function workbench(
     const visible = scope.checked ? selected.filter((post) => !post.draft).length : 0;
     get('[data-post-rule]').hidden = !selected.some((post) => !post.draft);
     get('[data-images]').textContent = [
-      images.size ? '随文图片 · ' + [...images.values()].map((file) => file.name).join('、') : '',
-      missing.length ? '请补选图片 · ' + missing.join('、') : '',
+      images.size
+        ? copyText('随文图片 · ', 'Images · ') +
+          [...images.values()].map((file) => file.name).join(copyText('、', ', '))
+        : '',
+      missing.length ? copyText('请补选图片 · ', 'Missing images · ') + missing.join(copyText('、', ', ')) : '',
     ]
       .filter(Boolean)
       .join('。');
     get('[data-scope]').textContent = selected.length
-      ? '正式站显示 ' +
+      ? copyText('正式站显示 ', 'Published: ') +
         visible +
-        ' 篇，草稿 ' +
+        copyText(' 篇，草稿 ', '. Drafts: ') +
         (selected.length - visible) +
-        ' 篇。' +
-        (visible === selected.length ? '' : '用 npm run dev:drafts 预览草稿。')
-      : '新博客从空首页开始。';
+        copyText(' 篇。', '. ') +
+        (visible === selected.length
+          ? ''
+          : copyText('用 npm run dev:drafts 预览草稿。', 'Use npm run dev:drafts to preview drafts.'))
+      : copyText('新博客从空首页开始。', 'Your new blog starts with an empty home page.');
     get('[data-privacy]').hidden = !selected.length;
     download.disabled = !!worker || !!missing.length;
     return { selected, images };
@@ -190,7 +208,11 @@ export function workbench(
     if (reset) {
       files.replaceChildren();
       scope.checked = false;
-      if (sample) files.textContent = '示例文章只供预览。想带上自己的稿件，可以在「外观」里选择文件。';
+      if (sample)
+        files.textContent = copyText(
+          '示例文章只供预览。想带上自己的稿件，可以在「外观」里选择文件。',
+          'Sample posts are for preview only. Choose your own files under Style to include them.'
+        );
       else
         posts.forEach((post, i) => {
           const label = element('label'),
@@ -203,7 +225,9 @@ export function workbench(
             element(
               'span',
               '',
-              post.file + (post.draft ? ' · 草稿' : '') + (post.restriction ? ' · ' + post.restriction : '')
+              post.file +
+                (post.draft ? copyText(' · 草稿', ' · Draft') : '') +
+                (post.restriction ? ' · ' + post.restriction : '')
             )
           );
           files.append(label);
@@ -234,11 +258,12 @@ export function workbench(
     const preview = root.dataset.bundle !== 'local' && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     const url =
       root.dataset.bundle === 'local' || preview
-        ? new URL(location.pathname.replace(/\/?$/, '/') + filename, location.origin).href
+        ? new URL((root.dataset.template || location.pathname.replace(/\/?$/, '/')) + filename, location.origin).href
         : upstream;
     const now = new Date();
     const site: Starter = {
-      name: field('name') || '我的博客',
+      language: field('language'),
+      name: field('name') || nav()['我的博客'],
       author: field('author'),
       address: field('address'),
       description: field('description'),
@@ -250,7 +275,10 @@ export function workbench(
       publish: scope.checked,
       today: new Date(+now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     };
-    result.textContent = '正在下载空白模板，随后在本机打包…';
+    result.textContent = copyText(
+      '正在下载空白模板，随后在本机打包…',
+      'Downloading the starter and preparing the ZIP locally…'
+    );
     download.disabled = true;
     const finish = (message: string) => {
       cancel();
@@ -259,7 +287,7 @@ export function workbench(
     try {
       worker = new Worker(new URL('./starter.worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = ({ data }) => {
-        if (!data.zip) return finish(data.error || '下载失败，请重试。');
+        if (!data.zip) return finish(data.error || copyText('下载失败，请重试。', 'Download failed. Try again.'));
         const link = element('a');
         link.href = URL.createObjectURL(new Blob([data.zip], { type: 'application/zip' }));
         link.download = 'awai-blog.zip';
@@ -267,13 +295,27 @@ export function workbench(
         link.click();
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(link.href), 15000);
-        finish('已生成 awai-blog.zip，解压后可看 START.md。');
+        finish(
+          copyText('已生成 awai-blog.zip，解压后可看 START.md。', 'Saved awai-blog.zip. Unzip it and open START.md.')
+        );
       };
-      worker.onerror = () => finish('打包失败，请刷新后重试。');
-      timer = window.setTimeout(() => finish('下载超时，请检查网络后再试。'), 65000);
-      worker.postMessage({ url, version, site, fallback: preview ? upstream : undefined });
+      worker.onerror = () =>
+        finish(copyText('打包失败，请刷新后重试。', 'Could not create the ZIP. Refresh and try again.'));
+      timer = window.setTimeout(
+        () =>
+          finish(
+            copyText('下载超时，请检查网络后再试。', 'The download timed out. Check your connection and try again.')
+          ),
+        65000
+      );
+      worker.postMessage({ english: isEnglish(), url, version, site, fallback: preview ? upstream : undefined });
     } catch {
-      finish('浏览器未能启动打包程序，可以先下载外观。');
+      finish(
+        copyText(
+          '浏览器未能启动打包程序，可以先下载外观。',
+          'Your browser could not start the ZIP builder. You can still save the style.'
+        )
+      );
     }
   }
 
@@ -281,7 +323,10 @@ export function workbench(
     canvas.classList.toggle('dark', dark);
     canvas.style.colorScheme = dark ? 'dark' : 'light';
     get('[data-night]').setAttribute('aria-pressed', String(dark));
-    get('[data-night]').setAttribute('title', dark ? '切换到浅色' : '切换到深色');
+    get('[data-night]').setAttribute(
+      'title',
+      dark ? copyText('切换到浅色', 'Switch to light mode') : copyText('切换到深色', 'Switch to dark mode')
+    );
   }
   function device(mode: string) {
     canvas.dataset.width = mode;
@@ -337,7 +382,9 @@ export function workbench(
       } catch (err) {
         if (request === faceId)
           callbacks.invalid(
-            err instanceof Error && err.message.startsWith('请') ? err.message : '请尝试其他头像图片。'
+            err instanceof Error && /^(?:请|Choose )/.test(err.message)
+              ? err.message
+              : copyText('请尝试其他头像图片。', 'Try another avatar.')
           );
       }
     },
@@ -374,7 +421,7 @@ export function workbench(
       if (control.closest('[data-sheet=look]')) mark(-1);
       format();
       manifest();
-      if (control.matches('[data-field],[name=section]')) return;
+      if (control.matches('[data-field],[name=section],[name=language]')) return;
       callbacks.draw();
     },
     { signal }
@@ -393,6 +440,8 @@ export function workbench(
       item.setCustomValidity('');
     }
     for (const item of all<HTMLInputElement>('[name=section],[name=publish]')) item.checked = false;
+    const language = get<HTMLSelectElement>('[name=language]');
+    language.value = language.querySelector('option[selected]')?.getAttribute('value') || 'zh-CN';
     files.replaceChildren();
     get('[data-images]').textContent = '';
     get('[data-nav]').replaceChildren();

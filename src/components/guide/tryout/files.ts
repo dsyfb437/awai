@@ -1,8 +1,10 @@
+import { copyText } from './copy.ts';
 import type { TrialPost } from './parse';
 
 export type SourcePost = Omit<TrialPost, 'tokens'>;
 export interface Starter {
   name: string;
+  language?: string;
   author: string;
   description: string;
   address: string;
@@ -45,7 +47,10 @@ export function listedPictures(posts: SourcePost[], pictures: Map<string, File>)
 
 export function destination(value: string) {
   if (!value.trim()) return { site: 'https://example.org', base: '/' };
-  const message = '请填完整的 http 或 https 网址，可带子目录。暂时没有可以留空。';
+  const message = copyText(
+    '请填完整的 http 或 https 网址，可带子目录。暂时没有可以留空。',
+    'Enter a complete HTTP or HTTPS URL, including any subdirectory, or leave this blank.'
+  );
   let link: URL;
   try {
     link = new URL(value.trim());

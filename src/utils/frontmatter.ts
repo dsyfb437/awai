@@ -84,14 +84,15 @@ export const responsiveTablesRehypePlugin: RehypePlugin = () => {
 };
 
 export const headingLinks =
-  (english = false): RehypePlugin =>
+  (english = false, messages: Record<string, string> = {}): RehypePlugin =>
   () => {
     const addLinks = rehypeAutolinkHeadings({
       behavior: 'append',
       properties: (heading) => ({
         className: ['heading-permalink'],
-        ariaLabel: (english ? 'Copy link to section, ' : '复制小节链接，') + toString(heading),
-        title: english ? 'Copy section link' : '复制小节链接',
+        ariaLabel:
+          (english ? 'Copy link to section, ' : (messages['复制小节链接，'] ?? '复制小节链接，')) + toString(heading),
+        title: english ? 'Copy section link' : (messages['复制小节链接'] ?? '复制小节链接'),
         dataPagefindIgnore: true,
       }),
       // CSS supplies the visible # so the heading text stays usable in search and the outline.

@@ -1,38 +1,49 @@
 ---
+import { dictionary } from '~/i18n/messages';
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import { accents, metrics } from '~/utils/appearance';
+import { I18N } from 'astrowind:config';
+import { languageOf, languages } from '~/i18n/locales';
+import { prefixFor } from '~/i18n/locales';
 import { version } from '../../../package.json';
 import { sectionNames } from '../../../vendor/integration/utils/presets';
-const labels = { width: '正文栏宽', size: '字号', leading: '行距' };
+const labels = { width: ui('正文栏宽', 'Column'), size: ui('字号', 'Text size'), leading: ui('行距', 'Spacing') };
 import './tryout/tryout.css';
 
-const colors = { default: '海蓝', jade: '松绿', violet: '藤紫', berry: '莓红', amber: '琥珀' };
+const colors = {
+  default: ui('海蓝', 'Blue'),
+  jade: ui('松绿', 'Jade'),
+  violet: ui('藤紫', 'Violet'),
+  berry: ui('莓红', 'Berry'),
+  amber: ui('琥珀', 'Amber'),
+};
 const groups = [
   [
     'layout',
-    '文章排列',
+    ui('文章排列', 'Layout'),
     [
-      ['list', '列表'],
-      ['grid', '网格'],
-      ['columns', '分栏'],
+      ['list', ui('列表', 'List')],
+      ['grid', ui('网格', 'Grid')],
+      ['columns', ui('分栏', 'Columns')],
     ],
   ],
   [
     'cover',
-    '封面位置',
+    ui('封面位置', 'Cover position'),
     [
-      ['right', '右侧'],
-      ['left', '左侧'],
-      ['none', '隐藏'],
+      ['right', ui('右侧', 'Right')],
+      ['left', ui('左侧', 'Left')],
+      ['none', ui('隐藏', 'Hide')],
     ],
   ],
   [
     'font',
-    '字体',
+    ui('字体', 'Font'),
     [
-      ['inter', '默认'],
-      ['system', '系统'],
-      ['serif', '衬线'],
+      ['inter', ui('默认', 'Default')],
+      ['system', ui('系统', 'System')],
+      ['serif', ui('衬线', 'Serif')],
     ],
   ],
 ] as const;
@@ -41,6 +52,20 @@ const groups = [
 <aw-tryout
   id="start"
   data-version={version}
+  data-navigation={JSON.stringify(
+    Object.fromEntries(
+      Object.keys(languages).map((lang) => {
+        const dict = dictionary(lang);
+        return [
+          lang,
+          Object.fromEntries(
+            ['文章', '归档', '栏目', '我的博客', ...Object.values(sectionNames)].map((k) => [k, dict[k] ?? k])
+          ),
+        ];
+      })
+    )
+  )}
+  data-template={prefixFor(I18N.rootBase || '', 'guide/preview') + '/'}
   data-bundle={process.env.AWAI_LOCAL_TEMPLATE === '1' ? 'local' : undefined}
   data-pagefind-ignore
   hidden
@@ -50,28 +75,50 @@ const groups = [
   <div class="try-intro">
     <Icon name="tabler:files" class="try-paper" aria-hidden="true" />
     <div>
-      <strong>用自己的文章试排</strong>
-      <p>把文章和配图拖到这里，试好排版就能下载博客。文件留在本机。</p>
+      <strong>{ui('用自己的文章试排', 'Try your own posts')}</strong>
+      <p>
+        {
+          ui(
+            '把文章和配图拖到这里，试好排版就能下载博客。文件留在本机。',
+            'Drop in your posts and images, try a layout and download the blog. Your files stay on this device.'
+          )
+        }
+      </p>
     </div>
     <div class="try-actions">
-      <button type="button" data-examples>看看示例</button>
-      <button type="button" class="try-primary" data-pick>选择文件</button>
+      <button type="button" data-examples>{ui('看看示例', 'Try a sample')}</button>
+      <button type="button" class="try-primary" data-pick>{ui('选择文件', 'Choose files')}</button>
     </div>
   </div>
   <p data-outside role="status"></p>
   <dialog aria-labelledby="try-title">
     <div class="try-shell">
       <div class="try-bar">
-        <strong id="try-title">建站预览</strong>
-        <div class="try-devices" role="group" aria-label="预览宽度">
-          <button type="button" data-width="desktop" aria-pressed="true" aria-label="电脑预览" title="电脑预览"
+        <strong id="try-title">{ui('建站预览', 'Site preview')}</strong>
+        <div class="try-devices" role="group" aria-label={ui('预览宽度', 'Preview width')}>
+          <button
+            type="button"
+            data-width="desktop"
+            aria-pressed="true"
+            aria-label={ui('电脑预览', 'Desktop')}
+            title={ui('电脑预览', 'Desktop')}
             ><Icon name="tabler:device-desktop" width="19" height="19" aria-hidden="true" /></button
           >
-          <button type="button" data-width="phone" aria-pressed="false" aria-label="手机预览" title="手机预览"
+          <button
+            type="button"
+            data-width="phone"
+            aria-pressed="false"
+            aria-label={ui('手机预览', 'Mobile')}
+            title={ui('手机预览', 'Mobile')}
             ><Icon name="tabler:device-mobile" width="19" height="19" aria-hidden="true" /></button
           >
         </div>
-        <button type="button" data-night aria-label="深色预览" aria-pressed="false" title="切换预览明暗"
+        <button
+          type="button"
+          data-night
+          aria-label={ui('深色预览', 'Dark preview')}
+          aria-pressed="false"
+          title={ui('切换预览明暗', 'Switch color mode')}
           ><Icon name="tabler:moon" width="19" height="19" aria-hidden="true" /><Icon
             name="tabler:sun"
             width="19"
@@ -80,34 +127,44 @@ const groups = [
           /></button
         >
         <button type="button" data-adjust aria-controls="try-options" aria-expanded="false">
-          <Icon name="tabler:adjustments-horizontal" width="18" height="18" aria-hidden="true" />设置
+          <Icon name="tabler:adjustments-horizontal" width="18" height="18" aria-hidden="true" />{
+            ui('设置', 'Settings')
+          }
         </button>
-        <button type="button" data-export aria-label="下载外观" title="下载外观"
-          ><Icon name="tabler:file-download" width="17" height="17" aria-hidden="true" />下载外观</button
+        <button type="button" data-export aria-label={ui('下载外观', 'Save style')} title={ui('下载外观', 'Save style')}
+          ><Icon name="tabler:file-download" width="17" height="17" aria-hidden="true" />{
+            ui('下载外观', 'Save style')
+          }</button
         >
         <button type="button" data-review class="try-primary" aria-controls="try-options">
-          <Icon name="tabler:download" width="17" height="17" aria-hidden="true" />下载博客
+          <Icon name="tabler:download" width="17" height="17" aria-hidden="true" />{ui('下载博客', 'Get blog')}
         </button>
-        <button type="button" data-close aria-label="关闭预览并清空文件" title="关闭并清空" autofocus>
+        <button
+          type="button"
+          data-close
+          aria-label={ui('关闭预览并清空文件', 'Close preview and clear files')}
+          title={ui('关闭并清空', 'Close and clear')}
+          autofocus
+        >
           <Icon name="tabler:x" width="20" height="20" aria-hidden="true" />
         </button>
       </div>
       <div class="try-options" id="try-options">
-        <div class="try-tabs try-panels" role="group" aria-label="建站选项">
-          <button type="button" data-panel="look" aria-pressed="true">外观</button>
-          <button type="button" data-panel="site" aria-pressed="false">站点</button>
-          <button type="button" data-panel="files" aria-pressed="false">导出</button>
+        <div class="try-tabs try-panels" role="group" aria-label={ui('建站选项', 'Site options')}>
+          <button type="button" data-panel="look" aria-pressed="true">{ui('外观', 'Style')}</button>
+          <button type="button" data-panel="site" aria-pressed="false">{ui('站点', 'Site')}</button>
+          <button type="button" data-panel="files" aria-pressed="false">{ui('导出', 'Export')}</button>
         </div>
         <div data-sheet="look">
           <div class="try-files">
             <span data-count></span>
-            <button type="button" data-pick>选择文件</button>
+            <button type="button" data-pick>{ui('选择文件', 'Choose files')}</button>
           </div>
           <fieldset class="try-presets">
-            <legend>搭配</legend>
+            <legend>{ui('搭配', 'Presets')}</legend>
             <div class="try-tabs">
               {
-                ['海风', '墨绿', '暮色'].map((name, i) => (
+                [ui('海风', 'Coast'), ui('墨绿', 'Pine'), ui('暮色', 'Dusk')].map((name, i) => (
                   <button type="button" data-preset={i} aria-pressed={i === 0 ? 'true' : 'false'}>
                     {name}
                   </button>
@@ -124,7 +181,7 @@ const groups = [
                     <label>
                       <input class="sr-only" type="radio" name={'try-' + name} value={value} checked={index === 0} />
                       <span>{caption}</span>
-                      {name === 'cover' && value !== 'none' && <span class="try-shown">显示</span>}
+                      {name === 'cover' && value !== 'none' && <span class="try-shown">{ui('显示', 'Show')}</span>}
                     </label>
                   ))}
                 </div>
@@ -132,7 +189,7 @@ const groups = [
             ))
           }
           <fieldset>
-            <legend>主题色</legend>
+            <legend>{ui('主题色', 'Accent')}</legend>
             <div class="try-swatches">
               {
                 Object.entries(accents).map(([value, [day, night]], index) => (
@@ -152,26 +209,32 @@ const groups = [
                   </label>
                 ))
               }
-              <label title="自选颜色" class="try-custom">
-                <input type="radio" name="try-accent" class="sr-only" value="custom" aria-label="自选颜色" />
+              <label title={ui('自选颜色', 'Custom')} class="try-custom">
+                <input
+                  type="radio"
+                  name="try-accent"
+                  class="sr-only"
+                  value="custom"
+                  aria-label={ui('自选颜色', 'Custom')}
+                />
                 <span></span>
               </label>
             </div>
             <label class="try-picker" hidden
-              ><input type="color" data-color value="#39c5bb" aria-label="选择颜色" /><input
+              ><input type="color" data-color value="#39c5bb" aria-label={ui('选择颜色', 'Pick a color')} /><input
                 type="text"
                 data-hex
                 value="#39c5bb"
-                aria-label="十六进制颜色"
+                aria-label={ui('十六进制颜色', 'Hex color')}
                 maxlength="7"
                 spellcheck="false"
                 autocomplete="off"
               /></label
             >
           </fieldset>
-          <label class="try-switch">导航图标<input type="checkbox" name="icons" /></label>
+          <label class="try-switch">{ui('导航图标', 'Menu icons')}<input type="checkbox" name="icons" /></label>
           <details class="try-reading">
-            <summary>正文排版</summary>
+            <summary>{ui('正文排版', 'Article text')}</summary>
             {
               Object.entries(metrics).map(([key, { min, max, step, initial, unit }]) => (
                 <label>
@@ -184,30 +247,41 @@ const groups = [
                 </label>
               ))
             }
-            <button type="button" data-read>看一篇正文</button>
+            <button type="button" data-read>{ui('看一篇正文', 'Read a post')}</button>
           </details>
-          <button type="button" data-reset>恢复默认外观</button>
+          <button type="button" data-reset>{ui('恢复默认外观', 'Reset styles')}</button>
         </div>
         <div data-sheet="site" hidden>
           <div class="try-avatar">
             <input type="file" hidden data-face accept=".jpg,.jpeg,.png,.webp,.avif" />
-            <button type="button" data-avatar>选择头像</button>
-            <button type="button" data-remove-face hidden>移除</button>
+            <button type="button" data-avatar>{ui('选择头像', 'Pick avatar')}</button>
+            <button type="button" data-remove-face hidden>{ui('移除', 'Remove')}</button>
           </div>
           <label
-            >站名<input
+            >{ui('站名', 'Site name')}<input
               name="name"
               data-field
               type="text"
               maxlength="56"
-              placeholder="我的博客"
+              placeholder={ui('我的博客', 'My blog')}
               autocomplete="off"
             /></label
           >
-          <label>署名<input name="author" data-field type="text" maxlength="56" autocomplete="off" /></label>
-          <label>简介<textarea data-field name="description" rows="2" maxlength="240"></textarea></label>
           <label
-            >网站地址<input
+            >{ui('署名', 'Author')}<input
+              name="author"
+              data-field
+              type="text"
+              maxlength="56"
+              autocomplete="off"
+            /></label
+          >
+          <label
+            >{ui('简介', 'Description')}<textarea data-field name="description" rows="2" maxlength="240"
+            ></textarea></label
+          >
+          <label
+            >{ui('网站地址', 'Site URL')}<input
               data-field
               name="address"
               type="url"
@@ -215,17 +289,35 @@ const groups = [
               autocomplete="off"
             /></label
           >
-          <p>本地试用和 GitHub Pages 均可留空。</p>
+          <p>{ui('本地试用和 GitHub Pages 均可留空。', 'Optional for GitHub Pages and local use.')}</p>
+          <label class="try-language"
+            >{ui('界面语言', 'Site language')}<select name="language"
+              >{
+                Object.entries(languages).map(([id, name]) => (
+                  <option value={id} selected={id === languageOf(I18N.language)}>
+                    {name}
+                  </option>
+                ))
+              }</select
+            ></label
+          >
           <fieldset class="try-sections">
-            <legend>导航栏目</legend>
-            <p>保留文章和归档，其余按勾选顺序排列。</p>
+            <legend>{ui('导航栏目', 'Pages')}</legend>
+            <p>
+              {
+                ui(
+                  '保留文章和归档，其余按勾选顺序排列。',
+                  'Posts and Archive come first. Other pages follow in the order you choose.'
+                )
+              }
+            </p>
             {
               Object.entries(sectionNames)
                 .filter(([id]) => id !== 'guide')
                 .map(([id, title]) => (
                   <label>
                     <input type="checkbox" name="section" value={id} />
-                    {title}
+                    {ui(title)}
                   </label>
                 ))
             }
@@ -233,45 +325,70 @@ const groups = [
         </div>
         <div data-sheet="files" hidden>
           <h3 data-summary></h3>
-          <button type="button" data-edit-site>编辑站点资料</button>
-          <p>含 Awai {version} 源码、站点设置和外观。解压后运行 <code>npm ci</code> 和 <code>npm run dev</code>。</p>
+          <button type="button" data-edit-site>{ui('编辑站点资料', 'Edit site details')}</button>
+          <p>
+            {
+              ui('含 Awai', 'Includes Awai') +
+                ' ' +
+                version +
+                ' ' +
+                ui('源码、站点设置和外观。解压后运行', 'source, settings and styles. Unzip and run') +
+                ' '
+            }<code>npm ci</code>{' ' + ui('和', 'and') + ' '}<code>npm run dev</code>{ui('。', '.')}
+          </p>
           <fieldset>
-            <legend>带上哪些文章？</legend>
+            <legend>{ui('带上哪些文章？', 'Posts to include')}</legend>
             <div data-manifest></div>
           </fieldset>
           <p data-images></p>
-          <label data-post-rule hidden><input type="checkbox" name="publish" />将勾选的非草稿显示在正式站</label>
+          <label data-post-rule hidden
+            ><input type="checkbox" name="publish" />{
+              ui('将勾选的非草稿显示在正式站', 'Publish selected posts, except drafts')
+            }</label
+          >
           <p data-scope></p>
-          <p data-privacy hidden>只选你信任的文件。公开仓库里能读到草稿原文和图片。</p>
-          <button type="button" class="try-primary" data-zip>下载源码包</button>
+          <p data-privacy hidden>
+            {
+              ui(
+                '只选你信任的文件。公开仓库里能读到草稿原文和图片。',
+                'Only import files you trust. A public repository exposes drafts and images.'
+              )
+            }
+          </p>
+          <button type="button" class="try-primary" data-zip>{ui('下载源码包', 'Download ZIP')}</button>
           <p role="status" data-result></p>
         </div>
       </div>
       <div class="try-view">
         <p data-info role="status"></p>
         <div data-instructions hidden>
-          在项目目录中放入 <code>awai-style.yaml</code>，然后运行
+          {ui('在项目目录中放入', 'In the project folder, save') + ' '}
+          <code>awai-style.yaml</code>{ui('，然后运行', ', then run') + ' '}
           <code>npm run setup -- --appearance awai-style.yaml</code>
-          <button type="button" data-dismiss aria-label="收起导入说明"
+          <button type="button" data-dismiss aria-label={ui('收起导入说明', 'Dismiss instructions')}
             ><Icon name="tabler:x" width="17" height="17" aria-hidden="true" /></button
           >
         </div>
         <div class="try-stage">
-          <div data-canvas tabindex="0" role="region" aria-label="博客试排">
+          <div data-canvas tabindex="0" role="region" aria-label={ui('博客试排', 'Blog preview')}>
             <div class="try-page">
               <div class="try-nav">
                 <button type="button" data-homepage class="brand"
                   ><img data-portrait width="36" height="36" alt="" hidden /><span data-blog>Awai</span></button
                 >
                 <button type="button" data-homepage>
-                  <Icon name="tabler:files" width="17" height="17" aria-hidden="true" />文章
+                  <Icon name="tabler:files" width="17" height="17" aria-hidden="true" /><span data-post-label
+                    >{ui('文章', 'Posts')}</span
+                  >
                 </button>
                 <button type="button" data-archive>
-                  <Icon name="tabler:archive" width="17" height="17" aria-hidden="true" />归档
+                  <Icon name="tabler:archive" width="17" height="17" aria-hidden="true" /><span data-archive-label
+                    >{ui('归档', 'Archive')}</span
+                  >
                 </button>
                 <span data-nav></span>
               </div>
-              <div data-blurb hidden><h2>文章</h2><p></p></div>
+              <div data-blurb hidden><h2>{ui('文章', 'Posts')}</h2><p></p></div>
               <div data-display></div>
             </div>
           </div>

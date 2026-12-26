@@ -11,7 +11,7 @@ declare module 'mdast' {
 }
 
 export function isArticle(path: string) {
-  return /(?:^|\/)src\/content\/posts\//.test(path.replaceAll('\\', '/'));
+  return /(?:^|\/)src\/content\/(?:locales\/[^/]+\/)?posts\//.test(path.replaceAll('\\', '/'));
 }
 
 interface ResourcePolicy {

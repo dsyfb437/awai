@@ -1,4 +1,5 @@
 ---
+import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 ---
 
@@ -7,17 +8,25 @@ import { Icon } from 'astro-icon/components';
     <Icon name="tabler:search" class="size-5 shrink-0" aria-hidden="true" />
     <input
       type="search"
-      placeholder="搜索设置，比如封面、评论、showToc"
-      aria-label="筛选配置项"
+      placeholder={ui('搜索设置，比如封面、评论、showToc', 'Search for a setting, e.g. cover or showToc')}
+      aria-label={ui('筛选配置项', 'Filter settings')}
       autocomplete="off"
       spellcheck="false"
     />
     <span aria-live="polite" aria-atomic="true"></span>
   </label>
-  <p hidden>没有匹配的设置。试试更短的名字，或查找功能所在的文件。</p>
+  <p hidden>
+    {
+      ui(
+        '没有匹配的设置。试试更短的名字，或查找功能所在的文件。',
+        'No matching settings. Try a shorter name or check the related file.'
+      )
+    }
+  </p>
 </aw-reference>
 
 <script>
+  import { ui } from '~/utils/ui';
   class ReferenceSearch extends HTMLElement {
     private events?: AbortController;
     connectedCallback() {
@@ -55,7 +64,7 @@ import { Icon } from 'astro-icon/components';
           if (item) item.hidden = !hits;
           count += hits;
         }
-        total.textContent = q ? count + ' 条' : '';
+        total.textContent = q ? count + ui(' 条', ' settings') : '';
         empty.hidden = count > 0;
         outline?.toggleAttribute('hidden', count === 0);
         this.toggleAttribute('data-filtered', Boolean(q));
@@ -102,6 +111,9 @@ import { Icon } from 'astro-icon/components';
   if (!customElements.get('aw-reference')) customElements.define('aw-reference', ReferenceSearch);
 </script>
 <style>
+  :global(html[lang^='en']) {
+    --column-label: 'Default ';
+  }
   aw-reference:not([hidden]) {
     display: block;
   }
@@ -219,7 +231,7 @@ import { Icon } from 'astro-icon/components';
       text-align: end;
     }
     aw-reference ~ :global(div tr[id] td:nth-child(2)::before) {
-      content: '模板值 ';
+      content: var(--column-label, '模板值 ');
       font-size: 0.8rem;
       color: var(--aw-color-text-muted);
     }

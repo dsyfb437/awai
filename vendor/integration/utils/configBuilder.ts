@@ -1,3 +1,4 @@
+import { validateLocales, type Locale } from '../../../src/i18n/locales.ts';
 import merge from 'lodash.merge';
 import {
   accents,
@@ -44,6 +45,11 @@ export interface MetaDataConfig extends Omit<MetaData, 'title'> {
   };
 }
 export interface I18NConfig {
+  locales: Locale[];
+  /** Derived for a single rendering pass. */
+  primary?: string;
+  rootBase?: string;
+  folder?: Locale;
   language: string;
   textDirection: string;
   dateFormatter?: Intl.DateTimeFormat;
@@ -243,6 +249,7 @@ const getMetadata = (config: Config) => {
 const getI18N = (config: Config) => {
   const _default = {
     language: 'en',
+    locales: [] as Locale[],
     textDirection: 'ltr',
   };
 
@@ -251,6 +258,7 @@ const getI18N = (config: Config) => {
 
   if (typeof value.language !== 'string' || !Intl.getCanonicalLocales(value.language).length)
     throw new Error('i18n.language 请填写有效的语言标签');
+  validateLocales(value.language, value.locales);
   if (!['ltr', 'rtl'].includes(value.textDirection)) throw new Error('i18n.textDirection 请填写 ltr 或 rtl');
   return value as I18NConfig;
 };

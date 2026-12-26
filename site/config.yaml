@@ -21,7 +21,8 @@ metadata:
   openGraph: { type: website }
 
 i18n:
-  language: zh-CN # 控件和日期跟随站点语言。en、en-US 等使用英文，其他语言的界面暂用中文
+  language: zh-CN # 默认界面，可选 zh-CN、zh-TW、en、ja。保留原来的网址
+  locales: [] # 额外语言，如 [en, ja]。译文分别放到 src/content/locales/en/posts/ 和 src/content/locales/ja/posts/
   textDirection: ltr
 
 apps:

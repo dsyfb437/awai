@@ -4,6 +4,8 @@
 
 [查找配置](https://azusaaa.com/awai/guide/reference/) · [用自己的文章试排](https://azusaaa.com/awai/guide/preview/) · [常见问题](./guide/faq.md)
 
+[English guide](./en/guide.md)
+
 ## 开始使用
 
 - [安装与第一篇文章](./guide/getting-started.md) · 空博客、草稿预览和第一篇文章
@@ -17,6 +19,7 @@
 ## 站点设置
 
 - [首页与导航](./guide/site-and-navigation.md) · 站名、域名、首页布局、导航、语言和字体
+- [给文章加一篇译文](./guide/languages.md) · 界面语言、文章配对、分语言搜索与订阅
 - [关于、项目、相册与友链](./guide/pages.md) · 栏目开关、资料卡、相册、书签、留言和支持
 - [动态与番组收藏](./guide/collections.md) · 本地文件、Memos、JSON 和 Bangumi
 - [评论、统计与订阅](./guide/services.md) · 评论服务、阅读量、Umami、分享海报、RSS 和 Atom

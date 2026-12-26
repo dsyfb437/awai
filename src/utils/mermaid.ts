@@ -79,7 +79,11 @@ function plantImages(source: string, alt: string) {
   return [diagramImage(svg, 'light', alt), diagramImage(dark, 'dark', alt)];
 }
 
-export function diagramPlugin(options: { mermaid: boolean; plantuml: boolean }, english = false): RemarkPlugin {
+export function diagramPlugin(
+  options: { mermaid: boolean; plantuml: boolean },
+  english = false,
+  messages: Record<string, string> = {}
+): RemarkPlugin {
   return () => async (tree, file) => {
     if (!isArticle(file.path)) return;
     const diagrams: Array<() => Promise<void>> = [];
@@ -94,7 +98,7 @@ export function diagramPlugin(options: { mermaid: boolean; plantuml: boolean }, 
         const alt =
           node.value.match(/^\s*accTitle\s*:\s*(.+)$/m)?.[1]?.trim() ||
           node.meta?.match(/\btitle="([^"]+)"/)?.[1] ||
-          (type === 'plantuml' ? 'PlantUML' : 'Mermaid') + (english ? ' diagram' : ' 图表');
+          (type === 'plantuml' ? 'PlantUML' : 'Mermaid') + (english ? ' diagram' : (messages[' 图表'] ?? ' 图表'));
         try {
           let images;
           if (type === 'plantuml') images = plantImages(node.value, alt);

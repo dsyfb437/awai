@@ -1,3 +1,4 @@
+import { english } from './ui';
 import type { MarkdownInstance } from 'astro';
 import { getPermalink } from './permalinks';
 
@@ -10,7 +11,13 @@ interface GuideFrontmatter {
   tool?: 'reference' | 'preview';
 }
 
-const files = import.meta.glob<MarkdownInstance<GuideFrontmatter>>('../../docs/guide/*.md', { eager: true });
+const translated = english
+  ? import.meta.glob<MarkdownInstance<GuideFrontmatter>>('../../docs/en/guide/*.md', { eager: true })
+  : {};
+// Upgraded blogs can retain a pre-1.5 copy of docs/.
+const files = Object.keys(translated).length
+  ? translated
+  : import.meta.glob<MarkdownInstance<GuideFrontmatter>>('../../docs/guide/*.md', { eager: true });
 
 export const chapters = Object.entries(files)
   .map(([file, entry]) => {

@@ -44,6 +44,40 @@ function fixture(t, initial = source) {
   return { root, run, current: () => readFileSync(file, 'utf8') };
 }
 
+test('English setup sets the blog language only after confirmation and preserves comments', (t) => {
+  const initial = source + 'i18n:\r\n  language: zh-CN # keep\r\n  locales: []\r\n';
+  const { run, current } = fixture(t, initial);
+  const args = [
+    '--language',
+    'en',
+    '--name',
+    'Lazy Sunday',
+    '--author',
+    'Lee',
+    '--description',
+    'Notes',
+    '--url',
+    'https://example.org/sea/',
+    '--sections',
+    'projects,about',
+  ];
+  const dry = run([...args, '--dry-run']);
+  assert.equal(dry.code, 0, dry.log);
+  assert.match(dry.log, /Dry run/);
+  assert.ok(!/[\u3400-\u9fff]/u.test(dry.log), dry.log);
+  assert.equal(current(), initial);
+  assert.equal(run(args, 'n\n').code, 0);
+  assert.equal(current(), initial);
+  const saved = run(args, 'yes\n');
+  assert.equal(saved.code, 0, saved.log);
+  assert.match(saved.log, /Save site settings/);
+  assert.equal(load(current()).i18n.language, 'en');
+  assert.match(current(), / # keep\r\n/);
+  const invalid = run(['--language', '../test', '--yes']);
+  assert.notEqual(invalid.code, 0);
+  assert.equal(load(current()).i18n.language, 'en');
+});
+
 test('向导只更新选中的单行值，保留中文、特殊字符、注释、换行与其他栏目的配置', () => {
   const name = '春日: #42 "星"';
   const values = {

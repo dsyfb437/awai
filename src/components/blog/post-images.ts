@@ -25,7 +25,7 @@ export function enablePostImages(prose: HTMLElement) {
       link.setAttribute('aria-haspopup', 'dialog');
       link.setAttribute(
         'aria-label',
-        image.alt ? ui(`放大图片，${image.alt}`, `Enlarge image, ${image.alt}`) : ui('放大图片', 'Enlarge image')
+        image.alt ? ui('放大图片，', 'Enlarge image, ') + image.alt : ui('放大图片', 'Enlarge image')
       );
       target.replaceWith(link);
       link.append(target);

@@ -1,3 +1,4 @@
+import { copyText } from './copy.ts';
 import type { Token, MarkedToken } from 'marked';
 import type { TrialPost } from './parse';
 
@@ -67,7 +68,7 @@ export function renderTokens(target: HTMLElement, tokens: Token[], image: Resolv
         break;
       case 'image': {
         const src = image(token.href);
-        if (!src) target.append(element('span', 'trial-missing', token.text || '图片'));
+        if (!src) target.append(element('span', 'trial-missing', token.text || copyText('图片', 'Image')));
         else {
           const img = element('img');
           img.alt = token.text;
@@ -99,7 +100,7 @@ function meta(post: TrialPost) {
   const block = element('div', 'entry-meta');
   if (post.category) block.append(element('span', 'entry-category', post.category));
   if (post.date) block.append(element('time', '', post.date.replaceAll('-', '·')));
-  if (post.draft) block.append(element('span', '', '草稿'));
+  if (post.draft) block.append(element('span', '', copyText('草稿', 'Draft')));
   return block;
 }
 
