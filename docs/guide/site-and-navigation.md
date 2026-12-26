@@ -136,6 +136,8 @@ ui:
 
 ## 配色、栏宽和明暗模式
 
+要添加独立的样式表、全站脚本、页脚装饰或文末按钮，见[个人扩展](customization.md)。
+
 在[排版预览](preview.md)中可以比较五组明暗配色。`ui.accent` 可选 `default`（沿用站点原配色）、`jade`（松绿）、`violet`（藤紫）、`berry`（莓红）和 `amber`（琥珀）。如果想自己细调链接颜色，先选回 `default`。
 
 `site/site.css` 同时有 `:root` 和 `.dark`。分别改 `--aw-color-link` 就能预览浅色和深色链接。`--aw-font-heading` 管标题字体，`--aw-reading-width` 管文章标题、正文与页尾的共同宽度，模板中设为 `52rem`。

@@ -20,6 +20,8 @@ Awai 1.0.0 是第一个正式版。下文列出 1.x 保留的写法和网址。�
 
 站名和域名写在 `site/config.yaml`，菜单和页脚链接放在 `site/navigation.ts`，栏目资料放在 `site/sections.ts`，服务设置放在 `site/services.ts`，样式放在 `site/site.css`。
 
+从 1.3 起，独立样式、脚本和组件可以放在 [`site/extensions/`](customization.md)。没有这个目录的旧站可以直接沿用原配置。
+
 ## 文章与组件
 
 [文章信息](writing.md#文章开头可以写什么)中 `title` 和 `published` 必填，可选字段包括以下几组。

@@ -1,5 +1,13 @@
 # 更新记录
 
+## [v1.3.0](https://github.com/dsyfb437/awai/releases/tag/v1.3.0) · 2026-12-26
+
+可以在 `site/extensions/` 里写自己的 CSS、脚本、页脚装饰和文末组件。主题升级会保留这些文件。没有扩展的博客不用改配置，也不会加载扩展脚本。
+
+全站和文章脚本分开加载。换页时可以清除定时器、移除事件监听。口令文章跳过文末组件和文章脚本。
+
+[个人扩展的写法](https://azusaaa.com/awai/guide/customization/)里有一只页脚时钟和一个复制标题与链接的按钮。想先看看自己的文章排出来什么样，可以用[在线试排](https://azusaaa.com/awai/guide/preview/)。
+
 ## [v1.2.0](https://github.com/dsyfb437/awai/releases/tag/v1.2.0) · 2026-12-26
 
 现在可以[拿自己的文章试排](https://azusaaa.com/awai/guide/preview/)。拖入 Markdown 和配图，看看首页、归档和正文，再试试不同的字体、布局、封面位置、导航图标和五组主题色。文件只在浏览器里读取。

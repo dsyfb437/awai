@@ -15,6 +15,7 @@ import PostSeries from './PostSeries.astro';
 import PostNotice from './PostNotice.astro';
 import PostViews from './PostViews.astro';
 import { license, commentsEnabled, postViewService } from '~site/settings';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { getPermalink } from '~/utils/permalinks';
 import { getJournalDate } from '~/utils/utils';
 import type { Post } from '~/types';
@@ -25,13 +26,16 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const [AfterPost] = Object.values(
+  import.meta.glob<AstroComponentFactory>('~site/extensions/AfterPost.astro', { eager: true, import: 'default' })
+);
 const display = APP_BLOG.post;
 const showComments = post.commentsEnabled && commentsEnabled;
 const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
 ---
 
 <section class="reader mx-auto pt-9 pb-10 sm:pt-16 sm:pb-14">
-  <article data-post-id={encodeURIComponent(post.id)}>
+  <article data-post-id={encodeURIComponent(post.id)} data-post-locked={post.protection ? '' : undefined}>
     <header class="reading-column">
       <PostMeta {post} showTrail>
         {display.showAuthor && post.author && <span data-post-author>{post.author}</span>}
@@ -119,6 +123,13 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
     {!post.protection && Boolean(post.outdatedAfterDays) && <PostNotice {post} />}
     {post.seriesPosts && <PostSeries {post} />}
     <PostBody headings={display.showToc ? post.headings : []} imageZoom={display.imageZoom}><slot /></PostBody>
+    {
+      AfterPost && !post.protection && (
+        <div class="reading-column" data-pagefind-ignore>
+          <AfterPost id={post.id} title={post.title} url={String(url)} />
+        </div>
+      )
+    }
     <div class="reading-column mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
       <PostTags tags={post.tags} />
       {

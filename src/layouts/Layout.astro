@@ -29,6 +29,7 @@ export interface Props {
 }
 
 const { metadata = {}, analytics = true } = Astro.props;
+import.meta.glob('~site/extensions/style.css', { eager: true });
 const { language, textDirection } = I18N;
 ---
 

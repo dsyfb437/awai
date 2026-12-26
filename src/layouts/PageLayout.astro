@@ -7,6 +7,11 @@ import { headerData, footerData } from '~site/navigation';
 import { ui } from '~/utils/ui';
 
 import type { MetaData } from '~/types';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+
+const [FooterDecoration] = Object.values(
+  import.meta.glob<AstroComponentFactory>('~site/extensions/Footer.astro', { eager: true, import: 'default' })
+);
 
 export interface Props {
   metadata?: MetaData;
@@ -33,6 +38,13 @@ const { metadata } = Astro.props;
   <main id="aw-main" tabindex="-1" class="flex-1 scroll-mt-20 outline-none">
     <slot />
   </main>
+  {
+    FooterDecoration && (
+      <div data-pagefind-ignore>
+        <FooterDecoration />
+      </div>
+    )
+  }
   {Astro.slots.has('footer') ? <slot name="footer" /> : <Footer {...footerData} />}
 </Layout>
 

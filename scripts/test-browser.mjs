@@ -190,6 +190,7 @@ async function probe(browser, enabled) {
         'posts/markdown/',
         'guide/reference/',
         'guide/preview/',
+        'guide/customization/',
         'gallery/',
       ])
         await go(path);

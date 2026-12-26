@@ -20,6 +20,7 @@
 - [关于、项目、相册与友链](./guide/pages.md) · 栏目开关、资料卡、相册、书签、留言和支持
 - [动态与番组收藏](./guide/collections.md) · 本地文件、Memos、JSON 和 Bangumi
 - [评论、统计与订阅](./guide/services.md) · 评论服务、阅读量、Umami、分享海报、RSS 和 Atom
+- [给博客加一点自己的东西](./guide/customization.md) · 个人样式、脚本、页脚装饰和文末组件
 
 ## 迁移
 
@@ -28,6 +29,6 @@
 ## 查阅
 
 - [配置速查](./guide/reference.md) · 每项设置的用途、模板值和省略时的行为
-- [排版预览](./guide/preview.md) · 三种首页布局和四种提示框的配置
+- [排版预览](./guide/preview.md) · 用自己的文章试排、下载外观配置、比较提示框
 - [常见问题](./guide/faq.md) · 文章、搜索、菜单和部署排错
 - [1.0 兼容范围](./guide/compatibility.md) · 运行环境、文章字段、组件入口和网址

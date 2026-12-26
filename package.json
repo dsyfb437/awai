@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -19,6 +19,7 @@
     "test:setup": "node --test scripts/setup.test.mjs",
     "test:sites": "node scripts/test-sites.mjs",
     "test:browser": "node scripts/test-browser.mjs",
+    "test:extensions": "node --test scripts/site-extensions.test.mjs",
     "test:guide": "node --test scripts/guide.test.mjs scripts/release-tags.test.mjs",
     "theme:check": "node scripts/upgrade.mjs check",
     "theme:update": "node scripts/upgrade.mjs apply",
@@ -42,7 +43,7 @@
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
-    "check:demo": "npm run test:setup && npm run test:doctor && npm run test:upgrade && npm run test:migrate && npm run test:posts && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
+    "check:demo": "npm run test:setup && npm run test:doctor && npm run test:upgrade && npm run test:migrate && npm run test:posts && npm run test:extensions && node scripts/check-demo.mjs && node scripts/check-posts.mjs"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",

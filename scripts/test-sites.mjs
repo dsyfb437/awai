@@ -385,6 +385,21 @@ async function checkUpgrade() {
   write(dir, story, article);
   write(dir, 'public/note.txt', 'keep me');
   write(dir, '.env', 'AWAI_LOCAL_TEST=1\n');
+  // These are user files in the old checkout, not part of either upstream tag.
+  mkdirSync(join(dir, 'site/extensions'), { recursive: true });
+  write(dir, 'site/extensions/Footer.astro', '<p class="local-note">下一班车</p>\n');
+  write(
+    dir,
+    'site/extensions/AfterPost.astro',
+    '<button data-test-note={Astro.props.id}>{Astro.props.title}</button>\n'
+  );
+  write(dir, 'site/extensions/style.css', '.local-note { color: #357ac9; }\n');
+  write(dir, 'site/extensions/post.js', 'export default ({article}) => { article.dataset.testVisit = "yes"; }\n');
+  write(
+    dir,
+    'site/extensions/client.ts',
+    'export default ({url}: {url: URL}) => { document.title += url.pathname; }\n'
+  );
   const before = hashes(dir);
   const options = {
     root: dir,
@@ -412,6 +427,13 @@ async function checkUpgrade() {
     if (/^(site\/|src\/content\/|public\/|docs\/|\.env$)/.test(key)) assert.equal(after.get(key), value, key);
   const dist = build(dir);
   assert.match(read(dist, 'index.html'), /旧博客/);
+  assert.match(read(dist, 'index.html'), /下一班车/);
+  assert.doesNotMatch(read(dist, 'index.html'), /data-test-note/);
+  assert.match(read(dist, 'posts/first-note/index.html'), /data-test-note="first-note">清晨的车站/);
+  assert.doesNotMatch(read(dist, 'rss.xml'), /下一班车|data-test-note/);
+  assert.doesNotMatch(read(dist, 'atom.xml'), /下一班车|data-test-note/);
+  const assets = readdirSync(join(dist, '_astro')).filter((file) => file.endsWith('.js'));
+  assert.ok(assets.some((file) => read(dist, '_astro/' + file).includes('testVisit')));
   if (hasSetup) {
     assert.match(read(dist, 'guide/getting-started/index.html'), /旧博客自己补充的说明/);
     for (const slug of ['reference', 'preview']) {
@@ -425,7 +447,7 @@ async function checkUpgrade() {
   const current = await import(url + '?installed');
   current.runUpgrade({ ...options, action: 'rollback', reader: () => assert.fail('离线回退不能依赖远程标签') });
   assert.deepEqual(hashes(dir), before);
-  console.log(from + ' → ' + next + ' → ' + from + '，配置、文章、静态资源和回退通过');
+  console.log(from + ' → ' + next + ' → ' + from + '，配置、文章、个人扩展、静态资源和回退通过');
 }
 try {
   checkCompatibility();

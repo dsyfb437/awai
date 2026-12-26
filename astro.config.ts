@@ -35,6 +35,7 @@ import astrowind, { readThemeConfig } from './vendor/integration';
 import type { InlineConfig } from 'vite';
 import { codeConfig } from './site/code';
 import siteSearch from './vendor/site-search';
+import { siteExtensions } from './vendor/site-extensions';
 import { articleRoutes, sectionRoutes } from './src/sections/routes';
 
 import {
@@ -171,6 +172,7 @@ export function defineTheme(options: ThemeOptions = {}) {
       }),
 
       articleRoutes(__dirname, settings.APP_BLOG),
+      siteExtensions(profile),
       ...(options.extra ?? []),
       siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
       localFonts(profile, settings.UI.fonts),

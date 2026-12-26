@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.2.0"><img alt="Awai 1.2.0" src="https://img.shields.io/badge/Awai-1.2.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.3.0"><img alt="Awai 1.3.0" src="https://img.shields.io/badge/Awai-1.3.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -32,7 +32,7 @@ To use those settings after the initial setup, save `awai-style.yaml` next to `p
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.2.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.2.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.3.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.3.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 
@@ -62,6 +62,10 @@ I finally have a place to write.
 Run `npm run dev` and open your post from the home page. For a private preview, use `npm run new-post -- notes "Notes"` and `npm run dev:drafts`. Set `draft: false` when the post is ready. Keep unpublished files out of public repositories.
 
 ## Customize your blog
+
+Keep custom code in `site/extensions/`. Add `style.css` for site-wide styles, `Footer.astro` above the footer or `AfterPost.astro` below the article body. The updater preserves this folder.
+
+For interactions, export a default function from `client.js` or `post.js`. Awai calls it on each page visit and runs the cleanup function you return when you leave. The article script and component skip password-protected posts. TypeScript entry points work too. [Clock and copy button examples](./docs/guide/customization.md)
 
 | To change                                                        | Edit                                       |
 | ---------------------------------------------------------------- | ------------------------------------------ |

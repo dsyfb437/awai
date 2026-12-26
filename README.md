@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.2.0"><img alt="Awai 1.2.0" src="https://img.shields.io/badge/Awai-1.2.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.3.0"><img alt="Awai 1.3.0" src="https://img.shields.io/badge/Awai-1.3.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -32,7 +32,7 @@
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.2.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.2.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.3.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.3.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci
@@ -64,6 +64,7 @@ published: 2026-12-15
 | 先写草稿，发布前预览                 | [第一篇文章](./docs/guide/getting-started.md) · [文章字段、封面与目录](./docs/guide/writing.md)                                         |
 | 在正文里插入提示框、代码、公式或图表 | [Markdown 示例](https://azusaaa.com/awai/posts/markdown-extensions/) · [文章卡片、Mermaid、PlantUML 和 MDX](./docs/guide/extensions.md) |
 | 换首页排版、导航或字体               | [站点设置](./docs/guide/site-and-navigation.md) · [配置速查](https://azusaaa.com/awai/guide/reference/)                                 |
+| 给页脚加一只钟，给文章加个按钮       | [个人样式、脚本和组件](./docs/guide/customization.md)                                                                                   |
 | 添加关于页、项目、相册或友链         | [栏目设置](./docs/guide/pages.md) · [动态与番组收藏](./docs/guide/collections.md)                                                       |
 | 接入评论、访问统计或订阅             | [评论、Umami、RSS 与 Atom](./docs/guide/services.md)                                                                                    |
 | 从其他博客搬文章                     | [Hexo](./docs/guide/from-hexo.md) · [Firefly](./docs/guide/from-firefly.md) · [Fuwari](./docs/guide/from-fuwari.md)                     |
