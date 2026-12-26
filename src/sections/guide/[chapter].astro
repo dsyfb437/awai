@@ -4,6 +4,7 @@ import Layout from '~/layouts/SectionLayout.astro';
 import PostBody from '~/components/blog/PostBody.astro';
 import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
 import AppearancePreview from '~/components/guide/AppearancePreview.astro';
+import TryLayout from '~/components/guide/TryLayout.astro';
 import { sectionTitles } from '~/utils/section-labels';
 import { chapters } from '~/utils/guide';
 import { getPermalink } from '~/utils/permalinks';
@@ -29,6 +30,7 @@ const next = chapters[index + 1];
   indexTitle
   fullWidth
 >
+  {chapter.tool === 'preview' && <TryLayout />}
   <PostBody headings={headings} imageZoom={chapter.tool !== 'preview'}>
     {chapter.tool === 'reference' && <ReferenceSearch />}
     {chapter.tool === 'preview' && <AppearancePreview />}

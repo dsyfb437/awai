@@ -1,5 +1,10 @@
 # 版本验证记录
 
+## [1.2.0](https://github.com/dsyfb437/awai/tree/v1.2.0)
+
+- 在 Chrome 159、Firefox 153 和 Playwright WebKit 26.5 中试排多篇 Markdown，补选图片、打开正文、返回归档、下载配置。测试稿带有远程图片、HTML、草稿和错误的 YAML。未请求稿件中的地址。关闭后检查页面、本地存储和会话存储。
+- 用试排导出的文件设置一个空博客，构建后核对标题、图标、字体、布局和主题色。在 1.1.2 的副本上升级、构建和回退，核对站点文件和文章。
+
 ## [1.1.2](https://github.com/dsyfb437/awai/tree/v1.1.2)
 
 - 用 Windows 上的 Chrome 159、Firefox 153 和 Playwright WebKit 26.5 检查 320、640、1152 和 1440 像素宽的页面。第二页有五篇没有封面的文章，包含自动摘要。另查关闭脚本后的文章与搜索入口。

@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { load } from 'js-yaml';
+
+// Exercise the actual picker, Worker, file drop and exported preset. No fixture is served.
+export async function tryout(page) {
+  const root = page.locator('aw-tryout');
+  const canvas = root.locator('[data-canvas]');
+  const option = (value) => root.locator('input[value="' + value + '"]').evaluate((input) => input.click());
+  const enter = () => root.locator('[data-post="0"]').click();
+  const fit = async () => {
+    for (const box of [root.locator('dialog'), canvas, root.locator('.try-options')]) {
+      assert.ok(await box.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), await box.getAttribute('class'));
+    }
+  };
+  await root.locator('[data-examples]').click();
+  await canvas.locator('[data-post="0"]').waitFor();
+  assert.equal(await canvas.locator('li').count(), 3);
+  await fit();
+  await root.locator('[data-adjust]').click();
+  await fit();
+  await option('none');
+  assert.equal(await canvas.locator('.cover:visible').count(), 0);
+  await root.locator('[data-reset]').click();
+  await root.locator('[data-adjust]').click();
+  await enter();
+  await canvas.locator('h1').waitFor();
+  await root.locator('[data-back]').click();
+  await page.keyboard.press('Escape');
+  await root.locator('dialog').waitFor({ state: 'hidden' });
+  await page.setViewportSize({ width: 1280, height: 830 });
+  const attempts = [];
+  const watch = (request) => {
+    const target = new URL(request.url());
+    if (!['GET', 'HEAD'].includes(request.method()) || /PRIVATE_DEMO|reader-test\.invalid/i.test(target.href))
+      attempts.push(request.url());
+  };
+  page.on('request', watch);
+  const text = (name, source) => ({ name, mimeType: 'text/markdown', buffer: Buffer.from(source) });
+  const choose = async (selector, files) => {
+    const picked = page.waitForEvent('filechooser');
+    await root.locator(selector).click();
+    await (await picked).setFiles(files);
+  };
+  await choose('.try-intro [data-pick]', [
+    text('second.md', '# Second\n\n没有摘要，只有正文。'),
+    text(
+      'PRIVATE_DEMO.md',
+      [
+        '---',
+        'title: PRIVATE_DEMO',
+        'category: 记录',
+        'published: 2026-02-05',
+        'image: ./img/cover.png',
+        'draft: true',
+        '---',
+        '第一段 **粗体**。',
+        '',
+        '## 小标题',
+        '',
+        '- 列表一',
+        '- 列表二',
+        '',
+        '![本地图](cover.png)',
+        '',
+        '![外部图](https://reader-test.invalid/banner.png)',
+        '',
+        '<img src="/PRIVATE_DEMO.png">',
+        '',
+        '[外链](https://reader-test.invalid/link)',
+        '',
+        '| A | B |',
+        '|---|---|',
+        '| 1 | 2 |',
+        '',
+        '```ts',
+        'let count = 11;',
+        '// ' + 'x'.repeat(500),
+        '```',
+      ].join('\n')
+    ),
+    text('broken.md', '---\ntitle: [\n---\n'),
+  ]);
+  await canvas.getByText('PRIVATE_DEMO', { exact: true }).waitFor();
+  assert.match(await root.locator('[data-info]').innerText(), /broken\.md/);
+  assert.match(await canvas.innerText(), /没有摘要，只有正文/);
+  assert.match(await canvas.innerText(), /草稿/);
+  assert.equal(await canvas.locator('.entry').count(), 2);
+  await choose('dialog [data-pick]', [
+    {
+      name: 'cover.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]),
+        'base64'
+      ),
+    },
+  ]);
+  await canvas.locator('img[src^="blob:"]').waitFor();
+  await canvas.locator('img').evaluate((img) => img.decode());
+  await option('left');
+  const x = await canvas
+    .locator('.has-cover')
+    .evaluate((e) => [
+      e.querySelector('.cover').getBoundingClientRect().left,
+      e.querySelector('h2').getBoundingClientRect().left,
+    ]);
+  assert.ok(x[0] < x[1]);
+  await option('grid');
+  await option('serif');
+  await option('violet');
+  await root.locator('input[name="icons"]').check();
+  assert.equal(await canvas.locator('.try-nav svg:visible').count(), 2);
+  await enter();
+  await canvas.locator('table').waitFor();
+  assert.equal(await canvas.locator('img').count(), 1);
+  assert.equal(await canvas.locator('h1').innerText(), 'PRIVATE_DEMO');
+  assert.equal(await canvas.locator('strong').innerText(), '粗体');
+  assert.match(await canvas.locator('pre').innerText(), /count = 11/);
+  assert.match(await canvas.locator('.trial-missing').innerText(), /外部图/);
+  assert.equal(await canvas.locator('a[href],script,iframe').count(), 0);
+  await fit();
+  const download = page.waitForEvent('download');
+  await root.locator('[data-export]').click();
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'awai-style.yaml');
+  const yaml = await readFile(await file.path(), 'utf-8');
+  assert.doesNotMatch(yaml, /PRIVATE_DEMO|cover\.png|draft|记录|title/);
+  assert.deepEqual(load(yaml), {
+    ui: { accent: 'violet', navIcons: true, fonts: { body: 'serif', heading: 'inherit' } },
+    apps: { blog: { list: { layout: 'grid', mobileLayout: 'inherit', showCovers: true, coverPosition: 'left' } } },
+  });
+  await root.locator('[data-archive]').click();
+  await enter();
+  await root.getByText('← 归档').click();
+  await root.locator('[data-close]').click();
+  await canvas.locator('[data-post]').first().waitFor({ state: 'detached' });
+  assert.ok(!(await root.textContent()).includes('PRIVATE_DEMO'));
+  assert.ok(
+    !(await page.evaluate(() =>
+      [JSON.stringify(localStorage), JSON.stringify(sessionStorage), location.href].some((v) =>
+        v.includes('PRIVATE_DEMO')
+      )
+    ))
+  );
+  const drop = async (content) =>
+    root.evaluate((el, source) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([source], '投稿.md'));
+      el.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }));
+    }, content);
+  await drop('# 拖入的文章\n\n是这一篇。');
+  await canvas.getByText('拖入的文章').waitFor();
+  await root.locator('[data-close]').click();
+  await canvas.locator('[data-post]').first().waitFor({ state: 'detached' });
+  await drop('a'.repeat(1048577));
+  assert.match(await root.locator('[data-outside]').innerText(), /1 MB/);
+  await drop('- item\n'.repeat(6000));
+  await root
+    .locator('[data-outside]')
+    .filter({ hasText: /截取文章/ })
+    .waitFor();
+  assert.equal(await page.locator('aw-appearance input[name=layout]:checked').inputValue(), 'list');
+  page.off('request', watch);
+  assert.deepEqual(attempts, []);
+}

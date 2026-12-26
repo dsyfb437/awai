@@ -92,7 +92,9 @@ list:
 
 ## 导航和页脚
 
-在 `site/navigation.ts` 里，把 `showLinkIcons` 改成 `true` 就会显示菜单项配置的图标。启用搜索后，在正文外按 `/` 可以进入搜索页。在输入框里打字时，这个快捷键不会触发。
+在 `site/config.yaml` 里，把 `ui.navIcons` 改成 `true` 会显示菜单图标，没指定图标的一级菜单会用默认图标。填 `false` 可以统一隐藏。默认的 `inherit` 沿用 `site/navigation.ts` 里的 `showLinkIcons`。搜索和明暗切换按钮不受影响。
+
+启用搜索后，在正文外按 `/` 可以进入搜索页。在输入框里打字时，这个快捷键不会触发。
 
 演示站的海边图标只在 `demo` 预设下显示。运行 `npm run setup` 后，导航左侧只显示你填的站名。想加自己的图标，可以在 `site/components/Logo.astro` 里换掉示例 SVG 和它外面的预设判断。
 
@@ -133,6 +135,8 @@ ui:
 - 开发时直接读本地字体。正式构建时，`subset: true` 会按公开页面用字生成 WOFF2，放到 `dist/_awai/`。全文加密后的文字和运行时才出现的内容不会用于取字，缺字会回退到系统字体。评论、动态经常出现新字时，可改为 `false` 使用完整文件。
 
 ## 配色、栏宽和明暗模式
+
+在[排版预览](preview.md)中可以比较五组明暗配色。`ui.accent` 可选 `default`（沿用站点原配色）、`jade`（松绿）、`violet`（藤紫）、`berry`（莓红）和 `amber`（琥珀）。如果想自己细调链接颜色，先选回 `default`。
 
 `site/site.css` 同时有 `:root` 和 `.dark`。分别改 `--aw-color-link` 就能预览浅色和深色链接。`--aw-font-heading` 管标题字体，`--aw-reading-width` 管文章标题、正文与页尾的共同宽度，模板中设为 `52rem`。
 

@@ -4,7 +4,8 @@ import '~site/site.css';
 
 import SiteFonts from '~/components/common/SiteFonts.astro';
 
-import { APP_BLOG, I18N } from 'astrowind:config';
+import { APP_BLOG, I18N, UI } from 'astrowind:config';
+import { accentStyle } from '~/utils/appearance';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
 import Favicons from '~site/components/Favicons.astro';
@@ -37,6 +38,7 @@ const { language, textDirection } = I18N;
     <CommonMeta />
     <Favicons />
     <CustomStyles />
+    {UI.accent !== 'default' && <style is:inline set:html={':root, :root.dark {' + accentStyle(UI.accent) + '}'} />}
     <SiteFonts />
     <ApplyColorMode />
     <Metadata {...metadata} />

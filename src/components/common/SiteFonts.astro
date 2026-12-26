@@ -2,14 +2,13 @@
 import { Font } from 'astro:assets';
 import { UI } from 'astrowind:config';
 import { getAsset } from '~/utils/permalinks';
+import { fontStacks, type FontChoice } from '~/utils/appearance';
 
 const { body, heading } = UI.fonts;
 const inter = body === 'inter' || heading === 'inter';
 const local = [body, heading].some((name) => name.includes('.'));
 function family(name: string, slot: string) {
-  if (name === 'inter') return 'var(--font-inter)';
-  if (name === 'system') return 'system-ui, sans-serif';
-  if (name === 'serif') return 'ui-serif, Georgia, "Songti SC", SimSun, serif';
+  if (Object.hasOwn(fontStacks, name)) return fontStacks[name as FontChoice];
   if (name === 'inherit') return 'var(--aw-font-sans)';
   return '"Awai ' + slot + '", system-ui, sans-serif';
 }

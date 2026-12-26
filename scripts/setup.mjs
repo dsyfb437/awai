@@ -9,6 +9,7 @@ import { parseDocument, isScalar, isSeq } from 'yaml';
 import configBuilder from '../vendor/integration/utils/configBuilder.ts';
 import { checkSiteAddress, checkProductionAddress } from '../vendor/integration/utils/config-keys.ts';
 import { sectionNames, sitePreset } from '../vendor/integration/utils/presets.ts';
+import { planAppearance } from './appearance.mjs';
 
 const options = Object.fromEntries(
   ['name', 'author', 'description', 'url', 'sections', 'time-zone'].map((name) => [name, { type: 'string' }])
@@ -16,6 +17,7 @@ const options = Object.fromEntries(
 const menu = Object.keys(sectionNames).filter((key) => key !== 'guide');
 const help = [
   'npm run setup',
+  'npm run setup -- --appearance awai-style.yaml  只导入试排的外观设置，保留站点预设和内容。',
   'npm run setup -- --name "我的博客" --author "署名" --url https://blog.example.cn/notes/ --sections about,projects --dry-run',
   '--description "简介"    --time-zone Asia/Shanghai',
   '--sections ' + menu.join(',') + '（用 none 关闭全部可选栏目）',
@@ -131,7 +133,13 @@ function writeSetup(root, file, before, after) {
 
 async function run() {
   const { values } = parseArgs({
-    options: { ...options, help: { type: 'boolean' }, yes: { type: 'boolean' }, 'dry-run': { type: 'boolean' } },
+    options: {
+      ...options,
+      appearance: { type: 'string' },
+      help: { type: 'boolean' },
+      yes: { type: 'boolean' },
+      'dry-run': { type: 'boolean' },
+    },
   });
   if (values.help) return console.log(help);
   const root = process.cwd(),
@@ -141,7 +149,7 @@ async function run() {
   checkFile(file);
   const before = readFileSync(file, 'utf8');
   const { site, metadata } = load(before);
-  requirePreset(site);
+  if (values.appearance === undefined) requirePreset(site);
   const interactive = !values.yes && !values['dry-run'];
   const rl = interactive
     ? createInterface({ input: process.stdin, output: process.stdout, crlfDelay: Infinity })
@@ -159,6 +167,20 @@ async function run() {
     return answer.value.trim() || fallback;
   }
   try {
+    if (values.appearance !== undefined) {
+      if (Object.keys(options).some((key) => values[key] !== undefined))
+        throw new Error('导入外观请单独运行，不要同时修改站点设置。');
+      const input = resolve(root, values.appearance);
+      checkFile(input);
+      const { after, changes } = planAppearance(before, readFileSync(input, 'utf8'));
+      if (!changes.length) return console.log('外观已经一致，无需修改。');
+      console.log(changes.join('\n'));
+      if (values['dry-run']) return console.log('仅预览，未写入。');
+      if (!values.yes && !/^(?:y|yes|是)$/i.test(await prompt('保存以上外观设置？[y/N]')))
+        return console.log('已取消，配置未写入。');
+      const backup = writeSetup(root, file, before, after);
+      return console.log('已保存。原配置备份在 ' + backup + '\n重启 npm run dev 查看效果。');
+    }
     if (interactive) {
       console.log('Awai · 个人博客\n回车保留方括号中的值。最后确认前不会改动文件。');
       const fresh = site.preset === 'demo';

@@ -6,6 +6,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { planSetup } from './setup.mjs';
+import { planAppearance } from './appearance.mjs';
+import { accents, appearanceYaml, fontStacks } from '../src/utils/appearance.ts';
+import { load } from 'js-yaml';
 import configBuilder from '../vendor/integration/utils/configBuilder.ts';
 
 const source = [
@@ -130,4 +133,67 @@ test('旧站升级后没有向导配置时，保留原有站点，避免切错�
   assert.notEqual(result.code, 0);
   assert.match(result.log, /旧站/);
   assert.equal(current(), legacy);
+});
+
+const style = appearanceYaml({ layout: 'grid', font: 'serif', icons: true, accent: 'jade', cover: 'left' });
+test('导入只调整外观，保留新增字段以前的配置、注释、换行和预设', (t) => {
+  const initial = source + 'ui:\r\n  theme: dark # 自选\r\n  fonts: { body: inter, subset: false }\r\n';
+  const { root, run, current } = fixture(t, initial);
+  writeFileSync(join(root, '试排.yaml'), style);
+  const args = ['--appearance', '试排.yaml'];
+  assert.match(run([...args, '--dry-run']).log, /ui.accent/);
+  assert.match(run(args, 'n\n').log, /已取消/);
+  assert.equal(current(), initial);
+  const result = run(args, '是\n');
+  assert.equal(result.code, 0, result.log);
+  assert.match(current(), /theme: dark # 自选/);
+  assert.ok(!/(?:^|[^\r])\n/.test(current()));
+  const saved = load(current());
+  assert.deepEqual(saved.site, load(initial).site);
+  assert.equal(saved.ui.fonts.subset, false);
+  assert.equal(saved.ui.fonts.body, 'serif');
+  assert.equal(saved.ui.navIcons, true);
+  assert.equal(saved.apps.blog.list.layout, 'grid');
+  assert.equal(saved.apps.blog.postsPerPage, 7);
+  assert.ok(current().includes('postsPerPage: 7 # custom'));
+  assert.match(run([...args, '--yes']).log, /无需修改/);
+  const dir = join(root, '.astro/setup');
+  assert.equal(readdirSync(dir).length, 1);
+  assert.equal(readFileSync(join(dir, readdirSync(dir)[0]), 'utf8'), initial);
+});
+test('预览导出的所有组合均可构建；未选择封面时保留原来的方向', () => {
+  const input = readFileSync(new URL('../site/config.yaml', import.meta.url), 'utf8');
+  for (const [i, accent] of Object.keys(accents).entries()) {
+    for (const [j, font] of Object.keys(fontStacks).entries()) {
+      const layout = ['grid', 'list', 'columns'][j];
+      const cover = ['none', 'left', 'right'][j];
+      const icons = !!(i % 2);
+      const fragment = appearanceYaml({ layout, cover, font, accent, icons });
+      const { after } = planAppearance(input, fragment);
+      const { UI, APP_BLOG } = configBuilder(load(after));
+      assert.equal(UI.fonts.body, font);
+      assert.equal(UI.accent, accent);
+      assert.equal(UI.navIcons, icons);
+      assert.equal(APP_BLOG.list.showCovers, cover !== 'none');
+      assert.equal(APP_BLOG.list.layout, layout);
+      assert.equal(APP_BLOG.list.coverPosition, cover === 'none' ? load(input).apps.blog.list.coverPosition : cover);
+    }
+  }
+});
+test('外观文件不能改变网址、发布范围、脚本、统计或读取任意字体文件', () => {
+  for (const fragment of [
+    'site: { preset: demo }',
+    'ui: { accent: bad }',
+    'ui: { navIcons: nope }',
+    'ui: { fonts: {body: test.woff2} }',
+    'analytics: true',
+    'ui.accent: jade',
+    'apps: {blog: {list: {showCovers: 1}}}',
+    'ui: &loop { fonts: *loop }',
+    '',
+    style + 'site: {name: hacked}',
+  ])
+    assert.throws(() => planAppearance(source, fragment));
+  const old = source.replace('  preset: demo\r\n', '');
+  assert.equal(load(planAppearance(old, style).after).ui.accent, 'jade');
 });

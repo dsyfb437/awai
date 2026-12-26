@@ -1,5 +1,11 @@
 # 更新记录
 
+## [v1.2.0](https://github.com/dsyfb437/awai/releases/tag/v1.2.0) · 2026-12-26
+
+现在可以[拿自己的文章试排](https://azusaaa.com/awai/guide/preview/)。拖入 Markdown 和配图，看看首页、归档和正文，再试试不同的字体、布局、封面位置、导航图标和五组主题色。文件只在浏览器里读取。
+
+点「下载配置」可以把外观带回自己的博客。运行 `npm run setup -- --appearance awai-style.yaml`，确认改动后会先备份原配置。原来的站点不填 `ui.accent` 和 `ui.navIcons` 也能沿用原有配色和图标。
+
 ## [v1.1.2](https://github.com/dsyfb437/awai/releases/tag/v1.1.2) · 2026-12-26
 
 演示站[第二页](https://azusaaa.com/awai/2/)加了四篇无封面文章，可以对照长摘要、一句话的摘要和直接取自正文的第一段。调整了手机上的标题换行、日期字号和文章间距。

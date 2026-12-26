@@ -2,7 +2,7 @@
 
 第一次建站，可以先跟着[安装与第一篇文章](./guide/getting-started.md)把博客跑起来，再选[发布方式](./guide/deployment.md)。手册也可以[在线阅读](https://azusaaa.com/awai/guide/)。
 
-[查找配置](https://azusaaa.com/awai/guide/reference/) · [试排首页和提示框](https://azusaaa.com/awai/guide/preview/) · [常见问题](./guide/faq.md)
+[查找配置](https://azusaaa.com/awai/guide/reference/) · [用自己的文章试排](https://azusaaa.com/awai/guide/preview/) · [常见问题](./guide/faq.md)
 
 ## 开始使用
 

@@ -100,6 +100,8 @@ apps:
     randomPostsCount: 0 # 另选几篇随机文章，0 关闭。排除本文、口令文章和已推荐的文章
 
 ui:
+  accent: default # default 沿用 site/site.css，也可选 jade、violet、berry、amber。深色模式自动用浅色文字
+  navIcons: inherit # inherit 沿用 site/navigation.ts 中的 showLinkIcons；true 显示导航图标，false 隐藏
   theme: system # system 跟随系统；light、dark 指定初始模式；light:only、dark:only 固定模式
   fonts:
     # 预设可选 inter、system（系统字体）、serif（衬线）。也可将有网页使用授权的字体放入 site/fonts，这里只填文件名。

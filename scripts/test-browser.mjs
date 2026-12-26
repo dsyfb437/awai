@@ -2,6 +2,7 @@
 // test environment, so installing Awai does not download browser binaries.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { tryout } from './test-tryout.mjs';
 
 const local = new URL(process.argv[2] ?? 'http://127.0.0.1:4321/');
 if (local.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(local.hostname)) {
@@ -177,6 +178,8 @@ async function probe(browser, enabled) {
     await first(input).fill('反方向');
     await visible('aw-search .section-row a[href*="/posts/by-the-sea/"]');
 
+    await go('guide/preview/');
+    await tryout(page);
     for (const width of [320, 640, 1152, 1440]) {
       await page.setViewportSize(viewport(width));
       for (const path of [

@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
+  <a href="https://azusaaa.com/awai/guide/preview/">用自己的文章试排</a> ·
   <a href="https://azusaaa.com/awai/guide/">使用文档</a> ·
   <a href="https://astro.build/themes/details/awai/">Astro 主题目录</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
@@ -11,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.2"><img alt="Awai 1.1.2" src="https://img.shields.io/badge/Awai-1.1.2-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.2.0"><img alt="Awai 1.2.0" src="https://img.shields.io/badge/Awai-1.2.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -25,11 +26,13 @@
 
 [手机首页](./docs/preview/mobile.webp) · [无封面](./docs/preview/plain.webp) · [深色首页](./docs/preview/desktop-dark.webp) · [随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [排版预览](./docs/preview/layouts.webp)
 
-想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。在[排版预览](https://azusaaa.com/awai/guide/preview/)里可以切换列表、网格和分栏。
+想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。
+
+[把自己的 Markdown 拖进来试试](https://azusaaa.com/awai/guide/preview/)。可以点进正文，换字体、配色和封面位置。文件只在浏览器里读取。[查看试排截图](./docs/preview/trial.webp) · [把设置用到自己的博客](./docs/guide/preview.md#下载并应用外观)
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.1.2 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.2.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.2.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.2.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

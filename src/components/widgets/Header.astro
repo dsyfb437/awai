@@ -7,7 +7,7 @@ import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
 import Button from '~/components/ui/Button.astro';
 
-import { SITE } from 'astrowind:config';
+import { SITE, UI } from 'astrowind:config';
 import { publishedEntries } from '~/utils/blog';
 import { getAsset, getHomePermalink, getPermalink, trimSlash } from '~/utils/permalinks';
 import type { CallToAction } from '~/types';
@@ -51,9 +51,17 @@ const {
   showToggleTheme = true,
   showRssFeed = true,
   showSearch = false,
-  showLinkIcons = true,
+  showLinkIcons: configuredIcons = true,
   position = 'center',
 } = Astro.props;
+const showLinkIcons = UI.navIcons === 'inherit' ? configuredIcons : UI.navIcons;
+function fallbackIcon(href?: string) {
+  if (UI.navIcons !== true) return;
+  if (href === getHomePermalink()) return 'tabler:files';
+  if (href === getPermalink('archive')) return 'tabler:archive';
+  if (href === getPermalink('about')) return 'tabler:user';
+  return href ? 'tabler:file-text' : 'tabler:layout-grid';
+}
 
 const menuItemClass =
   'flex min-h-11 items-center gap-1.5 rounded px-2 font-medium whitespace-nowrap hover:bg-current/5 max-lg:w-full';
@@ -128,7 +136,7 @@ const persistKey = `header-${Array.from(
       <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label={ui('主导航', 'Main navigation')}>
         <ul class="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-x-[clamp(.875rem,1.75vw,1.5rem)]">
           {
-            links.map(({ text, href, icon, external, reload, links }, index) => (
+            links.map(({ text, href, icon = fallbackIcon(href), external, reload, links }, index) => (
               <li class={links?.length ? 'dropdown relative' : ''}>
                 {links?.length ? (
                   <>

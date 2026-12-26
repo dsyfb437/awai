@@ -18,6 +18,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { sectionNames } from '../vendor/integration/utils/presets.ts';
+import { appearanceYaml } from '../src/utils/appearance.ts';
 import { migrate } from './migrate.mjs';
 import { makeSource } from './migration/fixtures.mjs';
 
@@ -152,7 +153,31 @@ function checkStart() {
   write(dir, story, article);
   write(dir, 'src/content/dynamic/today.md', article);
   write(dir, 'src/content/posts/hidden.md', article.replace('title:', 'draft: true\ntitle:'));
+  write(
+    dir,
+    'awai-style.yaml',
+    appearanceYaml({
+      layout: 'grid',
+      cover: 'left',
+      font: 'serif',
+      accent: 'violet',
+      icons: true,
+    })
+  );
+  run(dir, 'scripts/setup.mjs', '--yes', '--appearance', 'awai-style.yaml');
   dist = build(dir);
+  const styled = read(dist, 'index.html');
+  for (const expected of [
+    '窗边 #1',
+    'data-layout="grid"',
+    'data-side="left"',
+    'data-icon="tabler:archive"',
+    '--aw-font-sans:ui-serif',
+    '--aw-link:light-dark(#7051a5',
+    '清晨的车站',
+  ])
+    assert.ok(styled.includes(expected), expected);
+  assert.doesNotMatch(styled, /TryLayout|parse\.worker/);
   assert.deepEqual(
     json(dist, 'api/allPostMeta.json').map((x) => x.id),
     ['first-note']

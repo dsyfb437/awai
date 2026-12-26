@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>Live demo</strong></a> ·
+  <a href="https://azusaaa.com/awai/guide/preview/">Try your own posts</a> ·
   <a href="https://azusaaa.com/awai/guide/">Guide (中文)</a> ·
   <a href="https://astro.build/themes/details/awai/">Astro Themes</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
@@ -11,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.2"><img alt="Awai 1.1.2" src="https://img.shields.io/badge/Awai-1.1.2-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.2.0"><img alt="Awai 1.2.0" src="https://img.shields.io/badge/Awai-1.2.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -25,11 +26,13 @@
 
 [Mobile](./docs/preview/mobile.webp) · [Without covers](./docs/preview/plain.webp) · [Dark mode](./docs/preview/desktop-dark.webp) · [Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Layout picker](./docs/preview/layouts.webp)
 
-[Page two of the demo](https://azusaaa.com/awai/2/) shows posts without covers. [Try the three layouts](https://azusaaa.com/awai/guide/preview/) and copy the YAML for the one you like.
+[Page two of the demo](https://azusaaa.com/awai/2/) shows posts without covers. [Drop your Markdown files and images into the preview](https://azusaaa.com/awai/guide/preview/) to try different layouts, fonts and colors. Your files stay in the browser. [See a screenshot](./docs/preview/trial.webp).
+
+To use those settings after the initial setup, save `awai-style.yaml` next to `package.json` and run `npm run setup -- --appearance awai-style.yaml`. Review the changes before confirming. Restart the dev server to see your new layout.
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.1.2 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.2.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.2.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.2.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

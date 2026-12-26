@@ -1,4 +1,5 @@
 import merge from 'lodash.merge';
+import { accents, type Accent } from '../../../src/utils/appearance.ts';
 import { calloutThemes } from '../../../src/utils/callout-options.ts';
 import { sitePreset, type Preset } from './presets.ts';
 import { checkKeys, checkSiteAddress } from './config-keys.ts';
@@ -141,6 +142,8 @@ export interface AnalyticsConfig {
 
 export interface UIConfig {
   theme: string;
+  accent: Accent;
+  navIcons: 'inherit' | boolean;
   fonts: { body: string; heading: string; subset: boolean };
 }
 
@@ -396,10 +399,17 @@ const getAppBlog = (config: Config) => {
 const getUI = (config: Config) => {
   const _default = {
     theme: 'system',
+    accent: 'default',
+    navIcons: 'inherit',
     fonts: { body: 'inter', heading: 'inherit', subset: true },
   };
-  checkKeys(config?.ui, _default, 'ui');
+  // navIcons also accepts a boolean. Validate the union after merging.
+  checkKeys(config?.ui, { ..._default, navIcons: undefined }, 'ui');
   const ui = merge({}, _default, config?.ui ?? {}) as UIConfig;
+  if (typeof ui.accent !== 'string' || !Object.hasOwn(accents, ui.accent))
+    throw new Error('ui.accent 可选 ' + Object.keys(accents).join('、'));
+  if (ui.navIcons !== 'inherit' && typeof ui.navIcons !== 'boolean')
+    throw new Error('ui.navIcons 请填写 inherit、true 或 false');
   if (!['system', 'light', 'dark', 'light:only', 'dark:only'].includes(ui.theme))
     throw new Error('ui.theme 请填写 system、light、dark、light:only 或 dark:only');
   if (typeof ui.fonts?.subset !== 'boolean') throw new Error('ui.fonts.subset 请填写 true 或 false');

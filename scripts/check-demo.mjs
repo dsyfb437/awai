@@ -67,6 +67,7 @@ if (existsSync(guideDir)) {
     );
     assert.equal(page.includes('<aw-reference '), chapter.tool === 'reference', chapter.slug);
     assert.equal(page.includes('<aw-appearance '), chapter.tool === 'preview', chapter.slug);
+    assert.equal(page.includes('<aw-tryout '), chapter.tool === 'preview', chapter.slug);
     if (chapter.tool === 'reference') {
       const keys = [...chapter.source.matchAll(/^\|\s*`([\w.]+)`\s*\|/gm)].map((match) => match[1]);
       const links = [...page.matchAll(/<tr\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
