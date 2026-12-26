@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.1"><img alt="Awai 1.1.1" src="https://img.shields.io/badge/Awai-1.1.1-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.2"><img alt="Awai 1.1.2" src="https://img.shields.io/badge/Awai-1.1.2-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -23,13 +23,13 @@
   </picture>
 </a>
 
-[手机首页](./docs/preview/mobile.webp) · [深色首页](./docs/preview/desktop-dark.webp) · [随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [排版预览](./docs/preview/layouts.webp)
+[手机首页](./docs/preview/mobile.webp) · [无封面](./docs/preview/plain.webp) · [深色首页](./docs/preview/desktop-dark.webp) · [随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [排版预览](./docs/preview/layouts.webp)
 
-想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。在[排版预览](https://azusaaa.com/awai/guide/preview/)里切换列表、网格和分栏，可以直接复制对应的配置。
+想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。在[排版预览](https://azusaaa.com/awai/guide/preview/)里可以切换列表、网格和分栏。
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.1.1 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.1.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.1.2 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.2.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci
@@ -37,7 +37,7 @@ npm run setup
 npm run dev
 ```
 
-打开终端显示的地址。向导会让你填写站名、网址和栏目，确认保存后就有了一个空博客。想先看看示例文章和各个栏目，跳过 `npm run setup` 即可。
+打开终端显示的地址。想先看示例就跳过 `npm run setup`。运行向导并保存后，示例会隐藏，首页暂时是空的。只在本地试用可以先不填网址。
 
 在 `src/content/posts/hello.md` 写下第一篇文章。
 
@@ -50,7 +50,9 @@ published: 2026-12-15
 总算有地方写东西了。
 ```
 
-保存后从首页点进文章。准备发布时，先运行 `npm run doctor`，再按[部署指南](./docs/guide/deployment.md)把博客放到 GitHub Pages、Cloudflare Pages 或 Vercel。用自己的服务器也可以，上传 `dist/` 里的文件即可。
+保存后从首页点进文章。用命令新建的文章默认是草稿，运行 `npm run dev:drafts` 才能看到。[如何预览和发表草稿](./docs/guide/getting-started.md#先在本地看草稿)
+
+准备发布时，先运行 `npm run doctor`，再按[部署指南](./docs/guide/deployment.md)把博客放到 GitHub Pages、Cloudflare Pages 或 Vercel。用自己的服务器也可以，上传 `dist/` 里的文件即可。
 
 ## 使用手册
 

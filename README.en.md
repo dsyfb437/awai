@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.1"><img alt="Awai 1.1.1" src="https://img.shields.io/badge/Awai-1.1.1-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.1.2"><img alt="Awai 1.1.2" src="https://img.shields.io/badge/Awai-1.1.2-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -23,13 +23,13 @@
   </picture>
 </a>
 
-[Mobile](./docs/preview/mobile.webp) · [Dark mode](./docs/preview/desktop-dark.webp) · [Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Layout picker](./docs/preview/layouts.webp)
+[Mobile](./docs/preview/mobile.webp) · [Without covers](./docs/preview/plain.webp) · [Dark mode](./docs/preview/desktop-dark.webp) · [Short essay](./docs/preview/sea-post.webp) · [Technical post](./docs/preview/article.webp) · [Layout picker](./docs/preview/layouts.webp)
 
 [Page two of the demo](https://azusaaa.com/awai/2/) shows posts without covers. [Try the three layouts](https://azusaaa.com/awai/guide/preview/) and copy the YAML for the one you like.
 
 ## Quick start
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.1.1 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.1.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.1.2 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.2.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 
@@ -45,7 +45,7 @@ i18n:
   language: en
 ```
 
-The `minimal` preset hides the sample posts, projects and updates. Create `src/content/posts/hello.md` and add your first post.
+The `minimal` preset hides the sample posts, projects and updates. Run `npm run dev:drafts` to read drafts created with `npm run new-post`. To publish a post straight away, create `src/content/posts/hello.md` with the following contents.
 
 ```markdown
 ---

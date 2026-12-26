@@ -11,8 +11,8 @@ aliases: [本地预览, 写第一篇文章]
 ## 在本地打开 Awai
 
 1. 安装 [Node.js](https://nodejs.org/)，推荐 24。用 `node -v` 检查版本，最低要求是 22.22.3。
-2. 点 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库，再克隆到本地。只想在本地试一下，也可以下载 [Awai 1.1.1 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.1.zip) 并解压。
-3. 在有 `package.json` 的目录打开终端，安装依赖。如果目录里只看到一个 `awai-1.1.1` 文件夹，先进入这个文件夹。
+2. 点 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库，再克隆到本地。只想在本地试一下，也可以下载 [Awai 1.1.2 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.1.2.zip) 并解压。
+3. 在有 `package.json` 的目录打开终端，安装依赖。如果目录里只看到一个 `awai-1.1.2` 文件夹，先进入这个文件夹。
 
 ```sh
 npm ci
@@ -28,16 +28,16 @@ npm run setup
 
 向导会依次询问以下几项。
 
-| 提示               | 怎么填                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| 站名               | 写在导航和浏览器标签上的名字                                                                  |
-| 作者署名、站点简介 | 可以留空，也可以以后再填                                                                      |
-| 网站完整地址       | 有子目录也一起填，例如 `https://example.org/notes/`。用仓库自带的 GitHub Pages 工作流时可留空 |
-| 栏目               | 输入 `about,projects` 开放关于和项目，或输入 `0` 只保留文章和归档                             |
+| 提示               | 怎么填                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| 站名               | 写在导航和浏览器标签上的名字                                                                            |
+| 作者署名、站点简介 | 可以留空，也可以以后再填                                                                                |
+| 网站完整地址       | 有子目录也一起填，例如 `https://example.org/notes/`。本地试用或用仓库自带的 GitHub Pages 工作流时可留空 |
+| 栏目               | 输入 `about,projects` 开放关于和项目，或输入 `0` 只保留文章和归档                                       |
 
 最后输入 `y` 保存，直接回车会取消。向导只修改 `site/config.yaml`，把原配置备份到 `.astro/setup/`。终端会显示具体文件名。
 
-保存后使用 `minimal` 预设。首页暂时没有文章，导航里有文章、归档和你选的栏目。想在首页显示刚才填的简介，可以打开 [showDescription](site-and-navigation.md#首页与归档)。
+保存后使用 `minimal` 预设。首页暂时没有文章，导航里有文章、归档和你选的栏目。空首页上的写作提示只在本地开发时显示。想在首页显示刚才填的简介，可以打开 [showDescription](site-and-navigation.md#首页与归档)。
 
 示例还在各个内容目录的 `examples/` 下。想再看时，把 `site.preset` 改回 `demo` 并重启预览。`demo` 也会显示你自己的公开文章。
 

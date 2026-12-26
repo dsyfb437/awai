@@ -53,8 +53,8 @@
   font: 415 17px/1.8 var(--copy);
   letter-spacing: 0.008em;
   color: var(--aw-body);
-  max-width: 32em;
-  text-wrap: balance;
+  max-width: 39em;
+  text-wrap: pretty;
   margin-top: 9px;
 }
 #awai-shore .journal-index .cover > div {
@@ -93,7 +93,7 @@
   }
   #awai-shore .journal-index .copy h2 {
     font-size: clamp(21.5px, 6.42vw, 27px);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
   #awai-shore .journal-index .copy p {
     font-size: 16px;
@@ -101,6 +101,21 @@
   }
   #awai-shore .journal-index .entry-meta {
     margin-bottom: 7px;
+  }
+}
+@media (width < 36rem) {
+  #awai-shore .journal-index .journal-list {
+    row-gap: clamp(42px, 12vw, 54px);
+  }
+  #awai-shore .journal-index .entry-meta {
+    font-size: 13px;
+    column-gap: 12px;
+  }
+  #awai-shore .journal-index .entry-meta time {
+    font-size: 15px;
+  }
+  #awai-shore .journal-index [data-compact][data-mobile='list'] .has-cover h2 {
+    font-size: clamp(20px, 5.6vw, 24px);
   }
 }
 #awai-shore .journal-index .page-nav {

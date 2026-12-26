@@ -116,6 +116,7 @@ function checkStart() {
   run(dir, 'node_modules/prettier/bin/prettier.cjs', '--check', 'site/config.yaml');
   let dist = build(dir);
   assert.deepEqual(json(dist, 'api/allPostMeta.json'), []);
+  assert.doesNotMatch(read(dist, 'index.html'), /new-post -- hello|dev:drafts/);
   assert.deepEqual(json(dist, 'api/dynamic.json'), []);
   assert.equal(count(dist), 0, '空站不应索引导航、页脚或示例');
   assert.match(read(dist, 'archive/index.html'), /暂时还没有文章/);
@@ -139,7 +140,7 @@ function checkStart() {
   for (const f of ['index.html', 'llms.txt', 'sitemap-0.xml', 'rss.xml', 'atom.xml'])
     assert.doesNotMatch(
       read(dist, f),
-      /markdown-extensions|index-cards|desk-and-window|rss-reader|by-the-sea|awai-sea|示例相册/
+      /markdown-extensions|index-cards|desk-and-window|rss-reader|by-the-sea|awai-sea|old-links|last-train|暂时想不出标题|给图片写 alt|示例相册/
     );
   assert.match(read(dist, 'index.html'), /href="\/notes\/gallery\/"/);
   run(dir, 'scripts/check-demo.mjs');

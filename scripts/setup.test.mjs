@@ -112,6 +112,7 @@ test('交互确认后可查看原始配置，重复运行不新增备份', (t) =
   const { root, run, current } = fixture(t);
   const first = run([], '小站\n小明\n\nhttp:/\nhttps://blog.awai.cn/notes/\n不存在\n2,3\n是\n');
   assert.equal(first.code, 0, first.log);
+  assert.match(first.log, /npm run new-post .*\n.*npm run dev:drafts/);
   const { config } = planSetup(current(), {});
   assert.deepEqual(config.site.sections, ['projects', 'dynamic']);
   assert.equal(config.site.site, 'https://blog.awai.cn');

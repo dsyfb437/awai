@@ -43,3 +43,4 @@ const contents = dynamic
 mkdirSync(folder, { recursive: true });
 writeFileSync(file, contents.join('\n'), { flag: 'wx' });
 console.log('草稿已创建  ' + path.relative(process.cwd(), file));
+if (!dynamic) console.log('运行 npm run dev:drafts，在终端的「草稿入口」打开文章。要发布时，把 draft 改为 false。');

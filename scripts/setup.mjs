@@ -162,6 +162,7 @@ async function run() {
     if (interactive) {
       console.log('Awai · 个人博客\n回车保留方括号中的值。最后确认前不会改动文件。');
       const fresh = site.preset === 'demo';
+      if (fresh) console.log('保存后会隐藏示例文章。想先逛演示站，按 Ctrl+C 退出，再运行 npm run dev。');
       if (values.name === undefined) {
         do {
           values.name = await prompt('站名', fresh && site.name === 'Awai' ? '' : site.name);
@@ -175,7 +176,7 @@ async function run() {
       if (values.url === undefined) {
         const current = site.site === 'https://example.org' ? '' : (site.site || '') + (site.base || '/');
         for (;;) {
-          const url = await prompt('网站完整地址，含子目录（使用 GitHub Pages 可留空）', current);
+          const url = await prompt('网站完整地址，含子目录（本地试用或使用 GitHub Pages 可留空）', current);
           if (!url) break;
           try {
             address(url);
@@ -223,15 +224,21 @@ async function run() {
     );
     const warning = checkProductionAddress(next.site, false);
     if (warning) console.log(warning + ' GitHub Pages 工作流会自动填入站点地址。');
-    if (!fields.length) return console.log('配置已经一致，无需修改。');
-    console.log('仅修改 site/config.yaml  ' + fields.join('、'));
-    if (values['dry-run']) return console.log('仅预览，未写入。');
-    if (!values.yes && !/^(?:y|yes|是)$/i.test(await prompt('保存个人博客设置？[y/N]')))
-      return console.log('已取消，配置未写入。');
-    const backup = writeSetup(root, file, before, after);
-    console.log(
-      '已保存。原配置备份在 ' + backup + '\n运行 npm run dev 预览。新建草稿用 npm run new-post -- hello "第一篇文章"。'
-    );
+    if (fields.length) {
+      console.log('仅修改 site/config.yaml  ' + fields.join('、'));
+      if (values['dry-run']) return console.log('仅预览，未写入。');
+      if (!values.yes && !/^(?:y|yes|是)$/i.test(await prompt('保存个人博客设置？[y/N]')))
+        return console.log('已取消，配置未写入。');
+      const backup = writeSetup(root, file, before, after);
+      console.log('已保存。原配置备份在 ' + backup);
+    } else {
+      console.log('配置已经一致，无需修改。');
+    }
+    if (interactive) {
+      console.log('\n预览公开文章  npm run dev');
+      if (site.preset === 'demo')
+        console.log('写第一篇文章  npm run new-post -- hello "第一篇文章"\n预览草稿      npm run dev:drafts');
+    }
   } finally {
     rl?.close();
   }
