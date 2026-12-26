@@ -65,8 +65,15 @@ for (const locale of ['', ...(i18n?.locales ?? [])]) {
     ]) {
       assert.ok(trackers[0].includes(attr), lang + ' ' + attr);
     }
-    assert.ok(home.includes('data-demo-privacy'), lang + ' replay controls');
+    const controls = home.match(/<aside\b[^>]*\sdata-demo-privacy\b[^>]*>[\s\S]*?<\/aside>/)?.[0];
+    assert.ok(controls, lang + ' replay controls');
+    assert.match(controls, /^<aside\b[^>]*\sdata-no-recording\b[^>]*\shidden\b/, lang + ' private by default');
+    for (const action of ['allow', 'decline', 'settings', 'stop']) {
+      assert.match(controls, new RegExp('<button\\b[^>]*\\sdata-' + action + '\\b'), lang + ' replay ' + action);
+    }
     assert.ok(!home.includes('/recorder.js'), lang + ' no automatic replay');
+  } else {
+    assert.ok(!home.includes('data-demo-privacy'), lang + ' no demo replay controls in other builds');
   }
   for (const file of ['rss.xml', 'atom.xml', 'pagefind/pagefind.js', 'api/site-stats.json', 'sitemap-index.xml'])
     assert.ok(existsSync(path.join(directory, file)), lang + ' ' + file);

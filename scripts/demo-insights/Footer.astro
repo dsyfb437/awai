@@ -10,57 +10,143 @@ import { I18N } from 'astrowind:config';
   hidden
   aria-label={ui('访问统计', 'Analytics')}
 >
-  <p>
-    <span data-offer>
-      {
-        ui(
-          '演示站用 Umami 统计访问和功能使用情况。你也可以允许作者回看本次在首页和指南里的点击与滚动。搜索、留言和建站向导不回放。',
-          'This demo uses Umami for page and feature counts. You can also share a replay of clicks and scrolling on the home page and in the guide. Search, comments and the setup wizard are excluded.'
-        )
-      }
-    </span>
-    <span data-allowed hidden>
-      {
-        ui(
-          '已允许本次浏览的点击热图和回放，仅限首页和指南，搜索、留言和建站向导除外。',
-          'Heatmaps and replays are allowed for this visit on the home page and in the guide. Search, comments and the setup wizard are excluded.'
-        )
-      }
-    </span>
-  </p>
-  <button type="button">
-    <span data-enable>{ui('允许本次回放', 'Allow replay for this visit')}</span>
-    <span data-stop hidden>{ui('停止回放', 'Stop replay')}</span>
-  </button>
+  <div data-invite hidden role="group" aria-labelledby="replay-title" aria-describedby="replay-scope">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 4.5v5h5M3.5 9.5a9 9 0 1 1 .65 6.7"></path>
+      <path d="m10.7 8.7 5.1 3.3-5.1 3.3z" fill="currentColor" stroke-width="1.1"></path>
+    </svg>
+    <div>
+      <strong id="replay-title">{ui('允许作者回看这次浏览吗？', 'Share a replay of this visit?')}</strong>
+      <p id="replay-scope">
+        {
+          ui(
+            'Umami 会记录首页和文档中的指针移动、点击与滚动，生成回放和热图。搜索、留言和建站向导除外。',
+            'Umami records clicks, scrolling and pointer movement on the homepage and docs for heatmaps and replay. Search, comments and setup are excluded.'
+          )
+        }
+      </p>
+    </div>
+    <div class="choices">
+      <button type="button" data-allow>{ui('允许本次', 'Allow')}</button>
+      <button type="button" data-decline>{ui('不用了', 'No thanks')}</button>
+    </div>
+  </div>
+  <div data-manage hidden>
+    <p>
+      <span data-summary
+        >{ui('演示站用 Umami 统计访问和功能使用情况。', 'This demo uses Umami for page and feature counts.')}</span
+      >
+      <span data-allowed hidden>
+        {ui('本次已允许回放，仅限首页和文档。', 'Replays are allowed for this visit on the homepage and docs only.')}
+      </span>
+    </p>
+    <button type="button" data-settings>{ui('回放设置', 'Replay settings')}</button>
+    <button type="button" data-stop hidden>{ui('停止回放', 'Stop replay')}</button>
+  </div>
 </aside>
 
 <style>
-  aside:not([hidden]) {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.65rem 1.25rem;
-    max-width: 66rem;
-    margin: 1rem auto;
-    padding: 0 1.5rem;
-    font-size: 0.825rem;
-    line-height: 1.65;
-    color: var(--aw-color-text-muted);
+  /* Stay in the flow above the footer once the reader reaches it. */
+  :global([data-pagefind-ignore]:has(> [data-demo-privacy] > [data-invite]:not([hidden]))) {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+  aside {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--aw-dim);
   }
   p {
-    flex: 1 1 29rem;
     margin: 0;
   }
-  button {
+  #replay-scope {
+    text-wrap: balance;
+  }
+  [data-invite]:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    width: min(100% - 2rem, var(--aw-list));
+    margin: 1rem auto max(1rem, env(safe-area-inset-bottom));
+    padding: 1rem 1.25rem;
+    pointer-events: auto;
+    border: 1px solid var(--aw-line);
+    border-radius: var(--aw-curve);
+    background: var(--aw-paper);
+    box-shadow: 0 5px 26px rgb(13 53 80 / 12%);
+  }
+  svg {
+    align-self: start;
     color: var(--aw-color-primary);
-    font-weight: 600;
-    min-height: 2.25rem;
-    padding: 0 0.75rem;
-    border-radius: 0.5rem;
-    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  strong {
+    display: block;
+    color: var(--aw-title);
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  button {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.95rem;
+    font-weight: 650;
+    border-radius: 0.55rem;
+    color: var(--aw-color-primary);
+    background: var(--aw-soft);
+  }
+  button:hover {
+    background: color-mix(in srgb, currentColor 9%, var(--aw-soft));
   }
   button:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+  }
+  [data-manage]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    width: var(--page-width);
+    margin: 1rem auto;
+    font-size: 0.825rem;
+  }
+  [data-manage] button {
+    min-height: 2.25rem;
+    padding-inline: 0.625rem;
+  }
+  @media (max-width: 46rem) {
+    [data-invite]:not([hidden]) {
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+      padding: 0.875rem 1rem;
+      width: calc(100% - 1.5rem);
+      margin-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+    }
+    svg {
+      display: none;
+    }
+  }
+  @media (max-height: 28rem) {
+    [data-invite]:not([hidden]) {
+      max-height: 50svh;
+      overflow: auto;
+    }
   }
 </style>

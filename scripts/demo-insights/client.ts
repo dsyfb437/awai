@@ -3,12 +3,18 @@ import type { PageContext } from '~/scripts/site-extensions';
 type Tracker = { track: (name: string, data?: Record<string, string>) => Promise<unknown> };
 const tracker = () => (window as Window & { umami?: Tracker }).umami;
 const consentKey = 'awai:demo:replay';
+const invitationKey = 'awai:demo:replay-invited';
 let recording = false;
 
 // A recorder in this Umami version lives as long as the document. Never carry it
 // through an Astro swap into the wizard, search, comments or other private input.
 function replayPage(url: URL, base: string) {
-  if (url.origin !== location.origin || url.search || !url.pathname.startsWith(base)) return false;
+  if (url.origin !== location.origin || !url.pathname.startsWith(base)) return false;
+  // The recorder sees the full URL. Only accept the same campaign tags as pageviews.
+  for (const [key, value] of url.searchParams) {
+    if (!['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].includes(key)) return false;
+    if (url.searchParams.getAll(key).length !== 1 || !/^[\p{L}\p{N} ._-]{1,80}$/u.test(value)) return false;
+  }
   const route = url.pathname.slice(base.length).replace(/^en\//, '');
   return /^(?:\d+\/|guide\/(?:(?!preview\/|reference\/)[a-z0-9-]+\/)?)?$/.test(route);
 }
@@ -26,18 +32,30 @@ function replayControls(footer: HTMLElement, script: HTMLScriptElement, { url, s
   const base = (footer.dataset.base || '/').replace(/\/?$/, '/');
   const eligible =
     replayPage(url, base) && !document.querySelector('aw-tryout, aw-search, aw-reference, #post-comments');
-  const toggle = footer.querySelector('button')!;
+  const invite = footer.querySelector<HTMLElement>('[data-invite]')!;
+  const manage = footer.querySelector<HTMLElement>('[data-manage]')!;
+  const allow = footer.querySelector<HTMLButtonElement>('[data-allow]')!;
+  const decline = footer.querySelector<HTMLButtonElement>('[data-decline]')!;
+  const settings = footer.querySelector<HTMLButtonElement>('[data-settings]')!;
+  const stop = footer.querySelector<HTMLButtonElement>('[data-stop]')!;
   let allowed: boolean;
+  let source = 'invite';
   try {
+    if (localStorage.getItem('umami.disabled')) return;
     allowed = sessionStorage.getItem(consentKey) === 'yes';
+    if (allowed) localStorage.setItem(invitationKey, '1');
   } catch {
     return;
   }
 
-  function render() {
+  function render(asking = false) {
     footer.hidden = !eligible && !allowed;
-    for (const part of footer.querySelectorAll<HTMLElement>('[data-offer], [data-enable]')) part.hidden = allowed;
-    for (const part of footer.querySelectorAll<HTMLElement>('[data-allowed], [data-stop]')) part.hidden = !allowed;
+    invite.hidden = !asking;
+    manage.hidden = asking;
+    settings.hidden = allowed;
+    stop.hidden = !allowed;
+    footer.querySelector<HTMLElement>('[data-summary]')!.hidden = allowed;
+    footer.querySelector<HTMLElement>('[data-allowed]')!.hidden = !allowed;
     if (!allowed || !eligible || recording) return;
     const recorder = document.createElement('script');
     recorder.src = new URL('recorder.js', script.src).href;
@@ -52,25 +70,72 @@ function replayControls(footer: HTMLElement, script: HTMLScriptElement, { url, s
     document.head.append(recorder);
   }
 
-  toggle.addEventListener(
+  // Remember that we asked, never a permanent grant. A later visit can still
+  // opt in from the footer, even if the first invitation was ignored.
+  const start = window.scrollY;
+  function passBy() {
+    if (Math.abs(window.scrollY - start) < window.innerHeight || invite.matches(':focus-within')) return;
+    window.removeEventListener('scroll', passBy);
+    render();
+  }
+  function offerOnce() {
+    if (!eligible || allowed || document.hidden) return;
+    try {
+      if (localStorage.getItem(invitationKey)) return;
+      localStorage.setItem(invitationKey, '1');
+    } catch {
+      return;
+    }
+    render(true);
+    window.addEventListener('scroll', passBy, { passive: true, signal });
+    void tracker()?.track('回放邀请展示');
+  }
+
+  function choose(event: Event) {
+    if (!event.isTrusted) return;
+    const enable = event.currentTarget === allow;
+    if (enable && (!eligible || invite.hidden)) return;
+    window.removeEventListener('scroll', passBy);
+    try {
+      if (enable) sessionStorage.setItem(consentKey, 'yes');
+      else sessionStorage.removeItem(consentKey);
+    } catch {
+      if (recording) stopRecording();
+      footer.hidden = true;
+      return;
+    }
+    allowed = enable;
+    if (allowed) void tracker()?.track('开启回放', { source });
+    if (!allowed && recording) stopRecording();
+    else render();
+  }
+
+  for (const button of [allow, decline, stop]) button.addEventListener('click', choose, { signal });
+  settings.addEventListener(
     'click',
+    () => {
+      source = 'settings';
+      render(true);
+      allow.focus({ preventScroll: true });
+    },
+    { signal }
+  );
+  document.addEventListener(
+    'keydown',
     (event) => {
-      if (!event.isTrusted) return;
-      try {
-        if (allowed) sessionStorage.removeItem(consentKey);
-        else sessionStorage.setItem(consentKey, 'yes');
-      } catch {
-        footer.hidden = true;
-        return;
-      }
-      allowed = !allowed;
-      if (allowed) void tracker()?.track('开启回放');
-      if (!allowed && recording) stopRecording();
-      else render();
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !invite.hidden &&
+        !document.querySelector('dialog[open], #header.expanded')
+      )
+        choose(event);
     },
     { signal }
   );
   render();
+  if (document.hidden) document.addEventListener('visibilitychange', offerOnce, { once: true, signal });
+  else offerOnce();
 }
 
 export default function setup(page: PageContext) {
