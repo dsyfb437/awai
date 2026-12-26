@@ -8,7 +8,7 @@ aliases: [发布到静态托管]
 
 如果用 GitHub 仓库管理博客，可以直接选 [GitHub Pages](#github-pages)。也可以把仓库接到 [Cloudflare Pages](#cloudflare-pages) 或 [Vercel](#vercel)。已有服务器时，只需上传[构建好的文件](#其他静态托管)。
 
-演示站和作者的个人博客都部署在 GitHub Pages。1.0.0 在本地按 Cloudflare Pages 和 Vercel 的域名构建过，尚未在这两个平台完成线上验证。
+演示站和作者的个人博客用 GitHub Pages。1.4 也在 Cloudflare Pages 和 Vercel 上分别部署了本地构建的 `dist/`，核对了文章页、全文索引、订阅和站点地图。下面同时列出接入 Git 和直接上传的做法。
 
 ## 先构建一次
 
@@ -56,6 +56,19 @@ npm run doctor -- --production
 
 工作流会在构建前读取 GitHub 提供的站点地址。仓库站点的链接会带仓库名，自定义域名生效后重新运行即可。切换域名时也更新源码里的 `site.site`，方便本地构建与其他托管使用。
 
+如果是从向导下载的博客，先解压，进入有 `package.json` 的目录。新建一个空的 GitHub 仓库，在本地执行以下命令。把 `git remote add` 中的地址换成你仓库的 HTTPS 地址。提交前用 `git status` 看一眼，别把私人草稿或不想公开的照片一起推上去。
+
+```sh
+git init -b main
+git add .
+git status
+git commit -m "写下第一篇文章"
+git remote add origin https://github.com/your-name/your-blog.git
+git push -u origin main
+```
+
+然后去 Settings 启用 GitHub Pages，手动运行一次上面的工作流。以后更新文章只需提交和推送。
+
 ## Cloudflare Pages
 
 用 Git 自动部署时，按 Cloudflare 的 [Pages 仓库接入说明](https://developers.cloudflare.com/pages/get-started/git-integration/)导入项目。控制台也提供 Workers，新建项目时留意选择的是 Pages。
@@ -67,12 +80,34 @@ npm run doctor -- --production
 
 不想连接源码仓库，可以新建 [Direct Upload 项目](https://developers.cloudflare.com/pages/get-started/direct-upload/)，把本地构建好的 `dist` 目录拖入上传区。Git 集成与直接上传是两种不同的建站方式，首次创建时选好。
 
+也可以在终端用 [Wrangler](https://developers.cloudflare.com/pages/get-started/direct-upload/) 上传。先创建一次项目，把下面的 `my-blog` 换成自己的项目名。确认项目分到的域名，写好 `site.site`，再执行最后两条。
+
+```sh
+npx wrangler login
+npx wrangler pages project create my-blog --production-branch main
+npm run doctor -- --production
+npx wrangler pages deploy dist --project-name my-blog --branch main
+```
+
+直接上传的项目以后要改成 Git 集成，需要另建项目。
+
 ## Vercel
 
 1. 在 Vercel 新建项目并导入博客仓库。Root Directory 指向 `package.json` 所在的目录，框架选 [Astro](https://vercel.com/docs/frameworks/frontend/astro)。
 2. 打开[构建设置](https://vercel.com/docs/builds/configure-a-build)，将 Install Command 设为 `npm ci`，Build Command 设为 `npm run doctor -- --production`，Output Directory 填 `dist`。可在项目设置里选择 [Node.js 24.x](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)。Awai 默认输出静态页面，无需额外的服务端适配器。
 3. 在 `site/config.yaml` 填写正式域名和站点路径后部署。若第一次需要先拿到 `vercel.app` 地址，可以临时用 `npm run doctor`，确认正式地址后再补上 `-- --production`。预览分支的临时网址不用写进配置。
 4. 在生产地址打开一篇文章，检查页面源代码中的 `canonical` 和 `/sitemap-0.xml`。换了自定义域名时同步修改 `site.site`，再重新部署。
+
+只想上传已经生成的网页，可以用 [Vercel CLI](https://vercel.com/docs/cli/deploy)。先构建，再在 `dist/` 里用 [vercel link](https://vercel.com/docs/cli/link) 选择自己的项目。部署时确认根目录里只有要公开的文件。如果重新构建清掉了 `.vercel/`，再次关联同一个项目即可。
+
+```sh
+npm run doctor -- --production
+cd dist
+npx vercel link
+npx vercel deploy --prod --archive=tgz
+```
+
+如果希望地址保留末尾的斜杠，在上传目录里加一份 `vercel.json`，填入 `{"trailingSlash":true,"cleanUrls":true}`。每次更新后检查文章直达链接和不存在的网址是否分别返回 200 和 404。
 
 只使用 Cloudflare Pages 或 Vercel 时，可以在 GitHub 的 Actions 页面停用模板自带的 **Deploy to GitHub Pages** 工作流，避免每次推送都触发另一份部署。
 

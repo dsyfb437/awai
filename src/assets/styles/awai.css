@@ -168,6 +168,50 @@ html.dark #awai-shore :is(.entry h2, .reader h1, .post-prose :is(h2, h3, h4), .a
     border-radius: 8px;
   }
 }
+@media (width < 64rem) {
+  #awai-shore #header.expanded {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #awai-shore #header.expanded .navigation {
+    margin-top: 12px;
+    border-top: 1px solid var(--aw-line);
+    padding-block: 9px 24px;
+  }
+  #awai-shore #header.expanded .navigation > ul > li > :is(a, button) {
+    min-height: 48px;
+    padding-inline: 6px;
+    font: 555 1.035rem/1.5 var(--aw-display);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  #awai-shore #header.expanded .dropdown > button[aria-expanded='true'] {
+    background: transparent;
+    color: var(--aw-link);
+  }
+  #awai-shore #header.expanded .dropdown > button[aria-expanded='true'] + .dropdown-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+    margin: 2px 0 9px 6px;
+    border-inline-start: 2px solid var(--aw-line);
+    padding-inline: 8px 0;
+  }
+  #awai-shore #header.expanded .dropdown-menu li:only-child {
+    grid-column: 1/-1;
+  }
+  #awai-shore #header.expanded .dropdown-menu a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.97rem;
+    color: var(--aw-body);
+  }
+  #awai-shore #header.expanded .dropdown-menu a[aria-current] {
+    color: var(--aw-link);
+    font-weight: 600;
+  }
+}
 @media (max-width: 359px) {
   #awai-shore .brand > span {
     font-size: 19px;

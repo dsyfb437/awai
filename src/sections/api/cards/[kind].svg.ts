@@ -19,27 +19,20 @@ export async function GET({ params }: { params: { kind: string } }) {
   const note = writing
     ? stats.characters.toLocaleString('zh-CN') + ui(' 字', ' characters')
     : series.size + ui(' 个系列', ' series');
-  const accent = writing ? '#c6e1ee' : '#ffd9a1';
+  const ink = writing ? '#155375' : '#235e55';
+  const wash = writing ? '#e4f4fb' : '#e7f6ef';
   const motif = writing
-    ? '<path d="M307 146l25-34 22 8 35-55 29 22 35-50" stroke-linecap="round" stroke-linejoin="round"/>'
-    : '<path d="M312 141V70h16v71m10 0V57h19v84m16 0-13-79 17-3 13 79m17 3V71h14v70"/>';
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200" role="img"><title>' +
-    escape(SITE.name + ' · ' + title) +
-    '</title><rect width="480" height="200" rx="18" fill="' +
-    (writing ? '#294754' : '#58432e') +
-    '"/><g stroke="' +
-    accent +
-    '" stroke-width="3" fill="none" opacity=".6">' +
-    motif +
-    '</g><g fill="' +
-    accent +
-    '" font-family="system-ui,sans-serif"><text x="27" y="45" font-size="18">' +
-    title +
-    '</text><text x="26" y="117" fill="white" font-size="48" font-weight="650">' +
-    metric +
-    '</text><text x="28" y="165" font-size="17">' +
-    note +
-    '</text></g></svg>';
+    ? '<circle cx="391" cy="63" r="27" fill="#fffaf0"/><path d="M204 200q70-16 127-76t149-40v116" fill="#bce1ef"/><path d="M97 200c130 0 161-78 265-45q61 20 118-39v84" fill="#7ec8de"/><path d="M247 200c64-15 97-57 166-53q45 5 67-6v59" fill="#4098bb"/><path d="m291 74 12 4 10-8m-34 24 8 3 6-5" stroke="#4084a4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<g transform="translate(273 47)"><rect x="0" y="31" width="27" height="86" rx="5" fill="#a4d7bd"/><rect x="31" width="31" height="117" rx="5" fill="#4c9b8b"/><path stroke="#fff" stroke-width="3" d="M35 13h23M35 19h23M35 99h23"/><rect x="66" y="16" width="21" height="101" rx="4" fill="#89c2c1"/><g transform="rotate(-18 119 117)"><rect x="119" y="21" width="30" height="96" rx="5" fill="#e4b976"/><circle cx="134" cy="42" r="6" fill="#fff9ec"/></g><path stroke="#39816b" stroke-width="3" stroke-linecap="round" d="M-17 118h186"/></g>';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200" role="img">
+    <title>${escape(SITE.name + ' · ' + title)}</title>
+    <defs><clipPath id="frame"><rect width="480" height="200" rx="14"/></clipPath></defs>
+    <g clip-path="url(#frame)"><rect width="480" height="200" fill="${wash}"/>${motif}</g>
+    <g fill="${ink}" font-family="system-ui,sans-serif">
+      <text x="28" y="46" font-size="20">${title}</text>
+      <text x="26" y="117" font-size="${metric.length > 9 ? 34 : 46}" font-weight="650">${metric}</text>
+      <text x="28" y="165" font-size="18">${note}</text>
+    </g>
+  </svg>`;
   return new Response(svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8' } });
 }

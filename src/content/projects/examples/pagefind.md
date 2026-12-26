@@ -4,6 +4,7 @@ title: Pagefind
 description: 演示站所用的静态全文搜索工具。
 published: 2026-12-02
 status: 已接入
+image: ../../../../docs/preview/search.webp
 tags: [搜索]
 link: https://pagefind.app/
 ---

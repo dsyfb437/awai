@@ -4,7 +4,8 @@ import { getCollection } from 'astro:content';
 import { sectionTitles } from '~/utils/section-labels';
 import Layout from '~/layouts/SectionLayout.astro';
 import Filter from '~site/components/sections/FilterList.astro';
-import { getPermalink } from '~/utils/permalinks';
+import { Image } from 'astro:assets';
+import { getAsset, getPermalink } from '~/utils/permalinks';
 const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) =>
     (b.data.order ?? -Infinity) - (a.data.order ?? -Infinity) ||
@@ -27,17 +28,33 @@ const statuses = [...new Set(items.map((p) => p.data.status).filter(Boolean))];
         <ul>
           {items.map(({ id, data }) => (
             <li
-              class="section-row"
+              class="section-row aw-project"
               data-search-item={[data.title, data.description, ...data.tags].join(' ')}
               data-tags={JSON.stringify([data.status])}
             >
-              <>
+              <div>
                 <p class="section-note">{[data.status, data.tags.join(' / ')].filter(Boolean).join(' · ')}</p>
                 <h2 class="mt-2 text-2xl font-bold">
                   <a href={getPermalink('projects/' + id)}>{data.title}</a>
                 </h2>
                 {data.description && <p class="mt-2">{data.description}</p>}
-              </>
+              </div>
+              {data.image && (
+                <a class="aw-project-shot" href={getPermalink('projects/' + id)} aria-hidden="true" tabindex="-1">
+                  {typeof data.image === 'string' ? (
+                    <img
+                      src={
+                        data.image.startsWith('/') && !data.image.startsWith('//') ? getAsset(data.image) : data.image
+                      }
+                      loading="lazy"
+                      alt=""
+                      referrerpolicy="no-referrer"
+                    />
+                  ) : (
+                    <Image src={data.image} width={Math.min(640, data.image.width)} alt="" loading="lazy" />
+                  )}
+                </a>
+              )}
             </li>
           ))}
         </ul>

@@ -6,6 +6,7 @@ export const demo = {
     timeline: [
       { date: '2026-12-02', text: '从个人博客整理出第一版 beta。' },
       { date: '2026-12-05', text: '主题定名为 Awai，演示站上线。' },
+      { date: '2026-12-26', text: '加了建站向导，可以带着自己的文章试排、下载。' },
     ],
     cards: [
       { title: '公开文章', href: '/archive', image: 'api/cards/writing.svg', live: 'api/cards/writing.svg' },

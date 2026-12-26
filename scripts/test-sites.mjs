@@ -114,6 +114,13 @@ function checkStart() {
       .join(',')
   );
   const own = read(dir, 'site/config.yaml');
+  const unlisted = own.replaceAll('index: true', 'index: false');
+  assert.notEqual(unlisted, own);
+  write(dir, 'site/config.yaml', unlisted);
+  const noIndex = build(dir);
+  assert.match(read(noIndex, 'sitemap-index.xml'), /<urlset[^>]+\/>/);
+  assert.doesNotMatch(read(noIndex, 'sitemap-index.xml'), /<loc>/);
+  write(dir, 'site/config.yaml', own);
   run(dir, 'node_modules/prettier/bin/prettier.cjs', '--check', 'site/config.yaml');
   let dist = build(dir);
   assert.deepEqual(json(dist, 'api/allPostMeta.json'), []);

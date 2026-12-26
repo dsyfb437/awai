@@ -44,6 +44,7 @@ jobs:
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+          AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -58,11 +59,41 @@ jobs:
             fs.copyFileSync('docs/preview/awai.png', 'public/awai.png');
             const url = posix.join('/', config.site.base, 'awai.png');
             config.metadata.openGraph.images = [{ url, width: 1280, height: 640 }];
+            // Only change the build tree. A fork, local checkout or downloaded
+            // starter must never send comments to the upstream demo.
+            const endpoint = process.env.AWAI_DEMO_TWIKOO?.trim();
+            if (endpoint) {
+              const url = new URL(endpoint);
+              if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+                throw new Error('Check the public Twikoo endpoint');
+              }
+              const path = 'site/services.ts';
+              const services = fs.readFileSync(path, 'utf8');
+              const key = "envId: ''";
+              if (services.split(key).length !== 2) throw new Error('Check the Twikoo configuration');
+              fs.writeFileSync(path, services.replace(key, () => 'envId: ' + JSON.stringify(endpoint)));
+            }
           }
           fs.writeFileSync(file, yaml.dump(config));
           JS
       - run: npm run doctor -- --production
-      - run: npm run check:demo
+        env:
+          AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
+          AWAI_LOCAL_TEMPLATE: ${{ github.repository == 'dsyfb437/awai' && '1' || '0' }}
+      - name: Check the demo and prepare the public template for the browser
+        if: github.repository == 'dsyfb437/awai'
+        env:
+          AWAI_DEMO_TWIKOO: ${{ vars.AWAI_DEMO_TWIKOO }}
+        run: |
+          npm run check:demo
+          if [ -n "$AWAI_DEMO_TWIKOO" ]; then
+            grep -Fq "$AWAI_DEMO_TWIKOO" dist/guestbook/index.html
+            grep -Fq 'firefly-twikoo' dist/guestbook/index.html
+          fi
+          # Read the published commit only. Never include working files, the
+          # Pages address injected above, or a template user's own content.
+          version=$(node -p "require('./package.json').version")
+          git archive --format=zip --output="dist/guide/preview/awai-v$version.zip" "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

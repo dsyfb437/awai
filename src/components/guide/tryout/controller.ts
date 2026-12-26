@@ -1,22 +1,11 @@
-import { accentStyle, appearanceYaml, fontStacks, type Appearance } from '~/utils/appearance';
+import { accentStyle, readingStyle, appearanceYaml, fontStacks, type Appearance } from '~/utils/appearance';
+import { workbench } from './workbench';
+import { imageName, imagePattern as picture } from './files';
 import type { TrialPost } from './parse';
 import { article, element, listItem } from './render';
 
 const markdown = /\.(?:mdx?|markdown)$/i;
-const picture = /\.(?:jpe?g|png|webp|gif|avif)$/i;
 const maxBytes = 32 * 1024 * 1024;
-
-// Match only image files explicitly selected by the reader. Never request a URL
-// found in a document, even if it is relative to this preview's origin.
-function imageName(path: string) {
-  if (!path || /^(?:[a-z][\w+.-]*:|[\\/]{2})/i.test(path.trim())) return '';
-  const name = path.split(/[?#]/)[0].split(/[\\/]/).pop() || '';
-  try {
-    return decodeURIComponent(name).toLowerCase();
-  } catch {
-    return name.toLowerCase();
-  }
-}
 
 function examples() {
   return [
@@ -72,7 +61,7 @@ function mount(root: HTMLElement) {
   const options = get('[data-adjust]');
   const instructions = get('[data-instructions]');
   const images = new Map<string, string>();
-  const imageSizes = new Map<string, number>();
+  const originals = new Map<string, File>();
   let documentBytes = 0;
   let posts: TrialPost[] = [];
   let sample = false;
@@ -88,7 +77,7 @@ function mount(root: HTMLElement) {
   function release() {
     for (const url of images.values()) if (url.startsWith('blob:')) URL.revokeObjectURL(url);
     images.clear();
-    imageSizes.clear();
+    originals.clear();
     documentBytes = 0;
   }
   function cancel() {
@@ -105,11 +94,18 @@ function mount(root: HTMLElement) {
     coverOptions.querySelector('legend')!.textContent = stacked ? '封面' : '封面位置';
   };
   const resize = new ResizeObserver(adaptCover);
+  const wizard = workbench(root, signal, {
+    draw,
+    read: () => show(selected >= 0 ? selected : 0),
+    invalid: note,
+    style: settings,
+  });
   function settings(): Appearance {
     return {
       layout: choose('layout') as Appearance['layout'],
       cover: choose('cover') as Appearance['cover'],
-      accent: choose('accent') as Appearance['accent'],
+      accent: choose('accent') === 'custom' ? wizard.color() : (choose('accent') as Appearance['accent']),
+      reading: wizard.reading(),
       font: choose('font') as Appearance['font'],
       icons: get<HTMLInputElement>('input[name=icons]').checked,
     };
@@ -118,7 +114,9 @@ function mount(root: HTMLElement) {
     const style = settings();
     adaptCover();
     const archive = selected === -2;
-    canvas.style.cssText = accentStyle(style.accent);
+    canvas.style.cssText = [accentStyle(style.accent), style.reading ? readingStyle(style.reading) : ''].join(';');
+    wizard.format();
+    get('[data-blurb]').hidden = selected !== -1;
     if (style.font !== 'inter') {
       for (const key of [
         '--aw-display',
@@ -176,24 +174,27 @@ function mount(root: HTMLElement) {
       const old = images.get(key);
       if (old?.startsWith('blob:')) URL.revokeObjectURL(old);
       images.set(key, URL.createObjectURL(file));
-      imageSizes.set(key, file.size);
+      originals.set(key, file);
     }
   }
   function open(files: File[], isExample = false) {
     cancel();
     const documents = files.filter((f) => markdown.test(f.name));
     const pictures = files.filter((f) => picture.test(f.name));
+    if (new Set(pictures.map((file) => imageName(file.name))).size !== pictures.length)
+      return note('有同名图片，请将它们改成不同的文件名再选择。');
     const size = [...documents, ...pictures].reduce((n, f) => n + f.size, 0);
     if (documents.length > 20 || pictures.length > 40 || size > maxBytes || documents.some((f) => f.size > 1024 * 1024))
       return note('一次可选 20 篇文章、40 张图片，共 32 MB。每篇文章不能超过 1 MB。');
     if (!documents.length) {
       if (!pictures.length || !posts.length || sample)
         return note('请先选择 .md、.mdx 或 .markdown 文件，可以同时选择配图。');
-      const next = new Map(imageSizes);
-      for (const file of pictures) next.set(imageName(file.name), file.size);
-      if (next.size > 40 || Array.from(next.values()).reduce((sum, n) => sum + n, documentBytes) > maxBytes)
+      const next = new Map(originals);
+      for (const file of pictures) next.set(imageName(file.name), file);
+      if (next.size > 40 || Array.from(next.values()).reduce((sum, n) => sum + n.size, documentBytes) > maxBytes)
         return note('最多 40 张图片，连同文章共 32 MB。请把文章和需要的图片一起重新选择。');
       addImages(pictures);
+      wizard.refresh(posts, sample, originals, false);
       draw();
       return;
     }
@@ -221,6 +222,7 @@ function mount(root: HTMLElement) {
             if (src.origin === location.origin) images.set(i + '.webp', src.href);
           });
         } else addImages(pictures);
+        wizard.refresh(posts, sample, originals, true);
         get('[data-count]').textContent = (sample ? '示例 · ' : '') + posts.length + ' 篇文章';
         get('[data-outside]').textContent = '';
         instructions.hidden = true;
@@ -238,9 +240,11 @@ function mount(root: HTMLElement) {
     resize.disconnect();
     cancel();
     release();
+    wizard.clear();
     posts = [];
     selected = -1;
     message = '';
+    sample = false;
     picker.value = '';
     display.replaceChildren();
     get('[data-info]').textContent = '';
@@ -276,9 +280,7 @@ function mount(root: HTMLElement) {
       else if ('back' in data) show(-3);
       else if ('post' in data) show(Number(data.post));
       else if ('reset' in data) {
-        dialog.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = i.defaultChecked));
-        instructions.hidden = true;
-        draw();
+        wizard.preset(0);
       }
     },
     { signal }
@@ -289,14 +291,6 @@ function mount(root: HTMLElement) {
       const files = Array.from(picker.files || []);
       picker.value = '';
       if (files.length) open(files);
-    },
-    { signal }
-  );
-  dialog.addEventListener(
-    'change',
-    () => {
-      instructions.hidden = true;
-      draw();
     },
     { signal }
   );

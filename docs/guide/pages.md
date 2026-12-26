@@ -62,7 +62,7 @@ group: 阅读
 
 ## 添加项目
 
-新建 `src/content/projects/notebook.md`。请把顶层 `examples/` 留给演示站。标题和摘要出现在列表，正文构成项目详情页。
+新建 `src/content/projects/notebook.md`。请把顶层 `examples/` 留给演示站。标题和摘要出现在列表，正文构成项目详情页。想在列表里附一张截图，在文件旁放一张 `notebook.webp`，并在文件开头的 YAML 里加一行 `image: ./notebook.webp`。电脑上图在右边，窄屏上图在标题上方。留空时只显示文字。
 
 ```markdown
 ---

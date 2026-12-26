@@ -100,7 +100,12 @@ apps:
     randomPostsCount: 0 # 另选几篇随机文章，0 关闭。排除本文、口令文章和已推荐的文章
 
 ui:
-  accent: default # default 沿用 site/site.css，也可选 jade、violet、berry、amber。深色模式自动用浅色文字
+  accent: default # 也可选 jade、violet、berry、amber 或 '#39c5bb'。十六进制颜色记得加引号
+  avatar: '' # 相对 public/ 的头像路径，如 images/avatar.webp。留空沿用站点标志
+  reading:
+    width: inherit # 正文栏宽，36 至 52 的整数（rem），inherit 沿用站点样式
+    size: inherit # 正文字号，16 至 22 的整数（px），inherit 随屏幕大小调整
+    leading: inherit # 行距，1.5 至 2.2，最多两位小数。inherit 沿用主题默认值
   navIcons: inherit # inherit 沿用 site/navigation.ts 中的 showLinkIcons；true 显示导航图标，false 隐藏
   theme: system # system 跟随系统；light、dark 指定初始模式；light:only、dark:only 固定模式
   fonts:

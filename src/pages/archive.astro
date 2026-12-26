@@ -39,10 +39,20 @@ for (const post of await fetchPosts()) {
           <YearGroup open={collapsible && index === 0 ? true : undefined}>
             {collapsible ? (
               <summary class="cursor-pointer mb-2">
-                <h2 class="inline text-2xl font-semibold tracking-tight">{year}</h2>
+                <h2
+                  data-count={posts.length + ui(' 篇', posts.length === 1 ? ' post' : ' posts')}
+                  class="inline text-2xl font-semibold tracking-tight"
+                >
+                  {year}
+                </h2>
               </summary>
             ) : (
-              <h2 class="mb-2 text-2xl font-semibold tracking-tight">{year}</h2>
+              <h2
+                data-count={posts.length + ui(' 篇', posts.length === 1 ? ' post' : ' posts')}
+                class="mb-2 text-2xl font-semibold tracking-tight"
+              >
+                {year}
+              </h2>
             )}
             <ul class="divide-y divide-gray-200 dark:divide-slate-700">
               {posts.map((post) => (
@@ -106,6 +116,8 @@ for (const post of await fetchPosts()) {
           if (!row.hidden) visible++;
         }
         group.hidden = visible === 0;
+        const year = group.querySelector('h2');
+        if (year) year.dataset.count = visible + ui(' 篇', visible === 1 ? ' post' : ' posts');
         const details = group.querySelector('details');
         if (details && filters.length && visible) details.open = true;
         count += visible;

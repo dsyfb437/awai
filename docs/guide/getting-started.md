@@ -8,11 +8,15 @@ aliases: [本地预览, 写第一篇文章]
 
 想先看看成品，可以直接逛[演示站](https://azusaaa.com/awai/)。下面用同一篇 `hello.md` 走一遍建站、写作和发布前的预览。
 
+## 用向导下载的博客
+
+在[建站向导](preview.md)里下载的 `awai-blog.zip` 已经写好了配置。解压后进入 `awai/`，安装 Node.js 24，运行 `npm ci` 和 `npm run dev`。选过稿件却没在首页看到，可以先[预览草稿](#先在本地看草稿)。如果想把博客放到 GitHub Pages，推送时别漏掉隐藏的 `.github/` 目录。
+
 ## 在本地打开 Awai
 
 1. 安装 [Node.js](https://nodejs.org/)，推荐 24。用 `node -v` 检查版本，最低要求是 22.22.3。
-2. 点 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库，再克隆到本地。只想在本地试一下，也可以下载 [Awai 1.3.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.3.0.zip) 并解压。
-3. 在有 `package.json` 的目录打开终端，安装依赖。如果目录里只看到一个 `awai-1.3.0` 文件夹，先进入这个文件夹。
+2. 点 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库，再克隆到本地。只想在本地试一下，也可以下载 [Awai 1.4.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.4.0.zip) 并解压。
+3. 在有 `package.json` 的目录打开终端，安装依赖。如果目录里只看到一个 `awai-1.4.0` 文件夹，先进入这个文件夹。
 
 ```sh
 npm ci

@@ -9,6 +9,12 @@ export interface TrialPost {
   image: string;
   tokens: Token[];
   draft: boolean;
+  file: string;
+  body: string;
+  summary: string;
+  tags: string[];
+  pictures: { raw: string; href: string }[];
+  restriction: string;
 }
 
 function text(value: unknown) {
@@ -34,6 +40,7 @@ export function readPost(file: string, input: string): TrialPost {
   const front = raw.match(/^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m);
   const hasHeader = front && front.index === 0;
   let meta: Record<string, unknown> = {};
+  if (/^---[ \t]*\n/.test(raw) && !hasHeader) throw new Error('请检查文章开头的 YAML。');
   if (hasHeader) {
     try {
       const data = load(front[1], { schema: JSON_SCHEMA });
@@ -43,11 +50,16 @@ export function readPost(file: string, input: string): TrialPost {
       throw new Error('请检查文章开头的 YAML。');
     }
   }
-  const tokens = Array.from(marked.lexer(hasHeader ? raw.slice(front[0].length) : raw));
+  let body = hasHeader ? raw.slice(front[0].length) : raw;
+  const tokens = Array.from(marked.lexer(body));
+  const pictures: TrialPost['pictures'] = [];
+  let rawHtml = false;
   // A small source file may still expand to an enormous table or list.
   // Reject it in the worker, before cloning the tree or creating DOM nodes.
   let count = 0;
   marked.walkTokens(tokens, (token) => {
+    if (token.type === 'image') pictures.push({ raw: token.raw, href: token.href });
+    if (token.type === 'html') rawHtml = true;
     if (token.type === 'table') count += token.header.length * (token.rows.length + 1);
     if (++count > 15000) throw new Error('请截取文章的一部分试排。');
   });
@@ -55,13 +67,29 @@ export function readPost(file: string, input: string): TrialPost {
   let title = text(meta.title);
   if (first?.type === 'heading' && first.depth === 1 && !title) {
     title = plain(first.tokens);
+    body = body.replace(first.raw, '');
     tokens.splice(tokens.indexOf(first), 1);
   }
   const summary = tokens.find((t) => t.type === 'paragraph');
   const intro = summary?.type === 'paragraph' ? plain(summary.tokens) : '';
   const category = meta.category ?? meta.categories;
   const stamp = text(meta.published ?? meta.date ?? meta.publishDate);
+  const restriction = /\.mdx$/i.test(file)
+    ? 'MDX 组件请在本地导入'
+    : ['password', 'encrypted', 'passwordHint', 'private', 'hidden', 'protected'].some((key) =>
+          Object.hasOwn(meta, key)
+        )
+      ? '含访问限制，请在本地导入'
+      : rawHtml
+        ? '含 HTML，请在本地导入'
+        : '';
   return {
+    file,
+    body,
+    pictures,
+    restriction,
+    summary: text(meta.description) || text(meta.excerpt) || text(meta.summary),
+    tags: Array.isArray(meta.tags) ? meta.tags.slice(0, 80).map(text).filter(Boolean) : [],
     title: title || file.replace(/\.(mdx?|markdown)$/i, ''),
     description:
       text(meta.description) ||
@@ -71,7 +99,11 @@ export function readPost(file: string, input: string): TrialPost {
     date: /^\d{4}-\d\d-\d\d/.test(stamp) ? stamp.slice(0, 10) : '',
     category: text(Array.isArray(category) ? category[0] : category),
     image: text(meta.image) || text(meta.cover),
-    draft: meta.draft === true,
+    draft:
+      (Object.hasOwn(meta, 'draft') && meta.draft !== false) ||
+      meta.published === false ||
+      meta.publish === false ||
+      meta.status === 'draft',
     tokens,
   };
 }

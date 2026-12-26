@@ -1,5 +1,14 @@
 import merge from 'lodash.merge';
-import { accents, type Accent } from '../../../src/utils/appearance.ts';
+import {
+  accents,
+  isAccent,
+  inheritReading,
+  isMeasure,
+  metrics,
+  type Measure,
+  type Reading,
+  type Accent,
+} from '../../../src/utils/appearance.ts';
 import { calloutThemes } from '../../../src/utils/callout-options.ts';
 import { sitePreset, type Preset } from './presets.ts';
 import { checkKeys, checkSiteAddress } from './config-keys.ts';
@@ -143,6 +152,8 @@ export interface AnalyticsConfig {
 export interface UIConfig {
   theme: string;
   accent: Accent;
+  avatar: string;
+  reading: Reading;
   navIcons: 'inherit' | boolean;
   fonts: { body: string; heading: string; subset: boolean };
 }
@@ -400,14 +411,30 @@ const getUI = (config: Config) => {
   const _default = {
     theme: 'system',
     accent: 'default',
+    avatar: '',
+    reading: inheritReading,
     navIcons: 'inherit',
     fonts: { body: 'inter', heading: 'inherit', subset: true },
   };
   // navIcons also accepts a boolean. Validate the union after merging.
-  checkKeys(config?.ui, { ..._default, navIcons: undefined }, 'ui');
+  checkKeys(
+    config?.ui,
+    { ..._default, navIcons: undefined, reading: { width: undefined, size: undefined, leading: undefined } },
+    'ui'
+  );
   const ui = merge({}, _default, config?.ui ?? {}) as UIConfig;
-  if (typeof ui.accent !== 'string' || !Object.hasOwn(accents, ui.accent))
-    throw new Error('ui.accent 可选 ' + Object.keys(accents).join('、'));
+  if (!isAccent(ui.accent))
+    throw new Error('ui.accent 请填 ' + Object.keys(accents).join('、') + ' 或带引号的 "#RRGGBB"。');
+  if (
+    ui.avatar &&
+    !/^(?:[\p{L}\p{N}_-]+\/)*[\p{L}\p{N}_-][\p{L}\p{N}_.-]*\.(?:jpe?g|png|webp|gif|avif)$/iu.test(ui.avatar)
+  )
+    throw new Error('ui.avatar 请填 public 目录下的图片路径，如 images/avatar.webp');
+  for (const key of Object.keys(metrics) as Measure[]) {
+    const { min, max, step } = metrics[key];
+    if (!isMeasure(key, ui.reading[key]))
+      throw new Error('ui.reading.' + key + ' 请填 inherit 或 ' + min + ' 至 ' + max + ' 之间的数字，步长 ' + step);
+  }
   if (ui.navIcons !== 'inherit' && typeof ui.navIcons !== 'boolean')
     throw new Error('ui.navIcons 请填写 inherit、true 或 false');
   if (!['system', 'light', 'dark', 'light:only', 'dark:only'].includes(ui.theme))

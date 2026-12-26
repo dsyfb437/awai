@@ -1,6 +1,6 @@
 # Awai 使用手册
 
-第一次建站，可以先跟着[安装与第一篇文章](./guide/getting-started.md)把博客跑起来，再选[发布方式](./guide/deployment.md)。手册也可以[在线阅读](https://azusaaa.com/awai/guide/)。
+第一次建站，可以在[向导](https://azusaaa.com/awai/guide/preview/)里选好外观，带上自己的文章下载源码。也可以跟着[安装与第一篇文章](./guide/getting-started.md)把博客跑起来，再选[发布方式](./guide/deployment.md)。手册也可以[在线阅读](https://azusaaa.com/awai/guide/)。
 
 [查找配置](https://azusaaa.com/awai/guide/reference/) · [用自己的文章试排](https://azusaaa.com/awai/guide/preview/) · [常见问题](./guide/faq.md)
 
@@ -29,6 +29,6 @@
 ## 查阅
 
 - [配置速查](./guide/reference.md) · 每项设置的用途、模板值和省略时的行为
-- [排版预览](./guide/preview.md) · 用自己的文章试排、下载外观配置、比较提示框
+- [建站向导与排版预览](./guide/preview.md) · 设置栏目、带稿件下载博客、导入外观配置、比较提示框
 - [常见问题](./guide/faq.md) · 文章、搜索、菜单和部署排错
 - [1.0 兼容范围](./guide/compatibility.md) · 运行环境、文章字段、组件入口和网址

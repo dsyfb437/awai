@@ -1,12 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
 import { dump, load, JSON_SCHEMA } from 'js-yaml';
 import { isMap, isScalar, parseDocument } from 'yaml';
-import { accents, fontStacks } from '../src/utils/appearance.ts';
+import { isAccent, isMeasure, metrics, fontStacks } from '../src/utils/appearance.ts';
 import configBuilder from '../vendor/integration/utils/configBuilder.ts';
 
 // A style file is a small allow-list, never a replacement site config.
 const choices = {
-  'ui.accent': Object.keys(accents),
   'ui.navIcons': [true, false, 'inherit'],
   'ui.fonts.body': Object.keys(fontStacks),
   'ui.fonts.heading': ['inherit', ...Object.keys(fontStacks)],
@@ -22,6 +21,9 @@ function readOptions(group, prefix = '') {
   return Object.entries(group).flatMap(([key, value]) => {
     const field = prefix + key;
     if (!key || key.includes('.')) throw new Error('外观文件需要分层填写。');
+    if (field === 'ui.accent' && isAccent(value)) return [[field, value]];
+    if (field === 'ui.reading') return readOptions(value, field + '.');
+    if (prefix === 'ui.reading.' && Object.hasOwn(metrics, key) && isMeasure(key, value)) return [[field, value]];
     if (Object.hasOwn(choices, field) && choices[field].includes(value)) return [[field, value]];
     if (Object.keys(choices).some((name) => name.startsWith(field + '.'))) return readOptions(value, field + '.');
     throw new Error('不支持的外观设置或取值 ' + field);
@@ -56,7 +58,7 @@ export function planAppearance(source, fragment) {
     if (node) {
       if (!isScalar(node) || node.anchor || !node.range || /[\r\n]/.test(source.slice(...node.range.slice(0, 2))))
         throw new Error('请手动设置 ' + name + '。');
-      edits.push([node.range[0], node.range[1], String(value)]);
+      edits.push([node.range[0], node.range[1], dump(value, { lineWidth: -1 }).trimEnd()]);
     } else {
       const container = doc.getIn(path, true);
       if (container) add(container, key, value);

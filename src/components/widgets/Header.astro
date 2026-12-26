@@ -131,6 +131,17 @@ const persistKey = `header-${Array.from(
         href={getHomePermalink()}
         aria-label={ui(`${SITE.name} 首页`, `${SITE.name} home`)}
       >
+        {
+          UI.avatar && (
+            <img
+              src={getAsset(UI.avatar)}
+              class="me-2 shrink-0 rounded-full object-cover size-9"
+              width="36"
+              height="36"
+              alt=""
+            />
+          )
+        }
         <Logo />
       </a>
       <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label={ui('主导航', 'Main navigation')}>

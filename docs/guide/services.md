@@ -10,7 +10,7 @@ aliases: [接入服务]
 
 ## 选择评论服务
 
-演示站里的 `demoComments` 会将留言保存在当前浏览器。要让读者看到同一条留言，在 `site/services.ts` 配置下面任意一种服务。
+[Awai 演示站的留言板](https://azusaaa.com/awai/guestbook/)接了 Twikoo，提交会公开留言。下载的模板没有预填服务地址。使用 `demo` 预设时，`demoComments` 只把留言保存在当前浏览器。要让读者看到同一条留言，在 `site/services.ts` 配置下面任意一种服务。
 
 ### Twikoo
 

@@ -1,5 +1,14 @@
 # 版本验证记录
 
+## [1.4.0](https://github.com/dsyfb437/awai/tree/v1.4.0)
+
+- 在 Chrome 159、Firefox 153 和 Playwright WebKit 26.5 中下载向导生成的源码包，解压核对署名、子目录、栏目、配色与草稿。检查关闭窗口后文件是否清空、试排过程有没有请求稿件里的远程图片。
+- 分别解压一个空博客和一个带本地头像、随文图片、公开文章、同名草稿的博客，执行 `npm ci`、`npm run doctor`。用 `npm run setup -- --sections friends --dry-run` 复查下载后还能继续编辑栏目。未勾选的稿件、未使用的图片和演示站评论地址不应进入导出包。
+- 检查 95 项模板设置和 1.0 的 91 项兼容项。用 beta.18 和 1.3.0 的旧站副本升级、构建、离线回退，比较稿件、配置、扩展与静态资源。复查全站 `noindex` 时的站点地图和页脚链接。
+- 在 GitHub Pages 的子目录、Cloudflare Pages 直接上传和 Vercel 静态部署中核对文章直达、搜索索引、两种订阅、站点地图、源码下载和 404。后两项使用本地构建结果，没有连接 Git 仓库。
+
+复查导出逻辑用 `npm run test:guide`。浏览器回归使用本机测试环境中的 Playwright。若本地已经构建了官方演示站，把与当前版本一致的干净源码包放在 `dist/guide/preview/awai-v1.4.0.zip`，设置 `AWAI_TEST_STARTER=1` 再运行 `npm run test:browser -- http://127.0.0.1:4321/`，会额外解压检查浏览器下载的博客。请勿用自己的博客目录制作公共模板。
+
 ## [1.3.0](https://github.com/dsyfb437/awai/tree/v1.3.0)
 
 - 从[个人扩展](guide/customization.md)提取五段示例，在独立站点的开发模式和静态构建中分别测试。Chrome 159、Firefox 153 和 Playwright WebKit 26.5 都能显示时钟。用模拟剪贴板检查复制内容和权限被拒绝时的提示。

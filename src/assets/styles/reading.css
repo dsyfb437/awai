@@ -130,6 +130,9 @@
   font: 550 14px/1.55 var(--aw-text);
   margin: 0;
   padding: 6px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
   border: 0;
   border-radius: 0;
 }
@@ -190,10 +193,15 @@
 }
 #awai-shore .expressive-code .frame .fold-toggle {
   font: 500 14px/1.5 var(--aw-text);
-  min-height: 42px;
+  min-height: 46px;
   color: var(--aw-link);
   background: none;
   letter-spacing: 0;
+}
+#awai-shore .expressive-code .frame .fold-toggle:focus-visible {
+  outline: 2px solid var(--aw-link);
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 #awai-shore .expressive-code .frame .fold-toggle::before,
 #awai-shore .expressive-code .frame .fold-toggle::after {
@@ -214,8 +222,8 @@
 #awai-shore .reader {
   --measure: min(var(--aw-reading-width, 52rem), var(--page-width));
   --aw-body: light-dark(#293f4d, #d0dee7);
-  --reading-size: 18px;
-  --leading: 1.88;
+  --reading-size: var(--aw-reading-size, 18px);
+  --leading: var(--aw-reading-leading, 1.88);
   width: 100%;
   max-width: none;
   padding-top: clamp(42px, 6.2vh, 64px);
@@ -369,13 +377,16 @@
 }
 @media (width < 72rem) {
   #awai-shore .reader .post-outline summary {
-    min-height: 44px;
+    width: 100%;
+    min-height: 46px;
     font-size: 14px;
     gap: 5px;
     color: var(--aw-dim);
   }
   #awai-shore .reader .post-outline ul {
-    margin: 0 0 26px;
+    margin: 0 0 18px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--aw-line);
   }
   #awai-shore .reader .post-outline li a {
     min-height: 44px;
@@ -438,7 +449,7 @@
   #awai-shore .reader {
     padding-top: 34px;
     padding-bottom: 58px;
-    --reading-size: 17px;
+    --reading-size: var(--aw-reading-size, 17px);
   }
   #awai-shore .reader article[data-post-id] > header h1 {
     font-size: clamp(24px, 6.9vw, 32px);
@@ -495,6 +506,11 @@
 }
 #awai-shore .reader .post-outline summary svg:first-child {
   display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #awai-shore .reader .outline-chevron {
+    transition: transform 0.2s var(--aw-ease);
+  }
 }
 #awai-shore .reader .post-outline ul {
   position: relative;

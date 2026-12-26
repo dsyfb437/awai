@@ -11,7 +11,7 @@ aliases: [配置站点]
 | 站名、简介、域名、首页布局、语言和字体 | `site/config.yaml`                                 |
 | 导航菜单、页脚链接                     | `site/navigation.ts`                               |
 | 站名标志和标签页图标                   | `site/components/Logo.astro`、`public/favicon.svg` |
-| 颜色和阅读宽度                         | `site/site.css`                                    |
+| 头像、颜色、正文栏宽、字号和行距       | `site/config.yaml` 下的 `ui`                       |
 
 ## 站名、署名和域名
 
@@ -138,8 +138,24 @@ ui:
 
 要添加独立的样式表、全站脚本、页脚装饰或文末按钮，见[个人扩展](customization.md)。
 
-在[排版预览](preview.md)中可以比较五组明暗配色。`ui.accent` 可选 `default`（沿用站点原配色）、`jade`（松绿）、`violet`（藤紫）、`berry`（莓红）和 `amber`（琥珀）。如果想自己细调链接颜色，先选回 `default`。
+在[建站向导](preview.md)打开一篇正文，试好宽度和字号再下载外观。也可以直接改 `site/config.yaml` 里的 `ui`。下面是一组可选的值。
 
-`site/site.css` 同时有 `:root` 和 `.dark`。分别改 `--aw-color-link` 就能预览浅色和深色链接。`--aw-font-heading` 管标题字体，`--aw-reading-width` 管文章标题、正文与页尾的共同宽度，模板中设为 `52rem`。
+```yaml
+ui:
+  accent: '#39c5bb'
+  avatar: images/avatar.webp
+  reading:
+    width: 44
+    size: 18
+    leading: 1.9
+```
 
-`ui.theme` 的 `system` 跟随系统。想首次以浅色或深色打开，可用 `light` 或 `dark`；要固定配色，可用 `light:only` 或 `dark:only`。改完分别在窄屏与桌面打开一篇有长标题的文章，检查换行和正文宽度。
+- `accent` 可以用 `default`、`jade`、`violet`、`berry`、`amber`。自选颜色填六位十六进制值，记得加引号。Awai 会分别调整浅色和深色背景上的链接明暗。
+- `avatar` 对应 `public/images/avatar.webp`，换成自己的文件名。留空时沿用原来的站点标志。
+- `width` 是正文最大宽度，单位 rem，填 36 到 52 的整数。`size` 填 16 到 22 的整数，单位 px。`leading` 填 1.5 到 2.2 之间的行高，最多两位小数。三个值都可以单独设为 `inherit` 来沿用主题原来的排版。
+
+如果想自己写 CSS 调整链接颜色，先把 `accent` 选回 `default`。
+
+`site/site.css` 同时有 `:root` 和 `.dark`。分别改 `--aw-color-link` 就能预览浅色和深色链接。`--aw-font-heading` 管标题字体，`--aw-reading-width` 管文章标题、正文与页尾的共同宽度，`ui.reading.width` 设为 `inherit` 时沿用样式表的值。
+
+`ui.theme` 的 `system` 跟随系统。想首次以浅色或深色打开，可用 `light` 或 `dark`。要固定配色，可用 `light:only` 或 `dark:only`。改完分别在窄屏与桌面打开一篇有长标题的文章，检查换行和正文宽度。

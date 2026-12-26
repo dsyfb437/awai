@@ -1,0 +1,420 @@
+import {
+  type Appearance,
+  type Reading,
+  type Measure,
+  metrics,
+  inheritReading,
+  appearanceYaml,
+  isAccent,
+} from '~/utils/appearance';
+import { sectionNames, type Section } from '../../../../vendor/integration/utils/presets';
+import { element } from './render';
+import type { TrialPost } from './parse';
+import { listedPictures, destination, type Starter } from './files';
+
+const presets: Appearance[] = [
+  { layout: 'list', font: 'inter', accent: 'default', icons: false, cover: 'right' },
+  {
+    layout: 'list',
+    font: 'serif',
+    accent: 'jade',
+    icons: false,
+    cover: 'none',
+    reading: { width: 42, size: 18, leading: 2 },
+  },
+  {
+    layout: 'grid',
+    font: 'system',
+    accent: 'violet',
+    icons: true,
+    cover: 'right',
+    reading: { width: 47, size: 17, leading: 1.8 },
+  },
+];
+
+function photo(file: File) {
+  if (!/^image\/(png|jpe?g|webp|avif)$/i.test(file.type) || file.size > 6 * 1024 * 1024)
+    throw new Error('请选择不超过 6 MB 的 JPG、PNG、WebP 或 AVIF 头像。');
+  return crop(file);
+}
+async function crop(file: File) {
+  const img = await createImageBitmap(file);
+  try {
+    const edge = Math.min(img.width, img.height);
+    const c = element('canvas');
+    c.width = c.height = Math.min(edge, 192);
+    c.getContext('2d')!.drawImage(
+      img,
+      (img.width - edge) / 2,
+      (img.height - edge) / 2,
+      edge,
+      edge,
+      0,
+      0,
+      c.width,
+      c.height
+    );
+    return await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error())), 'image/png'));
+  } finally {
+    img.close();
+  }
+}
+
+export function workbench(
+  root: HTMLElement,
+  signal: AbortSignal,
+  callbacks: { draw: () => void; read: () => void; invalid: (reason: string) => void; style: () => Appearance }
+) {
+  const get = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!;
+  const all = <T extends HTMLElement = HTMLElement>(key: string) => [...root.querySelectorAll<T>(key)];
+  const input = (key: string) => get<HTMLInputElement>(key);
+  const field = (name: string) => input('[name="' + name + '"]').value.trim();
+  const setColor = (value: string) => {
+    input('[data-color]').value = value;
+    input('[data-hex]').value = value;
+    input('[data-hex]').removeAttribute('aria-invalid');
+  };
+  const options = get('.try-options'),
+    adjust = get('[data-adjust]'),
+    dialog = get<HTMLDialogElement>('dialog');
+  const canvas = get('[data-canvas]'),
+    portrait = get<HTMLImageElement>('[data-portrait]');
+  const files = get('[data-manifest]'),
+    result = get('[data-result]'),
+    download = get<HTMLButtonElement>('[data-zip]');
+  const scope = input('[name=publish]');
+  let sections: Section[] = [];
+  let reading: Reading = { ...inheritReading };
+  let posts: TrialPost[] = [];
+  const pictures = new Map<string, File>();
+  let sample = false;
+  let avatar: Blob | undefined;
+  let faceId = 0;
+  let worker: Worker | undefined;
+  let timer: number | undefined;
+
+  function panel(name: string) {
+    adjust.setAttribute('aria-expanded', 'true');
+    for (const el of all('[data-panel]')) el.setAttribute('aria-pressed', String(el.dataset.panel === name));
+    for (const el of all('[data-sheet]')) el.hidden = el.dataset.sheet !== name;
+    options.scrollTop = 0;
+  }
+  function chosen() {
+    return all<HTMLInputElement>('input[data-include]:checked')
+      .map((item) => posts[Number(item.dataset.include)])
+      .filter(Boolean);
+  }
+  function cancel() {
+    worker?.terminate();
+    worker = undefined;
+    clearTimeout(timer);
+    download.disabled = listedPictures(chosen(), pictures).missing.length > 0;
+    result.textContent = '';
+  }
+  function resetFace(image?: Blob) {
+    ++faceId;
+    if (portrait.src.startsWith('blob:')) URL.revokeObjectURL(portrait.src);
+    avatar = image;
+    if (image) portrait.src = URL.createObjectURL(image);
+    else portrait.removeAttribute('src');
+    portrait.hidden = !image;
+    get('[data-remove-face]').hidden = !image;
+    get('[data-avatar]').textContent = image ? '更换头像' : '选择头像';
+  }
+  function mark(index: number) {
+    all('[data-preset]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+  function numbers() {
+    for (const slider of all<HTMLInputElement>('[data-metric]')) {
+      const key = slider.dataset.metric as Measure;
+      const value = reading[key];
+      const { initial, unit } = metrics[key];
+      slider.value = String(value === 'inherit' ? initial : value);
+      get('[data-value="' + key + '"]').textContent = slider.value + unit;
+      slider.setAttribute('aria-valuetext', slider.value + unit);
+    }
+  }
+  function preset(i: number) {
+    const choice = presets[i];
+    for (const key of ['layout', 'cover', 'font', 'accent'] as const)
+      input('[name=try-' + key + '][value="' + choice[key] + '"]').checked = true;
+    input('input[name=icons]').checked = choice.icons;
+    get('.try-picker').hidden = true;
+    reading = { ...(choice.reading || inheritReading) };
+    numbers();
+    mark(i);
+    get('[data-instructions]').hidden = true;
+    cancel();
+    callbacks.draw();
+  }
+  function format() {
+    get('[data-blog]').textContent = field('name') || '我的博客';
+    get('[data-blurb] p').textContent = field('description');
+    const bar = get('[data-nav]');
+    const labels = sections.length > 3 ? ['栏目'] : sections.map((key) => sectionNames[key]);
+    bar.replaceChildren(...labels.map((title) => element('span', '', title)));
+    get('[data-summary]').textContent =
+      (field('name') || '我的博客') + (field('author') ? ' · ' + field('author') : '');
+    get('.try-picker').hidden = !input('[value=custom]').checked;
+  }
+
+  function manifest() {
+    const selected = chosen();
+    const { selected: images, missing } = listedPictures(selected, pictures);
+    const visible = scope.checked ? selected.filter((post) => !post.draft).length : 0;
+    get('[data-post-rule]').hidden = !selected.some((post) => !post.draft);
+    get('[data-images]').textContent = [
+      images.size ? '随文图片 · ' + [...images.values()].map((file) => file.name).join('、') : '',
+      missing.length ? '请补选图片 · ' + missing.join('、') : '',
+    ]
+      .filter(Boolean)
+      .join('。');
+    get('[data-scope]').textContent = selected.length
+      ? '正式站显示 ' +
+        visible +
+        ' 篇，草稿 ' +
+        (selected.length - visible) +
+        ' 篇。' +
+        (visible === selected.length ? '' : '用 npm run dev:drafts 预览草稿。')
+      : '新博客从空首页开始。';
+    get('[data-privacy]').hidden = !selected.length;
+    download.disabled = !!worker || !!missing.length;
+    return { selected, images };
+  }
+  function refresh(next: TrialPost[], isExample: boolean, images: Map<string, File>, reset: boolean) {
+    cancel();
+    posts = next;
+    sample = isExample;
+    pictures.clear();
+    for (const [key, file] of images) pictures.set(key, file);
+    if (reset) {
+      files.replaceChildren();
+      scope.checked = false;
+      if (sample) files.textContent = '示例文章只供预览。想带上自己的稿件，可以在「外观」里选择文件。';
+      else
+        posts.forEach((post, i) => {
+          const label = element('label'),
+            item = element('input');
+          item.type = 'checkbox';
+          item.dataset.include = String(i);
+          item.disabled = !!post.restriction;
+          label.append(
+            item,
+            element(
+              'span',
+              '',
+              post.file + (post.draft ? ' · 草稿' : '') + (post.restriction ? ' · ' + post.restriction : '')
+            )
+          );
+          files.append(label);
+        });
+    }
+    format();
+    manifest();
+  }
+
+  function start() {
+    if (worker) return;
+    const { selected, images } = manifest();
+    if (download.disabled) return;
+    try {
+      destination(field('address'));
+    } catch (error) {
+      panel('site');
+      const url = input('[name=address]');
+      url.setCustomValidity((error as Error).message);
+      url.reportValidity();
+      url.focus();
+      return;
+    }
+    const version = root.dataset.version!;
+    // The template URL is independent of all input. Blog content never leaves this Worker.
+    const filename = 'awai-v' + version + '.zip';
+    const upstream = 'https://azusaaa.com/awai/guide/preview/' + filename;
+    const preview = root.dataset.bundle !== 'local' && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+    const url =
+      root.dataset.bundle === 'local' || preview
+        ? new URL(location.pathname.replace(/\/?$/, '/') + filename, location.origin).href
+        : upstream;
+    const now = new Date();
+    const site: Starter = {
+      name: field('name') || '我的博客',
+      author: field('author'),
+      address: field('address'),
+      description: field('description'),
+      sections,
+      avatar,
+      appearance: appearanceYaml(callbacks.style()),
+      posts: selected.map(({ tokens: _, ...post }) => post),
+      pictures: images,
+      publish: scope.checked,
+      today: new Date(+now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+    };
+    result.textContent = '正在下载空白模板，随后在本机打包…';
+    download.disabled = true;
+    const finish = (message: string) => {
+      cancel();
+      result.textContent = message;
+    };
+    try {
+      worker = new Worker(new URL('./starter.worker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data }) => {
+        if (!data.zip) return finish(data.error || '下载失败，请重试。');
+        const link = element('a');
+        link.href = URL.createObjectURL(new Blob([data.zip], { type: 'application/zip' }));
+        link.download = 'awai-blog.zip';
+        dialog.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+        finish('已生成 awai-blog.zip，解压后可看 START.md。');
+      };
+      worker.onerror = () => finish('打包失败，请刷新后重试。');
+      timer = window.setTimeout(() => finish('下载超时，请检查网络后再试。'), 65000);
+      worker.postMessage({ url, version, site, fallback: preview ? upstream : undefined });
+    } catch {
+      finish('浏览器未能启动打包程序，可以先下载外观。');
+    }
+  }
+
+  function night(dark: boolean) {
+    canvas.classList.toggle('dark', dark);
+    canvas.style.colorScheme = dark ? 'dark' : 'light';
+    get('[data-night]').setAttribute('aria-pressed', String(dark));
+    get('[data-night]').setAttribute('title', dark ? '切换到浅色' : '切换到深色');
+  }
+  function device(mode: string) {
+    canvas.dataset.width = mode;
+    for (const b of all('[data-width]:is(button)')) b.setAttribute('aria-pressed', String(b.dataset.width === mode));
+  }
+  dialog.addEventListener(
+    'click',
+    (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const data = button.dataset;
+      if (data.panel) panel(data.panel);
+      if ('review' in data) {
+        panel('files');
+        get('[data-panel=files]').focus({ preventScroll: true });
+      }
+      if ('editSite' in data) {
+        panel('site');
+        input('[name=name]').focus({ preventScroll: true });
+      }
+      if (data.preset !== undefined) preset(Number(data.preset));
+      if (data.width) device(data.width);
+      if ('night' in data) night(!canvas.classList.contains('dark'));
+      if ('avatar' in data) input('[data-face]').click();
+      if ('removeFace' in data) {
+        resetFace();
+        cancel();
+      }
+      if ('read' in data) {
+        callbacks.read();
+        adjust.setAttribute('aria-expanded', 'false');
+      }
+      if ('zip' in data) start();
+    },
+    { signal }
+  );
+  input('[data-face]').addEventListener(
+    'change',
+    async (event) => {
+      const pick = event.target as HTMLInputElement;
+      const file = pick.files?.[0];
+      pick.value = '';
+      if (!file) return;
+      const request = ++faceId;
+      cancel();
+      try {
+        const image = await photo(file);
+        if (request === faceId) {
+          cancel();
+          resetFace(image);
+          callbacks.draw();
+        }
+      } catch (err) {
+        if (request === faceId)
+          callbacks.invalid(
+            err instanceof Error && err.message.startsWith('请') ? err.message : '请尝试其他头像图片。'
+          );
+      }
+    },
+    { signal }
+  );
+  dialog.addEventListener(
+    'input',
+    (event) => {
+      const control = event.target as HTMLInputElement;
+      if (control.type === 'file') return;
+      cancel();
+      get('[data-instructions]').hidden = true;
+      if (control.name === 'section') {
+        const id = control.value as Section;
+        sections = sections.filter((key) => key !== id);
+        if (control.checked) sections.push(id);
+      }
+      if (control.name === 'address') control.setCustomValidity('');
+      if (control.hasAttribute('data-include') || control === scope) {
+        manifest();
+        return;
+      }
+      if ('metric' in control.dataset) {
+        reading[control.dataset.metric as Measure] = control.valueAsNumber;
+        numbers();
+      }
+      if (control.matches('[data-color],[data-hex]')) {
+        if (!/^#[a-f0-9]{6}$/i.test(control.value)) {
+          control.setAttribute('aria-invalid', 'true');
+          return;
+        }
+        setColor(control.value);
+      }
+      if (control.closest('[data-sheet=look]')) mark(-1);
+      format();
+      manifest();
+      if (control.matches('[data-field],[name=section]')) return;
+      callbacks.draw();
+    },
+    { signal }
+  );
+  input('[data-hex]').addEventListener('blur', () => setColor(input('[data-color]').value), { signal });
+
+  function clear() {
+    cancel();
+    resetFace();
+    pictures.clear();
+    posts = [];
+    sample = false;
+    sections = [];
+    for (const item of all<HTMLInputElement>('[data-field]')) {
+      item.value = '';
+      item.setCustomValidity('');
+    }
+    for (const item of all<HTMLInputElement>('[name=section],[name=publish]')) item.checked = false;
+    files.replaceChildren();
+    get('[data-images]').textContent = '';
+    get('[data-nav]').replaceChildren();
+    get('[data-blog]').textContent = 'Awai';
+    get('[data-blurb] p').textContent = '';
+    get('[data-summary]').textContent = '';
+    panel('look');
+    adjust.setAttribute('aria-expanded', 'false');
+    device('desktop');
+    night(document.documentElement.classList.contains('dark'));
+  }
+  numbers();
+  night(document.documentElement.classList.contains('dark'));
+  return {
+    clear,
+    refresh,
+    preset,
+    format,
+    color: () => {
+      const value = input('[data-color]').value;
+      return isAccent(value) ? value : 'default';
+    },
+    reading: () => (Object.values(reading).every((value) => value === 'inherit') ? undefined : reading),
+  };
+}

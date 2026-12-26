@@ -26,16 +26,20 @@ tool: reference
 
 ## 语言、字体与颜色
 
-| 配置项               | 模板值    | 用途和取值                                                                                  |
-| -------------------- | --------- | ------------------------------------------------------------------------------------------- |
-| `i18n.language`      | `zh-CN`   | 页面语言和日期格式。`en`、`en-US` 使用英文界面，其他语言暂用中文。省略时为 `en`。           |
-| `i18n.textDirection` | `ltr`     | 排版方向。`ltr` 从左到右，`rtl` 从右到左。                                                  |
-| `ui.accent`          | `default` | 主题色。默认沿用站点样式，也可选 `jade`、`violet`、`berry`、`amber`。[排版预览](preview.md) |
-| `ui.navIcons`        | `inherit` | `inherit` 跟随导航文件，`true` 显示导航图标，`false` 隐藏。                                 |
-| `ui.theme`           | `system`  | `system` 跟随系统，`light` 或 `dark` 设初始模式，`light:only` 和 `dark:only` 固定明暗。     |
-| `ui.fonts.body`      | `inter`   | 正文字体。选 `inter`、`system`、`serif`，也可填 `site/fonts/` 下的字体文件名。              |
-| `ui.fonts.heading`   | `inherit` | 标题字体。`inherit` 跟随正文，也可以单独指定字体。                                          |
-| `ui.fonts.subset`    | `true`    | 按页面用字裁剪自备字体。[字体配置](site-and-navigation.md#界面语言和字体)                   |
+| 配置项               | 模板值    | 用途和取值                                                                                                     |
+| -------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `i18n.language`      | `zh-CN`   | 页面语言和日期格式。`en`、`en-US` 使用英文界面，其他语言暂用中文。省略时为 `en`。                              |
+| `i18n.textDirection` | `ltr`     | 排版方向。`ltr` 从左到右，`rtl` 从右到左。                                                                     |
+| `ui.accent`          | `default` | 主题色。可选 `jade`、`violet`、`berry`、`amber` 或带引号的十六进制值，例如 `'#39c5bb'`。[建站向导](preview.md) |
+| `ui.avatar`          | `''`      | 导航栏头像，填写相对 `public/` 的图片路径，例如 `images/avatar.webp`。留空沿用原有标志。                       |
+| `ui.reading.width`   | `inherit` | 正文最大宽度，整数 36 到 52，单位 rem。窄屏按可用宽度收缩。                                                    |
+| `ui.reading.size`    | `inherit` | 正文字号，整数 16 到 22，单位 px。                                                                             |
+| `ui.reading.leading` | `inherit` | 正文行高，填字号的 1.5 到 2.2 倍，最多两位小数。                                                               |
+| `ui.navIcons`        | `inherit` | `inherit` 跟随导航文件，`true` 显示导航图标，`false` 隐藏。                                                    |
+| `ui.theme`           | `system`  | `system` 跟随系统，`light` 或 `dark` 设初始模式，`light:only` 和 `dark:only` 固定明暗。                        |
+| `ui.fonts.body`      | `inter`   | 正文字体。选 `inter`、`system`、`serif`，也可填 `site/fonts/` 下的字体文件名。                                 |
+| `ui.fonts.heading`   | `inherit` | 标题字体。`inherit` 跟随正文，也可以单独指定字体。                                                             |
+| `ui.fonts.subset`    | `true`    | 按页面用字裁剪自备字体。[字体配置](site-and-navigation.md#界面语言和字体)                                      |
 
 ## 首页布局
 

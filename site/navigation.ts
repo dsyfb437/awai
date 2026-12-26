@@ -39,7 +39,10 @@ export const headerData = {
             'tabler:layout-grid'
           ),
           ...(enabledSections.includes('guide')
-            ? [{ ...link(sectionTitles.guide, 'guide'), icon: 'tabler:book' }]
+            ? [
+                { ...link(sectionTitles.guide, 'guide'), icon: 'tabler:book' },
+                { ...link(ui('建站', 'Set up'), 'guide/preview'), icon: 'tabler:adjustments' },
+              ]
             : []),
           ...(enabledSections.includes('about')
             ? [{ ...link(ui('关于', 'About'), 'about'), icon: 'tabler:user' }]

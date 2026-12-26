@@ -1,6 +1,10 @@
 # Awai 发布计划
 
-当前正式版为 [v1.3.0](https://github.com/dsyfb437/awai/releases/tag/v1.3.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+当前正式版为 [v1.4.0](https://github.com/dsyfb437/awai/releases/tag/v1.4.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+
+## 1.4 之后
+
+先看新用户能不能从下载的博客写完第一篇文章并发布。下一步想试试重新打开电脑里的博客目录，继续编辑和预览。保存前需要看得到具体改动，也要能保留原稿的字段和注释。目前还在考虑怎么做。
 
 ## 1.x 的维护重点
 

@@ -16,7 +16,7 @@ Awai 1.0.0 是第一个正式版。下文列出 1.x 保留的写法和网址。�
 
 ## 站点设置
 
-1.x 保留[配置速查](reference.md)里的 91 项 YAML 配置名和省略时的行为。模板值和省略时的默认值可能不同。例如模板里写了 `site.trailingSlash: true`，省略它时默认是 `false`。更改前请确认是否想让文章网址以斜杠结尾。
+1.x 保留 1.0 发布时的 91 项 YAML 配置名和省略时的行为。[配置速查](reference.md)还列出了 1.4 新增的头像、正文宽度、字号和行高。模板值和省略时的默认值可能不同。例如模板里写了 `site.trailingSlash: true`，省略它时默认是 `false`。更改前请确认是否想让文章网址以斜杠结尾。
 
 站名和域名写在 `site/config.yaml`，菜单和页脚链接放在 `site/navigation.ts`，栏目资料放在 `site/sections.ts`，服务设置放在 `site/services.ts`，样式放在 `site/site.css`。
 

@@ -18,6 +18,7 @@ const cards = profile.cards.flatMap((card) => {
   const [pathname] = href.split(/[?#]/);
   return taxonomyPages.some((page) => !page.enabled && page.path === trimSlash(pathname)) ? [] : [card];
 });
+const hasWritingCard = cards.some((card) => card.image === 'api/cards/writing.svg' && card.live === card.image);
 ---
 
 <Layout title={sectionTitles.about}>
@@ -53,20 +54,25 @@ const cards = profile.cards.flatMap((card) => {
     )
   }
   {
-    stats && (
+    stats && (!hasWritingCard || profile.founded) && (
       <aw-article-stats
-        class="block section-row my-6 text-muted"
+        class="block my-6 text-muted"
+        data-card={hasWritingCard ? '' : undefined}
         data-start={profile.founded}
         data-zone={profile.timezone}
         data-url={getAsset('api/site-stats.json')}
       >
-        <span data-posts>{stats.posts}</span>{' '}
-        {ui('篇公开文章', stats.posts === 1 ? 'published post' : 'published posts')} ·{' '}
-        <span data-characters>{stats.characters.toLocaleString('zh-CN')}</span> {ui('字', 'characters')}
+        {!hasWritingCard && (
+          <>
+            <span data-posts>{stats.posts}</span>{' '}
+            {ui('篇公开文章', stats.posts === 1 ? 'published post' : 'published posts')} ·{' '}
+            <span data-characters>{stats.characters.toLocaleString('zh-CN')}</span> {ui('字', 'characters')}
+          </>
+        )}
         {profile.founded && (
           <>
-            {' '}
-            · {ui('建站 ', '')}
+            {!hasWritingCard && ' · '}
+            {ui('建站 ', '')}
             <span data-days>{daysSinceSiteStart(profile.founded, profile.timezone)}</span> {ui('天', 'days online')}
           </>
         )}
@@ -77,7 +83,7 @@ const cards = profile.cards.flatMap((card) => {
     profile.timeline.length > 0 && (
       <section>
         <h2 class="section-subtitle">{ui('建站记录', 'Site history')}</h2>
-        <ol>
+        <ol class="aw-history">
           {profile.timeline.map((t) => (
             <li class="section-row flex gap-5">
               <time class="text-muted shrink-0">{t.date}</time>
@@ -90,6 +96,42 @@ const cards = profile.cards.flatMap((card) => {
   }
 </Layout>
 <style>
+  .aw-history {
+    margin-top: 1rem;
+  }
+  .aw-history li {
+    position: relative;
+    line-height: 1.75;
+    border: 0;
+    padding: 0 0 1.2rem 0.9rem;
+    align-items: baseline;
+  }
+  .aw-history time {
+    font-size: 0.91rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .aw-history li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--aw-line);
+    border-radius: 50%;
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+  }
+  .aw-history li:last-child::before {
+    background: var(--aw-blue);
+  }
+  aw-article-stats[data-card] {
+    font-size: 0.91rem;
+  }
+  @media (max-width: 30rem) {
+    .aw-history li {
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .about-intro {
       animation: arrive 0.55s ease-out both;
@@ -124,6 +166,7 @@ const cards = profile.cards.flatMap((card) => {
         update();
         this.timer = window.setInterval(update, 60000);
       }
+      if (this.hasAttribute('data-card')) return;
       try {
         const response = await fetch(this.dataset.url!, { cache: 'no-cache' });
         if (!response.ok) return;

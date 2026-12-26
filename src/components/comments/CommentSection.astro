@@ -21,6 +21,9 @@ const hasTabs = commentServices.length > 1;
   ) : (
     <div id={idPrefix}>
       <h2 class="mb-5 text-2xl font-semibold tracking-tight">{ui('评论', 'Comments')}</h2>
+      {process.env.AWAI_DEMO_TWIKOO && (
+        <p class="mb-4 text-sm text-muted">{ui('这里的留言会公开显示。', 'Comments here are public.')}</p>
+      )}
       <CommentTabs services={commentServices} idPrefix={idPrefix}>
         {commentServices.map((service, index) => (
           <section

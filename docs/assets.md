@@ -12,14 +12,16 @@
 | `src/content/posts/examples/images/street.webp` | 取自雨后街角的 3∶2 插图，供 Markdown 图片示例使用           |
 | `public/media/code-block.webp`                  | 截自《Markdown 扩展写法》里的 CSS 代码块                    |
 
-给自己的文章配图时，可以把图片放在文章旁边，或放进 `public/media/` 供多处引用。见[三种封面来源](guide/writing.md#三种封面来源)。演示站的海边图标在 `site/components/Logo.astro`，切换到 `minimal` 后只显示站名。
+给自己的文章配图时，可以把图片放在文章旁边，或放进 `public/media/` 供多处引用。见[三种封面来源](guide/writing.md#三种封面来源)。演示站的海边图标在 `site/components/Logo.astro`，切换到 `minimal` 后默认只显示站名，也可以通过 `ui.avatar` 加上头像。
 
 ## 预览图
 
-下面的截图取自 [Awai 1.1.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
+下面的截图取自 [Awai 1.4.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
 
 - [浅色首页](./preview/desktop.webp) · [深色首页](./preview/desktop-dark.webp) · [手机首页](./preview/mobile.webp)
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。
+- [建站向导](./preview/trial.webp) · [站点资料](./preview/settings.webp) · [手机正文预览](./preview/measure.webp)
+- 项目页示例分别引用[浅色首页](./preview/desktop.webp)和[搜索结果](./preview/search.webp)。
 - [排版预览](./preview/layouts.webp)展示首页布局选择器和生成的 YAML。[在线试排](https://azusaaa.com/awai/guide/preview/)可以使用相同的示例文章切换三种布局。
 
 [分享图](./preview/awai.png)是 1280 × 640 的首页截图。仓库和演示站共用这张图。演示站在部署时设置，复制模板建站时不会套用。想换成自己的图片，见[首页分享图](guide/site-and-navigation.md#首页分享图)。

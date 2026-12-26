@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://azusaaa.com/awai/"><strong>在线演示</strong></a> ·
-  <a href="https://azusaaa.com/awai/guide/preview/">用自己的文章试排</a> ·
+  <a href="https://azusaaa.com/awai/guide/preview/">建站向导</a> ·
   <a href="https://azusaaa.com/awai/guide/">使用文档</a> ·
   <a href="https://astro.build/themes/details/awai/">Astro 主题目录</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.3.0"><img alt="Awai 1.3.0" src="https://img.shields.io/badge/Awai-1.3.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.4.0"><img alt="Awai 1.4.0" src="https://img.shields.io/badge/Awai-1.4.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -28,11 +28,21 @@
 
 想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。
 
-[把自己的 Markdown 拖进来试试](https://azusaaa.com/awai/guide/preview/)。可以点进正文，换字体、配色和封面位置。文件只在浏览器里读取。[查看试排截图](./docs/preview/trial.webp) · [把设置用到自己的博客](./docs/guide/preview.md#下载并应用外观)
+## 先用自己的文章看看
+
+打开[建站向导](https://azusaaa.com/awai/guide/preview/)，拖入 Markdown 和配图，或者点「看看示例」。改完站名和栏目，可以切到手机宽度看一遍，再点「下载博客」。文件在浏览器里处理。
+
+[![Awai 建站向导，左侧选外观，右侧预览文章列表](./docs/preview/trial.webp)](https://azusaaa.com/awai/guide/preview/)
+
+解压 `awai-blog.zip`，进入 `awai/`，用 Node.js 24 运行 `npm ci` 和 `npm run dev`。带进来的文章默认是草稿，运行 `npm run dev:drafts` 可以预览。已经有博客了，可以[只下载外观](./docs/guide/preview.md#下载并应用外观)。
+
+[设置站点](./docs/preview/settings.webp) · [手机阅读预览](./docs/preview/measure.webp) · [搜索结果](./docs/preview/search.webp) · [给作者留言](https://azusaaa.com/awai/guestbook/)
 
 ## 快速开始
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.3.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.3.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+如果已经解压了向导生成的博客，直接[写第一篇文章](./docs/guide/getting-started.md#先在本地看草稿)即可。以下命令用于原始模板。
+
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.4.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.4.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

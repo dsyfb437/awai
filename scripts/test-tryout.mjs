@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load } from 'js-yaml';
+import { strFromU8, unzipSync } from 'fflate';
 
 // Exercise the actual picker, Worker, file drop and exported preset. No fixture is served.
 export async function tryout(page) {
@@ -17,6 +18,14 @@ export async function tryout(page) {
   await canvas.locator('[data-post="0"]').waitFor();
   assert.equal(await canvas.locator('li').count(), 3);
   await fit();
+  assert.ok((await root.locator('[data-night] svg:visible').count()) === 1);
+  assert.ok(
+    await root
+      .locator('[data-export]')
+      .evaluate(
+        (e) => parseFloat(getComputedStyle(e).fontSize) > 0 || !!e.querySelector('svg')?.getClientRects().length
+      )
+  );
   await root.locator('[data-adjust]').click();
   await fit();
   await option('none');
@@ -97,7 +106,7 @@ export async function tryout(page) {
     },
   ]);
   await canvas.locator('img[src^="blob:"]').waitFor();
-  await canvas.locator('img').evaluate((img) => img.decode());
+  await canvas.locator('img[src]').evaluate((img) => img.decode());
   await option('left');
   const x = await canvas
     .locator('.has-cover')
@@ -113,7 +122,7 @@ export async function tryout(page) {
   assert.equal(await canvas.locator('.try-nav svg:visible').count(), 2);
   await enter();
   await canvas.locator('table').waitFor();
-  assert.equal(await canvas.locator('img').count(), 1);
+  assert.equal(await canvas.locator('img[src]').count(), 1);
   assert.equal(await canvas.locator('h1').innerText(), 'PRIVATE_DEMO');
   assert.equal(await canvas.locator('strong').innerText(), '粗体');
   assert.match(await canvas.locator('pre').innerText(), /count = 11/);
@@ -151,6 +160,40 @@ export async function tryout(page) {
     }, content);
   await drop('# 拖入的文章\n\n是这一篇。');
   await canvas.getByText('拖入的文章').waitFor();
+  await root.locator('[data-preset="1"]').click();
+  await option('custom');
+  await root.locator('[data-hex]').fill('#39c5bb');
+  await root.locator('[data-panel=site]').click();
+  await root.locator('[name=name]').fill('PRIVATE_DEMO');
+  await root.locator('[name=author]').fill('作者 #1');
+  await root.locator('[name=address]').fill('https://example.org/notes/');
+  await root.locator('[name=section][value=friends]').check();
+  await root.locator('button[data-width=phone]').click();
+  await root.locator('[data-night]').click();
+  assert.equal(await canvas.getAttribute('data-width'), 'phone');
+  await fit();
+  await root.locator('[data-review]').click();
+  const checkbox = root.locator('input[data-include]');
+  assert.equal(await checkbox.isChecked(), false);
+  await checkbox.check();
+  assert.match(await root.locator('[data-scope]').innerText(), /草稿 1 篇/);
+  if (process.env.AWAI_TEST_STARTER === '1') {
+    const ready = page.waitForEvent('download', { timeout: 20000 });
+    await root.locator('[data-zip]').click();
+    const bundle = await ready;
+    assert.equal(bundle.suggestedFilename(), 'awai-blog.zip');
+    const files = unzipSync(await readFile(await bundle.path()));
+    const settings = load(strFromU8(files['awai/site/config.yaml']));
+    assert.equal(settings.site.name, 'PRIVATE_DEMO');
+    assert.equal(settings.site.base, '/notes/');
+    assert.deepEqual(settings.site.sections, ['friends']);
+    assert.equal(settings.ui.accent, '#39c5bb');
+    assert.equal(settings.ui.reading.width, 42);
+    const first = strFromU8(files['awai/src/content/posts/post/index.md']);
+    assert.match(first, /draft: true/);
+    assert.match(first, /是这一篇/);
+    assert.ok(!Object.keys(files).some((k) => k.includes('PRIVATE_DEMO')));
+  }
   await root.locator('[data-close]').click();
   await canvas.locator('[data-post]').first().waitFor({ state: 'detached' });
   await drop('a'.repeat(1048577));

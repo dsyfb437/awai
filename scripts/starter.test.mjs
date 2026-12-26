@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { load } from 'js-yaml';
+import { readPost } from '../src/components/guide/tryout/parse.ts';
+import { makeBlog } from '../src/components/guide/tryout/starter.ts';
+import { destination, listedPictures } from '../src/components/guide/tryout/files.ts';
+import { accentPair, appearanceYaml } from '../src/utils/appearance.ts';
+import build from '../vendor/integration/utils/configBuilder.ts';
+import { planAppearance } from './appearance.mjs';
+import { planSetup } from './setup.mjs';
+
+const source = readFileSync('site/config.yaml', 'utf8');
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const template = zipSync({
+  'package.json': strToU8(JSON.stringify({ version })),
+  'package-lock.json': strToU8('{}'),
+  '.github/workflows/pages.yml': strToU8('name: Pages'),
+  'site/config.yaml': strToU8(source),
+});
+const reading = { width: 39, size: 20, leading: 2.05 };
+const appearance = appearanceYaml({
+  layout: 'list',
+  cover: 'right',
+  font: 'inter',
+  icons: false,
+  accent: '#39c5bb',
+  reading,
+});
+const data = {
+  name: '夏夜: "白"',
+  author: 'ON',
+  description: '第一行\n第二行',
+  address: 'https://example.org/notes/',
+  sections: ['about', 'friends'],
+  appearance,
+  posts: [],
+  pictures: new Map(),
+  publish: false,
+  today: '2026-12-26',
+};
+const open = async (changes = {}) => unzipSync(await makeBlog(template, version, { ...data, ...changes }));
+const config = (files) => strFromU8(files['awai/site/config.yaml']);
+
+test('an empty download has no imported files and the CLI can keep editing its settings', async () => {
+  const archive = await open();
+  const yaml = config(archive);
+  const settings = load(yaml);
+  assert.equal(settings.site.name, data.name);
+  assert.equal(settings.site.author, data.author);
+  assert.equal(settings.site.preset, 'minimal');
+  assert.equal(settings.site.base, '/notes/');
+  assert.equal(settings.metadata.description, data.description);
+  assert.deepEqual(settings.ui.reading, reading);
+  assert.equal(build(settings).UI.accent, '#39c5bb');
+  assert.ok(archive['awai/.github/workflows/pages.yml']);
+  assert.ok(!Object.keys(archive).some((k) => k.includes('/src/content/')));
+  assert.deepEqual(planSetup(yaml, { sections: 'friends', description: '只剩一行' }).config.site.sections, ['friends']);
+  assert.deepEqual(load(config(await open({ sections: [], address: '' }))).site.sections, []);
+});
+
+test('only checked Markdown and referenced images travel with the blog, drafts stay drafts', async () => {
+  const picture = new File(['PHOTO'], 'a.png');
+  const pictures = new Map([
+    ['a.png', picture],
+    ['unused.jpg', new File(['UNUSED'], 'unused.jpg')],
+  ]);
+  const main = readPost('day.md', '---\ntags: [旅行]\nimage: ./img/a.png\n---\n# 车站\n\n![a](./img/a.png)\n');
+  const draft = readPost('DAY.markdown', '---\ndraft: true\n---\n    indented code');
+  const posts = [main, draft];
+  const manifest = listedPictures(posts, pictures);
+  assert.deepEqual([...manifest.selected.keys()], ['a.png']);
+  const archive = await open({ pictures, posts, publish: true, avatar: picture });
+  const folder = 'awai/src/content/posts/';
+  const first = strFromU8(archive[folder + 'day/index.md']);
+  const second = strFromU8(archive[folder + 'day-2/index.md']);
+  assert.match(first, /draft: false/);
+  assert.match(first, /旅行/);
+  assert.doesNotMatch(first, /# 车站/);
+  assert.match(second, /draft: true/);
+  assert.ok(second.includes('\n    indented code'));
+  assert.equal(strFromU8(archive[folder + 'day/img/a.png']), 'PHOTO');
+  assert.equal(strFromU8(archive['awai/public/images/avatar.png']), 'PHOTO');
+  assert.equal(load(config(archive)).ui.avatar, 'images/avatar.png');
+  assert.ok(!Object.keys(archive).some((k) => k.includes('unused.jpg')));
+  const closed = await open({ pictures, posts });
+  assert.match(strFromU8(closed[folder + 'day/index.md']), /draft: true/);
+  assert.match(strFromU8(closed['awai/START.md']), /dev:drafts/);
+});
+
+test('unsupported documents, missing pictures, malformed paths and incompatible templates are refused', async () => {
+  for (const post of [
+    readPost('x.mdx', '# hi'),
+    readPost('x.md', '<video>'),
+    readPost('x.md', '---\npassword: pass\n---\nhi'),
+    readPost('x.md', '![a](missing.png)'),
+    readPost('x.md', '![a](../a.png)'),
+    readPost('x.md', '---\ndate: 2024-02-31\n---\nhi'),
+  ]) {
+    await assert.rejects(open({ posts: [post], pictures: new Map([['a.png', new File(['photo'], 'a.png')]]) }));
+  }
+  for (const address of [
+    'file:///tmp',
+    'https://user@example.org',
+    'https://example.org/a?private=1',
+    'https://example.org/../b',
+    'https://example.org//b',
+  ]) {
+    assert.throws(() => destination(address));
+  }
+  await assert.rejects(makeBlog(template, '0.0.0', data), /版本/);
+  await assert.rejects(makeBlog(strToU8('<html>oops</html>'), version, data), /模板/);
+});
+
+test('new colour and reading values work in old configs without rewriting the author’s settings', () => {
+  const old = 'site:\n  name: My blog # keep\nui:\n  theme: dark\n';
+  const result = planAppearance(old, appearance);
+  assert.match(result.after, /name: My blog # keep/);
+  assert.equal(load(result.after).ui.theme, 'dark');
+  assert.deepEqual(load(result.after).ui.reading, reading);
+  assert.equal(planAppearance(result.after, appearance).after, result.after);
+  for (const color of ['#ffffff', '#000000', '#39C5BB', '#66ccff']) {
+    const [day, night] = accentPair(color);
+    assert.notEqual(day, night);
+    assert.match(day, /^#[\da-f]{6}$/);
+    assert.match(night, /^#[\da-f]{6}$/);
+  }
+  for (const reading of [{ width: 12 }, { leading: 1.875 }, { size: 32 }, { height: 23 }]) {
+    assert.throws(() => build({ ui: { reading } }));
+  }
+  for (const bad of ['accent: red', 'accent: "#abc"', 'reading: {width: 53}', 'avatar: images/photo.jpg']) {
+    assert.throws(() => planAppearance(source, 'ui:\n  ' + bad + '\n'));
+  }
+  for (const avatar of ['https://invalid.example/a.jpeg', '/img/a.gif', '../a.jpg', 'avatar.svg']) {
+    assert.throws(() => build({ ui: { avatar } }));
+  }
+});
