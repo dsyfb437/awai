@@ -52,6 +52,7 @@ const groups = [
 <aw-tryout
   id="start"
   data-version={version}
+  data-article={process.env.AWAI_TRY_ARTICLE || undefined}
   data-navigation={JSON.stringify(
     Object.fromEntries(
       Object.keys(languages).map((lang) => {
@@ -72,7 +73,7 @@ const groups = [
   class="reading-column"
 >
   <input data-picker type="file" multiple hidden accept=".md,.markdown,.mdx,.jpg,.jpeg,.png,.webp,.gif,.avif" />
-  <div class="try-intro">
+  <div class="try-intro" id="try-article">
     <Icon name="tabler:files" class="try-paper" aria-hidden="true" />
     <div>
       <strong>{ui('用自己的文章试排', 'Try your own posts')}</strong>
@@ -86,7 +87,7 @@ const groups = [
       </p>
     </div>
     <div class="try-actions">
-      <button type="button" data-examples>{ui('看看示例', 'Try a sample')}</button>
+      <button id="try-sample" type="button" data-examples>{ui('看看示例', 'Try a sample')}</button>
       <button type="button" class="try-primary" data-pick>{ui('选择文件', 'Choose files')}</button>
     </div>
   </div>

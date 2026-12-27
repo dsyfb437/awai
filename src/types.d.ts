@@ -28,6 +28,7 @@ export interface Post {
   image?: ImageMetadata | string;
   /** Remaining image providers for an automatic cover, in retry order. */
   imageFallbacks?: string[];
+  imageSrcset?: string;
   imagePlaceholder?: string;
   /** Alternative text for the cover image. */
   imageAlt?: string;

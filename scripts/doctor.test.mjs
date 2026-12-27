@@ -67,6 +67,8 @@ test('站点地址、时区、开关、翻页数和固定链接在构建前校�
   for (const number of [0, -1, 1.5, '3']) assert.throws(() => profile({ postsPerPage: number }), /postsPerPage/);
   assert.throws(() => profile({ post: { permalink: '/posts/%yaer%/%slug%' } }), /permalink/);
   assert.throws(() => profile({ post: { permalink: '/%id%' } }), /permalink/);
+  for (const randomCoverMode of ['cache', 'build', 'refresh', 'off'])
+    assert.doesNotThrow(() => profile({ randomCoverMode }));
   assert.throws(() => profile({ randomCoverMode: 'none' }), /randomCoverMode/);
   assert.equal(configBuilder({}).SITE.timeZone, 'UTC');
   assert.doesNotThrow(() =>

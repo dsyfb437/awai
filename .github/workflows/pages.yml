@@ -41,6 +41,7 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
       - name: Set the site address for this build
+        id: site
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
@@ -95,11 +96,22 @@ jobs:
             fs.writeFileSync(path, services);
           }
           fs.writeFileSync(file, yaml.dump(config));
+          if (config.apps?.blog?.randomCoverMode === 'cache' && process.env.GITHUB_OUTPUT) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'covers=' + Math.floor(Date.now() / 86400000) + '\n');
+          }
           JS
+      - name: Reuse responsive covers
+        if: steps.site.outputs.covers != ''
+        uses: actions/cache@v6
+        with:
+          path: .astro/awai-covers
+          key: awai-covers-v1-${{ steps.site.outputs.covers }}-${{ hashFiles('site/services.ts', 'src/content/**/*.md', 'src/content/**/*.mdx') }}
+          restore-keys: awai-covers-v1-
       - run: npm run doctor -- --production
         env:
           AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
           AWAI_LOCAL_TEMPLATE: ${{ github.repository == 'dsyfb437/awai' && '1' || '0' }}
+          AWAI_TRY_ARTICLE: ${{ github.repository == 'dsyfb437/awai' && '/api/awai-preview.json' || vars.AWAI_TRY_ARTICLE || '' }}
       - name: Check the demo and prepare the public template for the browser
         if: github.repository == 'dsyfb437/awai'
         env:

@@ -42,21 +42,21 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 
 ## Post list
 
-| Key                                | Template  | Use                                                                                                            |
-| ---------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
-| `apps.blog.isEnabled`              | `true`    | Enable blog features. If omitted, `false`.                                                                     |
-| `apps.blog.postsPerPage`           | `5`       | Articles per list page. If omitted, `6`.                                                                       |
-| `apps.blog.list.isEnabled`         | `true`    | Generate the post list.                                                                                        |
-| `apps.blog.list.pathname`          | `/`       | Location of the list.                                                                                          |
-| `apps.blog.list.layout`            | `list`    | Choose list, grid or columns. [Compare layouts](preview.md)                                                    |
-| `apps.blog.list.mobileLayout`      | `inherit` | Override the layout on narrow screens.                                                                         |
-| `apps.blog.list.allowLayoutSwitch` | `false`   | Let readers choose a layout.                                                                                   |
-| `apps.blog.list.showDescription`   | `false`   | Include the site description on the list. If omitted, `true`.                                                  |
-| `apps.blog.list.descriptionLines`  | `0`       | Maximum lines per excerpt. Zero removes the limit.                                                             |
-| `apps.blog.list.showCovers`        | `true`    | Show cover images.                                                                                             |
-| `apps.blog.list.coverPosition`     | `right`   | Place a cover on the right or left. If omitted, `left`.                                                        |
-| `apps.blog.list.coverPlaceholder`  | `true`    | Display a small placeholder for local covers.                                                                  |
-| `apps.blog.randomCoverMode`        | `build`   | Choose an unassigned cover at build time, on refresh, or turn it off. Configure providers in site/services.ts. |
+| Key                                | Template  | Use                                                                                                                                                                 |
+| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps.blog.isEnabled`              | `true`    | Enable blog features. If omitted, `false`.                                                                                                                          |
+| `apps.blog.postsPerPage`           | `5`       | Articles per list page. If omitted, `6`.                                                                                                                            |
+| `apps.blog.list.isEnabled`         | `true`    | Generate the post list.                                                                                                                                             |
+| `apps.blog.list.pathname`          | `/`       | Location of the list.                                                                                                                                               |
+| `apps.blog.list.layout`            | `list`    | Choose list, grid or columns. [Compare layouts](preview.md)                                                                                                         |
+| `apps.blog.list.mobileLayout`      | `inherit` | Override the layout on narrow screens.                                                                                                                              |
+| `apps.blog.list.allowLayoutSwitch` | `false`   | Let readers choose a layout.                                                                                                                                        |
+| `apps.blog.list.showDescription`   | `false`   | Include the site description on the list. If omitted, `true`.                                                                                                       |
+| `apps.blog.list.descriptionLines`  | `0`       | Maximum lines per excerpt. Zero removes the limit.                                                                                                                  |
+| `apps.blog.list.showCovers`        | `true`    | Show cover images.                                                                                                                                                  |
+| `apps.blog.list.coverPosition`     | `right`   | Place a cover on the right or left. If omitted, `left`.                                                                                                             |
+| `apps.blog.list.coverPlaceholder`  | `true`    | Display a small placeholder for local covers.                                                                                                                       |
+| `apps.blog.randomCoverMode`        | `build`   | For unassigned covers, use `build` for a direct link, `cache` for local WebP sizes, `refresh` for a browser request, or `off`. Set providers in `site/services.ts`. |
 
 ## List metadata and archives
 

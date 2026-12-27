@@ -69,7 +69,12 @@ async function crop(file: File) {
 export function workbench(
   root: HTMLElement,
   signal: AbortSignal,
-  callbacks: { draw: () => void; read: () => void; invalid: (reason: string) => void; style: () => Appearance }
+  callbacks: {
+    draw: (changed?: string) => void;
+    read: () => void;
+    invalid: (reason: string) => void;
+    style: () => Appearance;
+  }
 ) {
   const get = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!;
   const all = <T extends HTMLElement = HTMLElement>(key: string) => [...root.querySelectorAll<T>(key)];
@@ -422,7 +427,7 @@ export function workbench(
       format();
       manifest();
       if (control.matches('[data-field],[name=section],[name=language]')) return;
-      callbacks.draw();
+      callbacks.draw(control.name);
     },
     { signal }
   );

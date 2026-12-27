@@ -8,12 +8,13 @@ interface Props {
   title: string;
   href?: string;
   fallbacks?: string[];
+  coverSrcset?: string;
   sizes: string;
   priority?: boolean;
   placeholder?: string;
 }
 
-const { src, alt, title, href, fallbacks, sizes, placeholder, priority = false } = Astro.props;
+const { src, alt, title, href, fallbacks, coverSrcset, sizes, placeholder, priority = false } = Astro.props;
 const Frame = href ? 'a' : 'div';
 ---
 
@@ -28,6 +29,7 @@ const Frame = href ? 'a' : 'div';
     {src}
     {alt}
     {fallbacks}
+    {coverSrcset}
     {sizes}
     layout="cover"
     class="absolute inset-0 block size-full object-cover"

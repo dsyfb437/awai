@@ -1,5 +1,12 @@
 # 更新记录
 
+## [v1.6.0](https://github.com/dsyfb437/awai/releases/tag/v1.6.0) · 2026-12-27
+
+- 没有稿子在手边时，可以[直接用三篇示例试排](https://azusaaa.com/awai/guide/preview/#try-sample)。也可以[给一篇公开文章加试排链接](docs/guide/preview.md#给一篇公开文章加试排链接)。改字体时留在正文，改排列或封面位置时回到列表。
+- 随机封面新增可选的 [`cache` 模式](docs/guide/writing.md#把随机封面放到自己的站上)。构建时生成多种尺寸的 WebP。图源暂时打不开时，优先用上次保存的图。已有博客沿用原设置。
+- 官方演示站分别统计打开示例、试排公开文章和成功导入稿件的次数。统计里不含稿件内容和文件名，向导不录制回放。复制模板不会启用演示站统计。
+- 更新[中英文手册和预览图](docs/assets.md)。[查看验证记录](docs/verification.md)。
+
 ## [v1.5.0](https://github.com/dsyfb437/awai/releases/tag/v1.5.0) · 2026-12-26
 
 - [英文演示站](https://azusaaa.com/awai/en/)上线。示例文章、使用手册、配置速查和建站向导都可以直接用英文阅读和操作。

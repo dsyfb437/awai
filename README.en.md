@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.5.0"><img alt="Awai 1.5.0" src="https://img.shields.io/badge/Awai-1.5.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.6.0"><img alt="Awai 1.6.0" src="https://img.shields.io/badge/Awai-1.6.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -26,9 +26,11 @@
 
 [Mobile](./docs/preview/mobile-en.webp) · [Without covers](./docs/preview/plain-en.webp) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Short essay](./docs/preview/sea-post-en.webp) · [Technical post](./docs/preview/article-en.webp) · [Layout picker](./docs/preview/layouts-en.webp)
 
-[Page two of the demo](https://azusaaa.com/awai/en/2/) shows posts without covers. To see your own posts, [open the setup wizard](https://azusaaa.com/awai/en/guide/preview/), drop in a few Markdown files and images, then try different widths, fonts and colors. Files stay in your browser.
+[Page two of the demo](https://azusaaa.com/awai/en/2/) shows posts without covers. If you use a random image service, you can [build responsive covers](./docs/en/guide/writing.md#covers) and serve them from your own site.
 
-[![Awai setup wizard with a live homepage preview](./docs/preview/trial-en.webp)](https://azusaaa.com/awai/en/guide/preview/)
+[Try three sample posts](https://azusaaa.com/awai/en/guide/preview/#try-sample) or [open the setup wizard](https://azusaaa.com/awai/en/guide/preview/), drop in a few Markdown files and images, then try different widths, fonts and colors. Files stay in your browser.
+
+[![Awai setup wizard with a live homepage preview](./docs/preview/trial-en.webp)](https://azusaaa.com/awai/en/guide/preview/#try-sample)
 
 Choose **Site** to enter a title, author, avatar and navigation links. Click **Get blog** to review the files and **Download ZIP** to save a ZIP. Extract it, open the `awai` directory and run `npm ci`, then `npm run dev` using Node.js 24. Selected posts start as drafts unless you opt in to publishing them. Use `npm run dev:drafts` to preview drafts. Anyone with access to a public repository can read draft source files.
 
@@ -40,7 +42,7 @@ To apply only the appearance to an existing site, click **Save style**, save `aw
 
 Skip the following setup steps if the wizard already generated your blog.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.5.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.5.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.6.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.6.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

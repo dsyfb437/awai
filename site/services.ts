@@ -58,4 +58,5 @@ export const umami = { enabled: true, scriptUrl: '', websiteId: '' };
 
 // 文章没有 image 时使用。按顺序填写能够直接返回图片或重定向到图片的 HTTP(S) 地址。
 // 示例格式：['https://images.example.org/random']。空数组表示只显示显式封面。
+// 使用 cache 时请填允许转载的 HTTPS 图源，只跟随同源重定向。备用地址也会出现在网页中。
 export const randomCoverProviders: string[] = [];

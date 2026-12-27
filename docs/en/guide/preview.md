@@ -7,9 +7,11 @@ tool: preview
 
 ## Bring a post
 
-Open the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). Choose one or more Markdown files and select their local pictures separately. The preview runs in your browser. MDX can be inspected without running its components. Plain Markdown is supported for export. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
+[Try three sample posts](https://azusaaa.com/awai/en/guide/preview/#try-sample) or open the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). Choose one or more Markdown files and select their local pictures separately. The preview runs in your browser. MDX can be inspected without running its components. Plain Markdown is supported for export. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
 
 ![Trying a layout with three example posts](../../preview/trial-en.webp)
+
+A link from a published post can open the reader directly. Change the font, color or line height while reading. Changing the layout or cover position takes you back to the list. Only the posts you select are imported into the generated blog.
 
 ## Download a site
 
@@ -25,6 +27,19 @@ The wizard writes your choices to `site/config.yaml`. Preview ordinary posts wit
 ![Choosing a language and pages](../../preview/settings-en.webp)
 
 The wizard creates a single-language blog. Add [a second language](languages.md) after unpacking. The import keeps `lang` and `translationKey` on individual posts.
+
+## Link to a sample
+
+On a site with the wizard enabled, link to `guide/preview/#try-sample` for the built-in samples. To open one public post instead, put a file such as `sample.json` under `public/`. Include only material you intend to publish. The image map is optional. Use paths on the same origin.
+
+```json
+{
+  "markdown": "# 海边\n\n![站台](platform.jpg)",
+  "images": { "platform.jpg": "/media/platform.webp" }
+}
+```
+
+Set `AWAI_TRY_ARTICLE=/sample.json` in the build environment. For the included GitHub Pages workflow, add `AWAI_TRY_ARTICLE` with the value `/sample.json` under Settings → Secrets and variables → Actions → Variables in your repository. Include your base path if needed, for example `/notes/sample.json`. Rebuild and link to `guide/preview/#try-article`. Only the configured file can be opened this way. The URL cannot specify another document.
 
 ## Compare styles
 

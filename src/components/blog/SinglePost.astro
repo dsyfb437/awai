@@ -102,6 +102,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
             <PostCover
               src={post.image}
               fallbacks={post.imageFallbacks}
+              coverSrcset={post.imageSrcset}
               class="absolute inset-0 block size-full object-cover"
               layout="cover"
               widths={[400, 720, 960, 1440]}

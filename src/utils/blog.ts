@@ -1,4 +1,8 @@
 import type { PaginateFunction } from 'astro';
+import { outDir, root } from 'astro:config/server';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { cacheCover } from './cover-cache';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
@@ -11,24 +15,56 @@ import { postRoutePrefix, postPermalink } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
 import { getAsset, cleanSlug, POST_PERMALINK_PATTERN } from './permalinks';
 
-async function getCoverUrls(cover: string, id: string): Promise<string[]> {
-  if (APP_BLOG.randomCoverMode === 'off') return [];
+interface Cover {
+  urls: string[];
+  srcset?: string;
+  placeholder?: string;
+}
+
+// Limit concurrent decodes even when a large collection is rendered with Promise.all.
+const slots: Promise<void>[] = [Promise.resolve(), Promise.resolve()];
+let nextSlot = 0;
+async function localCover(sources: string[], id: string): Promise<Cover> {
+  const slot = nextSlot++ % slots.length;
+  const job = slots[slot].then(() =>
+    cacheCover(sources, join(fileURLToPath(root), '.astro', 'awai-covers'), join(fileURLToPath(outDir), '_astro'))
+  );
+  slots[slot] = job.then(
+    () => undefined,
+    () => undefined
+  );
+  const cached = await job.catch(() => undefined);
+  if (!cached) {
+    console.warn(`[covers] Could not cache a cover for ${id}. Using the configured providers.`);
+    return { urls: sources };
+  }
+  const urls = cached.variants.map(({ name }) => getAsset('_astro/' + name));
+  return {
+    urls: [urls.at(-1)!, ...sources],
+    srcset: cached.variants.map(({ width }, index) => urls[index] + ' ' + width + 'w').join(', '),
+    placeholder: cached.placeholder,
+  };
+}
+
+async function getCoverUrls(cover: string, id: string): Promise<Cover> {
+  if (APP_BLOG.randomCoverMode === 'off') return { urls: [] };
   const sources = coverSources(cover, id);
   // In development the browser can follow the original URL directly. Never
   // block a local render on a third-party probe, even on a cold start.
-  if (import.meta.env.DEV || !sources.length || APP_BLOG.randomCoverMode === 'refresh') return sources;
+  if (import.meta.env.DEV || !sources.length || APP_BLOG.randomCoverMode === 'refresh') return { urls: sources };
+  if (APP_BLOG.randomCoverMode === 'cache') return localCover(sources, id);
 
   // Follow the provider's redirect at build time. HEAD leaves the image bytes on the CDN.
   try {
     const response = await fetch(sources[0], { method: 'HEAD', signal: AbortSignal.timeout(4000) });
     if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
-      return [...new Set([response.url, ...sources])];
+      return { urls: [...new Set([response.url, ...sources])] };
     }
   } catch {
     // A network failure during a build can still be retried by the reader's browser.
   }
   console.warn(`[covers] Could not resolve a direct image for ${id}. Falling back to the configured providers.`);
-  return sources;
+  return { urls: sources };
 }
 
 export function postPath({ id, data }: CollectionEntry<'posts'>) {
@@ -58,7 +94,11 @@ export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise
 
   const slug = id;
   const cover = image?.trim() || 'api';
-  const [apiCover, ...fallbacks] = draft ? [] : await getCoverUrls(cover, id);
+  const {
+    urls: [apiCover, ...fallbacks],
+    srcset,
+    placeholder,
+  }: Cover = draft ? { urls: [] } : await getCoverUrls(cover, id);
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
@@ -97,10 +137,11 @@ export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise
         ? apiCover
         : (data.localCover ?? (cover.startsWith('/') && !cover.startsWith('//') ? getAsset(cover) : cover)),
     imageFallbacks: apiCover ? fallbacks : undefined,
+    imageSrcset: srcset,
     imageAlt: imageAlt,
     imagePlaceholder:
       import.meta.env.PROD && !draft && APP_BLOG.list.showCovers && APP_BLOG.list.coverPlaceholder
-        ? await coverPlaceholder(post.filePath, cover)
+        ? (placeholder ?? (await coverPlaceholder(post.filePath, cover)))
         : undefined,
 
     category: category,

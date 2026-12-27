@@ -2,14 +2,16 @@
 import type { ComponentProps } from 'astro/types';
 import Image from '~/components/common/Image.astro';
 
-type Props = ComponentProps<typeof Image> & { fallbacks?: string[] };
-const { fallbacks, ...image } = Astro.props;
+type Props = ComponentProps<typeof Image> & { fallbacks?: string[]; coverSrcset?: string };
+const { fallbacks, coverSrcset, ...image } = Astro.props;
 ---
 
 {
   fallbacks && typeof image.src === 'string' ? (
     <img
       src={image.src}
+      srcset={coverSrcset}
+      sizes={coverSrcset ? image.sizes : undefined}
       width={image.width}
       height={image.height}
       alt={image.alt}
@@ -34,6 +36,8 @@ const { fallbacks, ...image } = Astro.props;
     const [next, ...remaining] = sources.split(' ');
     if (next) {
       image.dataset.coverFallbacks = remaining.join(' ');
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
       image.src = next;
     } else {
       delete image.dataset.coverFallbacks;

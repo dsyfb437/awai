@@ -14,6 +14,33 @@ export async function tryout(page) {
       assert.ok(await box.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), await box.getAttribute('class'));
     }
   };
+  // The trial stays opt-in for template users. Present a configured public post
+  // only to this browser, without shipping an example endpoint in the template.
+  const preview = page.url().split('#')[0];
+  const sample = '/test-public-article.json';
+  await page.route('**' + sample, (route) =>
+    route.fulfill({ json: { markdown: '---\ntitle: From the blog\npublished: 2026-12-18\n---\n\nA short post.' } })
+  );
+  await root.evaluate((element, path) => (element.dataset.article = path), sample);
+  await page.goto(preview + '#try-article');
+  await canvas.locator('h1').waitFor();
+  assert.equal(await canvas.locator('h1').textContent(), 'From the blog');
+  assert.equal(await root.locator('dialog').getAttribute('data-source'), 'article');
+  assert.equal(await root.locator('input[data-include]').count(), 0);
+  await page.keyboard.press('Escape');
+  await root.locator('dialog').waitFor({ state: 'hidden' });
+  await page.unroute('**' + sample);
+  await page.goto(preview + '#try-sample');
+  await canvas.locator('[data-post="0"]').waitFor();
+  await enter();
+  await canvas.locator('h1').waitFor();
+  await option('serif');
+  assert.equal(await canvas.locator('h1').count(), 1);
+  await option('grid');
+  assert.equal(await canvas.locator('[data-mode="grid"] li').count(), 3);
+  await page.keyboard.press('Escape');
+  await root.locator('dialog').waitFor({ state: 'hidden' });
+  await page.goto(page.url().split('#')[0]);
   await root.locator('[data-examples]').click();
   await canvas.locator('[data-post="0"]').waitFor();
   assert.equal(await canvas.locator('li').count(), 3);

@@ -72,6 +72,8 @@ export function renderTokens(target: HTMLElement, tokens: Token[], image: Resolv
         else {
           const img = element('img');
           img.alt = token.text;
+          img.loading = 'lazy';
+          img.decoding = 'async';
           img.src = src;
           target.append(img);
         }

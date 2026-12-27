@@ -1,5 +1,6 @@
 import { copyText, isEnglish } from './copy.ts';
 import { accentStyle, readingStyle, appearanceYaml, fontStacks, type Appearance } from '~/utils/appearance';
+import { sharedArticle } from './shared-article';
 import { workbench } from './workbench';
 import { imageName, imagePattern as picture } from './files';
 import type { TrialPost } from './parse';
@@ -80,6 +81,7 @@ function mount(root: HTMLElement) {
   let sample = false;
   let selected = -1;
   let worker: Worker | undefined;
+  let loading: AbortController | undefined;
   let timeout: number;
   let previousScroll = 0;
   let returnToArchive = false;
@@ -94,6 +96,8 @@ function mount(root: HTMLElement) {
     documentBytes = 0;
   }
   function cancel() {
+    loading?.abort();
+    loading = undefined;
     clearTimeout(timeout);
     worker?.terminate();
     worker = undefined;
@@ -125,7 +129,12 @@ function mount(root: HTMLElement) {
       icons: get<HTMLInputElement>('input[name=icons]').checked,
     };
   }
-  function draw() {
+  function draw(changed?: string) {
+    if (selected !== -1 && (changed === 'try-layout' || changed === 'try-cover')) {
+      // Reveal the setting the reader just changed without stealing focus from the control.
+      selected = -1;
+      canvas.scrollTop = 0;
+    }
     const style = settings();
     adaptCover();
     const archive = selected === -2;
@@ -201,7 +210,7 @@ function mount(root: HTMLElement) {
       originals.set(key, file);
     }
   }
-  function open(files: File[], isExample = false) {
+  function open(files: File[], source: 'files' | 'sample' | 'article' = 'files', shared?: Map<string, string>) {
     cancel();
     const documents = files.filter((f) => markdown.test(f.name));
     const pictures = files.filter((f) => picture.test(f.name));
@@ -264,8 +273,10 @@ function mount(root: HTMLElement) {
         release();
         documentBytes = documents.reduce((n, f) => n + f.size, 0);
         posts = data.posts.sort((a, b) => b.date.localeCompare(a.date));
-        sample = isExample;
-        if (sample) {
+        sample = source !== 'files';
+        if (shared) {
+          for (const [key, path] of shared) images.set(key, path);
+        } else if (sample) {
           document.querySelectorAll<HTMLImageElement>('aw-appearance .cover img').forEach((img, i) => {
             const src = new URL(img.currentSrc || img.src, document.baseURI);
             if (src.origin === location.origin) images.set(i + '.webp', src.href);
@@ -273,13 +284,19 @@ function mount(root: HTMLElement) {
         } else addImages(pictures);
         wizard.refresh(posts, sample, originals, true);
         get('[data-count]').textContent =
-          (sample ? copyText('示例 · ', 'Sample · ') : '') + posts.length + copyText(' 篇文章', ' posts');
+          (sample ? copyText('示例 · ', 'Sample · ') : '') +
+          posts.length +
+          copyText(' 篇文章', posts.length === 1 ? ' post' : ' posts');
         get('[data-outside]').textContent = '';
         instructions.hidden = true;
         options.setAttribute('aria-expanded', 'false');
         if (!dialog.open) dialog.showModal();
         resize.observe(canvas);
-        show(-1);
+        returnToArchive = false;
+        previousScroll = 0;
+        show(source === 'article' ? 0 : -1);
+        dialog.dataset.source = source;
+        dialog.dispatchEvent(new Event('awai:preview-ready'));
       };
       worker.postMessage({ english: isEnglish(), files: documents });
     } catch {
@@ -295,6 +312,7 @@ function mount(root: HTMLElement) {
     selected = -1;
     message = '';
     sample = false;
+    delete dialog.dataset.source;
     picker.value = '';
     display.replaceChildren();
     get('[data-info]').textContent = '';
@@ -318,8 +336,11 @@ function mount(root: HTMLElement) {
       const button = (event.target as Element).closest('button');
       if (!button) return;
       const data = button.dataset;
-      if ('pick' in data) picker.click();
-      else if ('examples' in data) open(examples(), true);
+      if ('pick' in data) {
+        cancel();
+        note('');
+        picker.click();
+      } else if ('examples' in data) open(examples(), 'sample');
       else if ('close' in data) dialog.close();
       else if ('export' in data) download();
       else if ('dismiss' in data) instructions.hidden = true;
@@ -378,7 +399,36 @@ function mount(root: HTMLElement) {
     },
     { signal }
   );
+  async function fromLink() {
+    if (dialog.open || signal.aborted) return;
+    if (loading) {
+      cancel();
+      note('');
+    }
+    if (location.hash === '#try-sample') return open(examples(), 'sample');
+    if (location.hash !== '#try-article' || !root.dataset.article) return;
+    cancel();
+    const pending = new AbortController();
+    loading = pending;
+    root.setAttribute('aria-busy', 'true');
+    note(copyText('正在读取示例文章…', 'Loading the sample post…'));
+    try {
+      const { file, pictures } = await sharedArticle(root.dataset.article, pending.signal);
+      if (!pending.signal.aborted) open([file], 'article', pictures);
+    } catch {
+      if (pending.signal.aborted) return;
+      cancel();
+      note(
+        copyText(
+          '这篇文章暂时打不开。可以先看看示例，或选择自己的文件。',
+          'This post is unavailable. Try a sample or choose your own files.'
+        )
+      );
+    }
+  }
   root.hidden = false;
+  window.addEventListener('hashchange', fromLink, { signal });
+  void fromLink();
   return () => {
     events.abort();
     dialog.close();

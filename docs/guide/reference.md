@@ -44,21 +44,21 @@ tool: reference
 
 ## 首页布局
 
-| 配置项                             | 模板值    | 用途和取值                                                                                                                                 |
-| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps.blog.isEnabled`              | `true`    | 发布博客文章。关闭后独立栏目仍可使用。省略时为 `false`。                                                                                   |
-| `apps.blog.postsPerPage`           | `5`       | 每页文章数，填正整数。省略时为 `6`。                                                                                                       |
-| `apps.blog.list.isEnabled`         | `true`    | 显示文章列表页。与单篇文章页的开关分开。                                                                                                   |
-| `apps.blog.list.pathname`          | `/`       | 文章列表路径。填 `journal` 后首页会引导至 `/journal/`。                                                                                    |
-| `apps.blog.list.layout`            | `list`    | 文章排列。`list` 列表、`grid` 网格、`columns` 分栏。[比较布局](preview.md)                                                                 |
-| `apps.blog.list.mobileLayout`      | `inherit` | 窄屏排列。`inherit` 跟随宽屏，也可指定 `list`、`grid`、`columns`。                                                                         |
-| `apps.blog.list.allowLayoutSwitch` | `false`   | 允许读者切换排列。宽屏与窄屏的选择分别记住。                                                                                               |
-| `apps.blog.list.showDescription`   | `false`   | 在首页标题下显示站点简介，不影响文章摘要。省略时为 `true`。                                                                                |
-| `apps.blog.list.descriptionLines`  | `0`       | 列表摘要最多显示几行。`0` 不限行，填非负整数。                                                                                             |
-| `apps.blog.list.showCovers`        | `true`    | 显示列表封面。文章顶部的封面由 `post.showCover` 控制。                                                                                     |
-| `apps.blog.list.coverPosition`     | `right`   | 图文横排时的封面位置。`left` 在左，`right` 在右。省略时为 `left`。                                                                         |
-| `apps.blog.list.coverPlaceholder`  | `true`    | 为本地封面生成低清占位预览。远程图片不额外请求。                                                                                           |
-| `apps.blog.randomCoverMode`        | `build`   | 未指定封面时，`build` 在构建时选图、`refresh` 在访问时请求、`off` 关闭。先配置 `randomCoverProviders`。[封面来源](writing.md#三种封面来源) |
+| 配置项                             | 模板值    | 用途和取值                                                                                                                                                   |
+| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps.blog.isEnabled`              | `true`    | 发布博客文章。关闭后独立栏目仍可使用。省略时为 `false`。                                                                                                     |
+| `apps.blog.postsPerPage`           | `5`       | 每页文章数，填正整数。省略时为 `6`。                                                                                                                         |
+| `apps.blog.list.isEnabled`         | `true`    | 显示文章列表页。与单篇文章页的开关分开。                                                                                                                     |
+| `apps.blog.list.pathname`          | `/`       | 文章列表路径。填 `journal` 后首页会引导至 `/journal/`。                                                                                                      |
+| `apps.blog.list.layout`            | `list`    | 文章排列。`list` 列表、`grid` 网格、`columns` 分栏。[比较布局](preview.md)                                                                                   |
+| `apps.blog.list.mobileLayout`      | `inherit` | 窄屏排列。`inherit` 跟随宽屏，也可指定 `list`、`grid`、`columns`。                                                                                           |
+| `apps.blog.list.allowLayoutSwitch` | `false`   | 允许读者切换排列。宽屏与窄屏的选择分别记住。                                                                                                                 |
+| `apps.blog.list.showDescription`   | `false`   | 在首页标题下显示站点简介，不影响文章摘要。省略时为 `true`。                                                                                                  |
+| `apps.blog.list.descriptionLines`  | `0`       | 列表摘要最多显示几行。`0` 不限行，填非负整数。                                                                                                               |
+| `apps.blog.list.showCovers`        | `true`    | 显示列表封面。文章顶部的封面由 `post.showCover` 控制。                                                                                                       |
+| `apps.blog.list.coverPosition`     | `right`   | 图文横排时的封面位置。`left` 在左，`right` 在右。省略时为 `left`。                                                                                           |
+| `apps.blog.list.coverPlaceholder`  | `true`    | 为本地封面生成低清占位预览。远程图片不额外请求。                                                                                                             |
+| `apps.blog.randomCoverMode`        | `build`   | 未指定封面时，`build` 解析直链、`cache` 缓存多种尺寸、`refresh` 在访问时请求、`off` 关闭。先配置 `randomCoverProviders`。[封面来源](writing.md#三种封面来源) |
 
 ## 列表信息与归档
 

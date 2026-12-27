@@ -149,20 +149,46 @@ export default function setup(page: PageContext) {
   )
     return;
   const track = (name: string, data?: Record<string, string>) => {
-    void tracker()?.track(name, data);
+    const send = () => {
+      void tracker()?.track(name, data);
+    };
+    // A direct link can finish rendering before the async tracker has loaded.
+    if (tracker()) send();
+    else script.addEventListener('load', send, { once: true, signal });
   };
   if (tracker()) replayControls(footer, script, page);
   else script.addEventListener('load', () => replayControls(footer, script, page), { once: true, signal });
 
   // Only known controls and fixed choices. Never read a manuscript, form value,
   // file name, search query or the text of a link inside the preview.
-  const wizard = document.querySelector('aw-tryout dialog');
+  const wizard = document.querySelector<HTMLDialogElement>('aw-tryout dialog');
   if (wizard) {
-    const opened = new MutationObserver(() => {
-      if (wizard.hasAttribute('open')) track('打开建站向导');
-    });
-    opened.observe(wizard, { attributes: true, attributeFilter: ['open'] });
-    signal.addEventListener('abort', () => opened.disconnect(), { once: true });
+    let opened = false;
+    const ready = () => {
+      if (!wizard.open) return;
+      if (!opened) track('打开建站向导');
+      opened = true;
+      switch (wizard.dataset.source) {
+        case 'files':
+          track('成功导入文章');
+          break;
+        case 'article':
+          track('试排公开文章');
+          break;
+        case 'sample':
+          track('试用示例');
+          break;
+      }
+    };
+    wizard.addEventListener('awai:preview-ready', ready, { signal });
+    wizard.addEventListener(
+      'close',
+      () => {
+        opened = false;
+      },
+      { signal }
+    );
+    ready();
   }
 
   document.addEventListener(
@@ -177,7 +203,6 @@ export default function setup(page: PageContext) {
         const layout = el.dataset.view!;
         if (['list', 'grid', 'columns'].includes(layout)) track('切换首页布局', { layout });
       } else if (el.matches('aw-tryout [data-zip]')) track('请求生成 ZIP');
-      else if (el.matches('aw-tryout [data-examples]')) track('试用示例');
       else if (el.matches('aw-tryout [data-preset]')) {
         const preset = ['coast', 'pine', 'dusk'][Number(el.dataset.preset)];
         if (preset) track('试用配色', { preset });

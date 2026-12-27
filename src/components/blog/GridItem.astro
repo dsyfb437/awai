@@ -32,6 +32,7 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
         title={post.title}
         alt={post.imageAlt || post.title}
         fallbacks={post.imageFallbacks}
+        coverSrcset={post.imageSrcset}
         sizes="(min-width: 80rem) 18.125rem, (min-width: 64rem) calc(25vw - 1.875rem), (min-width: 48rem) calc(50vw - 2.25rem), calc(100vw - 2rem)"
       />
     )

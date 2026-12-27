@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.5.0"><img alt="Awai 1.5.0" src="https://img.shields.io/badge/Awai-1.5.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.6.0"><img alt="Awai 1.6.0" src="https://img.shields.io/badge/Awai-1.6.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -29,11 +29,13 @@
 
 想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。
 
+封面可以跟文章放在一起。用随机图源时，也可以[在构建时生成缩略图](./docs/guide/writing.md#随机封面什么时候换)，让手机和电脑各自选合适的尺寸。
+
 ## 先用自己的文章看看
 
-打开[建站向导](https://azusaaa.com/awai/guide/preview/)，拖入 Markdown 和配图，或者点「看看示例」。改完站名和栏目，可以切到手机宽度看一遍，再点「下载博客」。文件在浏览器里处理。
+打开[建站向导](https://azusaaa.com/awai/guide/preview/)，拖入 Markdown 和配图。手边没有稿子，可以[直接试排三篇示例](https://azusaaa.com/awai/guide/preview/#try-sample)。改完站名和栏目，可以切到手机宽度看一遍，再点「下载博客」。文件在浏览器里处理。
 
-[![Awai 建站向导，左侧选外观，右侧预览文章列表](./docs/preview/trial.webp)](https://azusaaa.com/awai/guide/preview/)
+[![Awai 建站向导，左侧选外观，右侧预览文章列表](./docs/preview/trial.webp)](https://azusaaa.com/awai/guide/preview/#try-sample)
 
 解压 `awai-blog.zip`，进入 `awai/`，用 Node.js 24 运行 `npm ci` 和 `npm run dev`。带进来的文章默认是草稿，运行 `npm run dev:drafts` 可以预览。已经有博客了，可以[只下载外观](./docs/guide/preview.md#下载并应用外观)。
 
@@ -43,7 +45,7 @@
 
 如果已经解压了向导生成的博客，直接[写第一篇文章](./docs/guide/getting-started.md#先在本地看草稿)即可。以下命令用于原始模板。
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.5.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.5.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.6.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.6.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

@@ -68,6 +68,7 @@ function card(post: Post, href: string, title: string, english: boolean, timeZon
       ? [
           h('img', {
             src: img,
+            ...(post.imageSrcset ? { srcSet: post.imageSrcset, sizes: '10rem' } : {}),
             alt: '',
             loading: 'lazy',
             decoding: 'async',

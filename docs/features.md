@@ -1,6 +1,6 @@
 # 功能索引
 
-适用于 `1.5.0`。[1.0 兼容范围](guide/compatibility.md)列出了运行环境、文章字段和默认网址。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+适用于 `1.6.0`。[1.0 兼容范围](guide/compatibility.md)列出了运行环境、文章字段和默认网址。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
 
 | 功能                                                        | 演示入口                                                                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -9,7 +9,7 @@
 | 个人扩展                                                    | [独立样式表、全站脚本、页脚装饰和文章交互](guide/customization.md)                                   |
 | 查找设置与试排                                              | [按名称或用途查配置](guide/reference.md) · [在线建站、试排和下载博客](guide/preview.md)              |
 | 检查与部署                                                  | [检查配置、文章和站内引用](guide/deployment.md#发布前检查) · [常见问题](guide/faq.md)                |
-| 随文封面、共用封面与纯文字列表                              | `/posts/by-the-sea/` · `/posts/rss-reader/` · [封面设置](guide/writing.md#三种封面来源)              |
+| 随文封面、共用封面、随机图缓存与纯文字列表                  | `/posts/by-the-sea/` · `/posts/rss-reader/` · [封面设置](guide/writing.md#三种封面来源)              |
 | 目录、小节链接、图像放大、表格、行内与独立公式              | `/posts/markdown/`                                                                                   |
 | Wiki 链接、站内文章卡片、Mermaid、PlantUML 与 9 个 MDX 组件 | [写法与开关](guide/extensions.md)，在 `/posts/markdown-extensions/` 看效果                           |
 | 提示框、代码分组、折叠与复制、组图、剧透、仓库卡            | `/posts/markdown-extensions/`                                                                        |

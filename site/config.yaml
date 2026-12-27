@@ -30,6 +30,7 @@ apps:
     isEnabled: true # 关闭后不发布博客文章，首页引导到归档；独立栏目仍可使用
     postsPerPage: 5 # 首页每页的文章数，填大于 0 的整数
     # 没有显式封面时使用 site/services.ts 的图源。build 在构建时解析直链，
+    # cache 在构建时下载并生成多种宽度的 WebP，保留本地缓存时每 7 天重选一次。
     # refresh 在读者访问时请求图源。off 停用随机封面，仍可显示文章自己指定的图片。
     randomCoverMode: build
     feed:
@@ -80,7 +81,7 @@ apps:
       allowLayoutSwitch: false # 列表上方显示切换按钮，分别记住宽屏和窄屏的选择
       coverPosition: right # 图文横排时的封面位置，left 或 right
       showCovers: true # 仅控制文章列表封面
-      coverPlaceholder: true # 本地封面预生成低清占位图，外部图片直接加载
+      coverPlaceholder: true # 本地图片和已缓存的随机封面预生成低清占位图
       descriptionLines: 0 # 摘要最多显示几行，0 表示不截断
       showDate: true # 发布日期
       showCategory: true # 分类

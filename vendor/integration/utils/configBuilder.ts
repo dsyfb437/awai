@@ -58,7 +58,7 @@ export interface AppBlogConfig {
   isEnabled: boolean;
   postsPerPage: number;
   feed: { contentMode: 'full' | 'summary' };
-  randomCoverMode: 'build' | 'refresh' | 'off';
+  randomCoverMode: 'build' | 'cache' | 'refresh' | 'off';
   isRelatedPostsEnabled: boolean;
   relatedPostsCount: number;
   relatedPostsMode: 'smart' | 'taxonomy';
@@ -361,8 +361,8 @@ const getAppBlog = (config: Config) => {
   const blog = merge({}, _default, config?.apps?.blog ?? {}) as AppBlogConfig;
   if (!Number.isSafeInteger(blog.postsPerPage) || blog.postsPerPage < 1)
     throw new Error('apps.blog.postsPerPage 请填写正整数');
-  if (!['build', 'refresh', 'off'].includes(blog.randomCoverMode))
-    throw new Error('apps.blog.randomCoverMode 请填写 build、refresh 或 off');
+  if (!['build', 'cache', 'refresh', 'off'].includes(blog.randomCoverMode))
+    throw new Error('apps.blog.randomCoverMode 请填写 build、cache、refresh 或 off');
   postRoutePrefix(blog.post.permalink);
   if (!['list', 'grid', 'columns'].includes(blog.list.layout))
     throw new Error('apps.blog.list.layout 请填写 list、grid 或 columns');
