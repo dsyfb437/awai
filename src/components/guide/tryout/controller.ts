@@ -164,7 +164,7 @@ function mount(root: HTMLElement) {
       );
       back.type = 'button';
       back.dataset.back = '';
-      display.replaceChildren(back, article(posts[selected], resolveImage));
+      display.replaceChildren(back, article(posts[selected], resolveImage, wizard.nav()));
     } else {
       const list = element('ul', 'journal-list');
       const block = element('div', 'journal-index');
@@ -351,7 +351,7 @@ function mount(root: HTMLElement) {
       else if ('back' in data) show(-3);
       else if ('post' in data) show(Number(data.post));
       else if ('reset' in data) {
-        wizard.preset(0);
+        wizard.preset(0, false);
       }
     },
     { signal }

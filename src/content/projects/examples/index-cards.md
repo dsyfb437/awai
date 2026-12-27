@@ -1,7 +1,7 @@
 ---
 slug: index-cards
 title: Awai
-description: 基于 AstroWind 的中文博客主题，也是本站使用的主题。
+description: 本站使用的 Astro 博客主题，支持简中、繁中、英文和日文。
 published: 2026-12-02
 status: 维护中
 image: ../../../../docs/preview/desktop.webp

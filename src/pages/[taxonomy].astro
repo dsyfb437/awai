@@ -2,6 +2,8 @@
 import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
+import { feedPath, hasTopicFeeds } from '~/utils/topic-feed';
+import { Icon } from 'astro-icon/components';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink, taxonomyPages } from '~/utils/permalinks';
 
@@ -16,12 +18,16 @@ export function getStaticPaths() {
 
 const { title, type } = Astro.props;
 const counts = new Map<string, number>();
+const publicTopics = new Set<string>();
 for (const post of await fetchPosts()) {
   const names =
     type === 'category'
       ? [post.category?.title || ui('未分类', 'Uncategorized')]
       : (post.tags?.map((tag) => tag.title) ?? []);
-  for (const name of new Set(names)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  for (const name of new Set(names)) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+    if (!post.protection && !post.draft) publicTopics.add(name);
+  }
 }
 const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare(b, 'zh-CN'));
 ---
@@ -30,17 +36,68 @@ const topics = [...counts].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare
   <ul class="grid gap-x-10 sm:grid-cols-2">
     {
       topics.map(([name, count]) => (
-        <li class="border-b border-gray-200 dark:border-slate-700">
-          <a class="flex items-baseline justify-between gap-4 py-4 font-medium" href={getPermalink(name, type)}>
+        <li class="flex flex-wrap items-center gap-x-4 border-b border-gray-200 dark:border-slate-700">
+          <a
+            class="flex min-w-0 flex-1 items-baseline justify-between gap-3 py-4 font-medium wrap-anywhere"
+            href={getPermalink(name, type)}
+          >
             <>
               <span>{name}</span>
-              <span class="text-sm font-normal tabular-nums text-muted">
+              <span class="shrink-0 text-sm font-normal tabular-nums text-muted">
                 {count} {ui('篇', count === 1 ? 'post' : 'posts')}
               </span>
             </>
           </a>
+          {hasTopicFeeds && publicTopics.has(name) && (
+            <details class="topic-subscribe">
+              <summary aria-label={name + ' · RSS / Atom'} title="RSS / Atom">
+                <Icon name="tabler:rss" class="size-4" aria-hidden="true" />
+              </summary>
+              <span>
+                {(['rss', 'atom'] as const).map((format) => (
+                  <a
+                    href={feedPath({ type, name }, format)}
+                    type={'application/' + format + '+xml'}
+                    aria-label={name + ' · ' + format.toUpperCase()}
+                  >
+                    {format === 'rss' ? 'RSS' : 'Atom'}
+                  </a>
+                ))}
+              </span>
+            </details>
+          )}
         </li>
       ))
     }
   </ul>
 </IndexLayout>
+<style>
+  .topic-subscribe {
+    display: flex;
+    align-items: center;
+    color: var(--aw-color-text-muted);
+    font-size: 0.875rem;
+  }
+  .topic-subscribe summary {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    width: 2.25rem;
+    height: 2.5rem;
+    list-style: none;
+  }
+  .topic-subscribe summary::-webkit-details-marker {
+    display: none;
+  }
+  .topic-subscribe[open],
+  .topic-subscribe summary:hover {
+    color: var(--aw-link);
+  }
+  .topic-subscribe span {
+    display: inline-flex;
+    gap: 0.75rem;
+  }
+  .topic-subscribe a {
+    padding: 0.45rem 0;
+  }
+</style>

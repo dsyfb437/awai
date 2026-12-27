@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { sectionTitles } from '~/utils/section-labels';
 import ProjectLinks from '~/components/blog/ProjectLinks.astro';
+import ProjectPosts from '~/components/blog/ProjectPosts.astro';
 import ProjectImage from '~/components/blog/ProjectImage.astro';
 import Layout from '~/layouts/SectionLayout.astro';
 import { getPermalink } from '~/utils/permalinks';
@@ -24,5 +25,6 @@ const { title, description, link, image, lang } = entry.data;
     {image && <ProjectImage {image} {title} />}
     <div class="section-prose prose dark:prose-invert"><Content /></div>
     <ProjectLinks links={link} />
+    <ProjectPosts id={entry.id} />
   </article>
 </Layout>

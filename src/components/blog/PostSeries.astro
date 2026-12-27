@@ -8,7 +8,7 @@ interface Props {
   post: Post;
 }
 
-const { series, permalink, seriesPosts = [] } = Astro.props.post;
+const { series, seriesSlug, permalink, seriesPosts = [] } = Astro.props.post;
 const index = seriesPosts.findIndex((entry) => entry.permalink === permalink);
 ---
 
@@ -38,4 +38,12 @@ const index = seriesPosts.findIndex((entry) => entry.permalink === permalink);
       ))
     }
   </ol>
+  {
+    seriesSlug && (
+      <a class="mt-3 inline-flex items-center gap-1 text-link" href={getPermalink('series/' + seriesSlug)}>
+        {ui('系列目录', 'Series contents')}
+        <Icon name="tabler:arrow-right" class="size-4" aria-hidden="true" />
+      </a>
+    )
+  }
 </details>

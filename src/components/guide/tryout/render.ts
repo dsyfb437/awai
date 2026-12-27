@@ -1,5 +1,6 @@
 import { copyText } from './copy.ts';
 import type { Token, MarkedToken } from 'marked';
+import type { Syntax } from './syntax';
 import type { TrialPost } from './parse';
 
 type ResolveImage = (path: string) => string | undefined;
@@ -11,21 +12,64 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '',
   return node;
 }
 
+const callouts = { note: '备注', tip: '提示', important: '重要', warning: '警告', caution: '注意' } as const;
+function callout(quote: Extract<MarkedToken, { type: 'blockquote' }>, labels: Record<string, string>) {
+  const [first, ...rest] = quote.tokens;
+  if (first?.type !== 'paragraph') return;
+  const [start, ...body] = first.tokens ?? [];
+  if (start?.type !== 'text' || start.tokens) return;
+  const match = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]*\n|(?=$)|[ \t]+)/i.exec(start.text);
+  if (!match) return;
+  const type = match[1].toLowerCase() as keyof typeof callouts;
+  const box = element('aside', 'trial-callout ' + type);
+  box.append(element('div', 'trial-callout-title', labels[callouts[type]] || callouts[type]));
+  const text = start.text.slice(match[0].length);
+  const tokens = text || body.length ? [{ ...first, tokens: [{ ...start, text }, ...body] }, ...rest] : rest;
+  return { box, tokens };
+}
+
 // The preview deliberately has no HTML renderer or active links. The only
 // fetchable attributes we set are URLs from the selected-image map.
-export function renderTokens(target: HTMLElement, tokens: Token[], image: ResolveImage, depth = 0) {
+export function renderTokens(
+  target: HTMLElement,
+  tokens: Token[],
+  image: ResolveImage,
+  labels: Record<string, string>,
+  budget = { formula: 100, chars: 16000 },
+  depth = 0
+) {
   if (depth > 32) return;
-  for (const token of tokens as MarkedToken[]) {
+  for (const item of tokens) {
+    if (item.type === 'trialInline' || item.type === 'trialDisplay') {
+      const display = item.type === 'trialDisplay';
+      const node = element(display ? 'div' : 'span', 'trial-math', item.raw);
+      target.append(node);
+      const source = item.text;
+      if (
+        typeof source === 'string' &&
+        source.length <= 2048 &&
+        budget.formula-- > 0 &&
+        (budget.chars -= source.length) >= 0
+      ) {
+        void import('./formula')
+          .then(({ typeset }) => typeset(node, source, display))
+          .catch(() => {
+            /* retain source */
+          });
+      }
+      continue;
+    }
+    const token = item as MarkedToken;
     function nested(node: HTMLElement, children: Token[]) {
       target.append(node);
-      renderTokens(node, children, image, depth + 1);
+      renderTokens(node, children, image, labels, budget, depth + 1);
     }
     switch (token.type) {
       case 'paragraph':
         nested(element('p'), token.tokens);
         break;
       case 'text':
-        if (token.tokens) renderTokens(target, token.tokens, image, depth + 1);
+        if (token.tokens) renderTokens(target, token.tokens, image, labels, budget, depth + 1);
         else target.append(token.text);
         break;
       case 'html':
@@ -42,15 +86,26 @@ export function renderTokens(target: HTMLElement, tokens: Token[], image: Resolv
       case 'strong':
       case 'em':
       case 'del':
-      case 'blockquote':
         nested(element(token.type), token.tokens);
         break;
+      case 'blockquote': {
+        const result = callout(token, labels);
+        if (result) nested(result.box, result.tokens);
+        else nested(element(token.type), token.tokens);
+        break;
+      }
       case 'heading':
         nested(element((['h2', 'h2', 'h2', 'h3', 'h4', 'h5', 'h6'] as const)[token.depth] || 'h2'), token.tokens);
         break;
       case 'code': {
         const pre = element('pre');
-        pre.append(element('code', '', token.text));
+        const code = element('code');
+        const syntax = (token as typeof token & { syntax?: Syntax }).syntax;
+        if (syntax) {
+          pre.className = 'trial-syntax';
+          for (const [type, text] of syntax) code.append(type ? element('span', 'tok-' + type, text) : text);
+        } else code.textContent = token.text;
+        pre.append(code);
         target.append(pre);
         break;
       }
@@ -86,7 +141,7 @@ export function renderTokens(target: HTMLElement, tokens: Token[], image: Resolv
           const row = element('tr');
           for (const cell of cells) {
             const item = element(index ? 'td' : 'th');
-            renderTokens(item, cell.tokens, image, depth + 1);
+            renderTokens(item, cell.tokens, image, labels, budget, depth + 1);
             row.append(item);
           }
           table.append(row);
@@ -143,11 +198,11 @@ export function listItem(post: TrialPost, index: number, image: ResolveImage) {
   return item;
 }
 
-export function article(post: TrialPost, image: ResolveImage) {
+export function article(post: TrialPost, image: ResolveImage, labels: Record<string, string>) {
   const section = element('article', 'trial-article');
   const heading = element('h1', '', post.title);
   const body = element('div', 'post-prose prose dark:prose-invert');
-  renderTokens(body, post.tokens, image);
+  renderTokens(body, post.tokens, image, labels);
   section.append(meta(post), heading, body);
   return section;
 }

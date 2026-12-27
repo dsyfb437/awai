@@ -9,6 +9,12 @@ tool: preview
 
 [Try three sample posts](https://azusaaa.com/awai/en/guide/preview/#try-sample) or open the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). Choose one or more Markdown files and select their local pictures separately. The preview runs in your browser. MDX can be inspected without running its components. Plain Markdown is supported for export. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
 
+Start with **Journal** for a list with covers on the right. **Technical** hides covers, sets the reading width to `48rem` and adds Projects. **Portfolio** uses a grid, opens with an introduction and includes Projects, Gallery and About. Once you change the pages or the introduction manually, changing presets keeps that choice.
+
+Open **Site** and check **Show author and bio on home** to write a [`site/home.md` file](site-and-navigation.md#a-short-introduction) into the ZIP. You can add selected posts and links there later.
+
+The preview renders inline and display math, highlights common code languages and recognizes callouts such as `> [!TIP]`. Unsupported snippets stay as plain text. External pictures are not fetched. Check diagrams, custom components and code folding in a local build.
+
 ![Trying a layout with three example posts](../../preview/trial-en.webp)
 
 A link from a published post can open the reader directly. Change the font, color or line height while reading. Changing the layout or cover position takes you back to the list. Only the posts you select are imported into the generated blog.

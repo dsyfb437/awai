@@ -97,6 +97,18 @@ export function articleCollection(base: string, pattern: string | string[] = '**
           tags: z.array(z.string()).default([]),
           series: z.string().optional(),
           seriesOrder: z.number().optional(),
+          seriesSlug: z
+            .string()
+            .trim()
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            .optional(),
+          seriesDescription: z.string().trim().optional(),
+          seriesImage: z
+            .string()
+            .trim()
+            .regex(/^(?:\/(?!\/)|https?:\/\/)/)
+            .optional(),
+          project: z.string().trim().optional(),
           author: z.string().optional(),
           licenseName: z.string().optional(),
           licenseUrl: z.string().optional(),

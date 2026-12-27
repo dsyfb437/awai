@@ -63,7 +63,7 @@ function applySettings(source: string, data: Starter) {
     sections: data.sections,
   });
   set(['metadata', 'description'], data.description);
-  set(['apps', 'blog', 'list', 'showDescription'], !!data.description);
+  set(['apps', 'blog', 'list', 'showDescription'], !data.intro && !!data.description);
   if (data.avatar) set(['ui', 'avatar'], 'images/avatar.png');
   return config.toString({ lineWidth: 0 });
 }
@@ -159,6 +159,13 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
   const out: Zippable = { ...template };
   const config = 'site/config.yaml';
   out[config] = strToU8(applySettings(strFromU8(template[config]), data));
+  if (data.intro) {
+    const intro = dump(
+      { title: data.author || data.name, description: data.description },
+      { lineWidth: -1, forceQuotes: true, noRefs: true, quotingType: '"' }
+    );
+    out['site/home.md'] = strToU8('---\n' + intro + '---\n');
+  }
   if (data.avatar) out['public/images/avatar.png'] = [new Uint8Array(await data.avatar.arrayBuffer()), { level: 0 }];
   const used = new Set<string>();
   let remaining = 40 * 1024 * 1024;

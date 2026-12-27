@@ -32,6 +32,8 @@ link: https://example.org/books/
 ---
 ```
 
+Set `project: notebook` in a **post** to link it to `src/content/projects/notebook.md`. The article links to the project, and the project lists the related posts under **Development notes**. Only published projects and public posts qualify. Set `apps.blog.post.showProject` to `false` to switch both links off.
+
 ## Gallery
 
 Choose a slug and set the album title, date and photos in `site/sections.ts`. For a scanned album use `public/gallery/<slug>/` and enable `scan`. Verify that every picture is meant for a public URL. Avoid publishing private originals or files containing location data.

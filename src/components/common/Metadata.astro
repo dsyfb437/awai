@@ -4,9 +4,9 @@ import { SEO } from 'astro-seo';
 
 import type { SEOProps } from 'astro-seo';
 
-import { SITE, METADATA, I18N } from 'astrowind:config';
+import { SITE, METADATA, I18N, UI } from 'astrowind:config';
 import type { MetaData, MetaDataOpenGraph } from '~/types';
-import { getCanonical } from '~/utils/permalinks';
+import { getAsset, getCanonical } from '~/utils/permalinks';
 
 import { adaptOpenGraphImages } from '~/utils/images';
 
@@ -38,7 +38,9 @@ const mergedOg: MetaDataOpenGraph = merge(
 
 const adaptedOg = await adaptOpenGraphImages(mergedOg, Astro.site);
 
-const firstImage = adaptedOg?.images?.[0];
+const firstImage =
+  adaptedOg?.images?.[0] ??
+  (UI.avatar ? { url: new URL(getAsset(UI.avatar), Astro.site).href, width: undefined, height: undefined } : undefined);
 
 function buildOpenGraph(og: MetaDataOpenGraph): SEOProps['openGraph'] | undefined {
   if (!og) return undefined;

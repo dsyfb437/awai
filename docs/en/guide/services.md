@@ -24,4 +24,6 @@ Add `excludeSearch: true` to `umami` to record `/search/?q=astro` as `/search/` 
 
 ## Subscriptions
 
+On [Categories](https://azusaaa.com/awai/en/categories/) or [Tags](https://azusaaa.com/awai/en/tags/), open the feed icon next to a name and copy the RSS or Atom URL. The links are specific to a language and a topic. They change when a topic is renamed. Only public posts appear in these feeds. A topic with no public posts has no feed. Disabling a category or tag index removes its feeds. To keep both indexes and only the site-wide feeds, set `apps.blog.feed.topics` to `false`.
+
 The feeds are `rss.xml` and `atom.xml` under each edition. Set `apps.blog.feed.contentMode` to `summary` for excerpts, or `full` for full posts. Open both files on the deployed site and check an article link and its image.

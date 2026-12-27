@@ -282,7 +282,7 @@ aw-tryout {
     color: var(--aw-title);
   }
   & [data-nav]:empty,
-  & [data-blurb]:has(p:empty) {
+  & [data-blurb]:not([data-intro]):has(p:empty) {
     display: none;
   }
   & [data-blurb] {
@@ -291,6 +291,13 @@ aw-tryout {
   }
   & [data-blurb] h2 {
     font: 700 1.6rem/1.4 var(--aw-display);
+  }
+  & [data-blurb][data-intro] {
+    border-bottom: 1px solid var(--aw-line);
+    padding-bottom: 1.9rem;
+  }
+  & [data-blurb][data-intro] h2 {
+    font: 780 clamp(2rem, 5cqw, 2.85rem)/1.24 var(--aw-display);
   }
   & [data-blurb] p {
     margin-top: 0.35rem;
@@ -629,6 +636,61 @@ aw-tryout {
   & .trial-article pre {
     overflow-x: auto;
     max-width: 100%;
+  }
+  & .trial-article .trial-math {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  & .trial-math .katex-display {
+    overflow-x: auto;
+    padding-block: 0.4rem;
+  }
+  & .trial-article .trial-syntax {
+    background: var(--quiet);
+    color: var(--aw-title);
+    line-height: 1.65;
+    tab-size: 2;
+  }
+  & .trial-syntax :is(.tok-tag, .tok-keyword, .tok-boolean, .tok-atrule) {
+    color: light-dark(#8e3698, #e2a3ff);
+  }
+  & .trial-syntax :is(.tok-string, .tok-char, .tok-attr-value, .tok-regex) {
+    color: light-dark(#157353, #77dfbd);
+  }
+  & .trial-syntax :is(.tok-operator, .tok-number, .tok-constant, .tok-attr-name) {
+    color: light-dark(#a44319, #ffb591);
+  }
+  & .trial-syntax :is(.tok-function, .tok-class-name, .tok-builtin, .tok-property, .tok-selector) {
+    color: var(--aw-link);
+  }
+  & .trial-syntax .tok-comment {
+    color: var(--aw-dim);
+    font-style: italic;
+  }
+  & .trial-callout {
+    --signal: var(--aw-link);
+    border-inline-start: 4px solid var(--signal);
+    padding: 0.28rem 1rem;
+    margin: 1.25rem 0;
+  }
+  & .trial-callout-title {
+    color: var(--signal);
+    font: 650 1rem/1.6 var(--ui);
+  }
+  & .trial-callout > p {
+    margin: 0.35em 0 0;
+  }
+  & .trial-callout.tip {
+    --signal: light-dark(#177143, #7fdfae);
+  }
+  & .trial-callout.important {
+    --signal: light-dark(#7845b2, #c6a1ff);
+  }
+  & .trial-callout.warning {
+    --signal: light-dark(#915600, #ffc968);
+  }
+  & .trial-callout.caution {
+    --signal: light-dark(#b02b43, #ff9dae);
   }
   & .trial-missing {
     color: var(--aw-dim);

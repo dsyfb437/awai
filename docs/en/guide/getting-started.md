@@ -20,7 +20,7 @@ Open the local address printed in the terminal. Add `/__drafts/` to the site’s
 
 ## Start with the repository
 
-[Create a repository from the template](https://github.com/dsyfb437/awai/generate) or [download the release](https://github.com/dsyfb437/awai/archive/refs/tags/v1.6.0.zip). Run `npm ci` in the directory containing `package.json`. Run `npm run setup -- --language en` for an interactive setup in English, or change the matching keys in `site/config.yaml` by hand.
+[Create a repository from the template](https://github.com/dsyfb437/awai/generate) or [download the release](https://github.com/dsyfb437/awai/archive/refs/tags/v1.7.0.zip). Run `npm ci` in the directory containing `package.json`. Run `npm run setup -- --language en` for an interactive setup in English, or change the matching keys in `site/config.yaml` by hand.
 
 ```yaml
 site:

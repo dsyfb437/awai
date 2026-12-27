@@ -3,6 +3,9 @@ slug: markdown
 published: 2026-12-05
 updated: 2026-12-14
 seriesOrder: 1
+seriesSlug: writing
+seriesDescription: Start with paragraphs, images and tables. Then try code groups, equations and links between posts.
+seriesImage: /media/notebook.webp
 title: "Writing in Markdown"
 description: "A few examples, with the source and the result side by side."
 category: Writing

@@ -1,8 +1,9 @@
 ---
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
-import { SITE } from 'astrowind:config';
-import { getHomePermalink } from '~/utils/permalinks';
+import shore from '~/assets/shore.svg?url&no-inline';
+import { SITE, UI } from 'astrowind:config';
+import { getAsset, getHomePermalink } from '~/utils/permalinks';
 
 interface Link {
   text?: string;
@@ -24,6 +25,7 @@ export interface Props {
   theme?: string;
 }
 
+const mark = UI.avatar ? getAsset(UI.avatar) : SITE.preset === 'demo' ? shore : '';
 const { socialLinks = [], secondaryLinks = [], links = [], footNote, theme = 'light' } = Astro.props;
 ---
 
@@ -35,7 +37,21 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote, theme = 'li
     <div class="grid grid-cols-12 gap-4 gap-y-8 sm:gap-8 py-8 md:py-12">
       <div class="col-span-12 lg:col-span-4">
         <div class="mb-2">
-          <a class="inline-block font-bold text-xl" href={getHomePermalink()}>{SITE?.name}</a>
+          <a class="inline-flex items-center gap-2 font-bold text-xl" href={getHomePermalink()}>
+            {
+              mark && (
+                <img
+                  src={mark}
+                  alt=""
+                  class="size-6 shrink-0 rounded-full object-cover"
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                />
+              )
+            }
+            {SITE?.name}
+          </a>
         </div>
         <div class="text-sm text-muted flex gap-1">
           {

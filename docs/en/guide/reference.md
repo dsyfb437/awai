@@ -30,7 +30,7 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 | `i18n.locales`       | `[]`      | Additional language folders. Keep empty for a single language. [Translations](languages.md) |
 | `i18n.textDirection` | `ltr`     | Writing direction, ltr or rtl.                                                              |
 | `ui.accent`          | `default` | Preset or a quoted hex color.                                                               |
-| `ui.avatar`          | `''`      | Path to a public profile image.                                                             |
+| `ui.avatar`          | `''`      | Avatar in the header, footer, favicon and generated social images, relative to `public/`.   |
 | `ui.reading.width`   | `inherit` | Reading width in rem, 36–52, or inherit.                                                    |
 | `ui.reading.size`    | `inherit` | Body size in px, 16–22, or inherit.                                                         |
 | `ui.reading.leading` | `inherit` | Line height from 1.5 to 2.2, or inherit.                                                    |
@@ -91,6 +91,8 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 | `apps.blog.post.showCover`         | `true`          | Display the article cover.                                      |
 | `apps.blog.post.showToc`           | `true`          | Build the table of contents.                                    |
 | `apps.blog.post.showSourceLink`    | `true`          | Display the link to the original source.                        |
+| `apps.blog.post.showBacklinks`     | `true`          | List public posts that link to the current one.                 |
+| `apps.blog.post.showProject`       | `true`          | Connect project pages with their public posts by project ID.    |
 | `apps.blog.post.showSeries`        | `true`          | Link chapters in a series.                                      |
 | `apps.blog.post.showNavigation`    | `true`          | Show previous and next links.                                   |
 | `apps.blog.post.showShare`         | `true`          | Show sharing controls.                                          |
@@ -128,13 +130,14 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 
 ## Feeds and suggestions
 
-| Key                               | Template | Use                                               |
-| --------------------------------- | -------- | ------------------------------------------------- |
-| `apps.blog.feed.contentMode`      | `full`   | Choose full or summary for RSS and Atom.          |
-| `apps.blog.isRelatedPostsEnabled` | `true`   | Show related articles. If omitted, `false`.       |
-| `apps.blog.relatedPostsCount`     | `4`      | Maximum number of related articles.               |
-| `apps.blog.relatedPostsMode`      | `smart`  | Choose the ranking method for related posts.      |
-| `apps.blog.randomPostsCount`      | `0`      | Number of random suggestions. Zero disables them. |
+| Key                               | Template | Use                                                                             |
+| --------------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `apps.blog.feed.topics`           | `true`   | Generate RSS and Atom feeds for categories and tags, excluding protected posts. |
+| `apps.blog.feed.contentMode`      | `full`   | Choose full or summary for RSS and Atom.                                        |
+| `apps.blog.isRelatedPostsEnabled` | `true`   | Show related articles. If omitted, `false`.                                     |
+| `apps.blog.relatedPostsCount`     | `4`      | Maximum number of related articles.                                             |
+| `apps.blog.relatedPostsMode`      | `smart`  | Choose the ranking method for related posts.                                    |
+| `apps.blog.randomPostsCount`      | `0`      | Number of random suggestions. Zero disables them.                               |
 
 ## Search engines
 

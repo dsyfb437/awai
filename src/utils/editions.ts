@@ -21,6 +21,11 @@ async function edition(folder: string) {
       if (routes.has(key)) throw new Error(dir + ': duplicate translationKey "' + key + '"');
       routes.set(key, post.route);
       keys.set(post.route, key);
+      if (post.seriesSlug) {
+        const route = 'series/' + post.seriesSlug;
+        keys.set(route, '\u0000' + route);
+        routes.set('\u0000' + route, route);
+      }
     }
   }
   return { routes, keys };
@@ -52,7 +57,7 @@ export async function languageLinks(pathname: string) {
       // Pagination, projects and drafts need not exist in other editions.
       if (!same) {
         if (key) route = (await index(folder)).routes.get(key);
-        else if (/(?:^|\/)\d+$|^(?:projects|drafts|__drafts)\/|^404(?:\.html)?$/.test(path)) route = undefined;
+        else if (/(?:^|\/)\d+$|^(?:projects|series|drafts|__drafts)\/|^404(?:\.html)?$/.test(path)) route = undefined;
       }
       const target = prefixFor(I18N.rootBase || '', [folder, route].filter(Boolean).join('/'));
       const href = target + (SITE.trailingSlash && target !== '/' ? '/' : '');

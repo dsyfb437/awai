@@ -8,15 +8,30 @@ aliases: [个人扩展, 自定义样式]
 
 改字体、主题色和导航图标，先看[首页与导航](site-and-navigation.md)。想自己写一点 CSS 或 JavaScript，从 Awai 1.3 开始可以新建 `site/extensions/`。只建你要用的文件。
 
-| 文件                       | 生效位置                                  |
-| -------------------------- | ----------------------------------------- |
-| `style.css`                | 全站样式。已有的 `site/site.css` 仍然生效 |
-| `Footer.astro`             | 正文区域结束、原页脚之前                  |
-| `client.js` 或 `client.ts` | 首次打开和每次站内换页                    |
-| `AfterPost.astro`          | 文章正文之后，标签和分享之前              |
-| `post.js` 或 `post.ts`     | 进入普通文章时，才加载文章脚本            |
+| 文件                       | 生效位置                                   |
+| -------------------------- | ------------------------------------------ |
+| `style.css`                | 全站样式。已有的 `site/site.css` 仍然生效  |
+| `Home.astro`               | 首页介绍之后、文章列表之前，只在第一页显示 |
+| `Footer.astro`             | 正文区域结束、原页脚之前                   |
+| `client.js` 或 `client.ts` | 首次打开和每次站内换页                     |
+| `AfterPost.astro`          | 文章正文之后，标签和分享之前               |
+| `post.js` 或 `post.ts`     | 进入普通文章时，才加载文章脚本             |
 
 文件名区分大小写。每种脚本选一种后缀即可。新增、改名或移除文件后，重启 `npm run dev`。不加脚本的站点不会加载扩展脚本。
+
+## 只在首页显示
+
+[首页介绍和精选文章](site-and-navigation.md#在首页写几句话)用 Markdown 就能写。想在介绍下面加一行自定义内容，新建 `site/extensions/Home.astro`。不写介绍也能单独用这个组件。
+
+```astro
+---
+const { language } = Astro.props;
+---
+
+<p lang={language}>{language === 'en' ? 'Reading lately' : '最近在读'} · 《海边的卡夫卡》</p>
+```
+
+需要交互时，把事件监听放在 `client.ts` 里，进入其他页面时记得清理。可以先从首页翻到第二页，再返回，看看组件有没有重复出现。
 
 ## 在页脚放一只钟
 

@@ -12,11 +12,11 @@
 | `src/content/posts/examples/images/street.webp` | 取自雨后街角的 3∶2 插图，供 Markdown 图片示例使用           |
 | `public/media/code-block.webp`                  | 截自《Markdown 扩展写法》里的 CSS 代码块                    |
 
-给自己的文章配图时，可以把图片放在文章旁边，或放进 `public/media/` 供多处引用。见[三种封面来源](guide/writing.md#三种封面来源)。演示站的海边图标在 `site/components/Logo.astro`，切换到 `minimal` 后默认只显示站名，也可以通过 `ui.avatar` 加上头像。
+给自己的文章配图时，可以把图片放在文章旁边，或放进 `public/media/` 供多处引用。见[三种封面来源](guide/writing.md#三种封面来源)。演示站的海边图标在 `src/assets/shore.svg`，切换到 `minimal` 后默认只显示站名，也可以通过 `ui.avatar` 加上头像。
 
 ## 预览图
 
-下面的截图取自 [Awai 1.6.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
+下面的截图取自 [Awai 1.7.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
 
 - [英文首页](./preview/desktop-en.webp) · [手机英文首页](./preview/mobile-en.webp) · [英文向导](./preview/trial-en.webp) · [选择语言](./preview/settings-en.webp)
 - [浅色首页](./preview/desktop.webp) · [深色首页](./preview/desktop-dark.webp) · [手机首页](./preview/mobile.webp)

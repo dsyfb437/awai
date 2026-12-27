@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import { APP_BLOG } from 'astrowind:config';
+import { enabledSections } from '~site/sections';
+import { Icon } from 'astro-icon/components';
+import { ui } from '~/utils/ui';
+import { getPermalink } from '~/utils/permalinks';
+import type { Post } from '~/types';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const project =
+  post.project && APP_BLOG.post.showProject && enabledSections.includes('projects')
+    ? (await getCollection('projects', ({ id, data }) => id === post.project && !data.draft))[0]
+    : undefined;
+---
+
+{
+  (project || post.backlinks?.length) && (
+    <aside class="reading-column mt-9 space-y-4 text-[0.97rem]" data-pagefind-ignore>
+      {project && (
+        <div class="flex items-baseline gap-3" data-post-project>
+          <span class="shrink-0 text-muted">{ui('相关项目', 'Project')}</span>
+          <a
+            class="inline-flex items-center gap-1 text-link wrap-anywhere"
+            href={getPermalink('projects/' + project.id)}
+          >
+            {project.data.title}
+            <Icon name="tabler:arrow-up-right" class="size-4 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+      )}
+      {post.backlinks?.length && (
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1" data-backlinks>
+          <span class="shrink-0 text-muted">{ui('引用本文', 'Posts linking here')}</span>
+          <ul class="flex-1 basis-48 space-y-1">
+            {post.backlinks.map((item) => (
+              <li>
+                <a class="text-link wrap-anywhere" href={getPermalink(item.permalink, 'post')}>
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  )
+}

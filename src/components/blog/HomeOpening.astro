@@ -1,0 +1,218 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { Icon } from 'astro-icon/components';
+import { APP_BLOG, SITE, I18N, METADATA } from 'astrowind:config';
+import { findPostsByIds } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
+import { ui } from '~/utils/ui';
+import { languageOf } from '~/i18n/locales';
+
+interface Intro {
+  Content: AstroComponentFactory;
+  frontmatter: {
+    title?: string;
+    description?: string;
+    lang?: string;
+    links?: Array<{ text: string; href: string }>;
+    featured?: string[];
+    hidden?: boolean;
+  };
+}
+const openings = import.meta.glob<Intro>('~site/home*.md', { eager: true });
+const examples = import.meta.glob<Intro>('./openings/*.md', { eager: true });
+const [Home] = Object.values(
+  import.meta.glob<AstroComponentFactory>('~site/extensions/Home.astro', { eager: true, import: 'default' })
+);
+const filename = 'home' + (I18N.folder ? '.' + I18N.folder : '') + '.md';
+const intro =
+  Object.entries(openings).find(([key]) => key.endsWith('/' + filename))?.[1] ??
+  (SITE.preset === 'demo' ? examples['./openings/' + languageOf(I18N.language) + '.md'] : undefined);
+const meta = intro?.frontmatter;
+const Content = !meta?.hidden && intro?.Content;
+const ids = meta?.featured ?? [];
+const links = meta?.links ?? [];
+if (
+  !Array.isArray(ids) ||
+  ids.some((id) => typeof id !== 'string') ||
+  ids.length > 3 ||
+  !Array.isArray(links) ||
+  links.some((link) => typeof link?.text !== 'string' || typeof link?.href !== 'string')
+)
+  throw new Error(filename + ' 中的 featured 可列出至多三篇文章的 slug，links 请填写 text 和 href。');
+const featured =
+  Content && APP_BLOG.post.isEnabled && ids.length
+    ? (await findPostsByIds([...new Set(ids)])).filter((post) => !post.draft && !post.protection)
+    : [];
+function toHref(input: string) {
+  const href = input.trim();
+  if (/^(?:https?:\/\/|mailto:|#)/i.test(href)) return href;
+  if (!href || /^(?:\/\/|[a-z][a-z\d+.-]*:)|\\|(?:^|\/)\.\.(?:\/|$)/i.test(href))
+    throw new Error(filename + ' 链接无效 ' + href);
+  const [path, suffix] = href.split(/(?=[?#])(.+)/);
+  return getPermalink(path) + (suffix ?? '');
+}
+---
+
+{
+  Content && meta && (
+    <div class="home-opening" data-intro data-pagefind-ignore>
+      <div class="introduction">
+        {meta.title && <h2 lang={meta.lang}>{meta.title}</h2>}
+        {meta.description && <p>{meta.description}</p>}
+        <Content />
+        {links.length > 0 && (
+          <nav aria-label={meta.title || SITE.name}>
+            {links.map(({ text, href }) => (
+              <a href={toHref(href)}>
+                {text}
+                <Icon
+                  aria-hidden="true"
+                  name={/^https?:/i.test(href) ? 'tabler:arrow-up-right' : 'tabler:arrow-right'}
+                  class="size-4"
+                />
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+      {featured.length > 0 && (
+        <aside data-featured>
+          <h2>{ui('精选文章', 'Selected posts')}</h2>
+          <ul>
+            {featured.map((post) => (
+              <li>
+                <a href={getPermalink(post.permalink, 'post')}>
+                  <Icon name="tabler:bookmark" aria-hidden="true" class="size-4" />
+                  <span>{post.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  )
+}
+{
+  !Content && APP_BLOG.list.showDescription && METADATA.description && (
+    <header class="journal-opening">
+      <>
+        <h2>{ui('文章', 'Posts')}</h2>
+        <p>{METADATA.description}</p>
+      </>
+    </header>
+  )
+}
+{
+  Home && (
+    <div class="local-home" data-pagefind-ignore>
+      <Home language={I18N.language} />
+    </div>
+  )
+}
+<style>
+  .home-opening {
+    display: grid;
+    gap: 1.55rem;
+    align-items: center;
+    margin-bottom: clamp(2.25rem, 5.8vh, 4rem);
+    padding-block: 0.45rem clamp(2.1rem, 4.8vh, 3rem);
+    border-bottom: 1px solid var(--aw-line);
+    overflow-wrap: anywhere;
+  }
+  .introduction h2,
+  .journal-opening h2 {
+    margin: 0;
+    color: var(--aw-title);
+    font: 780 clamp(2.05rem, 4.3vw, 2.85rem)/1.24 var(--aw-display);
+    letter-spacing: -0.02em;
+  }
+  :global(html.dark) .introduction h2 {
+    font-palette: --night-blue;
+  }
+  .introduction :global(p),
+  .journal-opening p {
+    max-width: 38em;
+    color: var(--aw-body);
+    font: 440 1.07rem/1.8 var(--copy);
+  }
+  .introduction :global(p:not(:first-child)),
+  .journal-opening p {
+    margin-top: 0.65rem;
+  }
+  .introduction :global(p a) {
+    color: var(--aw-link);
+  }
+  .introduction nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.5rem;
+    margin-top: 0.85rem;
+  }
+  .introduction a,
+  aside a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    color: var(--aw-link);
+    font-weight: 620;
+    padding-block: 0.2rem;
+    text-decoration: none;
+  }
+  aside h2 {
+    font: 580 0.91rem/1.65 var(--ui);
+    color: var(--aw-dim);
+    letter-spacing: 0.035em;
+    margin-bottom: 0.32rem;
+  }
+  aside a {
+    color: var(--aw-title);
+    gap: 0.58rem;
+    line-height: 1.6;
+    font-size: 1rem;
+  }
+  aside svg,
+  nav svg {
+    flex: none;
+    color: var(--aw-blue);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: transform 0.26s var(--aw-ease);
+    }
+    nav a:is(:hover, :focus-visible) svg {
+      transform: translateX(3px);
+    }
+    nav a[href^='http']:is(:hover, :focus-visible) svg {
+      transform: translate(2px, -2px);
+    }
+    aside a:is(:hover, :focus-visible) svg {
+      transform: translateY(-2px) rotate(-8deg);
+    }
+  }
+  @media (min-width: 44rem) {
+    .home-opening:has(aside) {
+      grid-template-columns: minmax(0, 1fr) minmax(31%, auto);
+      column-gap: 4%;
+    }
+    .home-opening aside {
+      max-width: 21rem;
+    }
+  }
+  @media (max-width: 43.99rem) {
+    .introduction nav {
+      column-gap: 1.1rem;
+    }
+    aside ul {
+      display: flex;
+      gap: 0.25rem 1.25rem;
+      flex-wrap: wrap;
+    }
+    .introduction :global(p) {
+      font-size: 1rem;
+    }
+  }
+  .local-home:not(:empty) {
+    margin-bottom: clamp(2.25rem, 5.8vh, 4rem);
+  }
+</style>

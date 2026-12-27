@@ -1,37 +1,42 @@
 ---
 import { ui } from '~/utils/ui';
-import { APP_BLOG } from 'astrowind:config';
 import IndexLayout from '~/layouts/SectionLayout.astro';
 import { fetchPosts } from '~/utils/blog';
-import { getPermalink } from '~/utils/permalinks';
-import { groupSeries } from '~/utils/post-navigation';
+import { getPermalink, getAsset } from '~/utils/permalinks';
+import { seriesCatalog } from '~/utils/series';
+import { Icon } from 'astro-icon/components';
 
-const Entry = APP_BLOG.post.isEnabled ? 'a' : 'span';
-const groups = groupSeries(await fetchPosts());
-const series = [...groups].sort(
-  ([a, postsA], [b, postsB]) => postsB.length - postsA.length || a.localeCompare(b, 'zh-CN')
+const series = [...seriesCatalog(await fetchPosts())].sort(
+  ([a, rowA], [b, rowB]) => rowB.posts.length - rowA.posts.length || a.localeCompare(b, 'zh-CN')
 );
 ---
 
 <IndexLayout title={ui('系列', 'Series')}>
   {series.length === 0 && <p class="text-center text-muted">{ui('暂时还没有系列文章。', 'No series yet.')}</p>}
-  {
-    series.map(([name, posts]) => (
-      <section class="mb-10 wrap-anywhere">
-        <h2 class="mb-3 text-2xl font-semibold tracking-tight">{name}</h2>
-        <ol class="list-decimal divide-y divide-gray-200 ps-6 dark:divide-slate-700">
-          {posts.map((post) => (
-            <li class="py-3">
-              <Entry
-                class="font-medium"
-                href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
-              >
-                {post.title}
-              </Entry>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))
-  }
+  <ul class="divide-y divide-current/10">
+    {
+      series.map(([name, { slug, image, description, posts }]) => (
+        <li>
+          <a class="flex items-center gap-4 py-6 sm:gap-7" href={getPermalink('series/' + slug)}>
+            {image && (
+              <img
+                class="aspect-[4/3] w-[26%] max-w-40 rounded-lg object-cover"
+                alt=""
+                loading="lazy"
+                src={image.startsWith('/') ? getAsset(image) : image}
+              />
+            )}
+            <div class="min-w-0 flex-1 wrap-anywhere">
+              <h2 class="text-xl font-semibold tracking-tight text-heading sm:text-2xl">{name}</h2>
+              {description && <p class="mt-2 text-pretty text-muted">{description}</p>}
+              <p class="mt-2 text-sm text-link">
+                {posts.length} {ui('篇', posts.length === 1 ? 'post' : 'posts')}
+              </p>
+            </div>
+            <Icon name="tabler:arrow-right" aria-hidden="true" class="size-5 shrink-0 text-muted" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </IndexLayout>

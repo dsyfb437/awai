@@ -11,6 +11,7 @@ import SharePoster from '~/components/common/SharePoster.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 import Comments from '~site/components/sections/Comments.astro';
 import PostNavigation from './PostNavigation.astro';
+import PostConnections from './PostConnections.astro';
 import PostSeries from './PostSeries.astro';
 import PostNotice from './PostNotice.astro';
 import PostViews from './PostViews.astro';
@@ -122,7 +123,20 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
       }
     </header>
     {!post.protection && Boolean(post.outdatedAfterDays) && <PostNotice {post} />}
-    {post.seriesPosts && <PostSeries {post} />}
+    {
+      post.seriesPosts ? (
+        <PostSeries {post} />
+      ) : (
+        post.seriesSlug && (
+          <div class="reading-column mt-5 text-sm">
+            <a class="text-link" href={getPermalink('series/' + post.seriesSlug)}>
+              {ui('系列 · ', 'Series · ')}
+              {post.series}
+            </a>
+          </div>
+        )
+      )
+    }
     <PostBody headings={display.showToc ? post.headings : []} imageZoom={display.imageZoom}><slot /></PostBody>
     {
       AfterPost && !post.protection && (
@@ -131,6 +145,7 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
         </div>
       )
     }
+    {!post.draft && !post.protection && <PostConnections {post} />}
     <div class="reading-column mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
       <PostTags tags={post.tags} />
       {

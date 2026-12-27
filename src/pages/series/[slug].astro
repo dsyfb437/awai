@@ -1,0 +1,56 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+import { ui } from '~/utils/ui';
+import SectionLayout from '~/layouts/SectionLayout.astro';
+import { fetchPosts } from '~/utils/blog';
+import { getAsset, getPermalink } from '~/utils/permalinks';
+import { seriesCatalog } from '~/utils/series';
+import { getJournalDate } from '~/utils/utils';
+
+export async function getStaticPaths() {
+  return [...seriesCatalog(await fetchPosts())].map(([name, row]) => ({
+    params: { slug: row.slug },
+    props: { name, row },
+  }));
+}
+const {
+  name,
+  row: { description, image, posts },
+} = Astro.props;
+const Entry = APP_BLOG.post.isEnabled ? 'a' : 'div';
+---
+
+<SectionLayout title={name} {description} parent={{ text: ui('系列', 'Series'), href: getPermalink('series') }}>
+  {
+    image && (
+      <img
+        alt=""
+        class="mb-7 aspect-[5/2] w-full rounded-xl object-cover"
+        src={image.startsWith('/') ? getAsset(image) : image}
+      />
+    )
+  }
+  <ol class="divide-y divide-current/10" data-series>
+    {
+      posts.map((post, index) => (
+        <li>
+          <Entry
+            href={APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined}
+            class="flex items-baseline gap-4 py-5 sm:gap-7"
+          >
+            <span aria-hidden="true" class="font-mono text-base text-link">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div class="min-w-0 flex-1 wrap-anywhere">
+              <h2 class="text-xl font-semibold tracking-tight text-heading">{post.title}</h2>
+              {post.excerpt && <p class="mt-2 text-pretty text-muted">{post.excerpt}</p>}
+              <time class="mt-2 block text-sm text-muted" datetime={post.publishDate.toISOString()}>
+                {getJournalDate(post.publishDate, post.publishDay)}
+              </time>
+            </div>
+          </Entry>
+        </li>
+      ))
+    }
+  </ol>
+</SectionLayout>

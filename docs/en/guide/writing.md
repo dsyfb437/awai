@@ -34,6 +34,22 @@ An omitted summary is derived from the body. Keep a stable `slug` when renaming 
 
 A plain date keeps its calendar day. Include the offset for a timestamp, for example `2026-12-07T18:00:00+08:00`. Set `series` and a numeric `seriesOrder` to connect chapters.
 
+For a [series page](https://azusaaa.com/awai/en/series/writing/), add these fields to one published post.
+
+```yaml
+series: Winter reading
+seriesOrder: 1
+seriesSlug: winter-desk
+seriesDescription: Books I read this winter.
+seriesImage: /media/desk.webp
+```
+
+Put the picture in `public/media/desk.webp` or use a full image URL. Other posts need just `series` and `seriesOrder`. Cover, slug and description must agree wherever you repeat them. The URL is `/series/winter-desk/`. Choose a slug with lowercase letters, digits and hyphens to keep the URL stable if you rename the series. Use the same slug to link translated series pages. If omitted, the slug is generated from the title. Drafts and protected posts stay out of the series.
+
+## Backlinks
+
+Link to a post with `[[reading-notes]]`, a post card or a regular Markdown link. On the next build, the destination will list the referring post once under **Posts linking here**. Awai ignores code samples, self-links, other sites, drafts and password-protected posts. Regular links must resolve to the actual post URL, including any deployment base. Set `apps.blog.post.showBacklinks` to `false` to omit this section. For project journals, see [Projects](pages.md#projects).
+
 ## Covers
 
 Put a file next to the post and set `image: ./images/desk.webp` to get responsive sizes. For a shared file under `public/media/`, use `image: /media/desk.webp`. Public files are copied as supplied. A post can also point to an HTTPS image.

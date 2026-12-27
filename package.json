@@ -1,7 +1,7 @@
 {
   "name": "awai",
-  "version": "1.6.0",
-  "description": "Awai, an Astro blog theme with Chinese and English interfaces, based on AstroWind.",
+  "version": "1.7.0",
+  "description": "Awai, an Astro blog theme with Simplified Chinese, Traditional Chinese, English and Japanese interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
     "type": "git",
@@ -76,6 +76,7 @@
     "photoswipe": "5.4.4",
     "fflate": "0.8.3",
     "marked": "^18.1.0",
+    "prismjs": "1.30.0",
     "dompurify": "^3.3.0",
     "@panzoom/panzoom": "4.6.2",
     "qrcode": "1.5.4"

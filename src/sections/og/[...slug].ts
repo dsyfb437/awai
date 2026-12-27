@@ -5,8 +5,10 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import * as fs from 'node:fs';
 import { calendarDay } from '~/utils/post-date';
-import { SITE } from 'astrowind:config';
-import { APP_BLOG } from 'astrowind:config';
+import { SITE, APP_BLOG, UI } from 'astrowind:config';
+import { accentPair } from '~/utils/appearance';
+import shore from '~/assets/shore.svg?raw';
+import sharp from 'sharp';
 import { generateOgImages } from '~site/sections';
 const OG_FONT_FAMILY = 'Noto Sans SC';
 const siteRoot = process.cwd();
@@ -47,9 +49,19 @@ export async function getStaticPaths() {
     props: { post },
   }));
 }
+// Use only the local public image validated by configBuilder. Rasterize once per build.
+let mark: Promise<string> | undefined;
+async function loadMark() {
+  const source = UI.avatar ? siteRoot + '/public/' + UI.avatar : Buffer.from(shore);
+  const picture = await sharp(source, { density: 288 }).rotate().resize(144, 144).png().toBuffer();
+  return 'data:image/png;base64,' + picture.toString('base64');
+}
+
 export async function GET({ props }: APIContext) {
   const { post } = props as { post: CollectionEntry<'posts'> };
   const { ImageResponse } = (await import(/* @vite-ignore */ rendererURL)) as typeof import('takumi-js/response');
+  const brand = UI.avatar || SITE.preset === 'demo' ? await (mark ??= loadMark()) : '';
+  const [accent] = accentPair(UI.accent);
   const line = (children: string, style: Record<string, string | number>) => ({
     type: 'div',
     props: { style, children },
@@ -65,13 +77,25 @@ export async function GET({ props }: APIContext) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#f5f1e8',
+          backgroundColor: '#f5f9fb',
+          borderBottom: '12px solid ' + accent,
           color: '#253a4b',
           fontFamily: 'Noto Sans SC',
         },
         children: [
-          line(SITE.name, { fontSize: 35, color: '#42647a' }),
-          line(post.data.title, { fontSize: 68, fontWeight: 700 }),
+          {
+            type: 'div',
+            props: {
+              style: { display: 'flex', alignItems: 'center', gap: 19 },
+              children: [
+                ...(brand
+                  ? [{ type: 'img', props: { src: brand, width: 68, height: 68, style: { borderRadius: 34 } } }]
+                  : []),
+                line(SITE.name, { fontSize: 35, color: accent }),
+              ],
+            },
+          },
+          line(post.data.title, { fontSize: post.data.title.length > 46 ? 48 : 68, fontWeight: 700 }),
           line(
             [
               post.data.category,

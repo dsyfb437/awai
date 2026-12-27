@@ -59,6 +59,32 @@ metadata:
 
 可以在构建后的 `dist/index.html` 里搜 `og:image`，打开里面的网址确认图片能正常显示。文章有自己的分享图时，优先用文章那张。
 
+## 在首页写几句话
+
+喜欢直接从第一篇文章读起，保留空站的设置就好。想给新读者留个入口，可以新建 `site/home.md`。下面的例子假定你已经开了关于页，写过一篇 `reading-notes.md`。
+
+```markdown
+---
+title: 小林
+links:
+  - text: 关于我
+    href: /about/
+  - text: GitHub
+    href: https://github.com/your-name
+featured: [reading-notes]
+---
+
+我住在海边，偶尔坐慢车去山里。
+```
+
+这段话只出现在文章列表的第一页。`title`、`links` 和 `featured` 都可以省略。站内链接写在 `links` 里，绝对路径会自动带上博客的部署目录。正文可以照常用 Markdown。向导会把填写的简介放在文件头的 `description`，也可以删掉这一行，直接在下面写正文。
+
+`featured` 按你列出的顺序推荐最多三篇文章。填文章的 `slug`，没写 `slug` 时用文章标识，见[网址和摘要](writing.md#网址和摘要)。草稿、口令文章和找不到的条目会跳过。精选不改变文章的顺序和分页，想把某篇文章移到列表最前面可以用 [`pinned`](writing.md#置顶和系列)。
+
+增设英文版后，新建 `site/home.en.md`，为英文读者单独选文章。其他语言按目录名写成 `home.ja.md` 或 `home.zh-TW.md`。默认语言始终读 `home.md`。想临时收起这段介绍，在文件头加 `hidden: true`。使用 `minimal` 时也可以直接删去这个文件。演示模式有自带的介绍，写同名文件即可替换。
+
+想自己画个图标或放一个小组件，可以给[首页加组件](customization.md#只在首页显示)。
+
 ## 首页与归档
 
 可以先[比较列表、网格和分栏](preview.md)。只想查某一项时，见[首页布局的默认设置](reference.md#首页布局)。
@@ -83,7 +109,7 @@ list:
 - `mobileLayout` 在宽度小于 `48rem` 时生效。`inherit` 沿用桌面设置，显式选 `list` 可以让手机也用横排小图。小于 `36rem` 时网格和分栏会自动改成一列。
 - `allowLayoutSwitch` 在列表上方放三个按钮。浏览器分别记录宽屏和窄屏的选择。没有脚本时按配置排版。
 - `showCovers` 控制列表封面。`coverPosition` 设为 `left` 或 `right` 调整横排时的图文位置。`coverPlaceholder` 打开时，构建会为本地照片生成内嵌的小预览图。远程图片不额外取图。文章页封面单独用 `post.showCover` 控制。
-- 想把站点简介放在「文章」下面，先填 `metadata.description`，再把 `showDescription` 设为 `true`。模板关闭了这行文字，网页摘要和订阅仍使用这份简介。
+- 没有写 `home.md` 时，想把站点简介放在「文章」下面，先填 `metadata.description`，再把 `showDescription` 设为 `true`。模板关闭了这行文字，网页摘要和订阅仍使用这份简介。
 - `descriptionLines` 限制每篇摘要显示的行数，`0` 表示不截断。完整摘要仍用于订阅。
 - 在列表里显示日期、分类、字数和阅读时长，分别打开 `showDate`、`showCategory`、`showWordCount` 和 `showReadingTime`。字数还需要 `post.showWordCount`。`tagCount: 2` 最多显示两个标签，`0` 隐藏标签。`showLock` 控制口令标记。
 - `showCategoryBar` 显示全站分类链接，点击后到归档筛选。`collapsibleArchive` 按年份折叠归档，先展开最新一年。带着分类或标签进入时，所有匹配的年份都会展开。
@@ -155,7 +181,7 @@ ui:
 ```
 
 - `accent` 可以用 `default`、`jade`、`violet`、`berry`、`amber`。自选颜色填六位十六进制值，记得加引号。Awai 会分别调整浅色和深色背景上的链接明暗。
-- `avatar` 对应 `public/images/avatar.webp`，换成自己的文件名。留空时沿用原来的站点标志。
+- `avatar` 对应 `public/images/avatar.webp`，换成自己的文件名。导航、页脚和浏览器标签页共用这张图。生成文章分享图时，头像会放在站名旁边。没有单独设置首页分享图时也会用它。留空时沿用原来的站点标志。
 - `width` 是正文最大宽度，单位 rem，填 36 到 52 的整数。`size` 填 16 到 22 的整数，单位 px。`leading` 填 1.5 到 2.2 之间的行高，最多两位小数。三个值都可以单独设为 `inherit` 来沿用主题原来的排版。
 
 如果想自己写 CSS 调整链接颜色，先把 `accent` 选回 `default`。

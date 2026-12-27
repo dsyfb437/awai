@@ -8,6 +8,8 @@ import { languageLinks } from '~/utils/editions';
 import { APP_BLOG, I18N, UI, SITE } from 'astrowind:config';
 import { accentStyle, readingStyle } from '~/utils/appearance';
 
+import { getAsset } from '~/utils/permalinks';
+import shore from '~/assets/shore.svg?url&no-inline';
 import CommonMeta from '~/components/common/CommonMeta.astro';
 import Favicons from '~site/components/Favicons.astro';
 import CustomStyles from '~/components/CustomStyles.astro';
@@ -42,7 +44,18 @@ const appearance = [UI.accent !== 'default' && accentStyle(UI.accent), readingSt
 <html lang={Astro.props.lang || language} dir={textDirection}>
   <head>
     <CommonMeta />
-    <Favicons />
+    {
+      UI.avatar ? (
+        <>
+          <link rel="icon" href={getAsset(UI.avatar)} />
+          <link rel="apple-touch-icon" href={getAsset(UI.avatar)} />
+        </>
+      ) : SITE.preset === 'demo' ? (
+        <link rel="icon" type="image/svg+xml" href={shore} />
+      ) : (
+        <Favicons />
+      )
+    }
     <CustomStyles />
     {appearance && <style is:inline set:html={':root, :root.dark {' + appearance + '}'} />}
     <SiteFonts />

@@ -69,7 +69,36 @@
   border-radius: inherit;
   pointer-events: none;
 }
+/* Reserve the edge of a text-only row for the link. Keep the title still. */
 @media (min-width: 48rem) {
+  #awai-shore
+    :is(
+      .journal-index .journal[data-layout='list'] .entry:not(.has-cover):has(a.entry-title),
+      [data-canvas][data-width='desktop'] [data-mode='list'] .entry:not(.has-cover),
+      [data-canvas][data-width='desktop'][data-cover='none'] [data-mode='list'] .entry
+    ) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    &::after {
+      content: '';
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-inline-end: 0.4rem;
+      background: color-mix(in srgb, var(--aw-link) 72%, var(--aw-paper));
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &::after {
+        transition: transform 0.25s var(--aw-ease);
+      }
+      &:has(.entry-title:is(:hover, :focus-visible))::after {
+        transform: translateX(4px);
+      }
+    }
+  }
+
   #awai-shore .journal-index [data-layout='list'] .has-cover {
     --thumb: 31%;
     column-gap: 4%;

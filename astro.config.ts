@@ -16,7 +16,15 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import remarkDirective from 'remark-directive';
-import { mdxTabs, wikiLinks, codeGroups, imageGrids, articleResources, repositoryLinks } from './src/utils/post-markup';
+import {
+  mdxTabs,
+  wikiLinks,
+  codeGroups,
+  imageGrids,
+  articleResources,
+  articleReferences,
+  repositoryLinks,
+} from './src/utils/post-markup';
 import { localFonts } from './src/utils/local-fonts';
 import { diagramPlugin } from './src/utils/mermaid';
 import remarkMath from 'remark-math';
@@ -224,6 +232,7 @@ export function defineTheme(options: ThemeOptions = {}) {
         ],
         // Collect readable heading labels before KaTeX expands formulas into MathML and HTML.
         rehypePlugins: [
+          ...(settings.APP_BLOG.post.showBacklinks ? [articleReferences] : []),
           responsiveTablesRehypePlugin,
           guideLinks(settings.SITE),
           ...(settings.APP_BLOG.post.emailProtection ? [emailLinks] : []),

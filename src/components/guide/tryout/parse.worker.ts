@@ -1,4 +1,5 @@
 import { copyText, setEnglish } from './copy.ts';
+import { highlight } from './syntax';
 import { readPost } from './parse';
 
 self.onmessage = async ({ data }: MessageEvent<{ files: File[]; english: boolean }>) => {
@@ -8,7 +9,9 @@ self.onmessage = async ({ data }: MessageEvent<{ files: File[]; english: boolean
   const errors: string[] = [];
   for (const file of files) {
     try {
-      posts.push(readPost(file.name, new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())));
+      const post = readPost(file.name, new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
+      highlight(post.tokens);
+      posts.push(post);
     } catch (error) {
       const reason =
         error instanceof Error && /^(?:请|Choose |Check |Try )/.test(error.message)

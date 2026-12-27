@@ -57,7 +57,7 @@ export interface I18NConfig {
 export interface AppBlogConfig {
   isEnabled: boolean;
   postsPerPage: number;
-  feed: { contentMode: 'full' | 'summary' };
+  feed: { contentMode: 'full' | 'summary'; topics: boolean };
   randomCoverMode: 'build' | 'cache' | 'refresh' | 'off';
   isRelatedPostsEnabled: boolean;
   relatedPostsCount: number;
@@ -94,6 +94,8 @@ export interface AppBlogConfig {
     githubUser: string;
     showNavigation: boolean;
     showSeries: boolean;
+    showBacklinks: boolean;
+    showProject: boolean;
     showSourceLink: boolean;
     showCover: boolean;
     showToc: boolean;
@@ -268,7 +270,7 @@ const getAppBlog = (config: Config) => {
     isEnabled: false,
     postsPerPage: 6,
     randomCoverMode: 'build',
-    feed: { contentMode: 'full' },
+    feed: { contentMode: 'full', topics: true },
     isRelatedPostsEnabled: false,
     relatedPostsCount: 4,
     relatedPostsMode: 'smart',
@@ -304,6 +306,8 @@ const getAppBlog = (config: Config) => {
       githubUser: '',
       showNavigation: true,
       showSeries: true,
+      showBacklinks: true,
+      showProject: true,
       showSourceLink: true,
       showCover: true,
       showToc: true,

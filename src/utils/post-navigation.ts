@@ -30,7 +30,7 @@ function link({ title, permalink }: Post): PostLink {
 export function withPostLinks(posts: Post[], options: { showNavigation: boolean; showSeries: boolean }) {
   const series = new Map<string, PostLink[]>();
   if (options.showSeries) {
-    for (const [name, group] of groupSeries(posts)) {
+    for (const [name, group] of groupSeries(posts.filter((p) => !p.draft && !p.protection))) {
       if (group.length > 1) series.set(name, group.map(link));
     }
   }
@@ -39,6 +39,6 @@ export function withPostLinks(posts: Post[], options: { showNavigation: boolean;
     ...post,
     previous: links[index + 1],
     next: links[index - 1],
-    seriesPosts: post.series ? series.get(post.series) : undefined,
+    seriesPosts: !post.protection && !post.draft && post.series ? series.get(post.series) : undefined,
   }));
 }

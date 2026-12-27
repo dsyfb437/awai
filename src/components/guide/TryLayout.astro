@@ -60,7 +60,18 @@ const groups = [
         return [
           lang,
           Object.fromEntries(
-            ['文章', '归档', '栏目', '我的博客', ...Object.values(sectionNames)].map((k) => [k, dict[k] ?? k])
+            [
+              '文章',
+              '归档',
+              '栏目',
+              '我的博客',
+              '备注',
+              '提示',
+              '重要',
+              '警告',
+              '注意',
+              ...Object.values(sectionNames),
+            ].map((k) => [k, dict[k] ?? k])
           ),
         ];
       })
@@ -162,10 +173,10 @@ const groups = [
             <button type="button" data-pick>{ui('选择文件', 'Choose files')}</button>
           </div>
           <fieldset class="try-presets">
-            <legend>{ui('搭配', 'Presets')}</legend>
+            <legend>{ui('博客类型', 'Blog type')}</legend>
             <div class="try-tabs">
               {
-                [ui('海风', 'Coast'), ui('墨绿', 'Pine'), ui('暮色', 'Dusk')].map((name, i) => (
+                [ui('日常随笔', 'Journal'), ui('技术博客', 'Technical'), ui('作品集', 'Portfolio')].map((name, i) => (
                   <button type="button" data-preset={i} aria-pressed={i === 0 ? 'true' : 'false'}>
                     {name}
                   </button>
@@ -301,6 +312,12 @@ const groups = [
                 ))
               }</select
             ></label
+          >
+          <label class="try-switch"
+            ><span>{ui('首页显示作者和简介', 'Show author and bio on home')}</span><input
+              type="checkbox"
+              name="intro"
+            /></label
           >
           <fieldset class="try-sections">
             <legend>{ui('导航栏目', 'Pages')}</legend>

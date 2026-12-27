@@ -94,6 +94,17 @@ export async function tryout(page) {
         '',
         '## 小标题',
         '',
+        '> [!TIP]',
+        '> 这是一段提示。',
+        '',
+        '行内 $x^2$。保留代码里的美元符号。' + ' `$a$`',
+        '',
+        '$$',
+        '\\frac{1}{2}',
+        '$$',
+        '',
+        '$\\href{https://reader-test.invalid}{no}$',
+        '',
         '- 列表一',
         '- 列表二',
         '',
@@ -153,6 +164,13 @@ export async function tryout(page) {
   assert.equal(await canvas.locator('h1').innerText(), 'PRIVATE_DEMO');
   assert.equal(await canvas.locator('strong').innerText(), '粗体');
   assert.match(await canvas.locator('pre').innerText(), /count = 11/);
+  await canvas.locator('.trial-math .katex-display').waitFor();
+  assert.equal(await canvas.locator('span.trial-math .katex annotation').first().textContent(), 'x^2');
+  assert.equal(await canvas.locator('.trial-callout.tip .trial-callout-title').innerText(), '提示');
+  assert.match(await canvas.locator('.trial-callout.tip').innerText(), /这是一段提示/);
+  assert.equal(await canvas.locator('.trial-syntax .tok-keyword').first().textContent(), 'let');
+  assert.equal(await canvas.locator('.trial-math a, .trial-math img').count(), 0);
+  assert.equal(await canvas.locator('p code').first().textContent(), '$a$');
   assert.match(await canvas.locator('.trial-missing').innerText(), /外部图/);
   assert.equal(await canvas.locator('a[href],script,iframe').count(), 0);
   await fit();
@@ -187,7 +205,10 @@ export async function tryout(page) {
     }, content);
   await drop('# 拖入的文章\n\n是这一篇。');
   await canvas.getByText('拖入的文章').waitFor();
+  await root.locator('[data-preset="2"]').click();
+  assert.equal(await root.locator('input[name=intro]').isChecked(), true);
   await root.locator('[data-preset="1"]').click();
+  assert.equal(await root.locator('input[name=intro]').isChecked(), false);
   await option('custom');
   await root.locator('[data-hex]').fill('#39c5bb');
   await root.locator('[data-panel=site]').click();
@@ -195,6 +216,7 @@ export async function tryout(page) {
   await root.locator('[name=author]').fill('作者 #1');
   await root.locator('[name=address]').fill('https://example.org/notes/');
   await root.locator('[name=section][value=friends]').check();
+  await root.locator('[name=intro]').check();
   await root.locator('button[data-width=phone]').click();
   await root.locator('[data-night]').click();
   assert.equal(await canvas.getAttribute('data-width'), 'phone');
@@ -213,9 +235,12 @@ export async function tryout(page) {
     const settings = load(strFromU8(files['awai/site/config.yaml']));
     assert.equal(settings.site.name, 'PRIVATE_DEMO');
     assert.equal(settings.site.base, '/notes/');
-    assert.deepEqual(settings.site.sections, ['friends']);
+    assert.deepEqual(settings.site.sections, ['projects', 'about', 'friends']);
     assert.equal(settings.ui.accent, '#39c5bb');
-    assert.equal(settings.ui.reading.width, 42);
+    assert.equal(settings.ui.reading.width, 48);
+    assert.equal(settings.apps.blog.list.showCovers, false);
+    assert.equal(settings.apps.blog.list.showDescription, false);
+    assert.equal(load(strFromU8(files['awai/site/home.md']).split('---')[1]).title, '作者 #1');
     const first = strFromU8(files['awai/src/content/posts/post/index.md']);
     assert.match(first, /draft: true/);
     assert.match(first, /是这一篇/);

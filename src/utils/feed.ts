@@ -226,11 +226,13 @@ export function buildAtomFeed(opts: {
   entries: FeedEntry[];
   authorName: string;
   generator: string;
+  home?: string;
+  self?: string;
   includeContent?: boolean;
 }): string {
   const { site, title, subtitle, entries, authorName, generator, includeContent = true } = opts;
-  const siteRoot = toAbsoluteUrl(site, getHomePermalink());
-  const selfLink = toAbsoluteUrl(site, getAsset('atom.xml'));
+  const siteRoot = toAbsoluteUrl(site, opts.home ?? getHomePermalink());
+  const selfLink = toAbsoluteUrl(site, opts.self ?? getAsset('atom.xml'));
   const feedUpdated =
     entries.reduce<Date | null>((latest, e) => (latest === null || e.updated > latest ? e.updated : latest), null) ??
     new Date();
@@ -254,7 +256,7 @@ export function buildAtomFeed(opts: {
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <id>${escapeXml(siteRoot)}</id>
+  <id>${escapeXml(opts.home && opts.home !== getHomePermalink() ? selfLink : siteRoot)}</id>
   <title type="text">${escapeXml(title)}</title>
   <subtitle type="text">${escapeXml(subtitle)}</subtitle>
   <updated>${feedUpdated.toISOString()}</updated>

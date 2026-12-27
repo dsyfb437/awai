@@ -81,6 +81,8 @@ link: https://example.org/notebook
 
 打开 `/projects/` 按状态筛选，再点进 `/projects/notebook/`。`link` 可省略，`status` 可以填写自己的状态名。`draft: true` 的项目不发布。
 
+要把一篇开发记录挂到这里，在**文章**的文件头写 `project: notebook`。填项目文件名去掉后缀后的标识。发布后，文章末尾能点到项目，项目页下方也会列出关联的文章。项目没开放、项目还是草稿，或者文章有口令时，不显示这组链接。想统一关闭，改 `apps.blog.post.showProject: false`。
+
 有多个地址时，直接把上面的 `link` 一行换成列表。只有一个地址时直接写网址即可。
 
 ```yaml

@@ -37,6 +37,12 @@ export interface Post {
   tags?: Taxonomy[];
   series?: string;
   seriesOrder?: number;
+  seriesSlug?: string;
+  seriesDescription?: string;
+  seriesImage?: string;
+  project?: string;
+  outgoing?: { links: string[]; wiki: string[] };
+  backlinks?: PostLink[];
   author?: string;
 
   metadata?: MetaData;

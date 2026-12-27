@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { load, dump } from 'js-yaml';
 import { sectionNames } from '../vendor/integration/utils/presets.ts';
+import { topicSlug } from '../src/utils/series.ts';
 import { appearanceYaml } from '../src/utils/appearance.ts';
 import { migrate } from './migrate.mjs';
 import { makeSource } from './migration/fixtures.mjs';
@@ -131,6 +132,11 @@ function checkLanguages() {
     ['zh-TW', 'bus', 2025, '下一班車'],
   ];
   for (const [tag, slug, year, title] of entries) {
+    write(
+      dir,
+      'site/home' + (tag ? '.' + tag : '') + '.md',
+      '---\n' + dump({ title: 'Home ' + slug, featured: [slug, 'extra'] }) + '---\n\n' + title + '\n'
+    );
     const posts = join(dir, 'src/content', tag ? 'locales/' + tag : '', 'posts');
     mkdirSync(posts, { recursive: true });
     for (const [id, key, draft] of [
@@ -141,6 +147,9 @@ function checkLanguages() {
         title: draft ? 'Hidden draft 4821' : title,
         slug: id,
         translationKey: key,
+        series: title,
+        seriesSlug: 'river-notes',
+        tags: ['boat', 'C#', 'C++'],
         published: year + '-08-01',
         draft,
       });
@@ -152,6 +161,26 @@ function checkLanguages() {
     const edition = join(dist, tag);
     const html = read(edition, 'writing/' + year + '/' + slug + '/index.html');
     assert.ok(html.includes(title));
+    const base = ['/notes', tag].filter(Boolean).join('/');
+    const landing = read(edition, 'index.html');
+    assert.ok(landing.includes('Home ' + slug) && landing.includes('data-featured'));
+    const series = read(edition, 'series/river-notes/index.html');
+    assert.ok(series.includes(title));
+    for (const [folder] of entries)
+      assert.ok(
+        series.includes(
+          'href="https://journal.awai.cn' + ['/notes', folder, 'series/river-notes'].filter(Boolean).join('/') + '"'
+        )
+      );
+    for (const topic of ['boat', 'C#', 'C++'])
+      for (const format of ['rss', 'atom']) {
+        const file = 'feeds/tag/' + topicSlug(topic) + '/' + format + '.xml';
+        const xml = read(edition, file);
+        assert.ok(xml.includes('https://journal.awai.cn' + base + '/' + file));
+        assert.ok(xml.includes('https://journal.awai.cn' + base + '/writing/' + year + '/' + slug));
+        assert.ok(xml.includes(title) && xml.includes('?tag=' + encodeURIComponent(topic)));
+        assert.ok(read(edition, 'tags/index.html').includes('href="' + base + '/' + file + '"'));
+      }
     const options = twikooOptions(html);
     const lang = tag === 'ja' ? 'ja-JP' : tag || 'zh-CN';
     assert.equal(options.lang, lang);
@@ -241,7 +270,12 @@ function checkStart() {
   dist = build(dir);
   assert.equal(count(dist), 1);
   assert.match(read(dist, 'projects/my-project/index.html'), /蓝色列车/);
-  write(dir, story, article);
+  write(dir, story, article.replace('title:', 'project: my-project\ntitle:'));
+  write(
+    dir,
+    'site/home.md',
+    '---\ntitle: 周末\nfeatured: [first-note, hidden]\nlinks:\n  - { text: 在做什么, href: "/projects/?from=home#aw-main" }\n---\n\n坐车去海边。\n'
+  );
   write(dir, 'src/content/dynamic/today.md', article);
   write(dir, 'src/content/posts/hidden.md', article.replace('title:', 'draft: true\ntitle:'));
   write(
@@ -269,6 +303,10 @@ function checkStart() {
     '清晨的车站',
   ])
     assert.ok(styled.includes(expected), expected);
+  assert.ok(styled.includes('坐车去海边') && styled.includes('/notes/projects/?from=home#aw-main'));
+  assert.ok(styled.includes('data-featured') && !styled.includes('posts/hidden'));
+  assert.ok(read(dist, 'projects/my-project/index.html').includes('data-project-posts'));
+  assert.ok(read(dist, 'posts/first-note/index.html').includes('data-post-project'));
   assert.doesNotMatch(styled, /TryLayout|parse\.worker/);
   assert.deepEqual(
     json(dist, 'api/allPostMeta.json').map((x) => x.id),
@@ -283,23 +321,31 @@ function checkStart() {
   assert.match(read(dist, 'atom.xml'), /清晨的车站/);
   assert.ok(!existsSync(join(dist, 'posts/hidden')));
   write(dir, 'site/config.yaml', config);
+  write(dir, 'site/home.md', '---\nhidden: true\n---\n');
   run(dir, 'scripts/setup.mjs', '--yes', '--url', 'https://blog.awai.cn', '--sections', 'none');
   useTwikoo(dir);
   dist = build(dir);
+  assert.ok(!read(dist, 'index.html').includes('data-intro'));
   assert.equal(twikooOptions(read(dist, 'posts/first-note/index.html')).placeholder, undefined);
   for (const section of Object.keys(sectionNames)) assert.ok(!existsSync(join(dist, section)), section);
   assert.ok(!existsSync(join(dist, 'api/dynamic.json')));
   assert.equal(count(dist), 1);
-  assert.equal(read(dir, story), article);
+  assert.equal(read(dir, story), article.replace('title:', 'project: my-project\ntitle:'));
+  assert.ok(!read(dist, 'posts/first-note/index.html').includes('data-post-project'));
   assert.notEqual(own, config);
   // A site that opts in to hosting the manual can have fewer public posts
   // than the demo. Render handbook titles in place of any private content.
   write(dir, 'site/config.yaml', read(dir, 'site/config.yaml').replace('sections: []', 'sections: [guide]'));
   write(dir, 'src/content/posts/hidden.md', article.replace('title: 清晨的车站', 'draft: true\ntitle: 尚未发表的游记'));
   const table = '| A | B |\n| --- | --- |\n| 1 | 2 |';
+  const disabled = load(read(dir, 'site/config.yaml'));
+  disabled.apps.blog.feed.topics = false;
+  disabled.apps.blog.post.showBacklinks = false;
+  write(dir, 'site/config.yaml', dump(disabled));
   write(dir, story, article + '\n' + table + '\n\n> ' + table.replaceAll('\n', '\n> ') + '\n');
   dist = build(dir);
   const post = read(dist, 'posts/first-note/index.html');
+  assert.ok(!existsSync(join(dist, 'feeds')));
   assert.equal(post.match(/class="aw-table-scroll"/g)?.length, 2);
   assert.match(post, /href="#aw-main"/);
   const preview = read(dist, 'guide/preview/index.html');
@@ -356,6 +402,9 @@ imageAlt: 站台
 category: 旅行
 tags: [火车]
 series: 乘车记
+seriesSlug: train
+seriesDescription: 一路向南
+seriesImage: /favicon.svg
 seriesOrder: ${slug === 'morning' ? 1 : 2}
 author: 小林
 licenseName: CC0
@@ -365,7 +414,10 @@ metadata:
 ---
 
 import { Badge, Steps, StepItem, Timeline, TimelineItem, TabGroup, Showcase, ShowcaseItem, GithubStats } from '${entry}';
-${components}`
+${components}
+
+${slug === 'morning' ? '[[evening]] 和 [去程](../evening/)' : '[返程](../morning/)'}
+`
     );
   }
   write(dir, story, article.replace('title:', 'draft: true\ntitle:').replace('旅途从这里开始', 'AWAI_UNPUBLISHED'));
@@ -373,12 +425,35 @@ ${components}`
     dir,
     'src/content/posts/locked.md',
     article
-      .replace('title:', 'password: temporary-key\npasswordHint: 月台\ntitle:')
+      .replace(
+        'title:',
+        'password: temporary-key\npasswordHint: 月台\nseries: 乘车记\ntags: [火车, locked-only]\ntitle:'
+      )
       .replace('旅途从这里开始', 'AWAI_LOCKED_BODY')
   );
   const dist = build(dir);
   for (const path of ['', 'archive/', 'search/', 'series/', 'categories/', 'tags/', 'rss/', 'atom/']) {
     assert.ok(existsSync(join(dist, path, 'index.html')), path);
+  }
+  const seriesPage = read(dist, 'series/train/index.html');
+  assert.ok(seriesPage.includes('一路向南') && seriesPage.includes('/notes/favicon.svg'));
+  assert.ok(
+    seriesPage.indexOf('posts/morning/') >= 0 &&
+      seriesPage.indexOf('posts/morning/') < seriesPage.indexOf('posts/evening/')
+  );
+  assert.ok(!seriesPage.includes('posts/locked/'));
+  assert.ok(!existsSync(join(dist, 'feeds/tag/locked-only')));
+  for (const format of ['rss', 'atom']) {
+    const xml = read(dist, 'feeds/tag/' + topicSlug('火车') + '/' + format + '.xml');
+    assert.ok(
+      !xml.includes('/locked/') && xml.includes('/notes/posts/morning/') && xml.includes('/notes/posts/evening/')
+    );
+  }
+  for (const name of ['morning', 'evening']) {
+    const html = read(dist, 'posts/' + name + '/index.html');
+    const inverse = html.match(/data-backlinks[^>]*>([\s\S]*?)<\/ul>/)?.[1] || '';
+    assert.equal(inverse.match(/<a /g)?.length, 1, 'MDX backlink: ' + name);
+    assert.ok(html.includes('/notes/series/train/'));
   }
   assert.equal(json(dist, 'api/site-stats.json').posts, 2);
   // Protected articles expose their titles, but never index the body.

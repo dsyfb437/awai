@@ -13,7 +13,9 @@ import { countPostCharacters } from '~/features/utils/site-stats';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { postRoutePrefix, postPermalink } from './blog-routes';
 import { coverSources, includeProtectedPosts } from '~site/settings';
-import { getAsset, cleanSlug, POST_PERMALINK_PATTERN } from './permalinks';
+import { seriesCatalog } from './series';
+import { reverseLinks } from './references';
+import { getPermalink, getAsset, cleanSlug, POST_PERMALINK_PATTERN } from './permalinks';
 
 interface Cover {
   urls: string[];
@@ -148,6 +150,12 @@ export const getNormalizedPost = async (post: CollectionEntry<'posts'>): Promise
     tags: tags,
     series: data.series?.trim(),
     seriesOrder: data.seriesOrder,
+    seriesSlug: data.seriesSlug,
+    seriesDescription: data.seriesDescription,
+    seriesImage: data.seriesImage,
+    project: data.project,
+    outgoing:
+      !data.password && !draft && APP_BLOG.post.showBacklinks ? remarkPluginFrontmatter?.awaiReferences : undefined,
     author: postAuthor(post) || undefined,
 
     draft: draft,
@@ -265,10 +273,22 @@ export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateF
 /** */
 export const getStaticPathsBlogPost = async () => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  return withPostLinks(await fetchPosts(), APP_BLOG.post).map((post) => ({
+  const posts = await fetchPosts();
+  const inverse = APP_BLOG.post.showBacklinks
+    ? reverseLinks(posts, (p) => new URL(getPermalink(p.permalink, 'post'), SITE.site))
+    : undefined;
+  const catalog = APP_BLOG.post.showSeries ? seriesCatalog(posts) : undefined;
+  return withPostLinks(posts, APP_BLOG.post).map((post) => ({
     params: {
       slug: post.permalink.slice(postRoutePrefix(APP_BLOG.post.permalink).length + 1),
     },
-    props: { post },
+    props: {
+      post: {
+        ...post,
+        outgoing: undefined,
+        backlinks: inverse?.get(post.id),
+        seriesSlug: post.series && !post.protection ? catalog?.get(post.series)?.slug : undefined,
+      },
+    },
   }));
 };

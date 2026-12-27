@@ -6,6 +6,8 @@ import { guideLinks } from '../src/utils/guide-links.ts';
 import { publishedContent } from '../src/utils/published-content.ts';
 import { emailLinks } from '../src/utils/email-links.ts';
 import { eligiblePosts, rankPosts } from '../src/utils/post-recommendations.ts';
+import { reverseLinks } from '../src/utils/references.ts';
+import { seriesCatalog, topicSlug } from '../src/utils/series.ts';
 import { listOrder, withPostLinks } from '../src/utils/post-navigation.ts';
 import { indexWikiPosts, resolveWikiLinks } from '../src/utils/wiki-links.ts';
 import { mermaidDiagrams, diagramPlugin } from '../src/utils/mermaid.ts';
@@ -19,8 +21,91 @@ import {
   codeGroups,
   imageGrids,
   articleResources,
+  articleReferences,
   repositoryLinks,
 } from '../src/utils/post-markup.ts';
+
+test('引用来自已渲染的正文，忽略代码、草稿和口令内容', () => {
+  const meta = {};
+  const ref = (name) => ({
+    type: 'element',
+    tagName: 'aw-ref',
+    properties: { dataWiki: 'i' + Buffer.from(name).toString('base64url') },
+    children: [],
+  });
+  const anchor = (href) => ({ type: 'element', tagName: 'a', properties: { href }, children: [] });
+  const tree = root(anchor('../east/'), anchor('#section'), ref('west#part|side'), {
+    type: 'element',
+    tagName: 'code',
+    properties: {},
+    children: [anchor('../code'), ref('code')],
+  });
+  const collect = (frontmatter) => articleReferences()(tree, { ...article, data: { astro: { frontmatter } } });
+  collect(meta);
+  assert.deepEqual(meta.awaiReferences, { links: ['../east/'], wiki: ['west'] });
+  for (const hidden of [{ password: 'x' }, { draft: true }]) {
+    collect(hidden);
+    assert.equal(hidden.awaiReferences, undefined);
+  }
+});
+test('站内引用按目标去重，尊重子目录、自定义地址和可见性', () => {
+  const post = (id, attrs = {}) => ({ id, title: id, permalink: 'notes/2024/' + id, ...attrs });
+  const url = (p) => new URL('https://blog.test/base/' + p.permalink + '/');
+  const source = post('from', {
+    outgoing: {
+      links: [
+        '../to/?q=a#top',
+        'https://blog.test/base/notes/2024/to',
+        '../from',
+        'https://other.test/base/notes/2024/foo/',
+        '/notes/2024/foo',
+        '../locked/',
+      ],
+      wiki: ['to', 'bar', 'locked', 'draft', 'from'],
+    },
+  });
+  const hidden = { outgoing: { links: [], wiki: ['foo'] } };
+  const list = [
+    source,
+    post('to'),
+    post('foo'),
+    post('bar'),
+    post('draft', { ...hidden, draft: true }),
+    post('locked', { ...hidden, protection: { password: 'x' } }),
+  ];
+  const refs = reverseLinks(list, url);
+  assert.deepEqual([...refs.keys()].sort(), ['bar', 'to']);
+  for (const links of refs.values()) assert.deepEqual(links, [{ title: 'from', permalink: source.permalink }]);
+});
+test('系列按顺序排列，公开元数据保持一致，分类和标签地址可区分同音、符号和大小写', () => {
+  const row = {
+    title: '旅途',
+    publishDate: new Date('2025-01-01'),
+    series: '旅行',
+    seriesSlug: 'travel',
+    seriesDescription: '短途',
+    seriesOrder: 2,
+  };
+  const catalog = seriesCatalog([
+    row,
+    { series: '旅行', seriesOrder: 1 },
+    { ...row, seriesSlug: 'other', draft: true },
+    { ...row, seriesSlug: 'hidden', protection: {} },
+  ]);
+  const group = catalog.get('旅行');
+  assert.equal(group.slug, 'travel');
+  assert.deepEqual(
+    group.posts.map((p) => p.seriesOrder),
+    [1, 2]
+  );
+  assert.throws(() => seriesCatalog([row, { ...row, series: '其他' }]), /地址重复/);
+  assert.throws(() => seriesCatalog([row, { ...row, seriesDescription: '远行' }]), /不一致/);
+  const names = ['C', 'C++', 'C#', 'c', '海', '亥', '🍵', 'tea'];
+  assert.equal(new Set(names.map(topicSlug)).size, names.length);
+  assert.equal(topicSlug('tea'), 'tea');
+  for (const name of names) assert.match(topicSlug(name), /^[a-z\d_-]+$/);
+  assert.throws(() => buildConfig({ apps: { blog: { feed: { topics: 'false' } } } }), /topics/);
+});
 
 const options = { showNavigation: true, showSeries: true };
 const article = { path: 'src/content/posts/example.md' };
@@ -47,7 +132,15 @@ test('配置监听使用原生路径，保留 Windows 盘符、空格和井号',
 
 test('文章新增开关、提示块样式和字体输入在构建前校验', () => {
   const config = buildConfig({});
-  for (const key of ['plantuml', 'diagramControls', 'sharePoster', 'codeLanguageIcons', 'pythonAdmonitions']) {
+  for (const key of [
+    'plantuml',
+    'diagramControls',
+    'sharePoster',
+    'codeLanguageIcons',
+    'pythonAdmonitions',
+    'showBacklinks',
+    'showProject',
+  ]) {
     assert.equal(config.APP_BLOG.post[key], true);
     assert.equal(buildConfig({ apps: { blog: { post: { [key]: false } } } }).APP_BLOG.post[key], false);
     assert.throws(() => buildConfig({ apps: { blog: { post: { [key]: 'false' } } } }), new RegExp(key));

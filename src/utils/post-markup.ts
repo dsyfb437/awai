@@ -14,6 +14,26 @@ export function isArticle(path: string) {
   return /(?:^|\/)src\/content\/(?:locales\/[^/]+\/)?posts\//.test(path.replaceAll('\\', '/'));
 }
 
+// Read the links that survived Markdown parsing. Code samples, unused
+// reference definitions and escaped wiki syntax never produce link nodes.
+export const articleReferences: RehypePlugin = () => (tree, file) => {
+  const meta = file.data.astro?.frontmatter;
+  if (!meta || meta.draft || meta.password || !isArticle(file.path)) return;
+  const links = new Set<string>();
+  const wiki = new Set<string>();
+  visit(tree, 'element', (node) => {
+    if (['code', 'pre', 'script', 'style'].includes(node.tagName)) return SKIP;
+    const href = node.properties.href;
+    if (node.tagName === 'a' && typeof href === 'string' && href && !href.startsWith('#')) links.add(href);
+    const encoded = node.properties.dataWiki ?? node.properties['data-wiki'];
+    if (node.tagName === 'aw-ref' && typeof encoded === 'string' && /^[ic][\w-]+$/.test(encoded)) {
+      const target = Buffer.from(encoded.slice(1), 'base64url').toString('utf8').split(/[|#]/, 1)[0].trim();
+      if (target) wiki.add(target);
+    }
+  });
+  meta.awaiReferences = { links: [...links], wiki: [...wiki] };
+};
+
 interface ResourcePolicy {
   base?: string;
   site?: string;

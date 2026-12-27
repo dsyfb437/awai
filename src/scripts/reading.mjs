@@ -87,7 +87,9 @@ document.addEventListener('keydown', (e) => {
 let returnTo;
 document.addEventListener('astro:before-preparation', ({ from, to }) => {
   if (one('.journal-index'))
-    returnTo = Array.from(document.querySelectorAll('.entry-title[href]')).some((a) => a.pathname === to.pathname)
+    returnTo = Array.from(document.querySelectorAll('.entry-title[href], [data-featured] a[href]')).some(
+      (a) => a.pathname === to.pathname
+    )
       ? from.pathname
       : undefined;
   else if (!one('.reader')) returnTo = undefined;

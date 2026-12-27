@@ -9,6 +9,7 @@ export interface Starter {
   description: string;
   address: string;
   sections: string[];
+  intro?: boolean;
   avatar?: Blob;
   appearance: string;
   posts: SourcePost[];

@@ -3,9 +3,10 @@ import { ui } from '~/utils/ui';
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import Layout from '~/layouts/PageLayout.astro';
+import HomeOpening from '~/components/blog/HomeOpening.astro';
 import BlogList from '~/components/blog/List.astro';
 import Pagination from '~/components/blog/Pagination.astro';
-import { SITE, METADATA, APP_BLOG } from 'astrowind:config';
+import { SITE, METADATA } from 'astrowind:config';
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
 
@@ -40,10 +41,8 @@ const metadata = {
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
   <section class="journal-index" data-home aria-labelledby="journal-heading">
-    <header class:list={['journal-opening', !APP_BLOG.list.showDescription && 'sr-only']}>
-      <h1 id="journal-heading">{ui('文章', 'Posts')}</h1>
-      {APP_BLOG.list.showDescription && METADATA.description && <p>{METADATA.description}</p>}
-    </header>
+    <h1 id="journal-heading" class="sr-only">{ui('文章', 'Posts')}</h1>
+    {currentPage === 1 && <HomeOpening />}
     {
       page.data.length ? (
         <BlogList posts={page.data} />
@@ -86,20 +85,5 @@ const metadata = {
     .journal-index {
       width: min(var(--container-blog, 62rem), calc(100% - 4rem));
     }
-  }
-  .journal-opening:not(.sr-only) {
-    padding-block: clamp(4.25rem, 8vw, 7rem) clamp(2.5rem, 4.5vw, 4rem);
-  }
-  .journal-opening h1 {
-    color: var(--aw-color-text-heading);
-    font-family: var(--font-heading);
-    font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem);
-    font-weight: 650;
-    letter-spacing: -0.035em;
-    line-height: 1.18;
-  }
-  .journal-opening p {
-    margin-top: 0.5rem;
-    color: var(--aw-color-text-muted);
   }
 </style>

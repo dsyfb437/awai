@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.6.0"><img alt="Awai 1.6.0" src="https://img.shields.io/badge/Awai-1.6.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.7.0"><img alt="Awai 1.7.0" src="https://img.shields.io/badge/Awai-1.7.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -21,11 +21,13 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai 演示站首页，左侧是文章标题和摘要，右侧是海边插画">
+    <img src="./docs/preview/desktop.webp" alt="Awai 演示站首页，简介和精选文章下方是按时间排列的文章和封面">
   </picture>
 </a>
 
 [手机首页](./docs/preview/mobile.webp) · [无封面](./docs/preview/plain.webp) · [深色首页](./docs/preview/desktop-dark.webp) · [随笔](./docs/preview/sea-post.webp) · [技术文章](./docs/preview/article.webp) · [排版预览](./docs/preview/layouts.webp)
+
+首页可以直接列文章，也可以[写几句话、挑几篇旧文](./docs/guide/site-and-navigation.md#在首页写几句话)。演示站的[写作指南](https://azusaaa.com/awai/series/writing/)把几篇文章排成一个系列。点进其中一篇，文末还能看到谁引用了它。
 
 想看不放封面的样子，翻到[演示站第二页](https://azusaaa.com/awai/2/)。[末班车](https://azusaaa.com/awai/posts/last-train/)的摘要只有一句话，[另一篇](https://azusaaa.com/awai/posts/inbox/)没写摘要，首页取了正文的第一段。
 
@@ -45,7 +47,7 @@
 
 如果已经解压了向导生成的博客，直接[写第一篇文章](./docs/guide/getting-started.md#先在本地看草稿)即可。以下命令用于原始模板。
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.6.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.6.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地，或下载 [Awai 1.7.0 源码包](https://github.com/dsyfb437/awai/archive/refs/tags/v1.7.0.zip) 并解压。推荐 Node.js 24，最低版本为 22.22.3。在有 `package.json` 的目录里运行以下命令。
 
 ```sh
 npm ci

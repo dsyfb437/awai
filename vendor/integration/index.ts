@@ -43,7 +43,9 @@ export default ({
 
         updateConfig({
           site: SITE.site,
-          base: SITE.base,
+          // Match the base to the slash policy before Astro prerenders the
+          // index. Otherwise /notes/ can turn into a redirect to itself.
+          base: SITE.trailingSlash ? SITE.base : SITE.base?.replace(/\/$/, '') || '/',
 
           trailingSlash: SITE.trailingSlash ? 'always' : 'never',
           // Astro normalizes this route before the integration sets trailingSlash.

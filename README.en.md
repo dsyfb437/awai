@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.6.0"><img alt="Awai 1.6.0" src="https://img.shields.io/badge/Awai-1.6.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.7.0"><img alt="Awai 1.7.0" src="https://img.shields.io/badge/Awai-1.7.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -20,11 +20,13 @@
 <a href="https://azusaaa.com/awai/en/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark-en.webp">
-    <img src="./docs/preview/desktop-en.webp" alt="Awai demo with three seaside illustrations to the right of the post titles and excerpts">
+    <img src="./docs/preview/desktop-en.webp" alt="Awai home page with a short introduction, selected posts and illustrated entries">
   </picture>
 </a>
 
 [Mobile](./docs/preview/mobile-en.webp) · [Without covers](./docs/preview/plain-en.webp) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Short essay](./docs/preview/sea-post-en.webp) · [Technical post](./docs/preview/article-en.webp) · [Layout picker](./docs/preview/layouts-en.webp)
+
+Open with the latest posts or [add a short introduction and a few favorites](./docs/en/guide/site-and-navigation.md#a-short-introduction). The demo groups its writing tutorials into [one series](https://azusaaa.com/awai/en/series/writing/). At the end of a post you can see which other posts link to it.
 
 [Page two of the demo](https://azusaaa.com/awai/en/2/) shows posts without covers. If you use a random image service, you can [build responsive covers](./docs/en/guide/writing.md#covers) and serve them from your own site.
 
@@ -42,7 +44,7 @@ To apply only the appearance to an existing site, click **Save style**, save `aw
 
 Skip the following setup steps if the wizard already generated your blog.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.6.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.6.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.7.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.7.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

@@ -1,5 +1,14 @@
 # 更新记录
 
+## [v1.7.0](https://github.com/dsyfb437/awai/releases/tag/v1.7.0) · 2026-12-27
+
+- [首页](docs/guide/site-and-navigation.md#在首页写几句话)可以写简介、放链接、挑几篇旧文。精选保留自己的顺序，文章列表照常翻页。另有可选的 `site/extensions/Home.astro`。无封面列表调整了宽屏排版，设置一次头像就能在导航、页脚、浏览器标签页和自动分享图上使用。
+- [系列](https://azusaaa.com/awai/series/writing/)有了单独的网址、简介和封面。文章末尾能看到哪些文章引用了它。给文章写上 `project`，可以从项目页回到开发记录。
+- 可以在分类页和标签页单独订阅某一项的 RSS 或 Atom。
+- [向导](https://azusaaa.com/awai/guide/preview/#try-sample)提供日常随笔、技术博客和作品集三种起点，试排时可以看公式、代码高亮和提示框。
+- 修复子目录部署且关闭网址尾斜杠时，首页可能反复重定向的问题。
+- [中英文手册和预览图](docs/assets.md) · [验证记录](docs/verification.md)
+
 ## [v1.6.0](https://github.com/dsyfb437/awai/releases/tag/v1.6.0) · 2026-12-27
 
 - 没有稿子在手边时，可以[直接用三篇示例试排](https://azusaaa.com/awai/guide/preview/#try-sample)。也可以[给一篇公开文章加试排链接](docs/guide/preview.md#给一篇公开文章加试排链接)。改字体时留在正文，改排列或封面位置时回到列表。

@@ -1,6 +1,35 @@
 import { copyText } from './copy.ts';
 import { JSON_SCHEMA, load } from 'js-yaml';
-import { marked, type Token } from 'marked';
+import { Marked, type Token } from 'marked';
+
+// Claim TeX delimiters before Markdown interprets underscores or escapes.
+// Marked handles code fences and backticks independently of these tokenizers.
+const marked = new Marked({
+  extensions: [
+    {
+      name: 'trialDisplay',
+      level: 'block',
+      start(src) {
+        return src.indexOf('\n$$');
+      },
+      tokenizer(src) {
+        const match = /^\$\$[ \t]*\n?([\s\S]+?)\$\$[ \t]*(?:\n|$)/.exec(src);
+        if (match) return { type: 'trialDisplay', raw: match[0], text: match[1].trim() };
+      },
+    },
+    {
+      name: 'trialInline',
+      level: 'inline',
+      start(src) {
+        return src.indexOf('$');
+      },
+      tokenizer(src) {
+        const match = /^\$(?![\s$])((?:\\[^\n]|[^\n$\\])+?)\$(?![\d$])/.exec(src);
+        if (match && !/\s$/.test(match[1])) return { type: 'trialInline', raw: match[0], text: match[1] };
+      },
+    },
+  ],
+});
 
 export interface TrialPost {
   title: string;

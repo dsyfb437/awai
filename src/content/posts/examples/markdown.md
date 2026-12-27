@@ -8,6 +8,9 @@ category: 写作
 tags: [Markdown, 排版]
 series: 写作指南
 seriesOrder: 1
+seriesSlug: writing
+seriesDescription: 从段落、图片和表格写起，再试试代码组、公式和站内卡片。
+seriesImage: /media/notebook.webp
 image: /media/notebook.webp
 imageAlt: 窗边摊开的笔记本，旁边放着钢笔和红发夹
 ---

@@ -13,20 +13,24 @@ import { element } from './render';
 import type { TrialPost } from './parse';
 import { listedPictures, destination, type Starter } from './files';
 
-const presets: Appearance[] = [
-  { layout: 'list', font: 'inter', accent: 'default', icons: false, cover: 'right' },
+const presets: (Appearance & { pages: Section[]; intro: boolean })[] = [
+  { layout: 'list', font: 'inter', accent: 'default', icons: false, cover: 'right', pages: ['about'], intro: false },
   {
     layout: 'list',
-    font: 'serif',
+    font: 'system',
     accent: 'jade',
+    pages: ['projects', 'about'],
+    intro: false,
     icons: false,
     cover: 'none',
-    reading: { width: 42, size: 18, leading: 2 },
+    reading: { width: 48, size: 18, leading: 1.9 },
   },
   {
     layout: 'grid',
     font: 'system',
     accent: 'violet',
+    pages: ['projects', 'gallery', 'about'],
+    intro: true,
     icons: true,
     cover: 'right',
     reading: { width: 47, size: 17, leading: 1.8 },
@@ -147,25 +151,37 @@ export function workbench(
       slider.setAttribute('aria-valuetext', slider.value + unit);
     }
   }
-  function preset(i: number) {
+  let customPages = false;
+  let customIntro = false;
+  function applyPages(choice: (typeof presets)[number]) {
+    if (!customPages) {
+      sections = [...choice.pages];
+      for (const box of all<HTMLInputElement>('[name=section]')) box.checked = sections.includes(box.value as Section);
+    }
+    if (!customIntro) input('[name=intro]').checked = choice.intro;
+  }
+  function preset(i: number, includePages = true, draw = true) {
     const choice = presets[i];
+    if (includePages) applyPages(choice);
     for (const key of ['layout', 'cover', 'font', 'accent'] as const)
       input('[name=try-' + key + '][value="' + choice[key] + '"]').checked = true;
     input('input[name=icons]').checked = choice.icons;
     get('.try-picker').hidden = true;
     reading = { ...(choice.reading || inheritReading) };
     numbers();
-    mark(i);
+    mark(includePages ? i : -1);
     get('[data-instructions]').hidden = true;
     cancel();
-    callbacks.draw();
+    if (draw) callbacks.draw();
   }
   const names = JSON.parse(root.dataset.navigation!) as Record<string, Record<string, string>>;
   const nav = () => names[field('language')] ?? names['zh-CN'];
   function format() {
     get('[data-post-label]').textContent = nav()['文章'];
     get('[data-archive-label]').textContent = nav()['归档'];
-    get('[data-blurb] h2').textContent = nav()['文章'];
+    const intro = input('[name=intro]').checked;
+    get('[data-blurb]').toggleAttribute('data-intro', intro);
+    get('[data-blurb] h2').textContent = intro ? field('author') || field('name') || nav()['我的博客'] : nav()['文章'];
     get('[data-blog]').textContent = field('name') || nav()['我的博客'];
     get('[data-blurb] p').textContent = field('description');
     const bar = get('[data-nav]');
@@ -273,6 +289,7 @@ export function workbench(
       address: field('address'),
       description: field('description'),
       sections,
+      intro: input('[name=intro]').checked,
       avatar,
       appearance: appearanceYaml(callbacks.style()),
       posts: selected.map(({ tokens: _, ...post }) => post),
@@ -402,7 +419,9 @@ export function workbench(
       if (control.type === 'file') return;
       cancel();
       get('[data-instructions]').hidden = true;
+      if (control.name === 'intro') customIntro = true;
       if (control.name === 'section') {
+        customPages = true;
         const id = control.value as Section;
         sections = sections.filter((key) => key !== id);
         if (control.checked) sections.push(id);
@@ -426,7 +445,7 @@ export function workbench(
       if (control.closest('[data-sheet=look]')) mark(-1);
       format();
       manifest();
-      if (control.matches('[data-field],[name=section],[name=language]')) return;
+      if (control.matches('[data-field],[name=section],[name=intro]')) return;
       callbacks.draw(control.name);
     },
     { signal }
@@ -452,18 +471,24 @@ export function workbench(
     get('[data-nav]').replaceChildren();
     get('[data-blog]').textContent = 'Awai';
     get('[data-blurb] p').textContent = '';
+    get('[data-blurb] h2').textContent = '';
+    customIntro = false;
+    customPages = false;
+    preset(0, true, false);
     get('[data-summary]').textContent = '';
     panel('look');
     adjust.setAttribute('aria-expanded', 'false');
     device('desktop');
     night(document.documentElement.classList.contains('dark'));
   }
+  applyPages(presets[0]);
   numbers();
   night(document.documentElement.classList.contains('dark'));
   return {
     clear,
     refresh,
     preset,
+    nav,
     format,
     color: () => {
       const value = input('[data-color]').value;

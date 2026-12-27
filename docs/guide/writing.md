@@ -45,6 +45,26 @@ comment: false
 
 相同 `series` 的稿件会出现在 `/series/` 的同一组，`seriesOrder` 从小到大排列。省略序号的排在最后，同序号按日期从新到旧排列。至少两篇时，正文前会出现一份可展开的系列目录。单篇可以用 `licenseName` 和 `licenseUrl` 覆盖 `site/settings.ts` 的默认许可。
 
+给系列指定网址、简介和封面，只要在其中一篇公开文章的文件头写好这几行。
+
+```yaml
+series: 冬天的书桌
+seriesOrder: 1
+seriesSlug: winter-desk
+seriesDescription: 这几个月读过的书。
+seriesImage: /media/desk.webp
+```
+
+把封面放在 `public/media/desk.webp`，也可以填完整的图片网址。打开 `/series/winter-desk/` 就能看到[这样的目录](https://azusaaa.com/awai/series/writing/)。`seriesSlug` 用小写英文字母、数字和连字符。省略时根据系列名生成地址。想在改名时保留原网址，或让两个语言版本的目录互相跳转，建议明确写出同一个 `seriesSlug`。
+
+同一系列的其他文章只需要填 `series` 和 `seriesOrder`。如果在几篇文章里都填了简介、封面或地址，取值要一致。草稿和口令文章不进系列目录。`apps.blog.post.showSeries` 控制文章里的目录。
+
+### 谁引用了这篇文章
+
+假设你在第二篇读书笔记里写了 `[[reading-notes]]`。下一次构建后，第一篇的末尾会出现指向第二篇的「引用本文」。[文章卡片和双链](extensions.md#链接到另一篇文章)、普通 Markdown 链接都可以。同一篇文章提到几次只算一条，代码示例、外站、自己、草稿和口令文章都会跳过。部署在子目录时，普通链接要能指向实际的文章地址。
+
+设置 `apps.blog.post.showBacklinks: false` 可以关掉这个区域。写项目日志时还可以[关联项目](pages.md#添加项目)。
+
 ### 草稿和口令
 
 草稿用 `draft: true`，只在[草稿预览](getting-started.md#先在本地看草稿)中查看。有口令的文章填 `password`，可再填 `passwordHint`。页面不进入站点地图，不显示字数、阅读量或旧文提示。标题、手写摘要和提示仍会公开，正文在浏览器输入口令后打开。口令若写进公开仓库，读者也能在源码里看到。若整站都要排除这类稿件，设置 `site/settings.ts` 的 `includeProtectedPosts = false`。
