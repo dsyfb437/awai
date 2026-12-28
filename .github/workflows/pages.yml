@@ -50,6 +50,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
           import { posix } from 'node:path';
           import yaml from 'js-yaml';
           const file = 'site/config.yaml';
@@ -79,6 +81,22 @@ jobs:
               const key = "envId: ''";
               if (services.split(key).length !== 2) throw new Error('Check the Twikoo configuration');
               services = services.replace(key, () => 'envId: ' + JSON.stringify(endpoint));
+
+              // Serve the demo's SDK from Pages. A CDN challenge can otherwise hide the comment form.
+              const version = '2.0.17';
+              const sdk = 'https://cdn.jsdelivr.net/npm/twikoo@' + version + '/dist/twikoo.min.js';
+              if (services.split(sdk).length !== 2) throw new Error('Check the demo Twikoo version');
+              const archive = execFileSync('curl', ['--fail', '--silent', '--show-error', '--retry', '3', '--max-time', '30',
+                'https://registry.npmjs.org/twikoo/-/twikoo-' + version + '.tgz'], { maxBuffer: 2 * 1024 * 1024 });
+              const expected = 'f61f3c0b393bbc99c1a434000610b1253afc163d6c639aafc8627cb0015bf46f';
+              if (createHash('sha256').update(archive).digest('hex') !== expected) throw new Error('Unexpected Twikoo package');
+              const dir = 'vendor/twikoo/' + version;
+              fs.mkdirSync('public/' + dir, { recursive: true });
+              for (const entry of ['dist/twikoo.min.js', 'LICENSE']) {
+                const bytes = execFileSync('tar', ['-xzOf', '-', 'package/' + entry], { input: archive });
+                fs.writeFileSync('public/' + dir + '/' + posix.basename(entry), bytes);
+              }
+              services = services.replace(sdk, () => posix.join('/', config.site.base, dir, 'twikoo.min.js'));
             }
             const analytics = process.env.AWAI_DEMO_UMAMI?.trim();
             if (analytics) {
@@ -125,6 +143,11 @@ jobs:
             grep -Fq "$AWAI_DEMO_TWIKOO" dist/guestbook/index.html
             grep -Fq "$AWAI_DEMO_TWIKOO" dist/en/guestbook/index.html
             grep -Fq 'firefly-twikoo' dist/guestbook/index.html
+            test -s dist/vendor/twikoo/2.0.17/twikoo.min.js
+            test -s dist/vendor/twikoo/2.0.17/LICENSE
+            for page in dist/{,en/}guestbook/index.html; do
+              grep -Fq '/vendor/twikoo/2.0.17/twikoo.min.js' "$page"
+            done
           fi
           # Read the published commit only. Never include working files, the
           # Pages address injected above, or a template user's own content.
