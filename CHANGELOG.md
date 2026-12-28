@@ -1,5 +1,11 @@
 # 更新记录
 
+## [v1.7.1](https://github.com/dsyfb437/awai/releases/tag/v1.7.1) · 2026-12-28
+
+- 更新到 [Astro 7.5.3](https://github.com/withastro/astro/releases/tag/astro%407.5.3)。构建时至少需要 Node.js 22.23.4，推荐用 Node.js 24。
+- 补全 Markdown 代码块里嵌套的 Elixir 语法，修复构建时找不到 `elixir-heex` 的警告。
+- 已有站点在更新后运行一次 `npm ci` 即可。文章、配置和网址保持原样。
+
 ## [v1.7.0](https://github.com/dsyfb437/awai/releases/tag/v1.7.0) · 2026-12-27
 
 - [首页](docs/guide/site-and-navigation.md#在首页写几句话)可以写简介、放链接、挑几篇旧文。精选保留自己的顺序，文章列表照常翻页。另有可选的 `site/extensions/Home.astro`。无封面列表调整了宽屏排版，设置一次头像就能在导航、页脚、浏览器标签页和自动分享图上使用。

@@ -7,6 +7,7 @@ import {
 } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import { icons } from '@iconify-json/simple-icons';
+import elixirHeex from '@shikijs/langs/elixir-heex';
 import type { codeConfig } from '../../site/code';
 
 const languageNames: Record<string, string> = { cpp: 'C++', sh: 'Shell', bash: 'Bash' };
@@ -180,7 +181,8 @@ export function createPostCodeOptions(
     useDarkModeMediaQuery: false,
     // Preserve source for unsupported or disabled diagrams without asking
     // Shiki to load a language it does not bundle.
-    shiki: { langAlias: { plantuml: 'text', puml: 'text' } },
+    // Shiki's Elixir grammar references this injection even inside Markdown fences.
+    shiki: { langs: [elixirHeex], langAlias: { plantuml: 'text', puml: 'text' } },
     defaultLocale: english ? 'en' : 'zh',
     plugins: [postCode, pluginCollapsibleSections(), pluginLineNumbers()],
     defaultProps: {

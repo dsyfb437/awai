@@ -84,6 +84,7 @@ function run(dir, ...args) {
 }
 function build(dir) {
   const output = run(dir, 'scripts/doctor.mjs', '--production');
+  assert.doesNotMatch(output, /Error while highlighting code block using language "(?:md|markdown)"/);
   console.log(output.split('\n').find((x) => x.includes('[awai-doctor]')) ?? 'Ready');
   return join(dir, 'dist');
 }
@@ -376,6 +377,10 @@ function checkCompatibility() {
 <Showcase><ShowcaseItem title="文章归档" href="/archive/" /></Showcase>
 
 <GithubStats user="withastro" compact />
+
+~~~md
+## 乘车须知
+~~~
 `;
   for (const [slug, entry] of [
     ['morning', '~/components/awai-mdx'],

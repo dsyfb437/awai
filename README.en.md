@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.7.0"><img alt="Awai 1.7.0" src="https://img.shields.io/badge/Awai-1.7.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.7.1"><img alt="Awai 1.7.1" src="https://img.shields.io/badge/Awai-1.7.1-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -44,7 +44,7 @@ To apply only the appearance to an existing site, click **Save style**, save `aw
 
 Skip the following setup steps if the wizard already generated your blog.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.7.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.7.0.zip). We recommend Node.js 24. The minimum version is 22.22.3. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.7.1 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.7.1.zip). We recommend Node.js 24. The minimum version is 22.23.4. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 

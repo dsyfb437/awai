@@ -1,6 +1,6 @@
 # Awai 发布计划
 
-当前正式版为 [v1.7.0](https://github.com/dsyfb437/awai/releases/tag/v1.7.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+当前正式版为 [v1.7.1](https://github.com/dsyfb437/awai/releases/tag/v1.7.1)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
 
 ## 1.7 之后
 
