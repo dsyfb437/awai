@@ -50,6 +50,14 @@ for (const locale of ['', ...(i18n?.locales ?? [])]) {
   const directory = path.join(root, locale);
   const home = readFileSync(path.join(directory, 'index.html'), 'utf8');
   assert.ok(home.includes('lang="' + lang + '"'), lang + ' lang');
+  const updates = path.join(directory, 'dynamic', 'index.html');
+  if (existsSync(updates)) {
+    const html = readFileSync(updates, 'utf8');
+    // The space between these siblings is a text node in Svelte's SSR output.
+    if (html.includes('page-loading-spinner')) {
+      assert.match(html, /<span [^>]*page-loading-spinner[^>]*><\/span> <p>/, lang + ' dynamic SSR whitespace');
+    }
+  }
   if (process.env.AWAI_DEMO_UMAMI) {
     const { scriptUrl, websiteId } = JSON.parse(process.env.AWAI_DEMO_UMAMI);
     const trackers = home.match(/<script\b[^>]*\sdata-website-id="[^"]+"[^>]*>/g) ?? [];

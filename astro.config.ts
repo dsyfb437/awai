@@ -176,6 +176,9 @@ export function defineTheme(options: ThemeOptions = {}) {
         CSS: { csso: false, lightningcss: { minify: true } },
         HTML: {
           'html-minifier-terser': {
+            // Svelte hydrates against the exact sequence of text nodes and
+            // comments from SSR. Minify the page around each island.
+            ignoreCustomFragments: [/<astro-island\b[\s\S]*?<\/astro-island>/gi],
             removeAttributeQuotes: false,
           },
         },

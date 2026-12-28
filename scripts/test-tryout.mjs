@@ -32,6 +32,12 @@ export async function tryout(page) {
   await page.unroute('**' + sample);
   await page.goto(preview + '#try-sample');
   await canvas.locator('[data-post="0"]').waitFor();
+  // Reopen in the same turn, before the native close event has fired.
+  await root.evaluate((element) => {
+    element.querySelector('dialog').close();
+    element.querySelector('[data-examples]').click();
+  });
+  await root.locator('dialog[open] [data-post="0"]').waitFor();
   await enter();
   await canvas.locator('h1').waitFor();
   await option('serif');

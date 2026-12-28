@@ -51,6 +51,9 @@ async function probe(browser, enabled) {
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   page.on('pageerror', (e) => failed.add(e.message));
+  page.on('console', (message) => {
+    if (message.text().includes('hydration_mismatch')) failed.add(page.url() + ' hydration_mismatch');
+  });
   page.on('response', (response) => {
     if (response.status() >= 400) failed.add(response.status() + ' ' + response.url());
   });
@@ -178,6 +181,11 @@ async function probe(browser, enabled) {
     await first(input).fill('反方向');
     await visible('aw-search .section-row a[href*="/posts/by-the-sea/"]');
 
+    for (const path of ['dynamic/', 'bangumi/']) {
+      await go(path);
+      await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
+      await noOverflow(page);
+    }
     await go('guide/preview/');
     await tryout(page);
     for (const width of [320, 640, 1152, 1440]) {

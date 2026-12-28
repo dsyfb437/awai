@@ -1,5 +1,11 @@
 # 更新记录
 
+## [v1.7.2](https://github.com/dsyfb437/awai/releases/tag/v1.7.2) · 2026-12-28
+
+- 修复动态和番组计划在生产构建中可能重新渲染一次的问题。压缩 HTML 时保留组件内的空格和注释，避免 Svelte 接管页面时提示 `hydration_mismatch`。
+- 修复关闭试排后立即打开另一份示例时，预览偶尔没有出现的问题。
+- 继续使用 Astro 7.5.3。已有站点无需修改配置。
+
 ## [v1.7.1](https://github.com/dsyfb437/awai/releases/tag/v1.7.1) · 2026-12-28
 
 - 更新到 [Astro 7.5.3](https://github.com/withastro/astro/releases/tag/astro%407.5.3)。构建时至少需要 Node.js 22.23.4，推荐用 Node.js 24。

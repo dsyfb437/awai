@@ -210,7 +210,13 @@ function mount(root: HTMLElement) {
       originals.set(key, file);
     }
   }
+  // A native close event can arrive after the next preview has started.
+  // Clear the previous source once, before starting that preview's worker.
+  function clearClosedPreview() {
+    if (!dialog.open && dialog.dataset.source) clear();
+  }
   function open(files: File[], source: 'files' | 'sample' | 'article' = 'files', shared?: Map<string, string>) {
+    clearClosedPreview();
     cancel();
     const documents = files.filter((f) => markdown.test(f.name));
     const pictures = files.filter((f) => picture.test(f.name));
@@ -365,7 +371,7 @@ function mount(root: HTMLElement) {
     },
     { signal }
   );
-  dialog.addEventListener('close', clear, { signal });
+  dialog.addEventListener('close', clearClosedPreview, { signal });
   root.addEventListener(
     'dragover',
     (event) => {
@@ -401,6 +407,7 @@ function mount(root: HTMLElement) {
   );
   async function fromLink() {
     if (dialog.open || signal.aborted) return;
+    clearClosedPreview();
     if (loading) {
       cancel();
       note('');
