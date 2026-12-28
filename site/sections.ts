@@ -1,3 +1,4 @@
+import type { DirectorySettings } from '../src/utils/friends';
 import { preset, sections, timeZone } from './preset';
 import { sectionNames, type Section } from '../vendor/integration/utils/presets';
 import { demo } from '../src/sections/demo';
@@ -18,21 +19,17 @@ export const profile = {
   timeline: [] as { date: string; text: string }[],
   cards: [] as { title: string; href: string; image: string; live?: string; taxonomy?: 'category' | 'tag' }[],
 };
-// friends 和 booknav 共用目录样式，group 相同的条目放在一起，url 指向目标网站。
-type DirectoryItem = {
-  title: string;
-  url: string;
-  description: string;
-  group: string;
-  avatar?: string;
-  weight?: number;
-  hidden?: boolean;
-};
-
-// avatar 也可填书签图标，相对 public/ 或填写 HTTPS 地址。加载失败时显示站名首字。
-// weight 越大越靠前。hidden 暂时隐藏条目，shuffleFriends 只打乱同权重的友链。
-export const directory: Record<'friends' | 'booknav', DirectoryItem[]> & { shuffleFriends?: boolean } = {
-  shuffleFriends: false,
+// 友链和书签。条目写法见 docs/guide/pages.md，两个列表分开填写。
+// title、url、description 为必填项。头像 avatar 可以填 public/ 下的相对路径或 HTTPS 网址。
+// group 是单个分类，tags 可以填多个。两者同时填写时合并去重。hidden: true 暂时隐藏条目。
+export const directory: DirectorySettings = {
+  // 2 或 3。三栏只在宽屏显示，窄屏自动收回两栏或一栏。
+  friendColumns: 3,
+  // true 从条目生成分类，false 隐藏筛选栏。也可写 ['随笔', '摄影'] 指定优先顺序。
+  friendCategories: true,
+  // false 固定，'build' 构建时随机，'daily' 每个浏览器每天一次，'visit' 每次打开重新排。
+  // 旧写法 true 等同 'build'。只打乱相同 weight 的条目，数字越大越靠前，默认为 0。
+  shuffleFriends: preset === 'demo' ? 'daily' : false,
   friends: [],
   booknav: [],
 };

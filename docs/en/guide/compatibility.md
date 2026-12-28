@@ -7,7 +7,7 @@ group: Reference
 
 ## Runtime
 
-Awai 1.7.2 requires Node.js 22.23.4 or later to build. We recommend Node.js 24 and the lockfile in the theme. Run `npm ci` again after switching versions. Production is a directory of static files. Your web host does not need a Node process to serve them.
+Awai 1.8.0 requires Node.js 22.23.4 or later to build. We recommend Node.js 24 and the lockfile in the theme. Run `npm ci` again after switching versions. Production is a directory of static files. Your web host does not need a Node process to serve them.
 
 ## Existing sites
 

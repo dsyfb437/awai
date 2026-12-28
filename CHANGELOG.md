@@ -1,5 +1,12 @@
 # 更新记录
 
+## [v1.8.0](https://github.com/dsyfb437/awai/releases/tag/v1.8.0) · 2026-12-28
+
+- 友链页可以选两栏或三栏。宽屏下多放一栏，手机依旧一栏。
+- 同一家博客可以出现在多个分类里。支持指定分类按钮的顺序，也可以关掉按钮，只保留搜索。
+- 友链支持每天随机、每次打开随机、构建时随机和固定顺序。权重仍然有效。搜索和筛选不会打乱顺序。
+- 旧版的 `group` 和 `shuffleFriends: true` 继续生效。[中文配置](docs/guide/pages.md) · [English guide](docs/en/guide/pages.md) · [演示](https://azusaaa.com/awai/friends/)
+
 ## [v1.7.2](https://github.com/dsyfb437/awai/releases/tag/v1.7.2) · 2026-12-28
 
 - 修复动态和番组计划在生产构建中可能重新渲染一次的问题。压缩 HTML 时保留组件内的空格和注释，避免 Svelte 接管页面时提示 `hydration_mismatch`。

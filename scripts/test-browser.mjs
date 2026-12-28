@@ -67,6 +67,29 @@ async function probe(browser, enabled) {
   const visible = (css) => first(css).waitFor({ state: 'visible' });
   const hidden = (css) => first(css).waitFor({ state: 'hidden' });
   try {
+    await go('friends/');
+    const friends = page.locator('[data-friend-order="daily"]');
+    const titles = () => friends.locator('li:not([hidden]) strong').allTextContents();
+    const all = await titles();
+    assert.equal(new Set(all).size, 6);
+    if (enabled) {
+      await page.reload({ waitUntil: 'load' });
+      assert.deepEqual(await titles(), all);
+      const filters = page.locator('aw-filter-list');
+      await filters.locator('[data-filter="开发"]').click();
+      const dev = all.filter((title) => ['Astro', 'MDN Web Docs', 'Leaflet'].includes(title));
+      assert.deepEqual(await titles(), dev);
+      await filters.locator('input').fill('地图');
+      assert.deepEqual(await titles(), ['Leaflet']);
+      await filters.locator('input').fill('no-such-friend');
+      await visible('[data-empty]');
+      await filters.locator('input').fill('');
+      await filters.locator('[data-filter=""]').click();
+      assert.deepEqual(await titles(), all);
+    }
+    await go('booknav/');
+    assert.equal(await page.locator('[data-friend-columns],[data-friend-order]').count(), 0);
+    assert.equal(await page.locator('.section-directory li').count(), 3);
     if (!enabled) {
       await go('posts/markdown/');
       await visible('header nav a[href*="archive"]');
@@ -200,6 +223,8 @@ async function probe(browser, enabled) {
         'guide/preview/',
         'guide/customization/',
         'gallery/',
+        'friends/',
+        'booknav/',
       ])
         await go(path);
     }

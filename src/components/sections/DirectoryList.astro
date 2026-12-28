@@ -1,0 +1,63 @@
+---
+import Arrow from '~/components/common/Arrow.astro';
+import Filter from '~site/components/sections/FilterList.astro';
+import { getAsset } from '~/utils/permalinks';
+import { ui } from '~/utils/ui';
+import { directoryEntries, type DirectoryItem, type DirectorySettings } from '~/utils/friends';
+import './friends.css';
+import sortScript from './friend-order.js?raw';
+
+interface Props {
+  entries: DirectoryItem[];
+  label: string;
+  emptyText?: string;
+  friends?: Pick<DirectorySettings, 'friendColumns' | 'friendCategories' | 'shuffleFriends'>;
+  showArrow?: boolean;
+}
+
+const {
+  entries,
+  label,
+  emptyText = ui('没有匹配的条目。', 'No matching entries.'),
+  friends,
+  showArrow = true,
+} = Astro.props;
+const { items, choices, clientOrder } = directoryEntries(entries, friends?.shuffleFriends, friends?.friendCategories);
+const columns = friends ? (friends.friendColumns ?? 2) : undefined;
+---
+
+<Filter label={label} choices={choices.map((value) => ({ value, label: value }))} emptyText={emptyText}>
+  <ul class="section-directory" data-friend-columns={columns} data-friend-order={clientOrder}>
+    {
+      items.map((item) => (
+        <li
+          data-weight={clientOrder ? item.weight : undefined}
+          data-search-item={[item.title, item.description, item.url, ...item.tags, ...(item.keywords ?? [])].join(' ')}
+          data-tags={JSON.stringify(item.tags)}
+        >
+          <a class="section-entry" href={item.url} target="_blank" rel="noopener noreferrer">
+            <span class="section-avatar" aria-hidden="true">
+              <span>{Array.from(item.title)[0]}</span>
+              {item.avatar && (
+                <img
+                  src={/^https?:/.test(item.avatar) ? item.avatar : getAsset(item.avatar)}
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  width="48"
+                  height="48"
+                />
+              )}
+            </span>
+            <span>
+              <strong>{item.title}</strong>
+              <span class="section-note">{item.description}</span>
+            </span>
+            {showArrow && <Arrow />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {clientOrder && items.length > 1 && <script is:inline data-astro-rerun set:html={sortScript} />}
+</Filter>

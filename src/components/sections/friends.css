@@ -1,0 +1,53 @@
+/* Only the wide friends page changes the shared width of its breadcrumb and body. */
+:root:has([data-friend-columns='3']) {
+  --aw-list: 65rem;
+}
+#awai-shore [data-friend-columns='3'] {
+  column-gap: clamp(24px, 2.45vw, 36px);
+}
+#awai-shore [data-friend-columns='3'] .section-entry {
+  gap: 14px;
+  align-items: flex-start;
+  padding-block: 1.15rem;
+}
+#awai-shore [data-friend-columns='3'] .section-avatar {
+  margin-top: 3px;
+  flex: 0 0 2.8rem;
+}
+#awai-shore [data-friend-columns='3'] .aw-direction {
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+#awai-shore [data-friend-columns] .section-note {
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#awai-shore aw-filter-list:has([data-friend-columns]) > div:first-child > [role='group'] {
+  gap: 2px;
+  min-width: 0;
+}
+#awai-shore #aw-main aw-filter-list:has([data-friend-columns]) .section-filter {
+  padding-inline: 10px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 70rem) {
+  #awai-shore [data-friend-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 50rem) {
+  #awai-shore aw-filter-list:has([data-friend-columns]) > div:first-child:has([role='group']) {
+    row-gap: 9px;
+  }
+  #awai-shore aw-filter-list:has([data-friend-columns]) > div:first-child > label.section-search {
+    flex-basis: 100%;
+  }
+  #awai-shore #aw-main aw-filter-list:has([data-friend-columns]) .section-filter {
+    padding-inline: clamp(5px, 1.85vw, 9px);
+    font-size: 14px;
+  }
+  #awai-shore aw-filter-list:has([data-friend-columns]) > div:first-child > [role='group'] {
+    gap: 0;
+  }
+}

@@ -124,9 +124,45 @@ https://example.org/images/winter.webp 雪后的街道
 
 ## 友链、书签、留言与支持
 
-`directory.friends`、`directory.booknav` 每一项填 `title`、`url`、`description`、`group`。同组的条目可一起筛选。`support.description` 是支持页说明，`support.methods` 中每一项填 `name` 和 `href`。
+在 `site/config.yaml` 的 `site.sections` 里加上 `friends`，再编辑 `site/sections.ts` 里的 `directory`。演示模式使用示例名单，展示自己的友链时记得切到 `minimal`。
 
-给条目加上 `avatar: 'media/icon.webp'` 就能显示头像或书签图标，也可以填 HTTPS 网址。图片失效时回到首字。`weight` 越大越靠前，默认是 `0`。`hidden: true` 暂时隐藏这个条目。打开 `directory.shuffleFriends` 后，构建时会打乱权重相同的友链，书签仍按原顺序。
+```ts
+export const directory: DirectorySettings = {
+  friendColumns: 3,
+  friendCategories: ['随笔', '摄影'],
+  shuffleFriends: 'daily',
+  friends: [
+    {
+      title: '小路',
+      url: 'https://example.org/',
+      description: '周末带着相机出门。',
+      tags: ['摄影', '随笔'],
+    },
+  ],
+  booknav: [],
+};
+```
+
+`friendColumns` 可选 `2` 或 `3`。三栏版在宽屏上展开，窗口变窄时回到两栏，手机上只显示一栏。文章和书签页的宽度保持不变。
+
+`friendCategories` 设为 `true` 时，按分类在名单中首次出现的顺序生成按钮。填数组可以把常用分类排在前面，其余自动追加。没有可见站点的分类不会出现。填 `false` 隐藏分类按钮，仍可搜索站名、网址、简介和分类。旧的 `group` 和新的 `tags` 可以一起用，重复的分类只显示一次。
+
+| `shuffleFriends`    | 什么时候换顺序                                                 |
+| ------------------- | -------------------------------------------------------------- |
+| `false`             | 固定。同权重按配置文件里的顺序显示                             |
+| `'build'` 或 `true` | 构建时排一次。重新部署前，访客看到同一份名单                   |
+| `'daily'`           | 每个浏览器按本地日期排一次。今天刷新顺序不变，明天再打开时重排 |
+| `'visit'`           | 每次打开或刷新页面时重排                                       |
+
+`weight` 越大越靠前，默认是 `0`。只在相同权重之间随机，想置顶一家可以单独设置 `weight: 10`。输入搜索词、切换分类都保留相对顺序。每日模式在浏览器本地只保存当天日期和一个随机数。禁止本地存储时按日期排列。关闭脚本后仍能按静态顺序浏览链接。
+
+`avatar` 可以填 `'media/icon.webp'` 或 HTTPS 网址，加载失败时显示站名首字。设为 `hidden: true` 可以暂时隐藏一家。书签写在 `directory.booknav`，仍可用 `group` 筛选，不受友链排序设置影响。`support.description` 是支持页说明，`support.methods` 中每一项填 `name` 和 `href`。
+
+从旧版升级，原来的 `group` 和布尔值 `shuffleFriends` 可以继续用。升级器保留你的 `site/sections.ts`。如要在旧配置里用新选项，在文件开头加上下面一行，把原来的 `export const directory: … = {` 声明改成上例首行，保留自己的条目。旧的 `type DirectoryItem` 若已无引用就可以删掉。
+
+```ts
+import type { DirectorySettings } from '../src/utils/friends';
+```
 
 需要另写一段介绍时，在 `src/content/spec/` 新建对应文件。`about.md` 放在开场和资料卡之间，`friends.md` 放在友链列表下方，`guestbook.md` 放在留言区之前。文件也可以用 `.mdx`，同名时优先用 MDX。它们随所在栏目显示，不会单独生成文章。
 

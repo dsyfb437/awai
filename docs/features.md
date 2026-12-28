@@ -1,6 +1,6 @@
 # 功能索引
 
-适用于 `1.7.2`。[1.0 兼容范围](guide/compatibility.md)列出了运行环境、文章字段和默认网址。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
+适用于 `1.8.0`。[1.0 兼容范围](guide/compatibility.md)列出了运行环境、文章字段和默认网址。安装和配置见[使用手册](guide.md)，演示站上的同一份手册在 `/guide/`。
 
 | 功能                                                        | 演示入口                                                                                                                     |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@
 | 动态、年份筛选、动态图集和单条留言                          | `/dynamic/`、`/api/dynamic.json`                                                                                             |
 | 相册、图片灯箱和键盘翻页                                    | `/gallery/`                                                                                                                  |
 | 番组计划、收藏状态和分类                                    | `/bangumi/`                                                                                                                  |
-| 友链、书签和支持页                                          | `/friends/`、`/booknav/`、`/sponsor/`                                                                                        |
+| [友链布局、分类与随机排序](guide/pages.md)、书签和支持页    | `/friends/`、`/booknav/`、`/sponsor/`                                                                                        |
 | 订阅说明、站点地图和公开索引                                | `/rss/`、`/atom/`、`/sitemap-index.xml`、`/llms.txt`、`/api/allPostMeta.json`                                                |
 
 演示站的文章封面、动态、关于页资料卡和示例收藏都在本地。《Markdown 扩展写法》里的仓库卡和 `GithubStats` 在接近视口时读取公开仓库和用户资料。Twikoo、Giscus、Waline、Artalk、Disqus、Umami、随机封面、Memos、Bangumi 和外部卡面服务的配置位置见[评论、访问统计与订阅](guide/services.md)和[动态与番组收藏](guide/collections.md)。
