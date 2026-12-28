@@ -1,0 +1,165 @@
+---
+import { Icon } from 'astro-icon/components';
+import { ui } from '~/utils/ui';
+import type { ActiveWidgets } from '~/utils/widgets';
+
+interface Props {
+  config: ActiveWidgets;
+}
+const { config } = Astro.props;
+const { music, companion } = config;
+const label = music ? ui('音乐播放器') : ui('看板娘');
+const messages = {
+  play: ui('播放'),
+  pause: ui('暂停'),
+  error: ui('播放失败，请重试或换一首。'),
+  mute: ui('静音'),
+  unmute: ui('取消静音'),
+  lyricsError: ui('歌词暂时不可用'),
+  repeat: { all: ui('列表循环'), one: ui('单曲循环'), off: ui('顺序播放') },
+  companionError: ui('模型加载失败'),
+  loading: ui('加载中...'),
+};
+---
+
+<div
+  id="aw-widgets"
+  data-pagefind-ignore
+  transition:persist="awai-widgets"
+  data-no-recording
+  data-config={JSON.stringify(config)}
+  data-i18n={JSON.stringify(messages)}
+>
+  <section id="aw-widget-panel" role="dialog" aria-label={label} hidden tabindex="-1">
+    <div class="aw-deck-top">
+      {!music && <strong>{ui('设置')}</strong>}
+      <div class="aw-deck-actions">
+        {
+          music && (
+            <button
+              type="button"
+              data-options
+              aria-expanded="false"
+              aria-controls="aw-widget-options"
+              aria-label={companion ? ui('设置') : ui('音量')}
+              title={companion ? ui('设置') : ui('音量')}
+            >
+              <Icon name={companion ? 'tabler:dots' : 'tabler:volume'} />
+            </button>
+          )
+        }
+        <button type="button" aria-label={ui('关闭')} data-close><Icon name="tabler:x" /></button>
+      </div>
+    </div>
+    {
+      music && (
+        <div data-deck>
+          <div class="aw-track">
+            <span class="aw-art" aria-hidden="true">
+              <span />
+            </span>
+            <div class="aw-now">
+              <>
+                <strong dir="auto" data-title>
+                  {music.tracks[0].title}
+                </strong>
+                <span dir="auto" data-artist>
+                  {music.tracks[0].artist}
+                </span>
+              </>
+            </div>
+          </div>
+          <p data-lyric hidden dir="auto" />
+          <div class="aw-timeline">
+            <span data-elapsed>0:00</span>
+            <input type="range" min="0" max="0" value="0" step="0.1" disabled aria-label={ui('播放进度')} data-seek />
+            <span data-total>–:––</span>
+          </div>
+          <div class="aw-transport">
+            <button
+              type="button"
+              data-repeat
+              aria-label={messages.repeat[music.repeat]}
+              title={messages.repeat[music.repeat]}
+            >
+              <Icon data-mode="all" name="tabler:repeat" />
+              <Icon data-mode="one" name="tabler:repeat-once" />
+              <Icon data-mode="off" name="tabler:arrow-right" />
+            </button>
+            <button type="button" aria-label={ui('上一首')} data-prev>
+              <Icon name="tabler:player-skip-back-filled" />
+            </button>
+            <button type="button" aria-label={messages.play} data-play>
+              <Icon data-play-glyph name="tabler:player-play-filled" />
+              <Icon data-pause-glyph name="tabler:player-pause-filled" />
+            </button>
+            <button type="button" aria-label={ui('下一首')} data-next>
+              <Icon name="tabler:player-skip-forward-filled" />
+            </button>
+            <button
+              type="button"
+              data-queue-toggle
+              aria-expanded="false"
+              aria-controls="aw-queue"
+              aria-label={ui('播放列表')}
+              title={ui('播放列表')}
+            >
+              <Icon name="tabler:playlist" />
+            </button>
+          </div>
+          <ol id="aw-queue" hidden>
+            {music.tracks.map(({ title, artist }, index) => (
+              <li>
+                <button type="button" data-queue-index={index}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <span dir="auto">{title}</span>
+                  <span dir="auto">{artist}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+    <div id="aw-widget-options" hidden={!!music}>
+      {
+        music && (
+          <div class="aw-loudness">
+            <button type="button" data-mute aria-label={messages.mute}>
+              <Icon data-sound-on name="tabler:volume" />
+              <Icon data-sound-off name="tabler:volume-off" />
+            </button>
+            <input type="range" min="0" max="1" step="0.01" value={music.volume} aria-label={ui('音量')} data-volume />
+          </div>
+        )
+      }
+      {
+        companion && (
+          <label data-companion-option>
+            {companion.name || ui('看板娘')}
+            <input type="checkbox" role="switch" data-enable-companion />
+          </label>
+        )
+      }
+    </div>
+    {music && <p data-player-error hidden role="status" />}
+    {companion && <p data-model-status hidden role="status" />}
+  </section>
+  {
+    companion && (
+      <div
+        class="aw-buddy"
+        hidden
+        data-side={companion.position}
+        style={`--buddy-w:${companion.width}px;--buddy-ratio:${companion.width / companion.height}`}
+      >
+        <span class="aw-speech" role="status" hidden />
+        <div data-stage aria-hidden="true" />
+        <button type="button" data-greet aria-label={companion.name || ui('看板娘')} />
+        <button type="button" data-dismiss aria-label={ui('隐藏看板娘')} title={ui('隐藏看板娘')}>
+          <Icon name="tabler:x" />
+        </button>
+      </div>
+    )
+  }
+</div>

@@ -4,10 +4,27 @@ import { UI } from 'astrowind:config';
 
 <script is:inline define:vars={{ defaultTheme: UI.theme || 'system' }}>
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  let temporaryTheme;
+  document.addEventListener('aw:theme-change', (event) => {
+    const theme = event.detail;
+    if (theme !== 'light' && theme !== 'dark') return;
+    try {
+      localStorage.setItem('theme', theme);
+      temporaryTheme = undefined;
+    } catch {
+      temporaryTheme = theme;
+    }
+  });
+
   function resolveTheme() {
     if (defaultTheme.endsWith(':only')) return defaultTheme.replace(':only', '');
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (temporaryTheme) return temporaryTheme;
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Storage may be blocked in embedded previews.
+    }
     if (defaultTheme === 'system') return systemDark.matches ? 'dark' : 'light';
     return defaultTheme;
   }

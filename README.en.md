@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.8.0"><img alt="Awai 1.8.0" src="https://img.shields.io/badge/Awai-1.8.0-186a85"></a>
+  <a href="https://github.com/dsyfb437/awai/releases/tag/v1.9.0"><img alt="Awai 1.9.0" src="https://img.shields.io/badge/Awai-1.9.0-186a85"></a>
   <a href="./package.json"><img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-bc52ee"></a>
   <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-64748b"></a>
 </p>
@@ -23,6 +23,8 @@
     <img src="./docs/preview/desktop-en.webp" alt="Awai home page with a short introduction, selected posts and illustrated entries">
   </picture>
 </a>
+
+Try the [player and seagull](./docs/preview/widgets-en.webp) from the note in the [demo header](https://azusaaa.com/awai/en/). Play _Sunday_ and open a post to hear the track continue. Both features are off in the starter. [Set up audio, Live2D or Spine](./docs/en/guide/widgets.md).
 
 [Mobile](./docs/preview/mobile-en.webp) · [Without covers](./docs/preview/plain-en.webp) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Short essay](./docs/preview/sea-post-en.webp) · [Technical post](./docs/preview/article-en.webp) · [Layout picker](./docs/preview/layouts-en.webp)
 
@@ -44,7 +46,7 @@ To apply only the appearance to an existing site, click **Save style**, save `aw
 
 Skip the following setup steps if the wizard already generated your blog.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.8.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.8.0.zip). We recommend Node.js 24. The minimum version is 22.23.4. Open the directory containing `package.json` and run `npm ci`.
+[Use this template](https://github.com/dsyfb437/awai/generate) and clone your repository, or download and unzip the [Awai 1.9.0 source](https://github.com/dsyfb437/awai/archive/refs/tags/v1.9.0.zip). We recommend Node.js 24. The minimum version is 22.23.4. Open the directory containing `package.json` and run `npm ci`.
 
 To see the demo, run `npm run dev` and open the URL printed in the terminal. Stop the server with Ctrl+C before changing presets.
 
@@ -89,6 +91,7 @@ For interactions, export a default function from `client.js` or `post.js`. Awai 
 | ---------------------------------------------------------------- | ------------------------------------------ |
 | Site name, domain, enabled pages, language, fonts and pagination | [site/config.yaml](./site/config.yaml)     |
 | Navigation and footer links                                      | [site/navigation.ts](./site/navigation.ts) |
+| Music player, timed lyrics and companions                        | [site/widgets.ts](./site/widgets.ts)       |
 | Link colors and reading width                                    | [site/site.css](./site/site.css)           |
 | Content of optional pages                                        | [site/sections.ts](./site/sections.ts)     |
 | Comment providers, analytics and cover services                  | [site/services.ts](./site/services.ts)     |

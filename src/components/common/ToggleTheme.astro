@@ -62,8 +62,7 @@ const {
 
     private toggleTheme = () => {
       const dark = document.documentElement.classList.toggle('dark');
-      localStorage.theme = dark ? 'dark' : 'light';
-      document.dispatchEvent(new Event('aw:theme-change'));
+      document.dispatchEvent(new CustomEvent('aw:theme-change', { detail: dark ? 'dark' : 'light' }));
     };
 
     connectedCallback() {

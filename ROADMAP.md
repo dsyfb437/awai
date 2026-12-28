@@ -1,10 +1,12 @@
 # Awai 发布计划
 
-当前正式版为 [v1.8.0](https://github.com/dsyfb437/awai/releases/tag/v1.8.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+当前正式版为 [v1.9.0](https://github.com/dsyfb437/awai/releases/tag/v1.9.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
 
-## 1.8 之后
+## 1.9 之后
 
 接下来关注实际使用时遇到的几件事。第一次从向导下载后能否顺利写出第一篇文章，旧文多了以后系列和引用是否方便查找，栏目较多时手机导航是否好用。继续维护[多语言站点](docs/guide/languages.md)的译文跳转、站内搜索和独立订阅。
+
+播放器先支持站主能直接托管的音频。外部歌单后续按平台分别评估，先看官方嵌入方式、移动端表现和翻页时能否续播。
 
 本地写作工具单独试做。博客继续直接读取 Markdown 和 MDX，使用主题不需要安装编辑器。
 

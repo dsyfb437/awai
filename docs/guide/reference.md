@@ -166,6 +166,7 @@ tool: reference
 | `site/services.ts`   | `commentOrder`、`viewCounter`                                  | 评论服务顺序和阅读量来源。[选择评论服务](services.md#选择评论服务)                  |
 | `site/services.ts`   | `twikoo`、`giscus`、`waline`、`artalk`、`disqus`               | Twikoo、Giscus、Waline、Artalk、Disqus 的站点设置。[接入评论](services.md)          |
 | `site/services.ts`   | `umami`、`randomCoverProviders`                                | Umami 访问统计、随机封面图源。                                                      |
+| `site/widgets.ts`    | `music`、`companion`                                           | [导航播放器、LRC 歌词、海鸥、Live2D 和 Spine](widgets.md)，默认关闭。               |
 | `site/settings.ts`   | `license`、`includeProtectedPosts`                             | 默认许可和是否发布口令文章。                                                        |
 | `site/code.ts`       | `lightTheme`、`darkTheme`、`showLineNumbers`、`showCopyButton` | 代码高亮、行号和复制按钮。[代码样式](writing.md#公式和代码)                         |
 | `site/site.css`      | `--aw-font-heading`、`--aw-reading-width`、`--aw-color-link`   | 标题字体、正文栏宽与链接颜色。[外观设置](site-and-navigation.md#配色栏宽和明暗模式) |

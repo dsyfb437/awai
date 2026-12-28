@@ -1,4 +1,5 @@
 ---
+import { widgets } from './extras/config';
 import LanguageMenu from '~/components/common/LanguageMenu.astro';
 import { languageLinks } from '~/utils/editions';
 import { ui } from '~/utils/ui';
@@ -249,6 +250,31 @@ const persistKey = `header-${Array.from(
                 </>
               </svg>
             </a>
+          )
+        }
+        {
+          widgets && (
+            <button
+              type="button"
+              data-widget-button
+              disabled
+              class={toolClass}
+              aria-controls="aw-widget-panel"
+              aria-expanded="false"
+              aria-haspopup="dialog"
+              aria-label={widgets.music ? ui('音乐播放器') : ui('看板娘')}
+              title={widgets.music ? ui('音乐播放器') : ui('看板娘')}
+              data-mobile-hidden={(!widgets.music && widgets.companion?.hideOnMobile) || undefined}
+            >
+              <Icon name={widgets.music ? 'tabler:music' : 'tabler:paw'} class="size-5" />
+              {widgets.music && (
+                <span class="aw-playing" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
+            </button>
           )
         }
         {versions.length > 0 && <LanguageMenu links={versions} class={toolClass} />}

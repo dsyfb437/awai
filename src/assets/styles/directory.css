@@ -375,7 +375,9 @@
   cursor: pointer;
 }
 #awai-shore .aw-find form button {
-  width: 44px;
+  min-width: 44px;
+  flex: none;
+  white-space: nowrap;
   height: 44px;
   padding: 0;
   margin-inline-end: 0;

@@ -264,7 +264,7 @@
 #awai-shore .reader .post-prose [data-pagefind-body] :is(h2, h3, h4) {
   margin: 1.95em 0 0.66em;
   line-height: 1.46;
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 6.5rem;
 }
 #awai-shore .reader .post-prose [data-pagefind-body] > :first-child {
   margin-top: 0;

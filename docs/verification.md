@@ -1,5 +1,11 @@
 # 版本验证记录
 
+## [1.9.0](https://github.com/dsyfb437/awai/tree/v1.9.0)
+
+- 在 Chromium、Firefox 和 WebKit 打开中英文演示站，检查首次访问无音频请求、播放、暂停、切歌、拖动进度、LRC 同步、顺序播放结束和同语言站内跳转。确认打开文章后沿用同一音频对象。
+- 检查 320 至 1360 像素的播放器布局、键盘返回、隐藏与重新打开海鸥、窄屏卸载和减少动效。使用演示站配置构建后，可用 `npm run test:widgets -- http://127.0.0.1:4321/awai/` 重跑。测试和 `test:browser` 共用本地 Playwright 环境。
+- 在 Chromium 里用海鸥图测试 Spine Player 4.2 的加载、动画、翻页和卸载。Live2D 使用 PixiJS 6、pixi-live2d-display 0.4 和简化的 Core 测试替身，验证脚本顺序、贴图、动作、表情和销毁流程。未用正式 Cubism Core 和人物模型实测。
+
 ## [1.8.0](https://github.com/dsyfb437/awai/tree/v1.8.0)
 
 - 核对旧版单分类、同一站点的多个分类、筛选按钮顺序、隐藏站点和权重。确认关闭分类仍可搜索，书签顺序保持独立。

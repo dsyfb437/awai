@@ -59,6 +59,8 @@ jobs:
           // Only the upstream demo uses Awai's own social preview.
           if (process.env.GITHUB_REPOSITORY === 'dsyfb437/awai' && config.site.preset === 'demo') {
             config.i18n.locales = ['en'];
+            fs.copyFileSync('scripts/demo-widgets/widgets.ts', 'site/widgets.ts');
+            fs.cpSync('scripts/demo-widgets/audio', 'public/audio', {recursive: true});
             fs.copyFileSync('docs/preview/awai.png', 'public/awai.png');
             fs.copyFileSync('docs/preview/awai.png', 'public/awai-zh-CN.png');
             fs.copyFileSync('docs/preview/awai-en.png', 'public/awai-en.png');

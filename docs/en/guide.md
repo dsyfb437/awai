@@ -20,6 +20,7 @@
 - [About, projects and other pages](guide/pages.md)
 - [Updates and collections](guide/collections.md)
 - [Comments, analytics and feeds](guide/services.md)
+- [Music player, lyrics and companions](guide/widgets.md)
 - [Customizing the theme](guide/customization.md)
 
 ## Moving a blog

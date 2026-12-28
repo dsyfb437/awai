@@ -23,6 +23,7 @@
 - [关于、项目、相册与友链](./guide/pages.md) · 栏目开关、资料卡、相册、书签、留言和支持
 - [动态与番组收藏](./guide/collections.md) · 本地文件、Memos、JSON 和 Bangumi
 - [评论、统计与订阅](./guide/services.md) · 评论服务、阅读量、Umami、分享海报、RSS 和 Atom
+- [音乐播放器和看板娘](./guide/widgets.md) · 歌单、同步歌词、海鸥、Live2D 和 Spine
 - [给博客加一点自己的东西](./guide/customization.md) · 个人样式、脚本、页脚装饰和文末组件
 
 ## 迁移

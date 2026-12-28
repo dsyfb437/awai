@@ -14,10 +14,17 @@
 
 给自己的文章配图时，可以把图片放在文章旁边，或放进 `public/media/` 供多处引用。见[三种封面来源](guide/writing.md#三种封面来源)。演示站的海边图标在 `src/assets/shore.svg`，切换到 `minimal` 后默认只显示站名，也可以通过 `ui.avatar` 加上头像。
 
+## 播放器和海鸥
+
+[演示站歌单](../scripts/demo-widgets/widgets.ts)里的两段器乐用 OpenAI 的 Sound 生成。《沿海慢车》使用电钢琴，《星期天》使用吉他。`sunday.lrc` 和 `sunday-en.lrc` 是为了演示同步显示写的两段字幕。试听文件只在官方演示站构建时复制到 `public/audio/`。
+
+[海鸥](../src/components/widgets/extras/gull.svg)是主题自带的 SVG。使用自己的模型时，按[配置说明](guide/widgets.md)另备模型和对应的浏览器脚本。
+
 ## 预览图
 
-下面的截图取自 [Awai 1.7.0 演示站](https://azusaaa.com/awai/)，均为浏览器实际渲染。
+以下是 [Awai 演示站](https://azusaaa.com/awai/)在浏览器里的实际截图。
 
+- [播放器和海鸥](./preview/widgets.webp) · [英文播放器](./preview/widgets-en.webp)
 - [英文首页](./preview/desktop-en.webp) · [手机英文首页](./preview/mobile-en.webp) · [英文向导](./preview/trial-en.webp) · [选择语言](./preview/settings-en.webp)
 - [浅色首页](./preview/desktop.webp) · [深色首页](./preview/desktop-dark.webp) · [手机首页](./preview/mobile.webp)
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。

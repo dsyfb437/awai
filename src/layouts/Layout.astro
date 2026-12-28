@@ -1,5 +1,8 @@
 ---
 import '~/assets/styles/awai.css';
+import Panel from '~/components/widgets/extras/Panel.astro';
+import { widgets } from '~/components/widgets/extras/config';
+import widgetCSS from '~/components/widgets/extras/widgets.css?url&no-inline';
 import '~site/site.css';
 
 import SiteFonts from '~/components/common/SiteFonts.astro';
@@ -58,6 +61,7 @@ const appearance = [UI.accent !== 'default' && accentStyle(UI.accent), readingSt
     }
     <CustomStyles />
     {appearance && <style is:inline set:html={':root, :root.dark {' + appearance + '}'} />}
+    {widgets && <link rel="stylesheet" href={widgetCSS} />}
     <SiteFonts />
     <ApplyColorMode />
     <Metadata {...metadata} />
@@ -88,9 +92,17 @@ const appearance = [UI.accent !== 'default' && accentStyle(UI.accent), readingSt
   <body id="awai-shore" class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
     <slot />
 
+    {widgets && <Panel config={widgets} />}
     <Intersect />
     <script>
       import '~/scripts/reading.mjs';
+      const root = document.getElementById('aw-widgets');
+      if (root) {
+        void import('~/components/widgets/extras/controller').catch((err) => {
+          if (!document.hidden) console.error('Awai widgets', err);
+          document.querySelector('[data-widget-button]')?.setAttribute('hidden', '');
+        });
+      }
     </script>
   </body>
 </html>
