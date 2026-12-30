@@ -7,7 +7,7 @@ tool: preview
 
 ## Bring a post
 
-The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place. The samples stay out of the download.
+The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place.
 
 The preview runs in your browser. You can preview MDX without running its components and export plain Markdown. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
 
@@ -30,7 +30,9 @@ npm ci
 npm run dev:drafts
 ```
 
-The wizard writes your choices to `site/config.yaml`. Preview ordinary posts with `npm run dev`. Read [Your first post](getting-started.md) and [Deploy the blog](deployment.md) before going live.
+The wizard writes your choices to `site/config.yaml`. The ZIP keeps the `examples` folders so you can switch back to the demo. Your new site uses the `minimal` preset, which excludes the samples from the published blog.
+
+Preview ordinary posts with `npm run dev`. Read [Your first post](getting-started.md) and [Deploy the blog](deployment.md) before going live.
 
 ![Choosing a language and pages](../../preview/settings-en.webp)
 

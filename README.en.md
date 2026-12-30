@@ -32,7 +32,7 @@ Open with the latest posts or [add a short introduction and a few favorites](./d
 
 [Page two of the demo](https://azusaaa.com/awai/en/2/) shows posts without covers. If you use a random image service, you can [build responsive covers](./docs/en/guide/writing.md#covers) and serve them from your own site.
 
-The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try different layouts, fonts and colors, then drop in your own Markdown files and images. Files stay in your browser. The samples stay out of the download.
+The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try different layouts, fonts and colors, then drop in your own Markdown files and images. Files stay in your browser. Your new site won’t publish the sample posts.
 
 [![Awai setup wizard with a live homepage preview](./docs/preview/trial-en.webp)](https://azusaaa.com/awai/en/guide/preview/#try-sample)
 

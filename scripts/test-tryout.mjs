@@ -18,13 +18,30 @@ export async function tryout(page) {
   // only to this browser, without shipping an example endpoint in the template.
   const preview = page.url().split('#')[0];
   const dialog = root.locator('dialog');
+  const downloadBlog = async () => {
+    const ready = page.waitForEvent('download', { timeout: 20000 });
+    await root.locator('[data-zip]').click();
+    const bundle = await ready;
+    assert.equal(bundle.suggestedFilename(), 'awai-blog.zip');
+    const files = unzipSync(await readFile(await bundle.path()));
+    const settings = load(strFromU8(files['awai/site/config.yaml']));
+    assert.equal(settings.site.preset, 'minimal');
+    return { files, settings };
+  };
   await root.locator('dialog[data-source="starter"] [data-post="0"]').waitFor();
   assert.equal(await canvas.locator('li').count(), 3);
   assert.equal(await root.locator('input[data-include]').count(), 0);
   const picker = root.locator('.try-import');
   await picker.waitFor();
   await fit();
-  await root.locator('[data-adjust]').click();
+  if (process.env.AWAI_TEST_STARTER === '1') {
+    await root.locator('[data-review]').click();
+    const { files } = await downloadBlog();
+    // The template keeps its example sources, but the wizard must not import
+    // any of them as visitor posts, even when the sample opens automatically.
+    assert.ok(!Object.keys(files).some((k) => /^awai\/src\/content\/posts\/(?!examples\/).+\.mdx?$/.test(k)));
+    await root.locator('[data-panel=look]').click();
+  } else await root.locator('[data-adjust]').click();
   await root.locator('[data-preset="1"]').click();
   await root.locator('[data-adjust]').click();
   const picked = page.waitForEvent('filechooser');
@@ -256,12 +273,7 @@ export async function tryout(page) {
   await checkbox.check();
   assert.match(await root.locator('[data-scope]').innerText(), /草稿 1 篇/);
   if (process.env.AWAI_TEST_STARTER === '1') {
-    const ready = page.waitForEvent('download', { timeout: 20000 });
-    await root.locator('[data-zip]').click();
-    const bundle = await ready;
-    assert.equal(bundle.suggestedFilename(), 'awai-blog.zip');
-    const files = unzipSync(await readFile(await bundle.path()));
-    const settings = load(strFromU8(files['awai/site/config.yaml']));
+    const { files, settings } = await downloadBlog();
     assert.equal(settings.site.name, 'PRIVATE_DEMO');
     assert.equal(settings.site.base, '/notes/');
     assert.deepEqual(settings.site.sections, ['projects', 'about', 'friends']);
