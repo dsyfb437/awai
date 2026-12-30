@@ -186,6 +186,26 @@ export default function setup(page: PageContext) {
       }
     };
     wizard.addEventListener('awai:preview-ready', ready, { signal });
+    // Once per visit to this page, only when the link actually came into view.
+    const feedback = wizard.querySelector<HTMLAnchorElement>('[data-zip-feedback] a');
+    if (feedback && 'IntersectionObserver' in window) {
+      const observe = () => {
+        if (document.hidden) observer.disconnect();
+        else observer.observe(feedback);
+      };
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (document.hidden || !entry.isIntersecting || entry.intersectionRatio < 0.5) return;
+          observer.disconnect();
+          document.removeEventListener('visibilitychange', observe);
+          track('向导反馈入口展示');
+        },
+        { threshold: 0.5 }
+      );
+      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      document.addEventListener('visibilitychange', observe, { signal });
+      observe();
+    }
     wizard.addEventListener(
       'close',
       () => {
@@ -210,6 +230,7 @@ export default function setup(page: PageContext) {
       } else if (el.matches('aw-tryout [data-pick]')) track('选择本地文章');
       else if (el.matches('aw-tryout [data-review]')) track('查看下载内容');
       else if (el.matches('aw-tryout [data-zip]')) track('请求生成 ZIP');
+      else if (el.matches('aw-tryout [data-zip-feedback] a')) track('打开向导反馈');
       else if (el.matches('aw-tryout [data-preset]')) {
         const preset = ['journal', 'technical', 'portfolio'][Number(el.dataset.preset)];
         if (preset) track('切换博客类型', { preset });

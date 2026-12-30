@@ -452,6 +452,28 @@ aw-tryout {
     opacity: 0.58;
     cursor: default;
   }
+  & [data-zip-feedback] {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--aw-line);
+    scroll-margin-block-end: 1rem;
+    text-wrap: pretty;
+  }
+  & [data-zip-feedback] strong {
+    display: block;
+    color: var(--aw-title);
+    font-weight: 600;
+  }
+  & [data-zip-feedback] a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    color: var(--aw-link);
+    font-weight: 550;
+  }
+  & [data-zip-feedback] a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
   & .try-view {
     grid-area: preview;
     display: flex;

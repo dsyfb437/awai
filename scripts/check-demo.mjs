@@ -127,6 +127,14 @@ for (const locale of ['', ...(i18n?.locales ?? [])]) {
         for (const key of keys) assert.ok(page.includes('href="#' + key + '"'), key);
       }
       if (chapter.tool === 'preview') {
+        const invite = page.match(/<p\b[^>]*\sdata-zip-feedback\b[^>]*>[\s\S]*?<\/p>/)?.[0];
+        if (process.env.AWAI_DEMO_TWIKOO?.trim() && config.preset === 'demo') {
+          const guestbook = base + (locale ? '/' + locale : '') + '/guestbook' + (config.trailingSlash ? '/' : '');
+          assert.ok(invite?.includes('href="' + guestbook + '#post-comments"'), lang + ' feedback destination');
+          assert.match(invite, /^<p\b[^>]*\shidden\b/, lang + ' feedback starts hidden');
+          assert.match(invite, /target="_blank"/, lang + ' keep the wizard open');
+          assert.ok(readFileSync(localFile(guestbook), 'utf8').includes('id="post-comments"'), lang + ' feedback form');
+        } else assert.equal(invite, undefined, lang + ' no feedback invitation in template builds');
         for (const layout of ['list', 'grid', 'columns']) assert.ok(page.includes('value="' + layout + '"'), layout);
         for (const theme of calloutThemes) {
           assert.ok(page.includes('value="' + theme + '"'), theme);

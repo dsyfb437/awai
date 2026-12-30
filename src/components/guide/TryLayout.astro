@@ -3,13 +3,18 @@ import { dictionary } from '~/i18n/messages';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import { accents, metrics } from '~/utils/appearance';
-import { I18N } from 'astrowind:config';
+import { I18N, SITE } from 'astrowind:config';
+import { commentServices } from '~site/settings';
+import { getPermalink } from '~/utils/permalinks';
 import { languageOf, languages } from '~/i18n/locales';
 import { prefixFor } from '~/i18n/locales';
 import { version } from '../../../package.json';
 import { sectionNames } from '../../../vendor/integration/utils/presets';
 const labels = { width: ui('正文栏宽', 'Column'), size: ui('字号', 'Text size'), leading: ui('行距', 'Spacing') };
 import './tryout/tryout.css';
+
+// Only the official demo build connects its guestbook to the maintainer.
+const feedback = SITE.preset === 'demo' && !!process.env.AWAI_DEMO_TWIKOO?.trim() && commentServices.includes('twikoo');
 
 const colors = {
   default: ui('海蓝', 'Blue'),
@@ -391,6 +396,23 @@ const groups = [
           </p>
           <button type="button" class="try-primary" data-zip>{ui('下载源码包', 'Download ZIP')}</button>
           <p role="status" data-result></p>
+          {
+            feedback && (
+              <p data-zip-feedback hidden>
+                <strong>{ui('用起来怎么样？', 'How did it go?')}</strong>
+                {ui('有哪里不顺手，可以', 'Anything confusing or missing? ')}
+                <a
+                  href={getPermalink('guestbook') + '#post-comments'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={ui('在新标签页打开公开留言板', 'Open the public guestbook in a new tab')}
+                >
+                  {ui('留言告诉我', 'Let me know')}
+                  <Icon name="tabler:arrow-up-right" width="15" height="15" aria-hidden="true" />
+                </a>
+              </p>
+            )
+          }
         </div>
       </div>
       <div class="try-view">

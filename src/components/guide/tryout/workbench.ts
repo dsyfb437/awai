@@ -96,6 +96,7 @@ export function workbench(
     portrait = get<HTMLImageElement>('[data-portrait]');
   const files = get('[data-manifest]'),
     result = get('[data-result]'),
+    feedback = root.querySelector<HTMLElement>('[data-zip-feedback]'),
     download = get<HTMLButtonElement>('[data-zip]');
   const scope = input('[name=publish]');
   let sections: Section[] = [];
@@ -125,6 +126,7 @@ export function workbench(
     clearTimeout(timer);
     download.disabled = listedPictures(chosen(), pictures).missing.length > 0;
     result.textContent = '';
+    if (feedback) feedback.hidden = true;
   }
   function resetFace(image?: Blob) {
     ++faceId;
@@ -300,6 +302,7 @@ export function workbench(
       publish: scope.checked,
       today: new Date(+now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     };
+    if (feedback) feedback.hidden = true;
     result.textContent = copyText(
       '正在下载空白模板，随后在本机打包…',
       'Downloading the starter and preparing the ZIP locally…'
@@ -323,9 +326,16 @@ export function workbench(
         finish(
           copyText(
             '已生成 awai-blog.zip。解压后打开 awai/START.md。',
-            'Saved awai-blog.zip. Unzip it and open awai/START.md.'
+            'Created awai-blog.zip. Unzip it and open awai/START.md.'
           )
         );
+        if (feedback) {
+          feedback.hidden = false;
+          // Don't move the panel if the visitor has scrolled away during export.
+          const button = download.getBoundingClientRect();
+          const panel = options.getBoundingClientRect();
+          if (button.bottom > panel.top && button.top < panel.bottom) feedback.scrollIntoView({ block: 'nearest' });
+        }
       };
       worker.onerror = () =>
         finish(copyText('打包失败，请刷新后重试。', 'Could not create the ZIP. Refresh and try again.'));

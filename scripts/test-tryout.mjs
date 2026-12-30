@@ -18,11 +18,20 @@ export async function tryout(page) {
   // only to this browser, without shipping an example endpoint in the template.
   const preview = page.url().split('#')[0];
   const dialog = root.locator('dialog');
+  const feedback = root.locator('[data-zip-feedback]');
   const downloadBlog = async () => {
+    assert.equal(await feedback.isVisible(), false);
     const ready = page.waitForEvent('download', { timeout: 20000 });
     await root.locator('[data-zip]').click();
     const bundle = await ready;
     assert.equal(bundle.suggestedFilename(), 'awai-blog.zip');
+    if (await feedback.count()) {
+      await feedback.locator('a').waitFor();
+      assert.equal(
+        await feedback.locator('a').getAttribute('href'),
+        new URL('../../guestbook/#post-comments', preview).pathname + '#post-comments'
+      );
+    }
     const files = unzipSync(await readFile(await bundle.path()));
     const settings = load(strFromU8(files['awai/site/config.yaml']));
     assert.equal(settings.site.preset, 'minimal');
@@ -44,6 +53,7 @@ export async function tryout(page) {
     await root.locator('[data-panel=look]').click();
   } else await root.locator('[data-adjust]').click();
   await root.locator('[data-preset="1"]').click();
+  if (await feedback.count()) assert.equal(await feedback.evaluate((el) => el.hidden), true);
   await root.locator('[data-adjust]').click();
   const picked = page.waitForEvent('filechooser');
   await picker.click();
