@@ -1,0 +1,36 @@
+name: Report a bug
+description: Something went wrong while setting up, writing, publishing or reading a blog.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use a short sample and remove private posts, keys, email addresses and personal paths. Keep your `.env` and comment settings private.
+  - type: input
+    id: version
+    attributes:
+      label: Awai version
+      description: Check the version in package.json. For upgrades, include both versions.
+      placeholder: 1.9.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: For builds, include your OS, Node.js and npm versions. For display issues, include your browser and device.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Which commands or settings did you use? If you followed the guide, tell us where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: For a failed build, include the first error and a few lines around it.
+    validations:
+      required: true

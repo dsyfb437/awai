@@ -1,0 +1,24 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/utils/permalinks';
+import { ui } from '~/utils/ui';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const essay = id === 'by-the-sea' || id === 'last-train';
+---
+
+{
+  essay && (
+    <a
+      class="mt-6 inline-flex items-center gap-2 rounded-sm text-sm font-medium text-link focus-visible:outline-2 focus-visible:outline-offset-4"
+      href={getPermalink('guide/preview') + '?post=' + id + '#try-sample'}
+    >
+      <Icon name="tabler:adjustments" class="size-4" aria-hidden="true" />
+      {ui('用这篇文章试试排版', 'Try a different layout with this post')}
+    </a>
+  )
+}

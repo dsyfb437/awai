@@ -37,6 +37,7 @@ export async function tryout(page) {
   if (process.env.AWAI_TEST_STARTER === '1') {
     await root.locator('[data-review]').click();
     const { files } = await downloadBlog();
+    assert.match(strFromU8(files['awai/START.md']), /npm run new-post -- hello .*\nnpm run dev:drafts/);
     // The template keeps its example sources, but the wizard must not import
     // any of them as visitor posts, even when the sample opens automatically.
     assert.ok(!Object.keys(files).some((k) => /^awai\/src\/content\/posts\/(?!examples\/).+\.mdx?$/.test(k)));
@@ -70,6 +71,15 @@ export async function tryout(page) {
   await page.keyboard.press('Escape');
   await root.locator('dialog').waitFor({ state: 'hidden' });
   await page.unroute('**' + sample);
+  await page.goto(preview + '?post=last-train#try-sample');
+  await canvas.locator('h1').waitFor();
+  assert.match(await canvas.locator('h1').innerText(), /末班车|The last train/);
+  assert.equal(await root.locator('input[data-include]').count(), 0);
+  await option('grid');
+  assert.equal(await canvas.locator('[data-mode="grid"] li').count(), 3);
+  await page.goto(preview + '?post=unknown#try-sample');
+  await canvas.locator('[data-post="0"]').waitFor();
+  assert.equal(await canvas.locator('li').count(), 3);
   await page.goto(preview + '#try-sample');
   await canvas.locator('[data-post="0"]').waitFor();
   // Reopen in the same turn, before the native close event has fired.
@@ -86,7 +96,9 @@ export async function tryout(page) {
   assert.equal(await canvas.locator('[data-mode="grid"] li').count(), 3);
   await page.keyboard.press('Escape');
   await root.locator('dialog').waitFor({ state: 'hidden' });
-  await page.goto(page.url().split('#')[0]);
+  // The bare URL opens the wizard automatically. The button is on the instructions page.
+  await page.goto(preview + '#start');
+  await dialog.waitFor({ state: 'hidden' });
   await root.locator('[data-examples]').click();
   await canvas.locator('[data-post="0"]').waitFor();
   assert.equal(await canvas.locator('li').count(), 3);

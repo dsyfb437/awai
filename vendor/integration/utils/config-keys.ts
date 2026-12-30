@@ -63,12 +63,14 @@ export function checkSiteAddress(address: string | undefined, base: string | und
     throw new Error('site.base 应从 / 开始，如 / 或 /notes/');
 }
 
-export function checkProductionAddress(address: string | undefined, production: boolean) {
-  if (!address) throw new Error('请在 site.site 填写站点地址');
+export function checkProductionAddress(address: string | undefined, production: boolean, english = false) {
+  if (!address) throw new Error(english ? 'Set the public URL in site.site.' : '请在 site.site 填写站点地址');
   const host = new URL(address).hostname.toLowerCase().replace(/\.$/, '');
   if (!/(^|\.)(?:example\.(?:org|net|com)|localhost|example|invalid|test)$|^127\.|^0\.0\.0\.0$|^\[::1\]$/.test(host))
     return;
-  const message = 'site.site 仍是示例或本机地址，正式发布前请换成实际域名。';
+  const message = english
+    ? 'site.site still uses a sample or local address. Set the public URL before deploying.'
+    : 'site.site 仍是示例或本机地址，正式发布前请换成实际域名。';
   if (production) throw new Error(message);
   return message;
 }

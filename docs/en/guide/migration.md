@@ -21,4 +21,10 @@ Use a new empty output directory. Inspect the report before you copy any result 
 npm run migrate -- --from firefly --source ../old --out ../trial --check
 ```
 
-Compare the first and last post, a renamed post and a draft. Open an article with a picture, a code block and an internal link. Keep the old sitemap until you’ve checked incoming links. Back up the source before merging the files.
+Read `../trial/migration-report.json`. Check `review` for skipped posts and compare `oldPath` and `newPath` against the old sitemap. Keep this report private. It may contain draft filenames.
+
+## Bring the posts into Awai
+
+Back up the new blog. Merge the selected folders from `../trial/src/content/posts/` and the matching files from `../trial/public/awai-files/` into the same locations in your blog. Keep any existing files.
+
+Run `npm run doctor`, then `npm run preview`. Check a post with a picture and an internal link. Look for a draft in search and in the feeds to make sure it stays out. Set up redirects for changed URLs before [going live](deployment.md).

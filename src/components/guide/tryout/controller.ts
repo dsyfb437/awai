@@ -12,6 +12,7 @@ const maxBytes = 32 * 1024 * 1024;
 function examples() {
   return [
     [
+      'by-the-sea',
       copyText('坐哪边能看见海？', 'Which side faces the sea?'),
       copyText('随笔', 'Notes'),
       '2026-12-07',
@@ -22,6 +23,7 @@ function examples() {
       ),
     ],
     [
+      'rss-reader',
       copyText('用 RSS 看博客', 'Reading blogs with RSS'),
       copyText('博客', 'Blogging'),
       '2026-12-06',
@@ -35,6 +37,7 @@ function examples() {
       ),
     ],
     [
+      'last-train',
       copyText('末班车', 'The last train'),
       copyText('随笔', 'Notes'),
       '2026-11-27',
@@ -45,7 +48,7 @@ function examples() {
       ),
     ],
   ].map(
-    ([title, category, date, description, body], i) =>
+    ([slug, title, category, date, description, body], i) =>
       new File(
         [
           [
@@ -59,7 +62,7 @@ function examples() {
             body,
           ].join('\n'),
         ],
-        i + '.md'
+        slug + '.md'
       )
   );
 }
@@ -218,7 +221,7 @@ function mount(root: HTMLElement) {
   function open(
     files: File[],
     source: 'files' | 'sample' | 'article' | 'starter' = 'files',
-    shared?: Map<string, string>
+    { shared, initialFile }: { shared?: Map<string, string>; initialFile?: string } = {}
   ) {
     clearClosedPreview();
     cancel();
@@ -304,7 +307,7 @@ function mount(root: HTMLElement) {
         resize.observe(canvas);
         returnToArchive = false;
         previousScroll = 0;
-        show(source === 'article' ? 0 : -1);
+        show(source === 'article' ? 0 : posts.findIndex((post) => post.file === initialFile));
         dialog.dataset.source = source;
         dialog.dispatchEvent(new Event('awai:preview-ready'));
       };
@@ -416,7 +419,11 @@ function mount(root: HTMLElement) {
       cancel();
       note('');
     }
-    if (location.hash === '#try-sample') return open(examples(), 'sample');
+    if (location.hash === '#try-sample') {
+      // Select an existing sample after sorting. An unknown name opens the list.
+      const slug = new URLSearchParams(location.search).get('post');
+      return open(examples(), 'sample', { initialFile: slug ? slug + '.md' : undefined });
+    }
     if (location.hash !== '#try-article' || !root.dataset.article) return;
     cancel();
     const pending = new AbortController();
@@ -425,7 +432,7 @@ function mount(root: HTMLElement) {
     note(copyText('正在读取示例文章…', 'Loading the sample post…'));
     try {
       const { file, pictures } = await sharedArticle(root.dataset.article, pending.signal);
-      if (!pending.signal.aborted) open([file], 'article', pictures);
+      if (!pending.signal.aborted) open([file], 'article', { shared: pictures });
     } catch {
       if (pending.signal.aborted) return;
       cancel();

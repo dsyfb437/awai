@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { load } from 'js-yaml';
 import { readPost } from '../src/components/guide/tryout/parse.ts';
+import { setEnglish } from '../src/components/guide/tryout/copy.ts';
 import { makeBlog } from '../src/components/guide/tryout/starter.ts';
 import { destination, listedPictures } from '../src/components/guide/tryout/files.ts';
 import { accentPair, appearanceYaml } from '../src/utils/appearance.ts';
@@ -58,6 +59,28 @@ test('an empty download has no imported files and the CLI can keep editing its s
   assert.ok(!Object.keys(archive).some((k) => k.includes('/src/content/')));
   assert.deepEqual(planSetup(yaml, { sections: 'friends', description: '只剩一行' }).config.site.sections, ['friends']);
   assert.deepEqual(load(config(await open({ sections: [], address: '' }))).site.sections, []);
+});
+
+test('START.md opens the right preview for empty sites, imports and published posts', async (t) => {
+  const guide = async (changes) => strFromU8((await open(changes))['awai/START.md']);
+  assert.match(await guide(), /npm run new-post -- hello "第一篇文章"/);
+  setEnglish(true);
+  t.after(() => setEnglish(false));
+
+  const empty = await guide();
+  assert.match(empty, /npm ci\nnpm run new-post -- hello "First post"\nnpm run dev:drafts/);
+  assert.ok(empty.includes('src/content/posts/hello.md'));
+  const note = readPost('note.md', '# Hello');
+  const draft = readPost('NOTE.md', '---\ndraft: true\n---\n# Still writing');
+  const imported = await guide({ posts: [note] });
+  assert.match(imported, /npm ci\nnpm run dev:drafts/);
+  assert.ok(imported.includes('src/content/posts/note/index.md'));
+  const mixed = await guide({ posts: [note, draft], publish: true });
+  assert.ok(mixed.includes('src/content/posts/note-2/index.md'));
+  assert.match(mixed, /npm run dev:drafts/);
+  const published = await guide({ posts: [note], publish: true });
+  assert.match(published, /npm ci\nnpm run dev\n/);
+  assert.doesNotMatch(published, /dev:drafts|new-post|__drafts/);
 });
 
 test('only checked Markdown and referenced images travel with the blog, drafts stay drafts', async () => {

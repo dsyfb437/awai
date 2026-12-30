@@ -6,6 +6,7 @@ import { checkOutput } from '../src/utils/release-checks';
 import { checkProductionAddress } from './integration/utils/config-keys';
 
 export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): AstroIntegration {
+  const english = /^en(?:-|$)/i.test(languages?.language ?? '');
   let manifest: URL;
   let site: { site: string; base: string; trailingSlash: boolean };
   return {
@@ -13,7 +14,7 @@ export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): As
     hooks: {
       'astro:config:done': ({ config, logger }) => {
         manifest = new URL('awai-posts.json', config.cacheDir);
-        const warning = checkProductionAddress(config.site, process.env.AWAI_PRODUCTION === '1');
+        const warning = checkProductionAddress(config.site, process.env.AWAI_PRODUCTION === '1', english);
         if (warning) logger.warn(warning);
         site = { site: config.site!, base: config.base, trailingSlash: config.trailingSlash === 'always' };
       },
@@ -27,6 +28,12 @@ export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): As
           languages?.folder ? [] : languages?.locales,
           !!languages?.folder
         );
+        if (english) {
+          logger.info(
+            `Checks passed for ${result.posts} ${result.posts === 1 ? 'post' : 'posts'}, ${result.pages} pages and ${result.references} internal links and assets.`
+          );
+          return;
+        }
         logger.info(
           result.posts +
             ' 篇文章与源稿一致，' +

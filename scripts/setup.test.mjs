@@ -71,6 +71,8 @@ test('English setup sets the blog language only after confirmation and preserves
   const saved = run(args, 'yes\n');
   assert.equal(saved.code, 0, saved.log);
   assert.match(saved.log, /Save site settings/);
+  assert.match(saved.log, /npm run new-post -- hello "First post"\n.*npm run dev:drafts/);
+  assert.doesNotMatch(saved.log, /Preview public posts/);
   assert.equal(load(current()).i18n.language, 'en');
   assert.match(current(), / # keep\r\n/);
   const invalid = run(['--language', '../test', '--yes']);

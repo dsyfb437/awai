@@ -1,6 +1,7 @@
 ---
 title: 坐哪边能看见海？
 slug: by-the-sea
+outdatedAfterDays: 0
 published: 2026-12-07
 description: 攻略是对的，我坐的是反方向的车。
 category: 随笔

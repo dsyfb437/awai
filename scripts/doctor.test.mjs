@@ -86,6 +86,8 @@ test('本地示例域名只提醒，正式发布需要实际域名', () => {
   ]) {
     assert.match(checkProductionAddress(origin, false), /site.site/);
     assert.throws(() => checkProductionAddress(origin, true), /site.site/);
+    assert.match(checkProductionAddress(origin, false, true), /public URL/);
+    assert.throws(() => checkProductionAddress(origin, true, true), /public URL/);
   }
   assert.equal(checkProductionAddress(site.site, true), undefined);
 });

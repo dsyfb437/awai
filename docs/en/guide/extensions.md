@@ -17,6 +17,8 @@ Keep pictures next to your post.
 :::
 ```
 
+[Compare the four callout styles](https://azusaaa.com/awai/en/guide/preview/#callouts).
+
 A fenced block marked `mermaid` turns the following lines into a flowchart.
 
 ```mermaid

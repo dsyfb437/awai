@@ -9,6 +9,7 @@ import Pagination from '~/components/blog/Pagination.astro';
 import { SITE, METADATA } from 'astrowind:config';
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
 
 export const getStaticPaths = (async ({ paginate }) => {
   return await getStaticPathsBlogList({ paginate });
@@ -49,24 +50,30 @@ const metadata = {
       ) : (
         <div class="py-10 text-muted">
           <p>{ui('暂时还没有公开文章。', 'No posts yet.')}</p>
-          {import.meta.env.DEV && (
-            <div class="mt-4 space-y-2">
-              <p>
-                {ui(
-                  '在 src/content/posts/ 里新建一篇 Markdown，或在项目目录运行',
-                  'Add a Markdown file under src/content/posts/ or run'
-                )}
-              </p>
-              <code class="block select-all whitespace-pre-wrap text-sm text-default">
-                {ui('npm run new-post -- hello "第一篇文章"', 'npm run new-post -- hello "My first post"')}
-              </code>
-              <p>
-                {ui(
-                  '用 npm run dev:drafts 打开草稿。把 draft 改为 false 后，文章就会出现在这里。',
-                  'Preview drafts with npm run dev:drafts. Set draft to false to list a post here.'
-                )}
-              </p>
-            </div>
+          {import.meta.env.DEV && process.env.AWAI_DRAFTS === '1' ? (
+            <a class="mt-4 inline-block text-link" href={getPermalink('/__drafts')} data-astro-reload>
+              {ui('全部草稿', 'All drafts')} →
+            </a>
+          ) : (
+            import.meta.env.DEV && (
+              <div class="mt-4 space-y-2">
+                <p>
+                  {ui(
+                    '在 src/content/posts/ 里新建一篇 Markdown，或在项目目录运行',
+                    'Add a Markdown file under src/content/posts/ or run'
+                  )}
+                </p>
+                <code class="block select-all whitespace-pre-wrap text-sm text-default">
+                  {ui('npm run new-post -- hello "第一篇文章"', 'npm run new-post -- hello "First post"')}
+                </code>
+                <p>
+                  {ui(
+                    '用 npm run dev:drafts 打开草稿。把 draft 改为 false 后，文章就会出现在这里。',
+                    'Preview drafts with npm run dev:drafts. Set draft to false to list a post here.'
+                  )}
+                </p>
+              </div>
+            )
           )}
         </div>
       )

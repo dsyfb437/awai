@@ -1,5 +1,6 @@
 ---
 slug: last-train
+outdatedAfterDays: 0
 published: 2026-11-27
 title: "The last train"
 description: "Made it."

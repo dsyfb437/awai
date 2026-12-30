@@ -1,6 +1,7 @@
 ---
 title: 末班车
 slug: last-train
+outdatedAfterDays: 0
 published: 2026-11-27
 description: 还好赶上了。
 category: 随笔

@@ -33,14 +33,7 @@ tool: preview
 - 勾选的文章默认按草稿带走。勾选「将勾选的非草稿显示在正式站」后，原本公开的文章才会发表。原稿里已有的草稿仍是草稿。
 - 只导入自己信任的文件。草稿不会出现在构建出的站点里，但把源码推到公开仓库，别人仍可看到草稿和图片。
 
-解压 `awai-blog.zip`，在有 `START.md` 和 `package.json` 的目录打开终端，使用 Node.js 24 运行以下命令。
-
-```sh
-npm ci
-npm run dev
-```
-
-要看草稿，用 `npm run dev:drafts` 代替第二条命令。站名和外观已经写进了 `site/config.yaml`，可以直接接着写[第一篇文章](getting-started.md#先在本地看草稿)。发布前按[部署指南](deployment.md)检查网址和生成的页面。
+解压 `awai-blog.zip`，打开 `awai/START.md`。里面有适合这份博客的预览命令。站名和外观已经写入 `site/config.yaml`，接下来可以[写第一篇文章](getting-started.md#用向导下载的博客)或[发布博客](deployment.md)。
 
 向导一次导出一个语言版本。要发布译文，可以在解压后[增加第二种语言](languages.md)。导入文章时会保留 `lang` 和 `translationKey`。
 
@@ -57,7 +50,9 @@ npm run dev
 
 ## 给一篇公开文章加试排链接
 
-建站向导默认打开三篇示例，原先的 `#try-sample` 链接也能用。想让读者先看说明，链接到 `guide/preview/#start`。也可以指定一篇公开稿件，让读者打开就能看正文。
+用 `guide/preview/#try-sample` 打开示例列表，或用 `guide/preview/?post=by-the-sea#try-sample` 直接试排《坐哪边能看见海？》。想让读者先看说明，链接到 `guide/preview/#start`。
+
+要换成自己的公开稿件，可以单独指定一份文件。
 
 1. 在演示站的 `public/` 下新建 `sample.json`。把正文和配图对应关系写成下面的格式。只放愿意公开的内容，配图使用同一站点的路径。没有配图时可省略 `images`。
 2. 在构建环境中设置 `AWAI_TRY_ARTICLE=/sample.json`。使用模板自带的 GitHub Pages 工作流时，在仓库的 Settings → Secrets and variables → Actions → Variables 中新建同名变量，值填 `/sample.json`。部署在子目录下时，写完整路径，例如 `/notes/sample.json`。

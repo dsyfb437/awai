@@ -124,7 +124,7 @@ export const messages: Record<string, [string, string, string]> = {
     '在 src/content/posts/ 裡新增一篇 Markdown，或在專案目錄執行',
   ],
   'npm run new-post -- hello "第一篇文章"': [
-    'npm run new-post -- hello "My first post"',
+    'npm run new-post -- hello "First post"',
     'npm run new-post -- hello "最初の記事"',
     'npm run new-post -- hello "第一篇文章"',
   ],

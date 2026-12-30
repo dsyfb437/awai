@@ -1,9 +1,9 @@
 ---
 title: Awai
 links:
-  - { text: 试试排版, href: /guide/preview/ }
+  - { text: 创建博客, href: /guide/preview/ }
   - { text: GitHub, href: https://github.com/dsyfb437/awai }
 featured: [markdown-extensions, comments]
 ---
 
-一个基于 Astro 的博客主题。
+支持 Markdown 和 MDX 的 Astro 博客主题。

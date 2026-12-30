@@ -1,13 +1,12 @@
 # Awai 使用手册
 
-第一次建站，可以在[向导](https://azusaaa.com/awai/guide/preview/)里选好外观，带上自己的文章下载源码。也可以跟着[安装与第一篇文章](./guide/getting-started.md)把博客跑起来，再选[发布方式](./guide/deployment.md)。手册也可以[在线阅读](https://azusaaa.com/awai/guide/)。
+[在线阅读](https://azusaaa.com/awai/guide/) · [English guide](./en/guide.md)
 
-[查找配置](https://azusaaa.com/awai/guide/reference/) · [用自己的文章试排](https://azusaaa.com/awai/guide/preview/) · [常见问题](./guide/faq.md)
-
-[English guide](./en/guide.md)
+第一次用 Awai，从[写一篇文章](./guide/getting-started.md)开始。已有博客，可以先[检查旧文章和网址](./guide/migration.md)。想找某个选项，打开[配置速查](https://azusaaa.com/awai/guide/reference/)。
 
 ## 开始使用
 
+- [建站向导](https://azusaaa.com/awai/guide/preview/) · 拖入自己的 Markdown，试排后下载博客
 - [安装与第一篇文章](./guide/getting-started.md) · 空博客、草稿预览和第一篇文章
 - [部署与发布](./guide/deployment.md) · GitHub Pages、Cloudflare Pages、Vercel 和其他静态托管
 

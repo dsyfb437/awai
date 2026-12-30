@@ -1,29 +1,49 @@
 ---
 title: 'Deploy the blog'
-description: 'Set the public address, check the build and upload dist/.'
+description: 'Publish to GitHub Pages, Cloudflare Pages, Vercel or your own server.'
 order: 2
 group: Getting started
 ---
 
-## Pick the address first
-
-Use the origin for `site.site` and put any path in `site.base`. For `https://alex.github.io/notes/` set `site.site: https://alex.github.io` and `site.base: /notes/`. A custom domain at its root uses `/`.
-
-```sh
-npm run doctor -- --production
-npm run preview
-```
-
-Open the preview at the configured base. Check a nested article, an image and the search page. When you enable [other languages](languages.md), this build includes them all.
+Run `npm run doctor` from the folder with `package.json`. This builds your site into `dist/` and checks the generated pages, links and images. Run `npm run preview` to try a post and search its text before publishing.
 
 ## GitHub Pages
 
-Push the project, including `.github/workflows/pages.yml`, to the main branch. In **Settings → Pages** select **GitHub Actions**. The workflow reads the Pages domain and base path on each deploy. Look at the Pages job in Actions if the site doesn't update. Forks do not inherit the official demo's comment server.
+The included workflow reads your Pages address and subdirectory at build time. You can leave the local URL unchanged.
+
+1. Push the source to your own repository on `main`. Include `package-lock.json` and the hidden `.github/workflows/pages.yml`. If you used the wizard, push the contents of `awai/`, with `package.json` at the repository root. Check for private drafts and pictures first.
+2. Under **Settings → Pages → Build and deployment**, [select **GitHub Actions** as the source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). The workflow is already in your repository.
+3. Open **Actions → Deploy to GitHub Pages → Run workflow**. When both jobs finish, open the URL shown by the deploy job. Future pushes to `main` publish automatically.
+
+If you change domains later, run the workflow again.
+
+## Pick the address first
+
+For other hosts, edit the existing `site` block in `site/config.yaml`. Split your public URL at the first slash after the hostname.
+
+| Blog URL                     | `site.site`           | `site.base` |
+| ---------------------------- | --------------------- | ----------- |
+| `https://example.org/`       | `https://example.org` | `/`         |
+| `https://example.org/notes/` | `https://example.org` | `/notes/`   |
+
+Use your own domain. The production check rejects placeholders and localhost. If the host assigns a URL on the first build, run `npm run doctor` once, set the assigned URL, then rebuild with `npm run doctor -- --production`.
 
 ## Cloudflare Pages and Vercel
 
-Import the repository as a static site. Set Node.js to 24, the install command to `npm ci`, the build command to `npm run doctor -- --production` and the output directory to `dist`. Use the domain assigned to this project in your site configuration. For a custom domain update the URL, rebuild and verify the canonical link and feeds.
+Import your repository with the Astro preset. Choose the folder containing `package.json` as the project root.
+
+| Setting          | Value                            |
+| ---------------- | -------------------------------- |
+| Node.js          | 24                               |
+| Build command    | `npm run doctor -- --production` |
+| Output directory | `dist`                           |
+
+On [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/build-image/), set `NODE_VERSION` to `24`. On [Vercel](https://vercel.com/docs/frameworks/frontend/astro), select Node.js 24.x in project settings. You can disable **Deploy to GitHub Pages** in Actions if you only publish elsewhere.
 
 ## Other hosts
 
-Upload the contents of `dist/`, including `_astro/` and the search index. Keep nested directories intact. Serve `404.html` when a page does not exist. Test a real missing URL as well as a working one.
+Build with `npm run doctor -- --production`. Upload the **contents** of `dist/` to the configured path, including `_astro/` and `pagefind/`. If the site lives at `/notes/`, serve `dist/index.html` at `/notes/`.
+
+## Check the live site
+
+Open an article directly and reload it. Search for a sentence, then check that `rss.xml` links to your public domain and includes the base path exactly once. If only the home page works, see [Troubleshooting](faq.md).

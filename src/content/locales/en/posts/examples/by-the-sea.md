@@ -1,5 +1,6 @@
 ---
 slug: by-the-sea
+outdatedAfterDays: 0
 published: 2026-12-07
 title: "Which side faces the sea?"
 description: "The guide was right. My train was going the other way."

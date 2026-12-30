@@ -2,6 +2,8 @@
 
 [Try the demo](https://azusaaa.com/awai/en/) · [Open the setup wizard](https://azusaaa.com/awai/en/guide/preview/) · [Read the guide online](https://azusaaa.com/awai/en/guide/) · [简体中文](../guide.md)
 
+New to Awai? [Write a post](guide/getting-started.md) or [bring an existing blog](guide/migration.md). To look up a single option, [search the settings](https://azusaaa.com/awai/en/guide/reference/).
+
 ## Getting started
 
 - [Your first post](guide/getting-started.md)

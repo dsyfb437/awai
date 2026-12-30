@@ -238,7 +238,7 @@ function checkStart() {
   run(dir, 'node_modules/prettier/bin/prettier.cjs', '--check', 'site/config.yaml');
   let dist = build(dir);
   assert.deepEqual(json(dist, 'api/allPostMeta.json'), []);
-  assert.doesNotMatch(read(dist, 'index.html'), /new-post -- hello|dev:drafts/);
+  assert.doesNotMatch(read(dist, 'index.html'), /new-post -- hello|dev:drafts|\/__drafts\//);
   assert.deepEqual(json(dist, 'api/dynamic.json'), []);
   assert.equal(count(dist), 0, '空站不应索引导航、页脚或示例');
   assert.match(read(dist, 'archive/index.html'), /暂时还没有文章/);

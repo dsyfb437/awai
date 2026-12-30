@@ -114,6 +114,9 @@ jobs:
               // Only the deployed demo gets the opt-in replay controls and feature events.
               fs.cpSync('scripts/demo-insights', 'site/extensions', { recursive: true, force: false, errorOnExist: true });
             }
+            // Keep the reading sample link out of sites created from the template.
+            fs.mkdirSync('site/extensions', { recursive: true });
+            fs.copyFileSync('scripts/demo-widgets/AfterPost.astro', 'site/extensions/AfterPost.astro', fs.constants.COPYFILE_EXCL);
             fs.writeFileSync(path, services);
           }
           fs.writeFileSync(file, yaml.dump(config));

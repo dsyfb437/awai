@@ -205,7 +205,7 @@ export function workbench(
       missing.length ? copyText('请补选图片 · ', 'Missing images · ') + missing.join(copyText('、', ', ')) : '',
     ]
       .filter(Boolean)
-      .join('。');
+      .join(copyText('。', '. '));
     get('[data-scope]').textContent = selected.length
       ? copyText('正式站显示 ', 'Published: ') +
         visible +
@@ -215,7 +215,10 @@ export function workbench(
         (visible === selected.length
           ? ''
           : copyText('用 npm run dev:drafts 预览草稿。', 'Use npm run dev:drafts to preview drafts.'))
-      : copyText('新博客从空首页开始。', 'Your new blog starts with an empty home page.');
+      : copyText(
+          '暂未选择文章，下载后可以新建第一篇。',
+          'No posts selected. You can write your first post after downloading.'
+        );
     get('[data-privacy]').hidden = !selected.length;
     download.disabled = !!worker || !!missing.length;
     return { selected, images };
@@ -318,7 +321,10 @@ export function workbench(
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(link.href), 15000);
         finish(
-          copyText('已生成 awai-blog.zip，解压后可看 START.md。', 'Saved awai-blog.zip. Unzip it and open START.md.')
+          copyText(
+            '已生成 awai-blog.zip。解压后打开 awai/START.md。',
+            'Saved awai-blog.zip. Unzip it and open awai/START.md.'
+          )
         );
       };
       worker.onerror = () =>

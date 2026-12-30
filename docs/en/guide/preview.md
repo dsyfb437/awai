@@ -9,7 +9,7 @@ tool: preview
 
 The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place.
 
-The preview runs in your browser. You can preview MDX without running its components and export plain Markdown. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
+Your files stay in the browser. You can preview MDX without running its components. Only plain Markdown can be exported. For an existing blog, use the [migration report](migration.md) to check old URLs and files that need manual review.
 
 Start with **Journal** for a list with covers on the right. **Technical** hides covers, sets the reading width to `48rem` and adds Projects. **Portfolio** uses a grid, opens with an introduction and includes Projects, Gallery and About. Once you change the pages or the introduction manually, changing presets keeps that choice.
 
@@ -23,16 +23,13 @@ A link from a published post can open the reader directly. Change the font, colo
 
 ## Download a site
 
-Open **Site** to choose a name, language and pages. Click **Get blog** to review the posts and check for missing images. Imported posts start as drafts. Only mark the ones you want to publish. Click **Download ZIP** and extract the archive. Include the hidden `.github/` folder when pushing to GitHub.
+1. Under **Site**, choose a name, language and pages.
+2. Click **Get blog**. Select the posts to keep, or leave them unchecked to start with an empty blog. Attach any missing images.
+3. Choose **Download ZIP**. Unzip `awai-blog.zip` and follow `awai/START.md` to [preview your first post](getting-started.md#start-with-the-wizard).
 
-```sh
-npm ci
-npm run dev:drafts
-```
+Selected posts start as drafts. To put them on the home page, check **Publish selected posts, except drafts**. Files marked `draft: true` stay drafts either way. Anyone with access to the repository can read their source.
 
-The wizard writes your choices to `site/config.yaml`. The ZIP keeps the `examples` folders so you can switch back to the demo. Your new site uses the `minimal` preset, which excludes the samples from the published blog.
-
-Preview ordinary posts with `npm run dev`. Read [Your first post](getting-started.md) and [Deploy the blog](deployment.md) before going live.
+The wizard saves your choices in `site/config.yaml`. The `minimal` preset keeps the sample posts out of the published blog. When [deploying to GitHub Pages](deployment.md#github-pages), include the hidden `.github/` folder.
 
 ![Choosing a language and pages](../../preview/settings-en.webp)
 
@@ -40,11 +37,13 @@ The wizard creates a single-language blog. Add [a second language](languages.md)
 
 ## Link to a sample
 
-The wizard opens the samples by default. Links ending in `#try-sample` still work. To link to the instructions without opening the preview, use `guide/preview/#start`. To open one public post instead, put a file such as `sample.json` under `public/`. Include only material you intend to publish. The image map is optional. Use paths on the same origin.
+Use `guide/preview/#try-sample` for the list or `guide/preview/?post=by-the-sea#try-sample` to open “Which side faces the sea?” in the reader. Use `guide/preview/#start` for the instructions.
+
+To open your own public post, put `sample.json` under `public/`. Only include material you intend to publish. The image map is optional. Use paths on the same origin.
 
 ```json
 {
-  "markdown": "# 海边\n\n![站台](platform.jpg)",
+  "markdown": "# At the station\n\n![Platform](platform.jpg)",
   "images": { "platform.jpg": "/media/platform.webp" }
 }
 ```
@@ -53,4 +52,11 @@ Set `AWAI_TRY_ARTICLE=/sample.json` in the build environment. For the included G
 
 ## Compare styles
 
-Choose `list`, `grid` or `columns`. The callout styles are `github`, `obsidian`, `vitepress` and `docusaurus`. Your choices here affect the preview only until you export them.
+Already have an Awai blog? Choose **Save style**, place `awai-style.yaml` next to `package.json` and run
+
+```sh
+npm run setup -- --appearance awai-style.yaml --dry-run
+npm run setup -- --appearance awai-style.yaml
+```
+
+The first command lists the changes. The second asks before saving them. Restart the dev server to see the new layout. The file contains only appearance settings.

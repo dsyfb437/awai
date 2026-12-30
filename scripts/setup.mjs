@@ -334,13 +334,10 @@ async function run() {
         label('\n栏目  ', '\nPages  ') +
         [label('文章', 'Posts'), label('归档', 'Archive'), ...next.sections.map(section)].join(label('、', ', '))
     );
-    const warning = checkProductionAddress(next.site, false);
+    const warning = checkProductionAddress(next.site, false, english);
     if (warning)
       console.log(
-        label(
-          warning + ' GitHub Pages 工作流会自动填入站点地址。',
-          'Set the public URL before deploying. The GitHub Pages workflow can fill it in for you.'
-        )
+        warning + label(' GitHub Pages 工作流会自动填入站点地址。', ' The GitHub Pages workflow sets it for you.')
       );
     if (fields.length) {
       console.log(label('仅修改 site/config.yaml  ', 'Changes to site/config.yaml  ') + fields.join(label('、', ', ')));
@@ -356,14 +353,14 @@ async function run() {
       console.log(label('配置已经一致，无需修改。', 'No changes needed.'));
     }
     if (interactive) {
-      console.log(label('\n预览公开文章  npm run dev', '\nPreview public posts  npm run dev'));
       if (site.preset === 'demo')
         console.log(
           label(
-            '写第一篇文章  npm run new-post -- hello "第一篇文章"\n预览草稿      npm run dev:drafts',
-            'First post  npm run new-post -- hello "My first post"\nPreview drafts  npm run dev:drafts'
+            '\n写第一篇文章  npm run new-post -- hello "第一篇文章"\n预览草稿      npm run dev:drafts',
+            '\nWrite a post    npm run new-post -- hello "First post"\nPreview drafts  npm run dev:drafts'
           )
         );
+      else console.log(label('\n预览公开文章  npm run dev', '\nPreview public posts  npm run dev'));
     }
   } finally {
     rl?.close();

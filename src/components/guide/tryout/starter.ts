@@ -169,39 +169,54 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
   if (data.avatar) out['public/images/avatar.png'] = [new Uint8Array(await data.avatar.arrayBuffer()), { level: 0 }];
   const used = new Set<string>();
   let remaining = 40 * 1024 * 1024;
-  for (const post of data.posts) remaining = await articleFiles(post, articleName(post, used), data, out, remaining);
-  out['START.md'] = strToU8(
-    [
-      copyText('# 在本机打开博客', '# Open your blog locally'),
-      '',
-      copyText(
-        '请使用 Node.js 24。在这个目录打开终端，依次运行以下命令。',
-        'Use Node.js 24. In this directory, open a terminal and run these commands.'
-      ),
-      '',
-      '~~~sh',
-      'npm ci',
-      data.posts.some((p) => !data.publish || p.draft) ? 'npm run dev:drafts' : 'npm run dev',
-      '~~~',
-      '',
-      copyText(
-        '已经应用在线向导的设置，可以直接预览。文章放在 src/content/posts/，配图就在文章的目录里。',
-        'Your site is ready to preview. Posts live in src/content/posts/ with their images.'
-      ),
-      copyText(
-        '普通预览用 npm run dev。草稿要发表时，在文章开头把 draft 改为 false。公开仓库中的草稿源码和图片也能被别人看到。',
-        'Run npm run dev for ordinary previews. Change draft to false in a post to publish it. Drafts and pictures in a public repository are visible in the source.'
-      ),
-      copyText(
-        '发布前运行 npm run doctor，按[部署指南](docs/guide/deployment.md)核对域名、文章链接和订阅。',
-        'Run npm run doctor and follow the [deployment guide](docs/en/guide/deployment.md). Check your public address, article links and feeds.'
-      ),
-      copyText(
-        'GitHub Pages 可以自动读取域名，其他平台请先在 site/config.yaml 填好 site.site 和 site.base。',
-        'GitHub Pages reads its own domain. For other hosts fill in site.site and site.base in site/config.yaml first.'
-      ),
-      '',
-    ].join('\n')
-  );
+  let firstDraft: string | undefined;
+  for (const post of data.posts) {
+    const id = articleName(post, used);
+    remaining = await articleFiles(post, id, data, out, remaining);
+    if (!data.publish || post.draft) firstDraft ??= id;
+  }
+  out['START.md'] = strToU8(startGuide(data.posts.length, firstDraft));
   return zipSync({ awai: out }, { level: 5 });
+}
+
+// Show one path through the downloaded site. Only use the generated, safe
+// folder name here, never the title or original filename from an import.
+function startGuide(postCount: number, firstDraft?: string) {
+  const empty = postCount === 0;
+  const previewDrafts = empty || !!firstDraft;
+  const draft = firstDraft ? 'src/content/posts/' + firstDraft + '/index.md' : 'src/content/posts/hello.md';
+  return [
+    copyText('# 在本机打开博客', '# Open your blog locally'),
+    '',
+    copyText(
+      '站点设置已保存。在这个目录打开终端，用 [Node.js 24](https://nodejs.org/) 运行以下命令。',
+      'Your settings are saved. Open a terminal in this folder and run these commands with [Node.js 24](https://nodejs.org/).'
+    ),
+    '',
+    '~~~sh',
+    'npm ci',
+    ...(empty ? [copyText('npm run new-post -- hello "第一篇文章"', 'npm run new-post -- hello "First post"')] : []),
+    previewDrafts ? 'npm run dev:drafts' : 'npm run dev',
+    '~~~',
+    '',
+    previewDrafts
+      ? copyText(
+          '打开终端里以 `/__drafts/` 结尾的地址。编辑 `' +
+            draft +
+            '`，准备发表时把 `draft` 改为 `false`。公开仓库里的草稿和图片也能被读到。',
+          'Open the address ending in `/__drafts/`. Edit `' +
+            draft +
+            '` and set `draft: false` when you’re ready. Drafts and pictures are visible in a public repository.'
+        )
+      : copyText(
+          '打开终端里的地址，从首页点进文章。源稿在 `src/content/posts/` 下，每篇文章都有自己的文件夹。',
+          'Open the address printed in the terminal and select a post on the home page. Each post has its own folder in `src/content/posts/`.'
+        ),
+    '',
+    copyText(
+      '按 Ctrl+C 停止预览，运行 `npm run doctor`，再按[部署指南](docs/guide/deployment.md)发布。',
+      'Press Ctrl+C to stop the server. Run `npm run doctor`, then follow the [deployment guide](docs/en/guide/deployment.md).'
+    ),
+    '',
+  ].join('\n');
 }

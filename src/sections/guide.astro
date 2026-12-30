@@ -5,7 +5,7 @@ import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import { sectionTitles } from '~/utils/section-labels';
 import { chapters } from '~/utils/guide';
-const tools = chapters.filter((chapter) => chapter.tool);
+const tools = ['preview', 'reference'].flatMap((tool) => chapters.filter((chapter) => chapter.tool === tool));
 const lessons = chapters.filter((chapter) => !chapter.tool);
 const groups = [...new Set(lessons.map((chapter) => chapter.group ?? ''))];
 ---
