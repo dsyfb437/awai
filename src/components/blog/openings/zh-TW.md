@@ -1,7 +1,7 @@
 ---
 title: Awai
 links:
-  - { text: 用自己的文章試試, href: /guide/preview/ }
+  - { text: 試試排版, href: /guide/preview/ }
   - { text: GitHub, href: https://github.com/dsyfb437/awai }
 featured: [markdown-extensions, comments]
 ---

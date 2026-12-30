@@ -215,7 +215,11 @@ function mount(root: HTMLElement) {
   function clearClosedPreview() {
     if (!dialog.open && dialog.dataset.source) clear();
   }
-  function open(files: File[], source: 'files' | 'sample' | 'article' = 'files', shared?: Map<string, string>) {
+  function open(
+    files: File[],
+    source: 'files' | 'sample' | 'article' | 'starter' = 'files',
+    shared?: Map<string, string>
+  ) {
     clearClosedPreview();
     cancel();
     const documents = files.filter((f) => markdown.test(f.name));
@@ -435,7 +439,10 @@ function mount(root: HTMLElement) {
   }
   root.hidden = false;
   window.addEventListener('hashchange', fromLink, { signal });
-  void fromLink();
+  // Start on the blog itself. Leave deep links to the guide, including #start,
+  // alone. Clearing a fragment after closing the preview must not reopen it.
+  if (!location.hash) open(examples(), 'starter');
+  else void fromLink();
   return () => {
     events.abort();
     dialog.close();

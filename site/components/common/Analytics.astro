@@ -1,7 +1,18 @@
 ---
 import { SITE } from 'astrowind:config';
 import { umami } from '~site/services';
+
+const performance = 'performance' in umami && umami.performance === true;
+const errors = 'errors' in umami && umami.errors === true;
+// The deferred SDK can start before the module installs its privacy filter.
+const waitForFilter = 'window.blogUmamiBeforeSend ??= () => null;';
 ---
+
+{
+  umami.enabled !== false && umami.websiteId && umami.scriptUrl && (errors || performance) && (
+    <script is:inline set:html={waitForFilter} />
+  )
+}
 
 {
   umami.enabled !== false && umami.websiteId && umami.scriptUrl && (
@@ -13,6 +24,9 @@ import { umami } from '~site/services';
       data-domains={new URL(SITE.site!).hostname}
       data-auto-pageview="false"
       data-before-send="blogUmamiBeforeSend"
+      data-performance={performance ? 'true' : undefined}
+      data-errors={errors ? 'true' : undefined}
+      data-exclude-hash={errors || performance ? 'true' : undefined}
       data-exclude-search={'excludeSearch' in umami && umami.excludeSearch ? 'true' : undefined}
       data-keep-campaigns={'keepCampaigns' in umami && umami.keepCampaigns ? 'true' : undefined}
       data-do-not-track={'doNotTrack' in umami && umami.doNotTrack ? 'true' : undefined}
@@ -31,7 +45,7 @@ import { umami } from '~site/services';
   if (tracker && !optedOut && (!domains || domains.includes(location.hostname))) {
     const blogWindow = window as Window & {
       umami?: Umami;
-      blogUmamiBeforeSend?: (type: string, payload: Payload) => Payload;
+      blogUmamiBeforeSend?: (type: string, payload: Payload) => Payload | null;
     };
     type View = { url: string; title: string; referrer: string };
     let currentView: View | undefined;
@@ -42,9 +56,30 @@ import { umami } from '~site/services';
       const from = new URL(document.referrer);
       return from.origin === location.origin ? from.origin + from.pathname : from.origin;
     };
-    // Named events also need the current page after the browser traverses its history.
-    blogWindow.blogUmamiBeforeSend = (type, payload) =>
-      type === 'event' && payload.name && currentView ? { ...payload, ...currentView } : payload;
+    blogWindow.blogUmamiBeforeSend = (type, payload) => {
+      if (type === 'error') {
+        // A thrown exception can quote a local post, a file path or form text.
+        // Keep the error class and locations in built bundles only.
+        const name = /^(?:Type|Reference|Syntax|Range|URI|Eval|Aggregate)?Error$/.test(String(payload.name))
+          ? String(payload.name)
+          : 'Error';
+        const frames = String(payload.stack ?? '').match(/\/_astro\/[\w.-]+\.m?js:\d+:\d+/g);
+        return {
+          ...payload,
+          name,
+          message: name,
+          stack: frames?.slice(0, 6).join('\n') ?? '',
+          url: location.pathname,
+          tags: {},
+          fingerprint: undefined,
+        };
+      }
+      // Keep metrics and named events on the sanitized page URL, including
+      // after Back/Forward. The SDK flushes metrics before changing pages.
+      if (type === 'performance' || (type === 'event' && payload.name))
+        return currentView ? { ...payload, ...currentView } : null;
+      return payload;
+    };
     const ready = new Promise<Umami | undefined>((resolve) => {
       if (blogWindow.umami || document.readyState === 'complete') resolve(blogWindow.umami);
       else {

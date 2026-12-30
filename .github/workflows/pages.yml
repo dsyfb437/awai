@@ -108,7 +108,8 @@ jobs:
               }
               const key = "scriptUrl: '', websiteId: ''";
               if (services.split(key).length !== 2) throw new Error('Check the Umami configuration');
-              const options = { scriptUrl: url.href, websiteId, excludeSearch: true, keepCampaigns: true, doNotTrack: true };
+              const options = { scriptUrl: url.href, websiteId, excludeSearch: true, keepCampaigns: true, doNotTrack: true,
+                performance: true, errors: true };
               services = services.replace(key, () => '...' + JSON.stringify(options));
               // Only the deployed demo gets the opt-in replay controls and feature events.
               fs.cpSync('scripts/demo-insights', 'site/extensions', { recursive: true, force: false, errorOnExist: true });

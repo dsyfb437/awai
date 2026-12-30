@@ -7,7 +7,9 @@ tool: preview
 
 ## Bring a post
 
-[Try three sample posts](https://azusaaa.com/awai/en/guide/preview/#try-sample) or open the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). Choose one or more Markdown files and select their local pictures separately. The preview runs in your browser. MDX can be inspected without running its components. Plain Markdown is supported for export. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
+The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place. The samples stay out of the download.
+
+The preview runs in your browser. You can preview MDX without running its components and export plain Markdown. Use the [migration tools](migration.md) for raw HTML, password-protected posts, custom fields and existing URL structures.
 
 Start with **Journal** for a list with covers on the right. **Technical** hides covers, sets the reading width to `48rem` and adds Projects. **Portfolio** uses a grid, opens with an introduction and includes Projects, Gallery and About. Once you change the pages or the introduction manually, changing presets keeps that choice.
 
@@ -36,7 +38,7 @@ The wizard creates a single-language blog. Add [a second language](languages.md)
 
 ## Link to a sample
 
-On a site with the wizard enabled, link to `guide/preview/#try-sample` for the built-in samples. To open one public post instead, put a file such as `sample.json` under `public/`. Include only material you intend to publish. The image map is optional. Use paths on the same origin.
+The wizard opens the samples by default. Links ending in `#try-sample` still work. To link to the instructions without opening the preview, use `guide/preview/#start`. To open one public post instead, put a file such as `sample.json` under `public/`. Include only material you intend to publish. The image map is optional. Use paths on the same origin.
 
 ```json
 {

@@ -37,7 +37,7 @@
 
 ## 先用自己的文章看看
 
-打开[建站向导](https://azusaaa.com/awai/guide/preview/)，拖入 Markdown 和配图。手边没有稿子，可以[直接试排三篇示例](https://azusaaa.com/awai/guide/preview/#try-sample)。改完站名和栏目，可以切到手机宽度看一遍，再点「下载博客」。文件在浏览器里处理。
+打开[建站向导](https://azusaaa.com/awai/guide/preview/)，先用三篇示例试试排版。拖入自己的 Markdown 和配图，改好站名和栏目，再点「下载博客」。文件只在浏览器里处理，示例不会打包进去。
 
 [![Awai 建站向导，左侧选外观，右侧预览文章列表](./docs/preview/trial.webp)](https://azusaaa.com/awai/guide/preview/#try-sample)
 

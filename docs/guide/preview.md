@@ -7,7 +7,7 @@ tool: preview
 
 ## 用自己的文章试排
 
-[直接试排三篇示例](https://azusaaa.com/awai/guide/preview/#try-sample)，或打开[建站向导](https://azusaaa.com/awai/guide/preview/)，点「看看示例」。有现成的稿子，也可以直接把 Markdown 和配图拖进去。手机上点「选择文件」。
+打开[建站向导](https://azusaaa.com/awai/guide/preview/)，先拿三篇示例试试排版。想换成自己的文章，把 Markdown 和配图拖进预览，或点「导入文章」。手机上点「导入」。之前选的外观会保留，示例不会打包进博客。
 
 1. 在「外观」里先选「日常随笔」「技术博客」或「作品集」，再试试封面放左边、放右边，或者干脆隐藏。点标题可以进正文，用「正文排版」调栏宽、字号和行距。手机上先点「设置」。
 2. 点「站点」，填站名、署名和简介。切换「界面语言」可以预览不同语言的导航，下载时会一并保存。头像从中间裁成正方形，最长边 192 像素。用 GitHub Pages 或只在本机试用，地址可以留空。其他平台填完整地址，例如 `https://example.org/notes/`。
@@ -57,7 +57,7 @@ npm run dev
 
 ## 给一篇公开文章加试排链接
 
-如果自己的演示站保留了建站向导，给向导地址加上 `#try-sample` 就会打开内置示例。想让读者直接试排某一篇文章，可以自己指定一份公开稿件。
+建站向导默认打开三篇示例，原先的 `#try-sample` 链接也能用。想让读者先看说明，链接到 `guide/preview/#start`。也可以指定一篇公开稿件，让读者打开就能看正文。
 
 1. 在演示站的 `public/` 下新建 `sample.json`。把正文和配图对应关系写成下面的格式。只放愿意公开的内容，配图使用同一站点的路径。没有配图时可省略 `images`。
 2. 在构建环境中设置 `AWAI_TRY_ARTICLE=/sample.json`。使用模板自带的 GitHub Pages 工作流时，在仓库的 Settings → Secrets and variables → Actions → Variables 中新建同名变量，值填 `/sample.json`。部署在子目录下时，写完整路径，例如 `/notes/sample.json`。

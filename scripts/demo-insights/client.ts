@@ -166,6 +166,11 @@ export default function setup(page: PageContext) {
     let opened = false;
     const ready = () => {
       if (!wizard.open) return;
+      // Loading the default preview is not a visitor choosing to try it.
+      if (wizard.dataset.source === 'starter') {
+        track('示例首页已加载');
+        return;
+      }
       if (!opened) track('打开建站向导');
       opened = true;
       switch (wizard.dataset.source) {
@@ -202,10 +207,12 @@ export default function setup(page: PageContext) {
       if (el.matches('.layout-options [data-view]') && el.getAttribute('aria-pressed') !== 'true') {
         const layout = el.dataset.view!;
         if (['list', 'grid', 'columns'].includes(layout)) track('切换首页布局', { layout });
-      } else if (el.matches('aw-tryout [data-zip]')) track('请求生成 ZIP');
+      } else if (el.matches('aw-tryout [data-pick]')) track('选择本地文章');
+      else if (el.matches('aw-tryout [data-review]')) track('查看下载内容');
+      else if (el.matches('aw-tryout [data-zip]')) track('请求生成 ZIP');
       else if (el.matches('aw-tryout [data-preset]')) {
-        const preset = ['coast', 'pine', 'dusk'][Number(el.dataset.preset)];
-        if (preset) track('试用配色', { preset });
+        const preset = ['journal', 'technical', 'portfolio'][Number(el.dataset.preset)];
+        if (preset) track('切换博客类型', { preset });
       } else if (el.closest('aw-tryout')) return;
       else if (el.matches('[data-aw-locale]')) track('切换语言');
       else if (el.matches('[data-aw-toggle-color-scheme]')) track('切换明暗');

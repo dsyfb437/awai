@@ -231,8 +231,8 @@ export function workbench(
       scope.checked = false;
       if (sample)
         files.textContent = copyText(
-          '示例文章只供预览。想带上自己的稿件，可以在「外观」里选择文件。',
-          'Sample posts are for preview only. Choose your own files under Style to include them.'
+          '示例不会打包进博客。要带上自己的稿件，请到「外观」里点「导入文章」。',
+          'Sample posts stay out of the download. Choose Import posts under Style to add your own.'
         );
       else
         posts.forEach((post, i) => {

@@ -22,6 +22,8 @@ Keep your chosen services in `commentOrder`. Check an existing thread after chan
 
 Add `excludeSearch: true` to `umami` to record `/search/?q=astro` as `/search/` and keep only the origin of external referrers. To keep campaign tags, also set `keepCampaigns: true`. This preserves `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`. Add `doNotTrack: true` to skip browsers that have Do Not Track enabled.
 
+If your Umami dashboard supports performance and error reports, set `performance: true`, `errors: true`, or both. Both options are off by default. Performance metrics are sent on navigation or when you leave the page. Errors include the exception type and locations in bundled scripts. Awai omits raw messages that might contain input. Session replay is a separate setting.
+
 ## Subscriptions
 
 On [Categories](https://azusaaa.com/awai/en/categories/) or [Tags](https://azusaaa.com/awai/en/tags/), open the feed icon next to a name and copy the RSS or Atom URL. The links are specific to a language and a topic. They change when a topic is renamed. Only public posts appear in these feeds. A topic with no public posts has no feed. Disabling a category or tag index removes its feeds. To keep both indexes and only the site-wide feeds, set `apps.blog.feed.topics` to `false`.

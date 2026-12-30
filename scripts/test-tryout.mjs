@@ -17,6 +17,29 @@ export async function tryout(page) {
   // The trial stays opt-in for template users. Present a configured public post
   // only to this browser, without shipping an example endpoint in the template.
   const preview = page.url().split('#')[0];
+  const dialog = root.locator('dialog');
+  await root.locator('dialog[data-source="starter"] [data-post="0"]').waitFor();
+  assert.equal(await canvas.locator('li').count(), 3);
+  assert.equal(await root.locator('input[data-include]').count(), 0);
+  const picker = root.locator('.try-import');
+  await picker.waitFor();
+  await fit();
+  await root.locator('[data-adjust]').click();
+  await root.locator('[data-preset="1"]').click();
+  await root.locator('[data-adjust]').click();
+  const picked = page.waitForEvent('filechooser');
+  await picker.click();
+  await (await picked).setFiles({ name: 'note.md', mimeType: 'text/markdown', buffer: Buffer.from('# My note') });
+  await root.locator('dialog[data-source="files"] [data-post="0"]').waitFor();
+  assert.equal(await canvas.locator('li').count(), 1);
+  assert.match(await canvas.innerText(), /My note/);
+  assert.equal(await root.locator('[data-preset="1"]').getAttribute('aria-pressed'), 'true');
+  await fit();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await page.goto(preview + '#start');
+  await root.locator('.try-intro').waitFor();
+  assert.equal(await dialog.isVisible(), false);
   const sample = '/test-public-article.json';
   await page.route('**' + sample, (route) =>
     route.fulfill({ json: { markdown: '---\ntitle: From the blog\npublished: 2026-12-18\n---\n\nA short post.' } })
@@ -139,7 +162,7 @@ export async function tryout(page) {
   assert.match(await canvas.innerText(), /没有摘要，只有正文/);
   assert.match(await canvas.innerText(), /草稿/);
   assert.equal(await canvas.locator('.entry').count(), 2);
-  await choose('dialog [data-pick]', [
+  await choose('.try-files [data-pick]', [
     {
       name: 'cover.png',
       mimeType: 'image/png',

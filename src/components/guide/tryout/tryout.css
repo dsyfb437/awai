@@ -121,7 +121,8 @@ aw-tryout {
     padding: 0;
     color: var(--aw-title);
   }
-  & [data-adjust] {
+  & [data-adjust],
+  & .try-import {
     display: none;
   }
   & .try-options {
@@ -762,7 +763,8 @@ aw-tryout {
       grid-template-rows: auto auto minmax(0, 1fr);
       grid-template-areas: 'bar' 'options' 'preview';
     }
-    & [data-adjust] {
+    & [data-adjust],
+    & .try-import {
       display: inline-flex;
     }
     & .try-bar {
@@ -848,7 +850,7 @@ aw-tryout {
     & [data-night] {
       margin-right: auto;
     }
-    & .try-bar :is([data-adjust], [data-review]) svg {
+    & .try-bar :is(.try-import, [data-adjust], [data-review]) svg {
       display: none;
     }
     & .try-bar [data-export] svg {
@@ -879,7 +881,7 @@ aw-tryout {
     }
   }
 }
-@media (max-width: 357px) {
+@media (max-width: 25rem) {
   aw-tryout .try-bar [data-export] {
     font-size: 0;
     gap: 0;
@@ -889,9 +891,24 @@ aw-tryout {
     display: block;
   }
 }
+@media (max-width: 22rem) {
+  aw-tryout:lang(en) .try-bar [data-adjust] {
+    font-size: 0;
+    gap: 0;
+    min-width: 36px;
+  }
+  aw-tryout:lang(en) .try-bar button[data-adjust] svg {
+    display: block;
+  }
+}
 @container (width < 42rem) {
-  aw-tryout .try-nav [data-nav] {
+  aw-tryout .try-nav {
+    column-gap: 0.7rem;
+  }
+  aw-tryout .try-nav :is(button:not(.brand), [data-nav]) {
     font-size: 14px;
+  }
+  aw-tryout .try-nav [data-nav]:has(> :nth-child(2)) {
     flex-basis: 100%;
     margin: 0 0 0.5rem;
     gap: 1rem;

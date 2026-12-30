@@ -44,7 +44,12 @@ import { I18N } from 'astrowind:config';
   <div data-manage hidden>
     <p>
       <span data-summary
-        >{ui('演示站用 Umami 统计访问和功能使用情况。', 'This demo uses Umami for page and feature counts.')}</span
+        >{
+          ui(
+            '演示站用 Umami 统计访问、功能使用、页面性能和脚本错误。',
+            'This demo uses Umami to measure visits, feature use, page performance and script errors.'
+          )
+        }</span
       >
       <span data-allowed hidden>
         {ui('本次已允许回放，仅限首页和文档。', 'Replays are allowed for this visit on the homepage and docs only.')}

@@ -107,6 +107,8 @@ export const umami = {
 
 不想记录站内搜索词，可以在 `umami` 中加上 `excludeSearch: true`。这样 `/search/?q=astro` 只记为 `/search/`，外站来源只保留域名。还需要区分推广链接时，再加 `keepCampaigns: true`，保留 `utm_source`、`utm_medium`、`utm_campaign` 和 `utm_content`。加上 `doNotTrack: true` 可以跳过开启了“请勿跟踪”的浏览器。
 
+如果 Umami 后台有「性能」和「错误」两页，还可以按需加上 `performance: true` 和 `errors: true`，两项默认关闭。性能数据会在切换页面或离开时上报。报错只保留错误类型和构建产物里的代码位置，省去可能包含输入内容的原始消息。回放需要另外配置。
+
 ## RSS、Atom 与分享预览
 
 `/rss/` 和 `/atom/` 是订阅说明。阅读器要添加的是 `/rss.xml` 或 `/atom.xml`；重新部署后，阅读器下次抓取就会收到新内容。草稿与口令文章的正文不会进入全文订阅。
