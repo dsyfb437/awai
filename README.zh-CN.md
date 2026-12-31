@@ -3,14 +3,14 @@
 <p align="center">基于 Astro 的个人博客主题，支持多语言写作和全文搜索。</p>
 
 <p align="center">
-  <a href="https://azusaaa.com/awai/"><strong>演示站</strong></a> ·
-  <a href="https://azusaaa.com/awai/guide/">文档</a> ·
-  <a href="https://azusaaa.com/awai/guide/preview/">建站向导</a> ·
+  <a href="https://awai-demo.vercel.app/"><strong>演示站</strong></a> ·
+  <a href="https://awai-docs.vercel.app/">文档</a> ·
+  <a href="https://awai-demo.vercel.app/setup/">建站向导</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
   <a href="./README.md" lang="en">English</a>
 </p>
 
-<a href="https://azusaaa.com/awai/">
+<a href="https://awai-demo.vercel.app/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
     <img src="./docs/preview/desktop.webp" alt="Awai 在电脑和手机上的首页，分别展示浅色和深色外观">
@@ -26,15 +26,15 @@
 </table>
 
 <p align="center">
-  <a href="https://azusaaa.com/awai/guide/preview/#try-sample"><strong>用自己的文章试试排版</strong></a> ·
-  <a href="https://azusaaa.com/awai/posts/markdown-extensions/">文章页</a> ·
+  <a href="https://awai-demo.vercel.app/setup/#try-sample"><strong>用自己的文章试试排版</strong></a> ·
+  <a href="https://awai-demo.vercel.app/posts/markdown-extensions/">文章页</a> ·
   <a href="./docs/preview/mobile.webp">手机预览</a>
 </p>
 
 ## 主题特色
 
-- **文章与排版**　用 [Markdown](https://azusaaa.com/awai/posts/markdown/) 或 [MDX](https://azusaaa.com/awai/posts/markdown-extensions/) 写作，支持代码折叠、数学公式、提示框、Mermaid 和 PlantUML。
-- **阅读与搜索**　长文有小节目录。用 `[[文章标题]]` 引用另一篇文章，被引用的一方会列出反向链接。[试搜「封面」](https://azusaaa.com/awai/search/?q=%E5%B0%81%E9%9D%A2)，点结果可以直接跳到对应小节。
+- **文章与排版**　用 [Markdown](https://awai-demo.vercel.app/posts/markdown/) 或 [MDX](https://awai-demo.vercel.app/posts/markdown-extensions/) 写作，支持代码折叠、数学公式、提示框、Mermaid 和 PlantUML。
+- **阅读与搜索**　长文有小节目录。用 `[[文章标题]]` 引用另一篇文章，被引用的一方会列出反向链接。[试搜「封面」](https://awai-demo.vercel.app/search/?q=%E5%B0%81%E9%9D%A2)，点结果可以直接跳到对应小节。
 - **首页与栏目**　首页可选列表、网格或分栏，手机上可单独设置。项目、相册、友链、动态和留言板等栏目按需开启。
 - **多语言**　界面支持简体中文、繁體中文、English 和日本語。可以只翻译部分文章，各语言有独立的搜索索引、RSS 和 Atom 订阅源。
 - **评论与统计**　支持 Twikoo、Giscus、Waline、Artalk 和 Disqus，可同时启用多个评论服务。访问统计可接入 Umami。服务地址和账号由站长自行配置。
@@ -44,7 +44,7 @@
 
 需要 [Node.js](https://nodejs.org/) 22.23.4 或更高版本，推荐使用 Node.js 24 和随附的 npm。
 
-用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建自己的仓库并克隆到本地，或[下载源码](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip)解压。在包含 `package.json` 的目录中运行以下命令。
+用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建自己的仓库并克隆到本地，或[下载源码](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip)解压。在包含 `package.json` 的目录中运行以下命令。
 
 ```sh
 npm ci
@@ -55,7 +55,7 @@ npm run setup
 
 仓库默认使用 `demo` 预设。运行 `setup` 后，`site/config.yaml` 中的 `site.preset` 会改为 `minimal`，示例文章随之隐藏。想先在本地看看演示站，装好依赖后直接运行 `npm run dev` 即可。
 
-也可以在[建站向导](https://azusaaa.com/awai/guide/preview/)里用自己的文章和图片试排。向导下载的博客已包含配置，解压后按 `awai/START.md` 预览。
+也可以在[建站向导](https://awai-demo.vercel.app/setup/)里用自己的文章和图片试排。向导下载的博客已包含配置，解压后按 `awai/START.md` 预览。
 
 ### 新建文章
 
@@ -119,8 +119,10 @@ public/             原样发布的静态文件
 
 ## 文档与支持
 
-- [主题文档](./docs/guide.md) · [配置速查](https://azusaaa.com/awai/guide/reference/) · [常见问题](./docs/guide/faq.md)
-- [站点与导航](./docs/guide/site-and-navigation.md) · [文章格式与排版](./docs/guide/writing.md) · [独立页面](./docs/guide/pages.md) · [评论与统计](./docs/guide/services.md)
+[![Awai 主题文档，左侧为章节列表，右侧为本文目录](./docs/preview/handbook.webp)](https://awai-docs.vercel.app/)
+
+- [主题文档](https://awai-docs.vercel.app/) · [离线目录](./docs/guide.md) · [配置速查](https://awai-docs.vercel.app/reference/) · [常见问题](./docs/guide/faq.md)
+- [站点配置](./docs/guide/site-and-navigation.md) · [导航](./docs/guide/navigation.md) · [文章格式与排版](./docs/guide/writing.md) · [独立页面](./docs/guide/pages.md) · [评论](./docs/guide/services.md) · [统计](./docs/guide/analytics.md)
 - [更新与兼容性](./docs/guide/compatibility.md) · [更新记录](./CHANGELOG.md) · [报告问题](https://github.com/dsyfb437/awai/issues/new/choose)
 
 ## 致谢与许可

@@ -1,0 +1,56 @@
+{
+  "pages": {
+    "关于页的介绍卡片和统计": "about/#简介与时间线",
+    "添加项目": "projects/#添加项目",
+    "建一本相册": "gallery/#建一本相册",
+    "友链书签留言与支持": "friends/#添加友链"
+  },
+  "collections": {
+    "接入番组计划": "bangumi/#接入番组计划"
+  },
+  "widgets": {
+    "放一只海鸥": "companion/#放一只海鸥",
+    "换成-live2d": "companion/#换成-live2d",
+    "换成-spine": "companion/#换成-spine"
+  },
+  "site-and-navigation": {
+    "导航和页脚": "navigation/#导航和页脚"
+  },
+  "writing": {
+    "调整文章页": "article/#调整文章页",
+    "相关文章与随机推荐": "article/#相关文章与随机推荐",
+    "三种封面来源": "covers/#三种封面来源",
+    "随机封面什么时候换": "covers/#随机封面什么时候换",
+    "把随机封面放到自己的站上": "covers/#把随机封面放到自己的站上"
+  },
+  "services": {
+    "分享海报": "analytics/#分享海报",
+    "接入-umami": "analytics/#接入-umami",
+    "rssatom-与分享预览": "analytics/#rssatom-与分享预览"
+  },
+  "en/pages": {
+    "about": "about/#profile",
+    "projects": "projects/#add-a-project",
+    "gallery": "gallery/#add-an-album",
+    "directories-and-messages": "friends/#add-a-friend"
+  },
+  "en/collections": {
+    "bangumi": "bangumi/#connect-your-account"
+  },
+  "en/widgets": {
+    "show-a-seagull": "companion/#show-a-seagull",
+    "use-a-live2d-model": "companion/#use-a-live2d-model",
+    "use-a-spine-model": "companion/#use-a-spine-model"
+  },
+  "en/site-and-navigation": {
+    "header-and-footer": "navigation/#header-and-footer"
+  },
+  "en/writing": {
+    "covers": "covers/#covers"
+  },
+  "en/services": {
+    "counts-and-analytics": "analytics/#counts-and-analytics",
+    "share-posters": "analytics/#share-posters",
+    "subscriptions": "analytics/#subscriptions"
+  }
+}

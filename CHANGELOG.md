@@ -1,5 +1,13 @@
 # 更新记录
 
+## [v1.11.0](https://github.com/dsyfb437/awai/releases/tag/v1.11.0) · 2026-12-31
+
+- [演示站](https://awai-demo.vercel.app/)和[文档站](https://awai-docs.vercel.app/)分开了。演示站搜索文章和栏目，文档站可以搜章节、配置名和小节。旧版手册链接仍能打开。
+- 中英文文档按入门、基础配置、功能配置、页面配置和迁移等分组。评论和统计分开写，友链、相册、封面、播放器和看板娘都可以从目录直接打开。
+- [建站向导](https://awai-demo.vercel.app/setup/)有了独立入口。使用说明在新标签页打开，回到向导后可以继续编辑。示例和文档下载的模板来自同一份源码。
+- 演示站首页的第一篇文章和后续文章使用相同的标题和封面尺寸。音乐、语言和文档站 GitHub 图标补上了交互动画，遵循系统的减少动态效果设置。
+- 普通博客沿用 `npm run build` 和 `dist/`，已启用的站内手册也可以继续用。[验证记录](docs/verification.md) · [English docs](https://awai-docs.vercel.app/en/)
+
 ## [v1.10.0](https://github.com/dsyfb437/awai/releases/tag/v1.10.0) · 2026-12-31
 
 - 双语和多语言站点都用同一个语言菜单。当前语言旁有对勾。文章没有译文时，菜单会标明链接通往对应语言的首页。单语言站点仍然隐藏入口。

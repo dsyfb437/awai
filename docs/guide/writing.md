@@ -1,11 +1,11 @@
 ---
-title: 文章格式与排版
+title: 编写文章
 description: 文章字段、封面、系列、提示框、公式和代码。
-order: 7
-group: 文章写作
+order: 2
+group: 入门
 ---
 
-文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://azusaaa.com/awai/posts/markdown/) 和[扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)看效果。
+文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://awai-demo.vercel.app/posts/markdown/) 和[扩展写法](https://awai-demo.vercel.app/posts/markdown-extensions/)看效果。
 
 ## 文章开头可以写什么
 
@@ -45,7 +45,7 @@ comment: false
 | `pinned`                | `true`                             | 在文章列表置顶                     |
 | `comment`               | `false`                            | 关闭本篇评论                       |
 | `series`、`seriesOrder` | `冬天的书桌`、`1`                  | 系列名和篇目顺序                   |
-| `project`               | `notebook`                         | [关联项目](pages.md#添加项目)      |
+| `project`               | `notebook`                         | [关联项目](projects.md#添加项目)   |
 | `translationKey`        | `reading-notes`                    | [关联不同语言的版本](languages.md) |
 
 只记日期可以直接写 `published: 2026-01-01`，在哪个时区都显示这一天。要写到时分，建议带上偏移量，如 `published: 2026-01-01T00:30:00+08:00`。按上海时间是元旦，按 UTC 是前一天。没有偏移量的时刻按 UTC 读取。`updated` 的规则相同。
@@ -74,7 +74,7 @@ seriesDescription: 这几个月读过的书。
 seriesImage: /media/desk.webp
 ```
 
-把封面放在 `public/media/desk.webp`，也可以填完整的图片网址。打开 `/series/winter-desk/` 就能看到[这样的目录](https://azusaaa.com/awai/series/writing/)。`seriesSlug` 用小写英文字母、数字和连字符。省略时根据系列名生成地址。想在改名时保留原网址，或让两个语言版本的目录互相跳转，建议明确写出同一个 `seriesSlug`。
+把封面放在 `public/media/desk.webp`，也可以填完整的图片网址。打开 `/series/winter-desk/` 就能看到[这样的目录](https://awai-demo.vercel.app/series/writing/)。`seriesSlug` 用小写英文字母、数字和连字符。省略时根据系列名生成地址。想在改名时保留原网址，或让两个语言版本的目录互相跳转，建议明确写出同一个 `seriesSlug`。
 
 同一系列的其他文章只需要填 `series` 和 `seriesOrder`。如果在几篇文章里都填了简介、封面或地址，取值要一致。草稿和口令文章不进系列目录。`apps.blog.post.showSeries` 控制文章里的目录。
 
@@ -82,7 +82,7 @@ seriesImage: /media/desk.webp
 
 假设你在第二篇读书笔记里写了 `[[reading-notes]]`。下一次构建后，第一篇的末尾会出现指向第二篇的「引用本文」。[文章卡片和双链](extensions.md#链接到另一篇文章)、普通 Markdown 链接都可以。同一篇文章提到几次只算一条，代码示例、外站、自己、草稿和口令文章都会跳过。部署在子目录时，普通链接要能指向实际的文章地址。
 
-设置 `apps.blog.post.showBacklinks: false` 可以关掉这个区域。写项目日志时还可以[关联项目](pages.md#添加项目)。
+设置 `apps.blog.post.showBacklinks: false` 可以关掉这个区域。写项目日志时还可以[关联项目](projects.md#添加项目)。
 
 ### 草稿和口令
 
@@ -138,7 +138,7 @@ seriesImage: /media/desk.webp
 
 ## 提示框
 
-[用同一段话比较四种提示框](https://azusaaa.com/awai/guide/preview/#提示框)，或直接查看[提示框和代码的配置项](reference.md#提示框代码与图表)。
+[用同一段话比较四种提示框](https://awai-demo.vercel.app/setup/#提示框)，或直接查看[提示框和代码的配置项](reference.md#提示框代码与图表)。
 
 `:::note`、`> [!NOTE]` 都能用。从 Python-Markdown 或 Material for MkDocs 搬文章时，保留正文前面的四个空格。
 
@@ -213,92 +213,4 @@ apps:
 - `externalLinksNewTab` 让正文里的站外 HTTP 和 HTTPS 链接在新标签页打开。站内地址、页内锚点、邮件地址和已经指定 `target` 的链接保持原样。
 - `noReferrerDomains` 让浏览器请求指定站点的图片时不发送来源页面地址。只填域名，不带协议或路径。`'*.example.net'` 能匹配 `img.example.net`，不含 `example.net` 本身。通配符要加引号。恢复默认时填 `[]`。
 
-## 调整文章页
-
-以下字段都在 `site/config.yaml → apps.blog.post`。开关用 `true` 或 `false`，不要加引号。署名默认关闭，打开时先取文章的 `author`，再取站点作者。
-
-| 配置                                           | 控制的位置                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------ |
-| `showAuthor`、`showUpdated`、`showReadingTime` | 标题上方的署名、修改日期和预计阅读时长                             |
-| `showWordCount`                                | 标题上方的字数。与关于页一样，排除代码后按汉字和英文字母计数       |
-| `showViews`                                    | 使用[评论服务](services.md)的文章阅读量，未接入时自动隐藏          |
-| `viewTimeoutMs`                                | 等待 HTTPS 阅读量的毫秒数，默认 `12000`，超时不重试                |
-| `codeGroups`                                   | 代码分组页签，默认开启。关闭后保留所有示例                         |
-| `externalLinksNewTab`                          | 正文外链在新标签页打开，默认关闭                                   |
-| `noReferrerDomains`                            | 不发送来源地址的正文图片域名，默认 `[]`                            |
-| `outdatedAfterDays`                            | 旧文提示的天数，默认为 `30`。填 `0` 关闭                           |
-| `imageCaptions`                                | 独立图片的图注，与放大功能分别设置                                 |
-| `showNavigation`                               | 上一篇通向更早的文章，下一篇通向更新的文章。没有相邻文章的一侧留空 |
-| `showSeries`                                   | 正文前的系列目录，关闭后仍能从系列页查找文章                       |
-| `showSourceLink`                               | 有 `sourceLink` 时显示原文地址                                     |
-| `showCover`                                    | 标题下方的封面，首页缩略图可继续展示                               |
-| `showToc`                                      | 正文目录，关闭后标题本身的链接仍可用                               |
-| `imageZoom`                                    | 正文图片查看器                                                     |
-| `showShare`                                    | 文末分享按钮                                                       |
-| `sharePoster`                                  | 文末的[海报下载](services.md#分享海报)，还需要开启 `showShare`     |
-| `mermaid`、`plantuml`、`diagramControls`       | 两类[图表](extensions.md#用-plantuml-画时序图)和行内缩放工具       |
-
-字数、阅读量、图注、上下篇、系列目录和原文链接默认开启。比如要保留上下篇和字数，关掉图注、系列目录、原文链接、阅读量和时效提示，可按下面的层级改原有字段，其他设置不动。
-
-```yaml
-apps:
-  blog:
-    post:
-      showNavigation: true
-      showWordCount: true
-      showViews: false
-      outdatedAfterDays: 0
-      imageCaptions: false
-      showSeries: false
-      showSourceLink: false
-```
-
-旧文提示从 `updated` 算起，没填就用 `published`。满指定天数后显示，访问时会重新计算，无须每天构建。可以只在某篇教程的开头写 `outdatedAfterDays: 90`，或给游记填 `outdatedAfterDays: 0`。这里要填非负整数。图注的全站开关关掉后，单篇也不会再生成图注。
-
-## 相关文章与随机推荐
-
-下面这些字段放在 `apps.blog` 下，和 `post` 同级。
-
-```yaml
-isRelatedPostsEnabled: true
-relatedPostsCount: 4
-relatedPostsMode: smart
-randomPostsCount: 0
-```
-
-`smart` 先找同分类、标签或标题有交集的文章。分数接近时，近期文章更靠前。`taxonomy` 只算分类和共同标签。`relatedPostsCount` 是上限，没有匹配时不显示这个栏目。
-
-想在文末再放两篇随机文章，把 `randomPostsCount` 改成 `2`。两组推荐都会跳过当前文章、口令文章和草稿。随机推荐还会跳过上面已经选中的文章。构建时先选一批候选，浏览器打开页面时再从中抽取。关掉 JavaScript 也能读到构建时选好的链接。
-
-## 三种封面来源
-
-| 用途               | 填写方法                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| 图片跟文章一起保存 | 在文章旁建 `images/`，文首填 `image: ./images/desk.webp`                            |
-| 多篇文章共用一张图 | 图片放在 `public/media/`，文首填 `image: /media/desk.webp`。也可以填完整 HTTPS 网址 |
-| 未设封面时自动选图 | 在 `site/services.ts` 的 `randomCoverProviders` 中填入图源地址。留空时只显示文字    |
-
-[坐哪边能看见海？](https://azusaaa.com/awai/posts/by-the-sea/)用的是文章旁的 `./images/coast.webp`。这种写法会在构建时生成多种尺寸，浏览器按显示宽度选图。[用 RSS 看博客](https://azusaaa.com/awai/posts/rss-reader/)和相册共用 `public/media/evening.webp`，这类文件会原样发布，建议放进去之前先压缩。
-
-列表是否显示封面由 `apps.blog.list.showCovers` 决定。只想在首页显示图，在 `apps.blog.post` 里设 `showCover: false`。
-
-### 随机封面什么时候换
-
-在 `site/config.yaml` 里设置 `apps.blog.randomCoverMode`。写过 `image` 的文章优先用自己的封面。
-
-- `build` 在构建时尝试解析图源直链。用 `npm run build` 和 `npm run preview` 检查这次构建的结果。
-- `cache` 在构建时下载一张图，按 16∶9 裁切，生成多种宽度的 WebP。列表缩略图和文章页可以用同一张图，浏览器按显示宽度和屏幕像素密度选尺寸。
-- `refresh` 在访问时请求图源。图源有缓存时，刷新也可能得到同一张图。
-- `off` 暂停随机图，保留已填的地址。
-
-开发预览会由浏览器直接请求图源。配置多个地址时，后面的地址按顺序备用。
-
-### 把随机封面放到自己的站上
-
-1. 在 `site/services.ts` 找到 `randomCoverProviders`，填入允许保存并公开分发的 HTTPS 图源。图源应直接返回静态 JPG、PNG、WebP 或 AVIF，或在同一来源内重定向。地址也会作为备用链接写进网页，请勿填写密钥。
-2. 把 `site/config.yaml` 里已有的 `randomCoverMode: build` 改成 `randomCoverMode: cache`。保留文章的 `image: api` 或省略 `image`。
-3. 运行 `npm run build` 和 `npm run preview`，打开浏览器的网络面板。缩略图应来自本站的 `_astro/cover-*.webp`。如果图片仍来自外站，检查构建日志中的 `[covers]`。
-
-每张图最多 8 MiB、3600 万像素，输出宽度最大 1440 像素，小图不会放大。连续构建会复用 `.astro/awai-covers/` 里的图片。满 7 天后的第一次构建尝试换图，失败就沿用旧图。第一次构建没有缓存时，会依次尝试前三个图源。都不可用时保留浏览器的备用链接。
-
-1.6 模板自带的 GitHub Pages 工作流会在 `cache` 模式下保存这个目录。已有工作流和其他部署平台需要自行缓存 `.astro/awai-covers/`。清除该目录后重新构建，可以提前换图。只发布 `dist/` 即可。
+文章页的目录、阅读时间和文末推荐见[文章页配置](article.md)。封面路径和随机图源见[封面图片](covers.md)。

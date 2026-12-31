@@ -1,7 +1,7 @@
 ---
 title: From Hexo
 description: Permalinks, dates, categories and asset folders.
-order: 14
+order: 25
 group: Migration
 ---
 

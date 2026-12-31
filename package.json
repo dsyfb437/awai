@@ -1,8 +1,8 @@
 {
   "name": "awai",
-  "version": "1.11.0-preview.1",
+  "version": "1.11.0",
   "description": "Awai, an Astro blog theme with Simplified Chinese, Traditional Chinese, English and Japanese interfaces, based on AstroWind.",
-  "homepage": "https://azusaaa.com/awai/",
+  "homepage": "https://awai-demo.vercel.app/en/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dsyfb437/awai.git"

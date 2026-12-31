@@ -1,24 +1,22 @@
 ---
-title: 安装与第一篇文章
+title: 安装与预览
 description: 安装 Awai、写文章、预览草稿和搜索小节。
 order: 1
-group: 快速开始
+group: 入门
 aliases: [本地预览, 写第一篇文章]
 ---
 
-Awai 的文章保存在 `src/content/posts/` 目录下，每篇文章对应一个 Markdown 或 MDX 文件。
-
-如果已经下载了 `awai-blog.zip`，见[用向导下载的博客](#用向导下载的博客)。
+使用 [Node.js](https://nodejs.org/) 22.23.4 或更高版本，推荐 24。
 
 ## 安装 Awai
 
-安装 [Node.js](https://nodejs.org/) 22.23.4 或更高版本，推荐 24。
-
-从 [Awai 模板](https://github.com/dsyfb437/awai/generate)创建仓库并克隆到本地，或[下载源码](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip)并解压。进入包含 `package.json` 的目录，安装依赖。
+从 [GitHub 模板](https://github.com/dsyfb437/awai/generate)创建仓库并克隆到本地，或[下载源码](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip)并解压。在 `package.json` 所在目录运行以下命令。
 
 ```sh
 npm ci
 ```
+
+直接运行 `npm run dev` 可以先看示例。用[建站向导](preview.md)下载的 `awai-blog.zip` 已经写入你的设置，跳到[预览自己的博客](#用向导下载的博客)。
 
 ## 从空博客开始
 
@@ -33,6 +31,10 @@ npm run dev
 ```
 
 打开终端显示的地址，首页的文章列表应该是空的。`setup` 将 `site.preset` 从 `demo` 改为 `minimal`，隐藏了 `src/content/posts/examples/` 里的示例文章。
+
+## 用向导下载的博客
+
+解压后在 `awai/` 下运行 `npm ci`。`START.md` 列出了导入的文件和预览命令。向导默认把勾选的文章存为草稿，用 `npm run dev:drafts` 打开 `/__drafts/`。已发表的文章用 `npm run dev` 就能看到。
 
 ## 写第一篇文章
 
@@ -82,9 +84,3 @@ npm run dev:drafts
 第一条命令创建 `src/content/posts/hello.md`，填好当天的日期和 `draft: true`。第二条命令会在终端打印草稿入口 `/__drafts/`。写好后把 `draft` 改为 `false` 即可。
 
 草稿不进公开站点、搜索和订阅。公开仓库中的源文件仍然可见，`public/` 下的文件也会原样发布。
-
-## 用向导下载的博客
-
-解压[建站向导](preview.md)生成的 `awai-blog.zip`，进入 `awai/` 运行 `npm ci`。站名和外观已经写入配置，无需再运行 `setup`。
-
-`START.md` 列出了导入的文章路径。选了草稿就用 `npm run dev:drafts` 预览，选了发表就用 `npm run dev`。如果博客还是空的，运行 `npm run dev`，然后[新建 bus.md](#写第一篇文章)。

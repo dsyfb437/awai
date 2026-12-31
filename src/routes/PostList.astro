@@ -1,5 +1,4 @@
 ---
-import { showcase } from '../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
@@ -42,12 +41,7 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <section
-    class="journal-index"
-    data-home
-    data-lead={showcase && currentPage === 1 ? '' : undefined}
-    aria-labelledby="journal-heading"
-  >
+  <section class="journal-index" data-home aria-labelledby="journal-heading">
     <h1 id="journal-heading" class="sr-only">{ui('文章', 'Posts')}</h1>
     {currentPage === 1 && <HomeOpening />}
     {
@@ -89,21 +83,6 @@ const metadata = {
 </Layout>
 
 <style>
-  @media (min-width: 48rem) {
-    :global(#awai-shore)
-      .journal-index[data-lead]
-      :global([data-layout='list'] .journal-list > li:first-child .has-cover) {
-      --thumb: 49%;
-      column-gap: 5%;
-    }
-    :global(#awai-shore)
-      .journal-index[data-lead]
-      :global([data-layout='list'] .journal-list > li:first-child .has-cover h2) {
-      font-size: clamp(1.96rem, 3.15vw, 2.4rem);
-      line-height: 1.28;
-      margin-block: 0.15em 0.1em;
-    }
-  }
   .journal-index {
     width: min(var(--container-blog, 62rem), calc(100% - 2.5rem));
     margin-inline: auto;

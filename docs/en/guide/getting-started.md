@@ -1,22 +1,25 @@
 ---
-title: Installation and your first post
+title: Install Awai
 description: Install Awai, write a post and try section search.
 order: 1
 group: Getting started
 ---
 
-Each post is a Markdown or MDX file under `src/content/posts/`.
-
-If you already have `awai-blog.zip`, [start with the wizard download](#start-with-the-wizard).
+Use [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24.
 
 ## Installation
 
-Awai requires [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24.
-
-[Create a repository from the template](https://github.com/dsyfb437/awai/generate) and clone it, or [download the source](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. In the directory containing `package.json`, run the following commands.
+[Create a repository from the template](https://github.com/dsyfb437/awai/generate) and clone it, or [download the source](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. Run this in the folder containing `package.json`.
 
 ```sh
 npm ci
+```
+
+Run `npm run dev` to explore the examples. If you have `awai-blog.zip` from the [setup wizard](preview.md), your settings are already in place. [Preview your blog](#start-with-the-wizard) without running setup again.
+
+## Start with an empty blog
+
+```sh
 npm run setup -- --language en
 ```
 
@@ -27,6 +30,10 @@ npm run dev
 ```
 
 Open the address printed by the dev server. The home page has no posts yet. Setup switches `site.preset` from `demo` to `minimal`, so the files in `src/content/posts/examples/` stay on disk but disappear from the blog.
+
+## Start with the wizard
+
+Unzip the download, open `awai/` and run `npm ci`. `START.md` lists the files you imported. The wizard saves selected posts as drafts by default. Run `npm run dev:drafts` and open `/__drafts/` to read them. For published posts, use `npm run dev`.
 
 ## Write your first post
 
@@ -76,9 +83,3 @@ npm run dev:drafts
 The first command creates `src/content/posts/hello.md` with today’s date and `draft: true`. The second prints a preview URL ending in `/__drafts/`. Set `draft` to `false` when the post is ready.
 
 Drafts stay out of the published site, search and feeds. Files in a public repository are still readable, and everything in `public/` is copied to the published site.
-
-## Start with the wizard
-
-Unzip the [wizard](preview.md) download and run `npm ci` in `awai/`. The ZIP includes your settings, so skip `npm run setup`.
-
-`START.md` lists the files you imported. Use `npm run dev:drafts` for drafts or `npm run dev` for published posts. If you started with an empty blog, run `npm run dev` and [create bus.md](#write-your-first-post).

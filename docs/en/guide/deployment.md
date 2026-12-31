@@ -38,7 +38,13 @@ Import your repository with the Astro preset. Choose the folder containing `pack
 | Build command    | `npm run doctor -- --production` |
 | Output directory | `dist`                           |
 
-On [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/build-image/), set `NODE_VERSION` to `24`. On [Vercel](https://vercel.com/docs/frameworks/frontend/astro), select Node.js 24.x in project settings. You can disable **Deploy to GitHub Pages** in Actions if you only publish elsewhere.
+### Cloudflare Pages
+
+On [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/build-image/), set `NODE_VERSION` to `24`.
+
+### Vercel
+
+On [Vercel](https://vercel.com/docs/frameworks/frontend/astro), select Node.js 24.x in project settings. You can disable **Deploy to GitHub Pages** in Actions if you only publish elsewhere.
 
 ## Other hosts
 

@@ -1,8 +1,8 @@
 ---
 title: Languages and translations
 description: Choose a language and link translations of the same post.
-order: 9
-group: Writing
+order: 8
+group: Site settings
 ---
 
 ## One language

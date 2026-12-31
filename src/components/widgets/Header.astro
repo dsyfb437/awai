@@ -294,6 +294,31 @@ const persistKey = `header-${Array.from(
   aw-header {
     display: contents;
   }
+  @keyframes aw-note {
+    0%,
+    100% {
+      transform: none;
+    }
+    28% {
+      transform: translateY(-1.5px) rotate(-12deg);
+    }
+    61% {
+      transform: translateY(-0.6px) rotate(8deg);
+    }
+    83% {
+      transform: rotate(-3deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-widget-button]:is(:focus-visible, [aria-expanded='true']) :global([data-icon='tabler:music']) {
+      animation: aw-note 0.43s ease-in-out;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-widget-button]:hover :global([data-icon='tabler:music']) {
+        animation: aw-note 0.43s ease-in-out;
+      }
+    }
+  }
   .nav-shell {
     box-sizing: content-box;
     width: min(var(--container-blog, 62rem), calc(100% - 2.5rem));

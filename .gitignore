@@ -3,9 +3,12 @@ dist/
 dist-demo/
 dist-docs/
 .output/
+.vercel/
 .astro/
 .env
 .env.*
 *.log
 *.tsbuildinfo
 .DS_Store
+
+dist-legacy/

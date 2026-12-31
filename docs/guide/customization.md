@@ -1,8 +1,8 @@
 ---
 title: 自定义样式与组件
 description: 修改样式，给首页、页脚和文章添加组件。
-order: 6
-group: 主题配置
+order: 23
+group: 扩展功能
 aliases: [个人扩展, 自定义样式]
 ---
 

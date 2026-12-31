@@ -1,8 +1,8 @@
 ---
-title: Site settings and navigation
-description: Site address, home page layout, menus, fonts and colors.
-order: 4
-group: Configuration
+title: Site configuration
+description: Name, URL, home page, typography and colors.
+order: 6
+group: Site settings
 ---
 
 ## Start in site/config.yaml
@@ -87,24 +87,6 @@ The introduction appears on page one only. All fields are optional. The wizard p
 List up to three post IDs or slugs in `featured`. Awai keeps this order and skips missing, draft and password-protected posts. This selection does not affect pagination. Use `pinned: true` in a post to move it to the front of the regular list.
 
 Use `site/home.md` for the primary language. Additional editions use their folder names, such as `site/home.ja.md` or `site/home.zh-TW.md`. Set `hidden: true` to hide an introduction, including the built-in example in demo mode. For an interactive element, see [Home.astro](customization.md#home-page).
-
-## Header and footer
-
-Edit `site/navigation.ts` for labels, order and groups. The built-in link helpers include the current base path. Use a full URL for an external destination. Set `ui.navIcons` to `true` or `false` to override the icon choice in that file.
-
-In the `minimal` branch of `headerData.links`, a menu with an archive link, a group and an external link can look like this.
-
-```ts
-[
-  link('Archive', 'archive'),
-  ...group('Collections', ['gallery', 'booknav']),
-  { text: 'GitHub', href: 'https://github.com/your-name', external: true },
-];
-```
-
-Enable `gallery` and `booknav` in [`site.sections`](pages.md) first. The group skips disabled pages. Set footer icons and URLs in `footerData.socialLinks`.
-
-To use the same picture in the header, footer, browser tab and generated post images, put it in `public/images/avatar.webp` and set `ui.avatar` to `images/avatar.webp`. It also serves as the default social image when you have not set one.
 
 ## Type and color
 

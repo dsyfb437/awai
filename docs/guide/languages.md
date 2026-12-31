@@ -1,8 +1,8 @@
 ---
 title: 多语言写作
 description: 切换界面语言，为文章添加译文。
-order: 9
-group: 文章写作
+order: 8
+group: 基础配置
 ---
 
 ## 只换界面语言

@@ -1,7 +1,7 @@
 ---
 title: 常见问题
 description: 示例文章、搜索、图片、评论和部署问题。
-order: 19
+order: 29
 group: 参考
 aliases: [常见问题, 排查问题]
 ---
@@ -52,11 +52,11 @@ site:
 
 ## 其他人看不到我发的留言
 
-下载的模板默认只在当前浏览器里演示留言。[Awai 演示站](https://azusaaa.com/awai/guestbook/)单独接了 Twikoo，那里提交的留言会公开显示。接入[评论服务](services.md#选择评论服务)后，核对 `site/services.ts` 中的服务地址、账号设置和 `commentOrder`，重新构建并用另一台设备测试。浏览器里已有的演示留言不会自动上传。
+下载的模板默认只在当前浏览器里演示留言。[Awai 演示站](https://awai-demo.vercel.app/guestbook/)单独接了 Twikoo，那里提交的留言会公开显示。接入[评论服务](services.md#选择评论服务)后，核对 `site/services.ts` 中的服务地址、账号设置和 `commentOrder`，重新构建并用另一台设备测试。浏览器里已有的演示留言不会自动上传。
 
 ## 番组计划还在显示示例
 
-核对 `site/sections.ts` 里的 `bangumi.userId` 和条目可见性。`dynamic` 在浏览器中请求，`static` 要重新构建。再检查[收藏分类和状态](collections.md#接入番组计划)。
+核对 `site/sections.ts` 里的 `bangumi.userId` 和条目可见性。`dynamic` 在浏览器中请求，`static` 要重新构建。再检查[收藏分类和状态](bangumi.md#接入番组计划)。
 
 ## 还有问题
 

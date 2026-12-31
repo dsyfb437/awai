@@ -3,14 +3,14 @@
 <p align="center">An Astro theme for personal blogs, with multilingual publishing and section-level search.</p>
 
 <p align="center">
-  <a href="https://azusaaa.com/awai/en/"><strong>Live demo</strong></a> ·
-  <a href="https://azusaaa.com/awai/en/guide/">Documentation</a> ·
-  <a href="https://azusaaa.com/awai/en/guide/preview/">Setup wizard</a> ·
+  <a href="https://awai-demo.vercel.app/en/"><strong>Live demo</strong></a> ·
+  <a href="https://awai-docs.vercel.app/en/">Documentation</a> ·
+  <a href="https://awai-demo.vercel.app/en/setup/">Setup wizard</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
   <a href="./README.zh-CN.md" lang="zh-CN">简体中文</a>
 </p>
 
-<a href="https://azusaaa.com/awai/en/">
+<a href="https://awai-demo.vercel.app/en/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark-en.webp">
     <img src="./docs/preview/desktop-en.webp" alt="The Awai home page on desktop and mobile, in light and dark modes">
@@ -26,15 +26,15 @@
 </table>
 
 <p align="center">
-  <a href="https://azusaaa.com/awai/en/guide/preview/#try-sample"><strong>Try your own Markdown</strong></a> ·
-  <a href="https://azusaaa.com/awai/en/posts/markdown-extensions/">Article layout</a> ·
+  <a href="https://awai-demo.vercel.app/en/setup/#try-sample"><strong>Try your own Markdown</strong></a> ·
+  <a href="https://awai-demo.vercel.app/en/posts/markdown-extensions/">Article layout</a> ·
   <a href="./docs/preview/mobile-en.webp">Mobile view</a>
 </p>
 
 ## Features
 
-- **Writing.** Use [Markdown](https://azusaaa.com/awai/en/posts/markdown/) or [MDX](https://azusaaa.com/awai/en/posts/markdown-extensions/) with collapsible code blocks, math, callouts, Mermaid and PlantUML.
-- **Reading and search.** Posts with headings get a table of contents. Link posts with `[[post-slug]]` and Awai lists backlinks on the destination page. [Search for “cover”](https://azusaaa.com/awai/en/search/?q=cover) to try jumping straight to a section.
+- **Writing.** Use [Markdown](https://awai-demo.vercel.app/en/posts/markdown/) or [MDX](https://awai-demo.vercel.app/en/posts/markdown-extensions/) with collapsible code blocks, math, callouts, Mermaid and PlantUML.
+- **Reading and search.** Posts with headings get a table of contents. Link posts with `[[post-slug]]` and Awai lists backlinks on the destination page. [Search for “cover”](https://awai-demo.vercel.app/en/search/?q=cover) to try jumping straight to a section.
 - **Layouts and pages.** Choose a list, a grid or columns for the home page. Mobile layouts can differ from desktop. Enable projects, galleries, links, short updates or a guestbook as needed.
 - **Languages.** The interface supports English, 日本語, 简体中文 and 繁體中文. You can translate just a few posts. Each edition gets its own search index, RSS and Atom feeds.
 - **Comments and analytics.** Connect Twikoo, Giscus, Waline, Artalk or Disqus, including more than one on the same page. Use your own Umami instance for analytics.
@@ -44,7 +44,7 @@
 
 Awai requires [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24 and the npm version that comes with it.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) to create a repository and clone it, or [download the source](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. Run these commands in the directory containing `package.json`.
+[Use this template](https://github.com/dsyfb437/awai/generate) to create a repository and clone it, or [download the source](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip) and unzip it. Run these commands in the directory containing `package.json`.
 
 ```sh
 npm ci
@@ -55,7 +55,7 @@ Choose a site name, author and pages. Save your settings, run `npm run dev` and 
 
 The repository starts with the `demo` preset. Setup switches `site.preset` in `site/config.yaml` to `minimal`, which hides the examples. To explore the demo locally first, run `npm run dev` right after `npm ci`.
 
-You can also try your own Markdown and images in the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). The downloaded blog already includes your settings. Unzip it and follow `awai/START.md`.
+You can also try your own Markdown and images in the [setup wizard](https://awai-demo.vercel.app/en/setup/). The downloaded blog already includes your settings. Unzip it and follow `awai/START.md`.
 
 ### Write a post
 
@@ -119,8 +119,10 @@ Add an introduction and featured posts in [`site/home.md`](./docs/en/guide/site-
 
 ## Documentation and support
 
-- [Documentation](./docs/en/guide.md) · [Settings index](https://azusaaa.com/awai/en/guide/reference/) · [Troubleshooting](./docs/en/guide/faq.md)
-- [Site settings](./docs/en/guide/site-and-navigation.md) · [Writing posts](./docs/en/guide/writing.md) · [Pages](./docs/en/guide/pages.md) · [Comments and analytics](./docs/en/guide/services.md)
+[![Awai documentation with a chapter list, article and section links](./docs/preview/handbook-en.webp)](https://awai-docs.vercel.app/en/)
+
+- [Documentation](https://awai-docs.vercel.app/en/) · [Offline guide](./docs/en/guide.md) · [Settings index](https://awai-docs.vercel.app/en/reference/) · [Troubleshooting](./docs/en/guide/faq.md)
+- [Site configuration](./docs/en/guide/site-and-navigation.md) · [Navigation](./docs/en/guide/navigation.md) · [Writing posts](./docs/en/guide/writing.md) · [Pages](./docs/en/guide/pages.md) · [Comments](./docs/en/guide/services.md) · [Analytics](./docs/en/guide/analytics.md)
 - [Updates and compatibility](./docs/en/guide/compatibility.md) · [Releases](https://github.com/dsyfb437/awai/releases) · [Report an issue](https://github.com/dsyfb437/awai/issues/new/choose)
 
 ## Credits and license

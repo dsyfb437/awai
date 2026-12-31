@@ -4,20 +4,19 @@ import Shell from '../Shell.astro';
 import { Image } from 'astro:assets';
 import notebook from '../../public/media/notebook.webp';
 import { siteLink, starterLink } from '../../vendor/showcase';
-import { ui } from '~/utils/ui';
+import { ui, english } from '~/utils/ui';
 import { getPermalink } from '~/utils/permalinks';
 import { chapters } from '~/utils/guide';
 import PostBody from '~/components/blog/PostBody.astro';
 import { Content as English } from '../install.en.md';
 import { Content as Chinese } from '../install.zh.md';
-import { english } from '~/utils/ui';
 const Install = english ? English : Chinese;
 
 const sections = [
-  ['new', ui('新建博客', 'Start a blog')],
-  ['migrate', ui('迁移已有博客', 'Bring your posts')],
-  ['configure', ui('自定义主题', 'Customize Awai')],
-  ['publish', ui('发布', 'Deploy')],
+  ['new', ui('快速开始', 'Quick start')],
+  ['migrate', ui('迁移文章', 'Migration')],
+  ['configure', ui('配置文件', 'Configuration')],
+  ['publish', ui('部署', 'Deployment')],
 ];
 const headings = sections.map(([slug, text]) => ({ slug, text, depth: 2 }));
 const title = ui('Awai 主题文档', 'Awai documentation');
@@ -45,22 +44,17 @@ const description = ui(
 
     <h2 id="new">{sections[0][1]}</h2>
     <p>
-      {
-        ui(
-          '想先看看自己的文章排出来是什么样？把一篇 Markdown 和配图拖进',
-          'Want to see how a post will look? Drop a Markdown file and its images into the '
-        )
-      }<a class="whitespace-nowrap" href={siteLink('demo', 'setup')} data-astro-reload
+      {ui('在', 'Open the ')}<a class="whitespace-nowrap" href={siteLink('demo', 'setup')} data-astro-reload
         >{ui('建站向导', 'setup wizard')}<Icon name="tabler:arrow-up-right" class="inline size-4" /></a
       >{
         ui(
-          '，调好样式后就能下载博客。文件只在浏览器里处理。',
-          ' and download the blog when you like the result. Your files stay in your browser.'
+          '导入 Markdown 和配图，选好布局即可下载博客。文件只在浏览器里处理。',
+          ' to preview your Markdown and download the blog. Your files stay in your browser.'
         )
       }
     </p>
     <p>
-      {ui('也可以直接在电脑上开始。安装 ', 'To work locally, install ')}<a href="https://nodejs.org/">Node.js 24</a>{
+      {ui('从源码建站，请先安装 ', 'To work locally, install ')}<a href="https://nodejs.org/">Node.js 24</a>{
         ui('，', ' and ')
       }<a href={starterLink()} data-astro-reload>{ui('下载源码', 'download the source')}</a>{
         ui('并解压。在有 ', '. Unzip it and run these commands in the folder containing ')
@@ -68,17 +62,24 @@ const description = ui(
     </p>
     <Install />
     <p>
-      {ui('打开终端显示的地址，接下来就可以', 'Open the URL printed in the terminal to ')}<a
+      {ui('打开终端显示的地址预览博客。接下来可以', 'Open the URL printed in the terminal to ')}<a
         href={getPermalink('getting-started') + ui('#写第一篇文章', '#write-your-first-post')}
         >{ui('写第一篇文章', 'write your first post')}</a
-      >{ui('了。', '.')}
+      >{ui('，或', ' or ')}<a href={getPermalink('site-and-navigation')}
+        >{ui('修改站点配置', 'change the site settings')}</a
+      >{ui('。', '.')}
     </p>
 
     <h2 id="migrate">{sections[1][1]}</h2>
     <p>
-      {ui('如果已经有博客，可以在单独的目录里', 'Already have a blog? ')}<a href={getPermalink('migration')}
-        >{ui('试迁一次', 'Run a trial import')}</a
-      >{ui('，检查图片和旧链接。', ' in a separate folder and check the images and old links.')}
+      {
+        ui(
+          '迁移工具会检查文章、配图和旧网址。可以先在单独的目录里',
+          'Check the paths of posts and images before you move them. '
+        )
+      }<a href={getPermalink('migration')}>{ui('试迁一次', 'Run a trial import')}</a>{
+        ui('。', ' in a separate folder.')
+      }
     </p>
     <nav class="source-links not-prose" aria-label={sections[1][1]}>
       {
@@ -93,16 +94,31 @@ const description = ui(
     <h2 id="configure">{sections[2][1]}</h2>
     <dl class="guide-files not-prose">
       {
-        ['site-and-navigation', 'pages', 'services', 'widgets', 'customization'].map((slug, i) => {
+        ['site-and-navigation', 'navigation', 'pages', 'services', 'widgets', 'customization'].map((slug, i) => {
           const entry = chapters.find((c) => c.slug === slug)!;
           return (
             <div>
               <>
                 <dt>
                   <a href={entry.href}>{entry.title}</a>
+                  {slug === 'widgets' && (
+                    <>
+                      {' '}
+                      · <a href={getPermalink('companion')}>{ui('看板娘', 'Companions')}</a>
+                    </>
+                  )}
+                  {slug === 'services' && (
+                    <>
+                      {' '}
+                      · <a href={getPermalink('analytics')}>{ui('统计与订阅', 'Analytics')}</a>
+                    </>
+                  )}
                 </dt>
                 <dd>
-                  <code>site/{['config.yaml', 'sections.ts', 'services.ts', 'widgets.ts', 'extensions/'][i]}</code>
+                  <code>
+                    site/
+                    {['config.yaml', 'navigation.ts', 'sections.ts', 'services.ts', 'widgets.ts', 'extensions/'][i]}
+                  </code>
                 </dd>
               </>
             </div>
@@ -111,8 +127,8 @@ const description = ui(
       }
     </dl>
     <p>
-      {ui('已经知道配置项的名字？可以直接查', 'Know the name of a setting? Look it up in the ')}<a
-        href={getPermalink('reference')}>{ui('配置速查', 'configuration reference')}</a
+      {ui('所有 YAML 配置项的默认值见', 'For options and default values, see the ')}<a href={getPermalink('reference')}
+        >{ui('配置速查', 'configuration reference')}</a
       >{ui('。', '.')}
     </p>
     <h2 id="publish">{sections[3][1]}</h2>

@@ -1,6 +1,6 @@
 # Awai 演示站与文档站
 
-这里记录两个官方站点的构建方式。用 Awai 写博客，仍然运行 `npm run build`，发布 `dist/`。
+[演示站](https://awai-demo.vercel.app/)与[文档站](https://awai-docs.vercel.app/)共用一份源码。发布自己的博客只需运行 `npm run build`，发布 `dist/`。
 
 ## 本地查看
 
@@ -39,15 +39,17 @@ npm run preview:sites
 | 演示站 | `npm run build:demo` | `dist-demo`      |
 | 文档站 | `npm run build:docs` | `dist-docs`      |
 
-为两个项目分别填好以下两个变量，值用实际分配的 HTTPS 地址，只填协议和域名，不带子目录。
+两个项目都设置以下变量。使用自己的域名时只填协议和域名，不带子目录。
 
-- `AWAI_DEMO_URL` 指向演示站。
-- `AWAI_DOCS_URL` 指向文档站。
+- `AWAI_DEMO_URL=https://awai-demo.vercel.app`
+- `AWAI_DOCS_URL=https://awai-docs.vercel.app`
 
 两个站点都需要对方的地址，导航、旧书签和搜索结果会在构建时写入链接。没有 Git 工作区时，演示站构建会按 `VERCEL_GIT_COMMIT_SHA` 读取 Awai 公开仓库里对应的提交，生成向导用的原始模板。仅在官方仓库使用该构建方式。
 
-## 切换域名前
+## 旧链接与留言
 
-1. 核对两个首页、语言切换、搜索结果和向导下载包。在文档站搜 `showToc` 应直接打开配置项，演示站只搜索博客内容。
-2. 旧域名上的 `/awai/` 和 `/awai/en/` 还需要保留转向演示站的入口。新演示站兼容原来的 `/guide/` 路径，会把章节和试排链接分别送到文档站和向导。
-3. 迁移正式评论和统计时，单独核对域名白名单、原有评论路径和统计站点。预览构建没有启用这些服务。
+`dsyfb437/awai` 的 Pages 工作流会为旧版演示站和手册生成跳转页。旧的 `/awai/guide/preview/` 仍能打开向导，原来的章节和小节转到文档站。订阅地址仍可读取。其他仓库使用同一工作流时，会按自己的 Pages 域名和子目录发布博客。
+
+只有官方演示站在构建时读取 `AWAI_DEMO_TWIKOO` 和 `AWAI_DEMO_UMAMI`。前者是评论服务的 HTTPS 地址，后者是包含 `scriptUrl` 和 `websiteId` 的 JSON。留空即可在本地用示例数据。演示站沿用迁移前的 `/awai/` 评论路径，文档站和下载包都不带这两项服务配置。
+
+正式演示站另有一篇[公开试排稿件](./guide/preview.md#给一篇公开文章加试排链接)。发布前可将 `AWAI_DEMO_ARTICLE_DIR` 指向原站已构建的公开目录。构建脚本只复制 `api/awai-preview.json` 列出的正文和 WebP 配图，浏览器仍从演示站同源读取。未指定这个目录时沿用《给自己寄明信片》。

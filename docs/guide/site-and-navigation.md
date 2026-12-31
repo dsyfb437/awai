@@ -1,8 +1,8 @@
 ---
-title: 站点与导航
-description: 站名、域名、首页布局、菜单、字体和配色。
-order: 4
-group: 主题配置
+title: 站点配置
+description: 站名、网址、首页布局、字体和配色。
+order: 6
+group: 基础配置
 aliases: [配置站点]
 ---
 
@@ -127,28 +127,6 @@ list:
 分类和标签各有独立开关 `category.isEnabled`、`tag.isEnabled`。关掉后，菜单会移除对应索引，文章里仍能显示分类名和标签名。`category.pathname` 和 `tag.pathname` 可以改成不同的单段路径，避开 `about`、`search` 等已有页面。归档里的分类与标签筛选仍在 `/archive/`。
 
 默认首页是 `/`。如需把列表放在 `/journal/`，改 `list.pathname: journal`；根地址会引导至列表。文章网址可以设为 `post.permalink: '/notes/%year%/%slug%'`。模板要以固定目录起头，并包含 `%slug%` 或 `%id%`。上线后再改网址，记得给读者保存的旧链接设置重定向。
-
-## 导航和页脚
-
-在 `site/config.yaml` 里，把 `ui.navIcons` 改成 `true` 会显示菜单图标，没指定图标的一级菜单会用默认图标。填 `false` 可以统一隐藏。默认的 `inherit` 沿用 `site/navigation.ts` 里的 `showLinkIcons`。搜索和明暗切换按钮不受影响。
-
-启用搜索后，在正文外按 `/` 可以进入搜索页。在输入框里打字时，这个快捷键不会触发。
-
-演示站的海边图标只在 `demo` 预设下显示。运行 `npm run setup` 后，导航左侧只显示你填的站名。想加自己的图标，可以在 `site/components/Logo.astro` 里换掉示例 SVG 和它外面的预设判断。
-
-编辑 `site/navigation.ts`。`headerData.links` 分别列出两个预设的菜单，改自己正在用的那一组。普通链接用 `link`，有子菜单的项填 `links`。站内地址会自动带上 `base`。
-
-```ts
-const links = [
-  { ...link('归档', 'archive'), icon: 'tabler:archive' },
-  ...group('收藏', ['gallery', 'booknav'], 'tabler:layout-grid'),
-  { text: 'GitHub', href: 'https://github.com/你的用户名', external: true },
-];
-```
-
-可以把示例的数组放进当前预设的 `headerData.links`。只显示文字时，删掉 `icon` 或省略 `group` 的第三个参数。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
-
-页脚用 `footerData.socialLinks`。例如把「主题源码」换成自己的 GitHub，修改该项的 `href` 和 `ariaLabel`，图标可保留 `tabler:brand-github`。RSS、Atom 和 Sitemap 用的是 `getAsset`，部署到子目录也会生成正确地址。
 
 ## 界面语言和字体
 

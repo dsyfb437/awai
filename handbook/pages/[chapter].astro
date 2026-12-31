@@ -1,5 +1,7 @@
 ---
 import Shell from '../Shell.astro';
+import moved from '../moved-sections.json';
+import { english } from '~/utils/ui';
 import { chapters } from '~/utils/guide';
 import { getPermalink } from '~/utils/permalinks';
 import { ui } from '~/utils/ui';
@@ -12,6 +14,8 @@ export function getStaticPaths() {
 }
 const chapter = chapters.find(({ slug }) => slug === Astro.params.chapter)!;
 const { Content, getHeadings } = chapter.entry;
+const oldRoute = (english ? 'en/' : '') + chapter.slug;
+const redirects = moved[oldRoute as keyof typeof moved];
 const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
@@ -34,6 +38,31 @@ const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3)
       }
     </header>
     {chapter.tool === 'reference' && <ReferenceSearch />}
+    {
+      redirects &&
+        Object.entries(redirects).map(([id, dest]) => (
+          <span id={id} data-moved-to={'/' + (english ? 'en/' : '') + dest} hidden />
+        ))
+    }
     <Content />
   </PostBody>
 </Shell>
+<script>
+  // Readers can still open links to sections that now have their own pages.
+  function followSection() {
+    if (!location.hash) return;
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id)?.dataset.movedTo;
+    if (target) {
+      const next = new URL(target, location.origin);
+      next.search = location.search;
+      location.replace(next);
+    }
+  }
+  document.addEventListener('astro:page-load', followSection);
+</script>

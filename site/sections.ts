@@ -15,11 +15,11 @@ export const profile = {
   founded: '', // 填写 YYYY-MM-DD 后显示建站天数
   contactEmail: '', // 留空隐藏联系方式
   timezone: timeZone, // 默认跟随 site.timeZone，也可为建站天数和动态指定其他时区
-  // 按顺序显示。写法见 docs/guide/pages.md，留空时整段隐藏。
+  // 按顺序显示。写法见 docs/guide/about.md，留空时整段隐藏。
   timeline: [] as { date: string; text: string }[],
   cards: [] as { title: string; href: string; image: string; live?: string; taxonomy?: 'category' | 'tag' }[],
 };
-// 友链和书签。条目写法见 docs/guide/pages.md，两个列表分开填写。
+// 友链和书签。条目写法见 docs/guide/friends.md，两个列表分开填写。
 // title、url、description 为必填项。头像 avatar 可以填 public/ 下的相对路径或 HTTPS 网址。
 // group 是单个分类，tags 可以填多个。两者同时填写时合并去重。hidden: true 暂时隐藏条目。
 export const directory: DirectorySettings = {

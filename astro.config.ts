@@ -88,6 +88,10 @@ export function defineTheme(options: ThemeOptions = {}) {
     settings.SITE.base = '/';
     settings.I18N.language = 'zh-CN';
     settings.I18N.locales = ['en'];
+    settings.METADATA.openGraph = {
+      ...settings.METADATA.openGraph,
+      images: [{ url: '/awai-{lang}.png', width: 1280, height: 640 }],
+    };
     if (handbook) {
       settings.SITE.name = 'Awai';
       settings.METADATA.description =

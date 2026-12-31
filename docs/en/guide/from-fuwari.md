@@ -1,7 +1,7 @@
 ---
 title: From Fuwari
 description: Folder-based posts, covers and internal links.
-order: 16
+order: 27
 group: Migration
 ---
 

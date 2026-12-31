@@ -1,5 +1,4 @@
 ---
-import { showcase } from '../../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { APP_BLOG } from 'astrowind:config';
 import { Icon } from 'astro-icon/components';
@@ -37,7 +36,6 @@ const mobileGrid =
   (display.mobileLayout === 'inherit' && grid) ||
   display.allowLayoutSwitch;
 const sizes = [
-  ...(priority && showcase && post.id === 'by-the-sea' ? ['(min-width:48rem) min(45vw,26rem)'] : []),
   '(min-width: 48rem) ' + (grid ? 'min(46vw, 30rem)' : 'clamp(11.5rem, 24vw, 17.5rem)'),
   '(min-width: 36rem) ' + (mobileGrid ? '46vw' : '11.5rem'),
   'calc(100vw - 2.5rem)',

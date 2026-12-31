@@ -1,8 +1,8 @@
 ---
 title: Extended syntax and MDX
 description: Wiki links, post cards, diagrams and MDX components.
-order: 8
-group: Writing
+order: 11
+group: Features
 ---
 
 ## Post links
@@ -17,7 +17,7 @@ Keep pictures next to your post.
 :::
 ```
 
-[Compare the four callout styles](https://azusaaa.com/awai/en/guide/preview/#callouts).
+[Compare the four callout styles](https://awai-demo.vercel.app/en/setup/#callouts).
 
 A fenced block marked `mermaid` turns the following lines into a flowchart.
 

@@ -1,14 +1,14 @@
 ---
 title: Setup wizard
 description: Preview your Markdown and images, then download the site.
-order: 2
+order: 5
 group: Getting started
 tool: preview
 ---
 
 ## Bring a post
 
-The [setup wizard](https://azusaaa.com/awai/en/guide/preview/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place.
+The [setup wizard](https://awai-demo.vercel.app/en/setup/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place.
 
 Your files stay in the browser. You can preview MDX without running its components. Only plain Markdown can be exported. For an existing blog, use the [migration report](migration.md) to check old URLs and files that need manual review.
 
@@ -36,9 +36,15 @@ The wizard saves your choices in `site/config.yaml`. The `minimal` preset keeps 
 
 The wizard creates a single-language blog. Add [a second language](languages.md) after unpacking. The import keeps `lang` and `translationKey` on individual posts.
 
+## Files and images
+
+Drop in up to 20 posts (1 MB each) and 40 images, up to 32 MB combined. Use JPG, PNG, WebP, AVIF or GIF. Select the local images referenced by each post. The wizard matches them by filename. Rename any different images that share a name before adding them.
+
+Each selected Markdown file becomes `src/content/posts/<slug>/index.md`. The wizard keeps the title, date, summary, tags, category, language and cover. If the filename can serve as the slug, Awai keeps it. Check `START.md` for the exact paths.
+
 ## Link to a sample
 
-The demo hosts the wizard at `/setup/`. Open the [sample list](https://azusaaa.com/awai/en/guide/preview/#try-sample) or go straight to [“Which side faces the sea?”](https://azusaaa.com/awai/en/guide/preview/?post=by-the-sea#try-sample).
+Open the [sample list](https://awai-demo.vercel.app/en/setup/#try-sample) or go straight to [“Which side faces the sea?”](https://awai-demo.vercel.app/en/setup/?post=by-the-sea#try-sample).
 
 If you enable the guide on your own blog, the wizard stays at `guide/preview/`. Add `#start` to show the instructions first.
 

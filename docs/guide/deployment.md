@@ -1,8 +1,8 @@
 ---
-title: 部署与发布
+title: 部署指南
 description: GitHub Pages、Cloudflare Pages、Vercel 和自建服务器。
 order: 3
-group: 快速开始
+group: 入门
 aliases: [发布到静态托管]
 ---
 

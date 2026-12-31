@@ -7,6 +7,10 @@ export const target = process.env.AWAI_SHOWCASE;
 export const handbook = target === 'docs';
 export const showcase = target === 'demo';
 
+// The official guestbook and view counters were created under /awai/ on Pages.
+// Keep their Twikoo keys stable even though the public URLs now start at /.
+export const threadPrefix = showcase && process.env.AWAI_DEMO_TWIKOO?.trim() ? '/awai' : '';
+
 export function siteOrigin(kind: Target) {
   const key = kind === 'demo' ? 'AWAI_DEMO_URL' : 'AWAI_DOCS_URL';
   const raw = process.env[key]?.trim();
@@ -38,21 +42,14 @@ export function starterLink() {
   return siteLink('demo', 'setup', '') + 'awai-v' + pkg.version + '.zip';
 }
 
-// Published chapter sources also serve as Markdown on GitHub. Map their
-// example links at render time, including links to the old setup page.
+// GitHub renders the public URLs. Local builds point the same examples at
+// their sibling site, retaining deep links (including the setup wizard).
 export function exampleLink(href: string) {
   if (handbook && href === 'https://github.com/dsyfb437/awai/archive/refs/heads/main.zip') return starterLink();
-  const base = 'https://azusaaa.com/awai/';
-  if ((!handbook && !showcase) || !href.startsWith(base)) return href;
-  const url = new URL(href);
-  const relative = url.pathname.slice('/awai/'.length);
-  const lang = relative.startsWith('en/') ? 'en' : '';
-  const slug = relative.replace(/^en\//, '').replace(/\/$/, '');
-  const target =
-    slug === 'guide/preview'
-      ? siteLink('demo', 'setup', lang)
-      : slug === 'guide' || slug.startsWith('guide/')
-        ? siteLink('docs', slug.slice(6), lang)
-        : siteLink('demo', slug, lang);
-  return target + url.search + url.hash;
+  if (!handbook && !showcase) return href;
+  for (const kind of ['demo', 'docs'] as const) {
+    const base = 'https://awai-' + kind + '.vercel.app/';
+    if (href.startsWith(base)) return siteOrigin(kind) + href.slice(base.length - 1);
+  }
+  return href;
 }

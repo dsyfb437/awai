@@ -7,6 +7,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
 import sirv from 'sirv';
 import { siteOrigin } from '../vendor/showcase.ts';
+import { configureDemo, copyPublishedArticle } from './showcase-services.mjs';
 import { previewMusic } from './preview-music.mjs';
 
 const action = process.argv[2];
@@ -37,6 +38,11 @@ function build(kind, cwd) {
     stdio: 'inherit',
     env: { ...process.env, AWAI_EDITION: '', AWAI_SHOWCASE: kind, AWAI_LOCAL_TEMPLATE: '1', AWAI_TRY_ARTICLE: '' },
   });
+  for (const lang of ['zh-CN', 'en']) {
+    const asset = (kind === 'docs' ? 'docs' : 'awai') + (lang === 'en' ? '-en' : '') + '.png';
+    cpSync(join(cwd, 'docs/preview', asset), join(output, 'awai-' + lang + '.png'));
+  }
+  cpSync(join(output, 'awai-zh-CN.png'), join(output, 'awai.png'));
   return output;
 }
 
@@ -62,6 +68,7 @@ async function demo() {
       writeFileSync(where, content);
     }
     symlinkSync(resolve('node_modules'), join(sandbox, 'node_modules'), 'junction');
+    configureDemo(sandbox);
     for (const [from, to] of [
       ['widgets.ts', 'site/widgets.ts'],
       ['audio', 'public/audio'],
@@ -69,6 +76,7 @@ async function demo() {
     ])
       cpSync(join(sandbox, 'scripts/demo-widgets', from), join(sandbox, to), { recursive: true });
     const out = build('demo', sandbox);
+    copyPublishedArticle(out);
     writeFileSync(join(out, 'setup', 'awai-v' + version + '.zip'), zip);
   } finally {
     rmSync(sandbox, { recursive: true, force: true });

@@ -1,7 +1,7 @@
 ---
 title: Settings index
 description: Look up a setting, its options and its default value.
-order: 17
+order: 28
 group: Reference
 tool: reference
 ---

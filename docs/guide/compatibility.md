@@ -1,8 +1,8 @@
 ---
-title: 更新与兼容性
+title: 更新主题
 description: 检查更新、回退版本和 1.x 兼容范围。
-order: 18
-group: 参考
+order: 4
+group: 入门
 aliases: [1.x, 兼容性, 版本支持]
 ---
 

@@ -1,8 +1,8 @@
 ---
-title: Updates and compatibility
+title: Updating Awai
 description: Theme updates, rollback and 1.x compatibility.
-order: 18
-group: Reference
+order: 4
+group: Getting started
 ---
 
 ## Update the theme
@@ -24,7 +24,7 @@ npm run preview
 
 ## Comment languages
 
-If your previous configuration selected a fixed language, updating to 1.10 keeps that choice. To follow the page language, set `lang` to `'auto'` for Twikoo, Giscus or Waline in `site/services.ts`. Artalk uses `locale`. If you host its scripts yourself, check the [client version and language packs](services.md). Choose the Disqus language in its dashboard.
+If your previous configuration selected a fixed language, updating keeps that choice. To follow the page language, set `lang` to `'auto'` for Twikoo, Giscus or Waline in `site/services.ts`. Artalk uses `locale`. If you host its scripts yourself, check the [client version and language packs](services.md). Choose the Disqus language in its dashboard.
 
 ## Runtime
 

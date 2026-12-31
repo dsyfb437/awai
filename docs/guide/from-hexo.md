@@ -1,7 +1,7 @@
 ---
 title: 从 Hexo 迁移
 description: 固定链接、文章日期、分类和资源目录。
-order: 14
+order: 25
 group: 博客迁移
 ---
 

@@ -1,5 +1,12 @@
 # 版本验证记录
 
+## [1.11.0](https://github.com/dsyfb437/awai/tree/v1.11.0)
+
+- 分别构建[演示站](https://awai-demo.vercel.app/)和[文档站](https://awai-docs.vercel.app/)。检查两个语言版本的导航、搜索结果、跨站链接、原手册的小节书签和模板压缩包。普通博客另跑 `npm run doctor` 和 `npm run check:demo`。
+- 用 Chromium、Firefox 和 WebKit 检查文档搜索、复制命令、语言切换、播放器翻页续播和图标的键盘、触摸、减少动态效果。窄屏用浏览器模拟。
+- 在向导导入一篇带 `draft: true` 的 Markdown，改站名，打开文档再回来，核对编辑内容和导出的文件。检查 ZIP 没有带上官方站点的评论、统计配置和本地环境变量。
+- 旧博客升级后再回退，核对文章、自定义栏目、配置和个人扩展。迁移测试使用 Hexo、Firefly 和 Fuwari 样例，检查日期、网址、草稿和订阅。
+
 ## [1.10.0](https://github.com/dsyfb437/awai/tree/v1.10.0)
 
 - 在 Chromium、Firefox 和 WebKit 上检查中英文演示站和四语测试站。用鼠标和键盘切换语言，检查对勾、译文网址、没有译文时的首页链接以及单语言站点隐藏入口的行为。另测关闭脚本后的中英文切换。

@@ -6,6 +6,7 @@ import { parse } from 'parse5';
 import { unzipSync, strFromU8 } from 'fflate';
 import { siteOrigin } from '../vendor/showcase.ts';
 
+const moved = JSON.parse(readFileSync('handbook/moved-sections.json', 'utf-8'));
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const demo = siteOrigin('demo');
 const docs = siteOrigin('docs');
@@ -42,6 +43,14 @@ for (const [origin, dir] of roots) {
     walk(parse(doc));
   }
 }
+// Check every legacy fragment as well as its final destination.
+for (const [chapter, anchors] of Object.entries(moved)) {
+  const source = docs + '/' + chapter + '/';
+  for (const [id, path] of Object.entries(anchors)) {
+    assert.ok(html.get(source)?.has(id), source + '#' + id);
+    links.push([source, (chapter.startsWith('en/') ? '/en/' : '/') + path]);
+  }
+}
 let topics = 0;
 for (const lang of ['', 'en/']) {
   const source = join('dist-docs', lang, 'topics.json');
@@ -58,6 +67,11 @@ for (const lang of ['', 'en/']) {
   assert.ok(!existsSync(join('dist-docs', lang, 'posts')));
   assert.ok(!existsSync(join('dist-docs', lang, 'pagefind')));
   assert.ok(existsSync(join('dist-demo', lang, 'pagefind/pagefind.js')));
+  const home = read(join('dist-demo', lang, 'index.html'));
+  assert.ok(!home.includes('data-lead'), 'All demo posts should use the same layout');
+  assert.ok(home.includes('href="/' + lang + 'setup/"'), 'Setup wizard link is missing');
+  assert.ok(home.includes('href="' + docs + '/' + lang + '"'), 'Docs link is missing');
+  assert.ok(!home.includes('href="/' + lang + 'guide/"'));
   const sourceURL = demo + '/setup/awai-v' + version + '.zip';
   for (const chapter of ['', 'getting-started/']) {
     const from = docs + '/' + lang + chapter;
@@ -72,8 +86,19 @@ for (const lang of ['', 'en/']) {
     'Setup guide: ' + lang
   );
   assert.doesNotMatch(wizard, /data-upstream=/);
+  if (process.env.AWAI_DEMO_TWIKOO?.trim()) {
+    const guestbook = read(join('dist-demo', lang, 'guestbook/index.html'));
+    assert.ok(guestbook.includes('data-thread-prefix="/awai"'), 'Existing Twikoo threads');
+    assert.ok(guestbook.includes('/awai/' + lang + 'guestbook/'));
+    assert.ok(guestbook.includes('/vendor/twikoo/2.0.17/twikoo.min.js'));
+    assert.ok(wizard.includes('data-zip-feedback'));
+  }
   const article = JSON.parse(read(join('dist-demo', lang, 'api/awai-preview.json')));
-  assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
+  if (!lang && process.env.AWAI_DEMO_ARTICLE_DIR) {
+    const published = JSON.parse(read(join(process.env.AWAI_DEMO_ARTICLE_DIR, 'api/awai-preview.json')));
+    assert.equal(article.markdown, published.markdown);
+    assert.deepEqual(Object.keys(article.images), Object.keys(published.images));
+  } else assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
   for (const asset of Object.values(article.images)) assert.ok(existsSync(join('dist-demo', asset)), asset);
   const pages = read(join('dist-demo', lang, 'llms.txt'));
   assert.ok(pages.includes('](' + docs + '/' + lang + ')'), pages.slice(-160));
@@ -88,11 +113,13 @@ for (const [source, href] of links) {
   const page = html.get(target);
   if (!page)
     assert.ok(existsSync(join(roots.get(url.origin), decodeURIComponent(url.pathname))), source + ' → ' + href);
-  if (page && url.hash && !url.pathname.endsWith('/setup/') && !url.pathname.includes('/guide/'))
+  if (page && url.hash && !url.pathname.includes('/guide/'))
     assert.ok(page.has(decodeURIComponent(url.hash.slice(1))), source + ' → ' + href);
 }
 for (const site of roots.keys()) assert.ok(cross.has(site + '/') && cross.has(site + '/en/'), site);
 const files = unzipSync(readFileSync('dist-demo/setup/awai-v' + version + '.zip'));
+assert.ok(strFromU8(files['site/services.ts']).includes("envId: ''"));
+assert.ok(strFromU8(files['site/services.ts']).includes("scriptUrl: '', websiteId: ''"));
 assert.equal(JSON.parse(strFromU8(files['package.json'])).version, version);
 assert.ok(files['.github/workflows/pages.yml']);
 assert.equal(

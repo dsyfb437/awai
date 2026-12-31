@@ -1,11 +1,11 @@
 ---
 title: 扩展语法与 MDX
 description: Wiki 链接、文章卡片、Mermaid、PlantUML 和 MDX 组件。
-order: 8
-group: 文章写作
+order: 11
+group: 功能配置
 ---
 
-双链、文章卡片、Mermaid 和 PlantUML 都可以写在普通 Markdown 里。需要 `Steps`、`Timeline` 和 `TabGroup` 时再用 `.mdx`。可以先打开[演示文章](https://azusaaa.com/awai/posts/markdown-extensions/)，对照正文和源码。
+双链、文章卡片、Mermaid 和 PlantUML 都可以写在普通 Markdown 里。需要 `Steps`、`Timeline` 和 `TabGroup` 时再用 `.mdx`。可以先打开[演示文章](https://awai-demo.vercel.app/posts/markdown-extensions/)，对照正文和源码。
 
 ## 链接到另一篇文章
 

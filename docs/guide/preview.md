@@ -1,14 +1,14 @@
 ---
 title: 建站向导
 description: 导入 Markdown 和图片，预览排版并下载博客。
-order: 2
-group: 快速开始
+order: 5
+group: 入门
 tool: preview
 ---
 
 ## 用自己的文章试排
 
-打开[建站向导](https://azusaaa.com/awai/guide/preview/)，先拿三篇示例试试排版。想换成自己的文章，把 Markdown 和配图拖进预览，或点「导入文章」。手机上点「导入」。之前选的外观会保留。
+打开[建站向导](https://awai-demo.vercel.app/setup/)，先拿三篇示例试试排版。想换成自己的文章，把 Markdown 和配图拖进预览，或点「导入文章」。手机上点「导入」。之前选的外观会保留。
 
 1. 在「外观」里先选「日常随笔」「技术博客」或「作品集」，再试试封面放左边、放右边，或者干脆隐藏。点标题可以进正文，用「正文排版」调栏宽、字号和行距。手机上先点「设置」。
 2. 点「站点」，填站名、署名和简介。切换「界面语言」可以预览不同语言的导航，下载时会一并保存。头像从中间裁成正方形，最长边 192 像素。用 GitHub Pages 或只在本机试用，地址可以留空。其他平台填完整地址，例如 `https://example.org/notes/`。
@@ -34,7 +34,7 @@ tool: preview
 - 勾选的文章默认按草稿带走。勾选「将勾选的非草稿显示在正式站」后，原本公开的文章才会发表。原稿里已有的草稿仍是草稿。
 - 只导入自己信任的文件。草稿不会出现在构建出的站点里，但把源码推到公开仓库，别人仍可看到草稿和图片。
 
-解压 `awai-blog.zip`，打开 `awai/START.md`。里面有适合这份博客的预览命令。站名和外观已经写入 `site/config.yaml`，接下来可以[写第一篇文章](getting-started.md#用向导下载的博客)或[发布博客](deployment.md)。
+解压 `awai-blog.zip`，打开 `awai/START.md`。里面有适合这份博客的预览命令。站名和外观已经写入 `site/config.yaml`，接下来可以[在本地预览](getting-started.md#用向导下载的博客)或[发布博客](deployment.md)。
 
 向导一次导出一个语言版本。要发布译文，可以在解压后[增加第二种语言](languages.md)。导入文章时会保留 `lang` 和 `translationKey`。
 
@@ -51,7 +51,7 @@ tool: preview
 
 ## 给一篇公开文章加试排链接
 
-在演示站，建站向导放在 `/setup/`。可以直接打开[示例列表](https://azusaaa.com/awai/guide/preview/#try-sample)，或试排[《坐哪边能看见海？》](https://azusaaa.com/awai/guide/preview/?post=by-the-sea#try-sample)。
+可以直接打开[示例列表](https://awai-demo.vercel.app/setup/#try-sample)，或试排[《坐哪边能看见海？》](https://awai-demo.vercel.app/setup/?post=by-the-sea#try-sample)。
 
 如果在自己的博客里启用了文档栏目，向导仍在 `guide/preview/`。网址末尾加 `#start` 可以先看说明。
 
@@ -83,7 +83,7 @@ npm run setup -- --appearance awai-style.yaml
 
 ## 只换布局和提示框
 
-试排入口下面还有两组选项，方便单独复制某个布局或提示框的设置。它们和试排窗口各自独立。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
+在[建站向导的下方](https://awai-demo.vercel.app/setup/#首页布局)可以比较首页布局和提示框样式。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
 
 打开 `site/config.yaml`，找到 `apps.blog` 下已有的 `list` 和 `post`，分别改里面的 `layout` 和 `calloutTheme`。不要再粘贴第二份 `apps`。保存后重启开发服务。
 

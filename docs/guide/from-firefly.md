@@ -1,7 +1,7 @@
 ---
 title: 从 Firefly 迁移
 description: 口令文章、系列、提示框和随文图片。
-order: 15
+order: 26
 group: 博客迁移
 ---
 

@@ -1,4 +1,5 @@
 ---
+import { threadPrefix } from '../../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { twikoo } from '~site/services';
 import { I18N } from 'astrowind:config';
@@ -18,7 +19,11 @@ interface Props {
 }
 ---
 
-<firefly-twikoo data-config={JSON.stringify({ ...clientConfig, path: Astro.props.path })} data-sdk={sdkUrl}>
+<firefly-twikoo
+  data-thread-prefix={threadPrefix || undefined}
+  data-config={JSON.stringify({ ...clientConfig, path: threadPrefix + Astro.props.path })}
+  data-sdk={sdkUrl}
+>
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
     {ui('正在加载 Twikoo…', 'Loading Twikoo…')}
   </div>
@@ -106,7 +111,9 @@ interface Props {
         const config = JSON.parse(this.dataset.config || '{}');
         const sdk = await loadSdk(this.dataset.sdk || '');
         if (!this.isConnected || this.closest<HTMLElement>('[data-comment-panel]')?.hidden) return;
-        await sdk.init({ ...config, el: '#tcomment', path: dynamicCommentPath() || config.path });
+        const update = dynamicCommentPath();
+        const path = update ? (this.dataset.threadPrefix || '') + update : config.path;
+        await sdk.init({ ...config, el: '#tcomment', path });
         if (!this.isConnected) return;
         // Twikoo 主动跳过本机地址的访问统计，避免预览被计入正式阅读量。
         if (['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(location.hostname)) {

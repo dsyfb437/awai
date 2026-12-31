@@ -1,8 +1,8 @@
 ---
-title: 动态与番组计划
-description: Markdown 动态、Memos、JSON 和 Bangumi 收藏。
-order: 11
-group: 页面与组件
+title: 动态
+description: 本地 Markdown、Memos 和 JSON 数据源。
+order: 19
+group: 页面配置
 ---
 
 ## 用文件写动态
@@ -43,25 +43,3 @@ memos: {
 ```
 
 `pageSize` 是 Memos 每批条数，`maxPages` 限制最多取几批，和动态页面每页展示的 `itemsPerPage` 分开设置。启用 Memos 后优先读取 Memos。若已有公开的动态 JSON，关闭 Memos，把完整 HTTPS 网址写入 `activity.source`。打开自己站点的 `/api/dynamic.json` 可看实际结构。根是数组，每条有 `id`、毫秒时间戳 `published`、`html`、`images`、`searchText`、`pinned` 和 `location`。
-
-## 接入番组计划
-
-在 `site.sections` 加入 `bangumi`。到番组计划个人主页，取 `/user/` 后的用户名或数字 ID，写进 `bangumi.userId`。留空时个人站显示空书架，只有 `demo` 预设会展示样本。
-
-```ts
-// site/sections.ts 中 bangumi 的相应字段
-userId: '你的用户名',
-apiUrl: 'https://api.bgm.tv',
-subjectBaseUrl: 'https://bgm.tv/subject/',
-mode: 'dynamic',
-nsfw: 'hide',
-categories: { book: true, anime: true, music: false, game: false, real: false },
-categoryOrder: ['anime', 'book'],
-pagination: { limit: 50, delay: 50, maxTotal: 1000 },
-```
-
-`categories` 对应书籍、动画、音乐、游戏、三次元五类收藏，`categoryOrder` 控制标签页顺序。`mode: 'dynamic'` 在读者打开页面时取数，`'static'` 在构建时取数，更新收藏后需要重新部署。
-
-`nsfw` 按数据源的标记处理条目。`hide` 隐藏这类条目，`blur` 模糊封面，`off` 保留原样。默认用 `hide`。
-
-`limit` 是每次请求几条（1–50），`maxTotal` 是**每个分类**最多读取几条，`delay` 是连续两批之间等待的毫秒数。比如只想展示少量收藏，可将 `maxTotal` 改成 30。在 `/bangumi/` 核对启用的分类、收藏状态和条目链接。没有看到收藏时，可先退出番组账号确认对应条目公开可见。

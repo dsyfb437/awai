@@ -1,8 +1,8 @@
 ---
-title: Updates and collections
-description: Short posts, Memos, JSON feeds and Bangumi.
-order: 11
-group: Pages and widgets
+title: Short posts
+description: Local Markdown, Memos and JSON feeds.
+order: 19
+group: Pages
 ---
 
 ## One file per update
@@ -31,7 +31,3 @@ memos: {
 ```
 
 Memos takes priority over JSON. To use JSON instead, disable Memos and set `activity.source` to an HTTPS endpoint. See `/api/dynamic.json` on the built site for the format. The endpoint must allow requests from your blog. To return to local files, clear `activity.source` and leave Memos disabled.
-
-## Bangumi
-
-Add `bangumi` to `site.sections` and set `bangumi.userId` in `site/sections.ts` to the public username or numeric ID. Set `bangumi.mode` to `dynamic` for updates when the reader opens the page or `static` for a snapshot at build time. Use `categories` to enable tabs and `categoryOrder` to arrange them. Only the demo includes sample titles. With an empty account field the minimal preset shows an empty shelf.

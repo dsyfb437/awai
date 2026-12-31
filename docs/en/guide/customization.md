@@ -1,8 +1,8 @@
 ---
 title: Custom styles and components
 description: Add styles, scripts and components to your site.
-order: 6
-group: Configuration
+order: 23
+group: Extras
 ---
 
 ## Small changes

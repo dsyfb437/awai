@@ -1,14 +1,14 @@
 ---
-title: Music player and companions
-description: Playlists, timed lyrics, Live2D and Spine models.
-order: 12
-group: Pages and widgets
-aliases: [Playlist, LRC, Live2D, Spine]
+title: Music player
+description: Tracks, cover art, playback settings and timed lyrics.
+order: 21
+group: Extras
+aliases: [Playlist, LRC]
 ---
 
-Open the [English demo](https://azusaaa.com/awai/en/), click the note in the header and pick **Sunday**. Watch the timed caption change. Follow a post link and the panel closes while the music continues. On a desktop, open **…** in the panel to meet the seagull.
+Open the [English demo](https://awai-demo.vercel.app/en/), click the note in the header and pick **Sunday**. Watch the timed caption change. Follow a post link and the panel closes while the music continues.
 
-Both features are off in the starter. Edit `site/widgets.ts` or create it if you’re upgrading an older blog. You can leave out either section.
+The player is off by default. Edit `music` in `site/widgets.ts`.
 
 ## Play one track
 
@@ -66,66 +66,3 @@ Save `home.lrc` as UTF-8. Each timestamp is in minutes and seconds. You can mark
 ```
 
 If a track plays without lyrics, check the `.lrc` URL in a browser. It should return timed text. A remote server must allow cross-origin requests from your blog. See the [demo playlist and audio samples](https://github.com/dsyfb437/awai/tree/main/scripts/demo-widgets).
-
-## Show a seagull
-
-Add `companion` alongside `music` in the same export. If you leave out `music`, the header shows a paw.
-
-```ts
-companion: {
-  enabled: true,
-  kind: 'gull',
-  name: 'Seagull',
-  position: 'right',
-  width: 108,
-  height: 116,
-  hideOnMobile: true,
-  startHidden: true,
-  messages: ['Got any chips?', 'The sea is on the right.'],
-},
-```
-
-Pick `'left'` or `'right'` for `position`. Sizes are in pixels. Set `startHidden: true` to wait for the first request before loading the companion. It defaults to `false`. When `hideOnMobile` is on, as it is by default, the model stays unloaded below 768 pixels. Click the gull to cycle through `messages`. Omit them to show only the animation. Hover or focus to reveal the close button. Reduced motion keeps the messages and stops the animation.
-
-## Use a Live2D model
-
-Replace the gull section with the following settings. This example uses PixiJS 6, Cubism Core and the [Cubism 4 build of pixi-live2d-display 0.4](https://github.com/guansss/pixi-live2d-display). Supply your own [runtime](https://www.live2d.com/en/sdk/download/web/) and model with permission to distribute both. Awai ships neither the third-party runtimes nor character assets.
-
-```ts
-companion: {
-  enabled: true,
-  kind: 'live2d',
-  startHidden: true,
-  pixi: '/live2d/pixi.min.js',
-  core: '/live2d/live2dcubismcore.min.js',
-  display: '/live2d/cubism4.min.js',
-  model: '/live2d/model/main.model3.json',
-  motion: 'TapBody',
-  expression: 'Smile',
-},
-```
-
-Put the three browser scripts in `public/live2d/`. Keep paths relative to the model file intact. Check `FileReferences.Motions` for the motion group and `FileReferences.Expressions` for the expression name in `.model3.json`. Both settings are optional.
-
-## Use a Spine model
-
-Follow the [Spine Web Player guide](https://esotericsoftware.com/spine-player) to match the script and stylesheet to the export version. This example uses the 4.2 browser build. Copy the skeleton, atlas and textures to `public/spine/`. Keep texture paths relative to the atlas.
-
-```ts
-companion: {
-  enabled: true,
-  kind: 'spine',
-  startHidden: true,
-  player: '/spine/spine-player.min.js',
-  css: '/spine/spine-player.min.css',
-  skeleton: '/spine/main.json',
-  atlas: '/spine/main.atlas',
-  idle: 'idle',
-  motion: 'wave',
-  premultipliedAlpha: true,
-},
-```
-
-The `idle` animation is required. A click plays `motion` once and returns to `idle`. Match `premultipliedAlpha` to the texture export setting.
-
-Use only trusted scripts for either model. If the model fails to load, check the scripts, textures and model paths in the browser’s Network panel. Check the export version, animation names and viewport width too.

@@ -21,4 +21,4 @@ A comment system may identify a conversation by its path. Give a post a new addr
 
 Before moving a blog I pick a post I know has a reply and write down the URL. Once the new site is up, that reply is the first thing I check.
 
-[Comment settings in Awai](https://azusaaa.com/awai/en/guide/services/)
+[Comment settings in Awai](https://awai-docs.vercel.app/en/services/)

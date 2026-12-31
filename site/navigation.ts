@@ -36,16 +36,7 @@ export const headerData = {
           },
           ...group(
             ui('栏目', 'Explore'),
-            [
-              'projects',
-              'dynamic',
-              ...(showcase ? [] : ['gallery' as const]),
-              'bangumi',
-              'booknav',
-              'friends',
-              'guestbook',
-              'sponsor',
-            ],
+            ['projects', 'dynamic', 'gallery', 'bangumi', 'booknav', 'friends', 'guestbook', 'sponsor'],
             'tabler:layout-grid'
           ),
           ...(enabledSections.includes('guide') && !showcase
@@ -54,12 +45,14 @@ export const headerData = {
                 { ...link(ui('建站', 'Set up'), 'guide/preview'), icon: 'tabler:adjustments' },
               ]
             : []),
-          ...(showcase ? [link(ui('相册', 'Gallery'), 'gallery')] : []),
           ...(enabledSections.includes('about')
             ? [{ ...link(ui('关于', 'About'), 'about'), icon: 'tabler:user' }]
             : []),
           ...(showcase
-            ? [{ text: ui('文档', 'Docs'), href: siteLink('docs'), external: true, reload: true, icon: 'tabler:book' }]
+            ? [
+                { ...link(ui('建站', 'Set up'), 'setup'), icon: 'tabler:adjustments' },
+                { text: ui('文档', 'Docs'), href: siteLink('docs'), external: true, reload: true, icon: 'tabler:book' },
+              ]
             : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。

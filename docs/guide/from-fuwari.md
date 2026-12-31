@@ -1,7 +1,7 @@
 ---
 title: 从 Fuwari 迁移
 description: 文件夹文章、封面和跨文链接。
-order: 16
+order: 27
 group: 博客迁移
 ---
 

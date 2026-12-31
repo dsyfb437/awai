@@ -37,88 +37,42 @@ jobs:
           previous=$(mktemp -d)
           git archive FETCH_HEAD | tar -xf - -C "$previous"
           npm run test:sites -- "$previous"
+      - name: Check the starter blog
+        if: github.repository == 'dsyfb437/awai'
+        run: |
+          npm run doctor
+          npm run check:demo
+      - name: Verify the demo and docs, then keep the old Pages links working
+        if: github.repository == 'dsyfb437/awai'
+        env:
+          AWAI_DEMO_URL: https://awai-demo.vercel.app
+          AWAI_DOCS_URL: https://awai-docs.vercel.app
+        run: |
+          npm run build:demo
+          npm run build:docs
+          npm run check:showcase
+          node scripts/legacy-pages.mjs
+          # Also support the last Pages wizard still open in an older tab.
+          git fetch --no-tags --depth=1 origin refs/tags/v1.10.0
+          git archive --format=zip --output=dist-legacy/guide/preview/awai-v1.10.0.zip FETCH_HEAD
       - name: Read the Pages address
+        if: github.repository != 'dsyfb437/awai'
         id: pages
         uses: actions/configure-pages@v5
       - name: Set the site address for this build
+        if: github.repository != 'dsyfb437/awai'
         id: site
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
-          AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
-          AWAI_DEMO_UMAMI: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_UMAMI || '' }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
-          import { createHash } from 'node:crypto';
-          import { execFileSync } from 'node:child_process';
-          import { posix } from 'node:path';
           import yaml from 'js-yaml';
           const file = 'site/config.yaml';
           const config = yaml.load(fs.readFileSync(file, 'utf8'));
           config.site.site = new URL(process.env.PAGES_ORIGIN).origin;
           config.site.base = process.env.PAGES_BASE || '/';
-          // Only the upstream demo uses Awai's own social preview.
-          if (process.env.GITHUB_REPOSITORY === 'dsyfb437/awai' && config.site.preset === 'demo') {
-            config.i18n.locales = ['en'];
-            fs.copyFileSync('scripts/demo-widgets/widgets.ts', 'site/widgets.ts');
-            fs.cpSync('scripts/demo-widgets/audio', 'public/audio', {recursive: true});
-            fs.copyFileSync('docs/preview/awai.png', 'public/awai.png');
-            fs.copyFileSync('docs/preview/awai.png', 'public/awai-zh-CN.png');
-            fs.copyFileSync('docs/preview/awai-en.png', 'public/awai-en.png');
-            const url = posix.join('/', config.site.base, 'awai-{lang}.png');
-            config.metadata.openGraph.images = [{ url, width: 1280, height: 640 }];
-            // Only change the build tree. A fork, local checkout or downloaded
-            // starter must never send comments to the upstream demo.
-            const path = 'site/services.ts';
-            let services = fs.readFileSync(path, 'utf8');
-            const endpoint = process.env.AWAI_DEMO_TWIKOO?.trim();
-            if (endpoint) {
-              const url = new URL(endpoint);
-              if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-                throw new Error('Check the public Twikoo endpoint');
-              }
-              const key = "envId: ''";
-              if (services.split(key).length !== 2) throw new Error('Check the Twikoo configuration');
-              services = services.replace(key, () => 'envId: ' + JSON.stringify(endpoint));
-
-              // Serve the demo's SDK from Pages. A CDN challenge can otherwise hide the comment form.
-              const version = '2.0.17';
-              const sdk = 'https://cdn.jsdelivr.net/npm/twikoo@' + version + '/dist/twikoo.min.js';
-              if (services.split(sdk).length !== 2) throw new Error('Check the demo Twikoo version');
-              const archive = execFileSync('curl', ['--fail', '--silent', '--show-error', '--retry', '3', '--max-time', '30',
-                'https://registry.npmjs.org/twikoo/-/twikoo-' + version + '.tgz'], { maxBuffer: 2 * 1024 * 1024 });
-              const expected = 'f61f3c0b393bbc99c1a434000610b1253afc163d6c639aafc8627cb0015bf46f';
-              if (createHash('sha256').update(archive).digest('hex') !== expected) throw new Error('Unexpected Twikoo package');
-              const dir = 'vendor/twikoo/' + version;
-              fs.mkdirSync('public/' + dir, { recursive: true });
-              for (const entry of ['dist/twikoo.min.js', 'LICENSE']) {
-                const bytes = execFileSync('tar', ['-xzOf', '-', 'package/' + entry], { input: archive });
-                fs.writeFileSync('public/' + dir + '/' + posix.basename(entry), bytes);
-              }
-              services = services.replace(sdk, () => posix.join('/', config.site.base, dir, 'twikoo.min.js'));
-            }
-            const analytics = process.env.AWAI_DEMO_UMAMI?.trim();
-            if (analytics) {
-              const { scriptUrl, websiteId } = JSON.parse(analytics);
-              const url = new URL(scriptUrl);
-              if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
-                  !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(websiteId)) {
-                throw new Error('Check the public Umami script URL and website ID');
-              }
-              const key = "scriptUrl: '', websiteId: ''";
-              if (services.split(key).length !== 2) throw new Error('Check the Umami configuration');
-              const options = { scriptUrl: url.href, websiteId, excludeSearch: true, keepCampaigns: true, doNotTrack: true,
-                performance: true, errors: true };
-              services = services.replace(key, () => '...' + JSON.stringify(options));
-              // Only the deployed demo gets the opt-in replay controls and feature events.
-              fs.cpSync('scripts/demo-insights', 'site/extensions', { recursive: true, force: false, errorOnExist: true });
-            }
-            // Keep the reading sample link out of sites created from the template.
-            fs.mkdirSync('site/extensions', { recursive: true });
-            fs.copyFileSync('scripts/demo-widgets/AfterPost.astro', 'site/extensions/AfterPost.astro', fs.constants.COPYFILE_EXCL);
-            fs.writeFileSync(path, services);
-          }
           fs.writeFileSync(file, yaml.dump(config));
           if (config.apps?.blog?.randomCoverMode === 'cache' && process.env.GITHUB_OUTPUT) {
             fs.appendFileSync(process.env.GITHUB_OUTPUT, 'covers=' + Math.floor(Date.now() / 86400000) + '\n');
@@ -131,35 +85,14 @@ jobs:
           path: .astro/awai-covers
           key: awai-covers-v1-${{ steps.site.outputs.covers }}-${{ hashFiles('site/services.ts', 'src/content/**/*.md', 'src/content/**/*.mdx') }}
           restore-keys: awai-covers-v1-
-      - run: npm run doctor -- --production
+      - name: Build your blog
+        if: github.repository != 'dsyfb437/awai'
+        run: npm run doctor -- --production
         env:
-          AWAI_DEMO_TWIKOO: ${{ github.repository == 'dsyfb437/awai' && vars.AWAI_DEMO_TWIKOO || '' }}
-          AWAI_LOCAL_TEMPLATE: ${{ github.repository == 'dsyfb437/awai' && '1' || '0' }}
-          AWAI_TRY_ARTICLE: ${{ github.repository == 'dsyfb437/awai' && '/api/awai-preview.json' || vars.AWAI_TRY_ARTICLE || '' }}
-      - name: Check the demo and prepare the public template for the browser
-        if: github.repository == 'dsyfb437/awai'
-        env:
-          AWAI_DEMO_TWIKOO: ${{ vars.AWAI_DEMO_TWIKOO }}
-          AWAI_DEMO_UMAMI: ${{ vars.AWAI_DEMO_UMAMI }}
-        run: |
-          npm run check:demo
-          if [ -n "$AWAI_DEMO_TWIKOO" ]; then
-            grep -Fq "$AWAI_DEMO_TWIKOO" dist/guestbook/index.html
-            grep -Fq "$AWAI_DEMO_TWIKOO" dist/en/guestbook/index.html
-            grep -Fq 'firefly-twikoo' dist/guestbook/index.html
-            test -s dist/vendor/twikoo/2.0.17/twikoo.min.js
-            test -s dist/vendor/twikoo/2.0.17/LICENSE
-            for page in dist/{,en/}guestbook/index.html; do
-              grep -Fq '/vendor/twikoo/2.0.17/twikoo.min.js' "$page"
-            done
-          fi
-          # Read the published commit only. Never include working files, the
-          # Pages address injected above, or a template user's own content.
-          version=$(node -p "require('./package.json').version")
-          git archive --format=zip --output="dist/guide/preview/awai-v$version.zip" "$GITHUB_SHA"
+          AWAI_TRY_ARTICLE: ${{ vars.AWAI_TRY_ARTICLE || '' }}
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: ${{ github.repository == 'dsyfb437/awai' && 'dist-legacy' || 'dist' }}
 
   deploy:
     needs: build

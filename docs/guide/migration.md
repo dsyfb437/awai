@@ -1,7 +1,7 @@
 ---
 title: 迁移前的准备
 description: 检查原站文章和附件，在独立目录试迁。
-order: 13
+order: 24
 group: 博客迁移
 ---
 

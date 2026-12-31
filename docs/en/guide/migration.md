@@ -1,7 +1,7 @@
 ---
 title: Migration guide
 description: Check a source blog and try an import in a separate folder.
-order: 13
+order: 24
 group: Migration
 ---
 
