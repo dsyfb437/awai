@@ -7,6 +7,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
 import sirv from 'sirv';
 import { siteOrigin } from '../vendor/showcase.ts';
+import { previewMusic } from './preview-music.mjs';
 
 const action = process.argv[2];
 const repo = process.cwd();
@@ -80,12 +81,17 @@ function serve(kind) {
   const dir = resolve('dist-' + kind);
   if (!existsSync(join(dir, 'index.html'))) throw new Error('Run npm run build:' + kind + ' first.');
   const files = sirv(dir, { dev: true, etag: true });
+  const music =
+    kind === 'demo' && process.env.AWAI_PREVIEW_MUSIC
+      ? previewMusic(dir, resolve(process.env.AWAI_PREVIEW_MUSIC), origin)
+      : undefined;
   const app = createServer((req, res) => {
     const pathname = new URL(req.url, origin).pathname;
     if (!pathname.endsWith('/') && !pathname.includes('.') && existsSync(join(dir, pathname, 'index.html'))) {
       res.writeHead(308, { Location: pathname + '/' + new URL(req.url, origin).search }).end();
       return;
     }
+    if (music?.(req, res, pathname)) return;
     files(req, res, () => {
       res.writeHead(404, { 'Content-Type': 'text/html;charset=utf-8' });
       res.end(readFileSync(join(dir, pathname.startsWith('/en/') ? 'en/404.html' : '404.html')));
