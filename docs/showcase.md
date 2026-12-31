@@ -32,12 +32,14 @@ npm run preview:sites
 
 ## 用 Vercel 分别托管
 
-同一份源码建两个项目，根目录都选仓库根目录，覆盖默认构建命令和输出目录。两个项目都按静态文件发布。
+在 Vercel 的 **Settings → Git** 中，把两个项目连接到同一个仓库，生产分支选 `main`。两个项目都从仓库根目录构建，使用 Node.js 24、`npm ci` 和 **Other** 框架预设。推送到 `main` 后，两个站点会分别构建并发布。
 
 | 项目   | Build Command        | Output Directory |
 | ------ | -------------------- | ---------------- |
 | 演示站 | `npm run build:demo` | `dist-demo`      |
 | 文档站 | `npm run build:docs` | `dist-docs`      |
+
+构建脚本会为这两个站点生成 `.vercel/output`，保留中英文 404 页面，并允许文档站跨域下载演示站的模板包。普通博客仍使用 `npm run build`，无需这些设置。
 
 两个项目都设置以下变量。使用自己的域名时只填协议和域名，不带子目录。
 
@@ -52,4 +54,6 @@ npm run preview:sites
 
 只有官方演示站在构建时读取 `AWAI_DEMO_TWIKOO` 和 `AWAI_DEMO_UMAMI`。前者是评论服务的 HTTPS 地址，后者是包含 `scriptUrl` 和 `websiteId` 的 JSON。留空即可在本地用示例数据。演示站沿用迁移前的 `/awai/` 评论路径，文档站和下载包都不带这两项服务配置。
 
-正式演示站另有一篇[公开试排稿件](./guide/preview.md#给一篇公开文章加试排链接)。发布前可将 `AWAI_DEMO_ARTICLE_DIR` 指向原站已构建的公开目录。构建脚本只复制 `api/awai-preview.json` 列出的正文和 WebP 配图，浏览器仍从演示站同源读取。未指定这个目录时沿用《给自己寄明信片》。
+正式演示站另有一篇[公开试排稿件](./guide/preview.md#给一篇公开文章加试排链接)。在演示站的 Production 环境中将 `AWAI_DEMO_ARTICLE_ORIGIN` 设为原站的 HTTPS 地址，不带路径。构建时只读取该站的 `/api/awai-preview.json` 和其中列出的 WebP 配图，浏览器仍从演示站同源读取。若原站不可用，构建会失败，上一版继续提供服务。
+
+本地已有原站构建产物时，可用 `AWAI_DEMO_ARTICLE_DIR` 指定目录。它优先于远程地址。两项都留空时使用《给自己寄明信片》。

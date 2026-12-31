@@ -76,8 +76,9 @@ async function demo() {
     ])
       cpSync(join(sandbox, 'scripts/demo-widgets', from), join(sandbox, to), { recursive: true });
     const out = build('demo', sandbox);
-    copyPublishedArticle(out);
+    await copyPublishedArticle(out);
     writeFileSync(join(out, 'setup', 'awai-v' + version + '.zip'), zip);
+    return out;
   } finally {
     rmSync(sandbox, { recursive: true, force: true });
   }
@@ -108,9 +109,38 @@ function serve(kind) {
   app.listen(Number(origin.port), origin.hostname.replace(/^\[|\]$/g, ''), () => console.log(kind, origin.href));
 }
 
-if (action === 'demo') await demo();
-else if (action === 'docs') build('docs', repo);
-else if (action === 'preview') {
+// These routes belong only to the two official sites. A root vercel.json
+// would also change the routing of every blog created from the template.
+function vercelOutput(out) {
+  const dir = resolve('.vercel/output');
+  rmSync(join(dir, 'static'), { recursive: true, force: true });
+  cpSync(out, join(dir, 'static'), { recursive: true });
+  const routes = [
+    {
+      src: '^/(?:en/)?_astro/(.*)$',
+      headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+      continue: true,
+    },
+    ...(action === 'demo'
+      ? [
+          {
+            src: '^/setup/awai-v[^/]+[.]zip$',
+            headers: { 'Access-Control-Allow-Origin': '*', 'Content-Disposition': 'attachment' },
+            continue: true,
+          },
+        ]
+      : []),
+    { handle: 'filesystem' },
+    { src: '^/en/(.*)$', status: 404, dest: '/en/404.html' },
+    { src: '^/(.*)$', status: 404, dest: '/404.html' },
+  ];
+  writeFileSync(join(dir, 'config.json'), JSON.stringify({ version: 3, routes }));
+}
+
+if (action === 'demo' || action === 'docs') {
+  const out = action === 'demo' ? await demo() : build('docs', repo);
+  if (process.env.VERCEL === '1') vercelOutput(out);
+} else if (action === 'preview') {
   serve('demo');
   serve('docs');
 } else throw new Error('Choose demo, docs or preview.');

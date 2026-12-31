@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 
 function checkURL(value) {
   const url = new URL(value);
@@ -76,19 +77,62 @@ export function configureDemo(folder) {
   writeFileSync(path, services);
 }
 
-// A linked article is a small, explicit export from a published site. Keep it
-// out of the Git archive, and keep the browser's same-origin restriction.
-export function copyPublishedArticle(out) {
-  const root = process.env.AWAI_DEMO_ARTICLE_DIR;
-  if (!root) return;
-  const base = realpathSync(root);
-  const published = (path) => {
-    const file = join(base, path);
-    if (realpathSync(file) !== file) throw new Error('Expected a regular file inside the published site');
-    return readFileSync(file);
+async function getPublishedFile(url) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+      if (response.ok) return response;
+      await response.body?.cancel();
+      if (response.status < 500 || attempt === 2)
+        throw new Error('Cannot read public sample ' + url.pathname + ' (' + response.status + ')');
+    } catch (error) {
+      if (attempt === 2 || (!error.cause?.code && error.name !== 'TimeoutError')) throw error;
+    }
+    await wait(500 * (attempt + 1));
+  }
+}
+
+function publishedFiles(root, origin) {
+  if (root) {
+    const base = realpathSync(root);
+    return (path) => {
+      const file = join(base, path);
+      if (realpathSync(file) !== file) throw new Error('Expected a regular file inside the published site');
+      return readFileSync(file);
+    };
+  }
+  if (!origin) return;
+  const base = new URL(checkURL(origin));
+  if (base.pathname !== '/') throw new Error('AWAI_DEMO_ARTICLE_ORIGIN expects a bare HTTPS origin');
+  return async (path) => {
+    const url = new URL(path, base);
+    const response = await getPublishedFile(url);
+    const chunks = [];
+    let size = 0;
+    const limit = path.endsWith('.json') ? 1024 * 1024 : 8 * 1024 * 1024;
+    for await (const chunk of response.body) {
+      size += chunk.length;
+      if (size > limit) throw new Error('Public sample is too large: ' + path);
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
   };
-  const { markdown, images = {} } = JSON.parse(published('api/awai-preview.json').toString('utf8'));
-  if (typeof markdown !== 'string' || !markdown.trim() || Object.keys(images).length > 40)
+}
+
+// Read the exported article at build time, after the unconfigured starter has
+// been archived. The browser still reads everything from the demo's origin.
+export async function copyPublishedArticle(out, env = process.env) {
+  const published = publishedFiles(env.AWAI_DEMO_ARTICLE_DIR, env.AWAI_DEMO_ARTICLE_ORIGIN?.trim());
+  if (!published) return;
+  const { markdown, images = {} } = JSON.parse((await published('api/awai-preview.json')).toString('utf8'));
+  if (
+    typeof markdown !== 'string' ||
+    !markdown.trim() ||
+    !images ||
+    typeof images !== 'object' ||
+    Array.isArray(images) ||
+    Object.keys(images).length > 40
+  )
     throw new Error('Invalid public sample');
   const dir = 'media/linked-post';
   mkdirSync(join(out, dir), { recursive: true });
@@ -101,7 +145,7 @@ export function copyPublishedArticle(out) {
     )
       throw new Error('Only selected, built images can be shared');
     const file = src.split('/').pop();
-    const bytes = published(src.slice(1));
+    const bytes = await published(src.slice(1));
     if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP')
       throw new Error('Expected WebP');
     writeFileSync(join(out, dir, file), bytes);

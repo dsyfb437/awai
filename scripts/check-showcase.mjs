@@ -98,6 +98,9 @@ for (const lang of ['', 'en/']) {
     const published = JSON.parse(read(join(process.env.AWAI_DEMO_ARTICLE_DIR, 'api/awai-preview.json')));
     assert.equal(article.markdown, published.markdown);
     assert.deepEqual(Object.keys(article.images), Object.keys(published.images));
+  } else if (!lang && process.env.AWAI_DEMO_ARTICLE_ORIGIN) {
+    assert.ok(article.markdown.trim(), 'Public sample is empty');
+    for (const asset of Object.values(article.images)) assert.match(asset, /^\/media\/linked-post\/[\w.-]+\.webp$/);
   } else assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
   for (const asset of Object.values(article.images)) assert.ok(existsSync(join('dist-demo', asset)), asset);
   const pages = read(join('dist-demo', lang, 'llms.txt'));
@@ -128,7 +131,9 @@ assert.equal(
 );
 assert.ok(
   !Object.keys(files).some((file) =>
-    /^(?:dist(?:-docs|-demo)?\/|node_modules\/|\.env(?:\.|$)|public\/audio\/)/.test(file)
+    /^(?:dist(?:-docs|-demo)?\/|node_modules\/|\.env(?:\.|$)|\.vercel\/|public\/audio\/|media\/linked-post\/)/.test(
+      file
+    )
   )
 );
 console.log(
