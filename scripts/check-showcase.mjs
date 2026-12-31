@@ -57,7 +57,9 @@ for (const lang of ['', 'en/']) {
   assert.ok(!existsSync(join('dist-docs', lang, 'posts')));
   assert.ok(!existsSync(join('dist-docs', lang, 'pagefind')));
   assert.ok(existsSync(join('dist-demo', lang, 'pagefind/pagefind.js')));
-  assert.match(read(join('dist-demo', lang, 'setup/index.html')), /<aw-tryout/);
+  const wizard = read(join('dist-demo', lang, 'setup/index.html'));
+  assert.match(wizard, /<aw-tryout/);
+  assert.doesNotMatch(wizard, /data-upstream=/);
   const article = JSON.parse(read(join('dist-demo', lang, 'api/awai-preview.json')));
   assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
   for (const asset of Object.values(article.images)) assert.ok(existsSync(join('dist-demo', asset)), asset);

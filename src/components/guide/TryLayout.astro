@@ -84,7 +84,9 @@ const groups = [
     )
   )}
   data-template={prefixFor(I18N.rootBase || '', showcase ? 'setup' : 'guide/preview') + '/'}
-  data-bundle={process.env.AWAI_LOCAL_TEMPLATE === '1' ? 'local' : undefined}
+  data-upstream={showcase || process.env.AWAI_LOCAL_TEMPLATE === '1'
+    ? undefined
+    : 'https://azusaaa.com/awai/guide/preview/'}
   data-pagefind-ignore
   hidden
   class="reading-column"

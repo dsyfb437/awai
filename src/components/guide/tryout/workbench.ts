@@ -280,10 +280,10 @@ export function workbench(
     const version = root.dataset.version!;
     // The template URL is independent of all input. Blog content never leaves this Worker.
     const filename = 'awai-v' + version + '.zip';
-    const upstream = 'https://azusaaa.com/awai/guide/preview/' + filename;
-    const preview = root.dataset.bundle !== 'local' && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+    const upstream = root.dataset.upstream ? root.dataset.upstream + filename : undefined;
+    const preview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     const url =
-      root.dataset.bundle === 'local' || preview
+      !upstream || preview
         ? new URL((root.dataset.template || location.pathname.replace(/\/?$/, '/')) + filename, location.origin).href
         : upstream;
     const now = new Date();
