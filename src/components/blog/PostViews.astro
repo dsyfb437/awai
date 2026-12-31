@@ -1,4 +1,5 @@
 ---
+import { twikooPath } from '~/utils/comment-path';
 import { threadPrefix } from '../../../vendor/showcase';
 import { APP_BLOG, SITE } from 'astrowind:config';
 import { ui } from '~/utils/ui';
@@ -21,7 +22,7 @@ const http = /^https?:\/\//i.test(service.server);
   data-kind={service.kind}
   data-site={service.kind === 'artalk' ? service.site || SITE.name : undefined}
   data-service={http ? service.server : undefined}
-  data-path={service.kind === 'twikoo' ? threadPrefix + path : path}
+  data-path={service.kind === 'twikoo' ? twikooPath(threadPrefix, path) : path}
   data-href={String(url)}
   hidden
 >

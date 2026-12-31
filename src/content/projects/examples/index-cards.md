@@ -17,4 +17,4 @@ link:
 
 最早这个仓库只放博客配置。后来把文章排版、站内搜索和几个单独的栏目整理到一起，做成了可以拿来建站的主题。
 
-可以在[建站向导](https://awai-demo.vercel.app/setup/)里放两篇自己的文章试试，或者直接看[使用文档](https://github.com/dsyfb437/awai/blob/main/docs/guide.md)。
+可以在[建站向导](https://awai-demo.vercel.app/zh/setup/)里放两篇自己的文章试试，或者直接看[使用文档](https://github.com/dsyfb437/awai/blob/main/docs/guide.md)。

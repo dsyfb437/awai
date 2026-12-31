@@ -35,7 +35,7 @@
 }
 
 :root {
-  --aw-list: 52rem;
+  --aw-list: 62rem;
   --page-width: min(100% - clamp(40px, 10vw, 120px), var(--aw-list));
   --aw-paper: var(--aw-color-bg-page);
   --aw-title: var(--aw-color-text-heading);
@@ -131,7 +131,7 @@ html.dark #awai-shore :is(.entry h2, .reader h1, .post-prose :is(h2, h3, h4), .a
 }
 @media (min-width: 64rem) {
   #awai-shore .nav-bar {
-    min-height: 84px;
+    min-height: 80px;
     column-gap: 16px;
   }
   #awai-shore .nav-bar[data-position='center']:not(:has(.nav-actions)) {
@@ -141,7 +141,7 @@ html.dark #awai-shore :is(.entry h2, .reader h1, .post-prose :is(h2, h3, h4), .a
     max-width: 100%;
   }
   #awai-shore .navigation > ul {
-    gap: 10px;
+    gap: clamp(8px, 1.4vw, 20px);
     font: 530 16px/1.5 var(--ui);
     color: var(--aw-title);
   }
@@ -210,6 +210,19 @@ html.dark #awai-shore :is(.entry h2, .reader h1, .post-prose :is(h2, h3, h4), .a
   #awai-shore #header.expanded .dropdown-menu a[aria-current] {
     color: var(--aw-link);
     font-weight: 600;
+  }
+}
+@media (max-width: 25rem) {
+  #awai-shore .nav-tools {
+    gap: 0;
+  }
+  #awai-shore .nav-tools > :is(a, button),
+  #awai-shore .nav-tools [data-languages] > summary,
+  #awai-shore .nav-toggle button {
+    width: clamp(36px, 11.1vw, 44px);
+    min-width: 0;
+    padding-inline: 0;
+    justify-content: center;
   }
 }
 @media (max-width: 359px) {

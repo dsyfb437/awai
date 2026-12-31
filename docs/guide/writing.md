@@ -5,7 +5,7 @@ order: 2
 group: 入门
 ---
 
-文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://awai-demo.vercel.app/posts/markdown/) 和[扩展写法](https://awai-demo.vercel.app/posts/markdown-extensions/)看效果。
+文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://awai-demo.vercel.app/zh/posts/markdown/) 和[扩展写法](https://awai-demo.vercel.app/zh/posts/markdown-extensions/)看效果。
 
 ## 文章开头可以写什么
 
@@ -74,7 +74,7 @@ seriesDescription: 这几个月读过的书。
 seriesImage: /media/desk.webp
 ```
 
-把封面放在 `public/media/desk.webp`，也可以填完整的图片网址。打开 `/series/winter-desk/` 就能看到[这样的目录](https://awai-demo.vercel.app/series/writing/)。`seriesSlug` 用小写英文字母、数字和连字符。省略时根据系列名生成地址。想在改名时保留原网址，或让两个语言版本的目录互相跳转，建议明确写出同一个 `seriesSlug`。
+把封面放在 `public/media/desk.webp`，也可以填完整的图片网址。打开 `/series/winter-desk/` 就能看到[这样的目录](https://awai-demo.vercel.app/zh/series/writing/)。`seriesSlug` 用小写英文字母、数字和连字符。省略时根据系列名生成地址。想在改名时保留原网址，或让两个语言版本的目录互相跳转，建议明确写出同一个 `seriesSlug`。
 
 同一系列的其他文章只需要填 `series` 和 `seriesOrder`。如果在几篇文章里都填了简介、封面或地址，取值要一致。草稿和口令文章不进系列目录。`apps.blog.post.showSeries` 控制文章里的目录。
 
@@ -138,7 +138,7 @@ seriesImage: /media/desk.webp
 
 ## 提示框
 
-[用同一段话比较四种提示框](https://awai-demo.vercel.app/setup/#提示框)，或直接查看[提示框和代码的配置项](reference.md#提示框代码与图表)。
+[用同一段话比较四种提示框](https://awai-demo.vercel.app/zh/setup/#提示框)，或直接查看[提示框和代码的配置项](reference.md#提示框代码与图表)。
 
 `:::note`、`> [!NOTE]` 都能用。从 Python-Markdown 或 Material for MkDocs 搬文章时，保留正文前面的四个空格。
 

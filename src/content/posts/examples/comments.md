@@ -21,4 +21,4 @@ tags: [Giscus, Twikoo]
 
 所以我搬博客时会挑一篇确实有人回复过的文章，记下它的地址。等新站能打开了，先去看那条回复还在不在。
 
-[Awai 的评论配置](https://awai-docs.vercel.app/services/)
+[Awai 的评论配置](https://awai-docs.vercel.app/zh/services/)

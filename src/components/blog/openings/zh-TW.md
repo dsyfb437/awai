@@ -6,4 +6,6 @@ links:
 featured: [markdown-extensions, comments]
 ---
 
-一個基於 Astro 的部落格主題。
+以 Astro 打造的個人部落格主題。
+
+可以先拿自己的文章試試排版。

@@ -8,7 +8,7 @@ export const handbook = target === 'docs';
 export const showcase = target === 'demo';
 
 // The official guestbook and view counters were created under /awai/ on Pages.
-// Keep their Twikoo keys stable even though the public URLs now start at /.
+// Twikoo keys retain the original /awai/ and /awai/en/ paths.
 export const threadPrefix = showcase && process.env.AWAI_DEMO_TWIKOO?.trim() ? '/awai' : '';
 
 export function showcaseAnalytics(kind: Target, env = process.env) {
@@ -43,7 +43,13 @@ export function siteOrigin(kind: Target) {
   return url.origin;
 }
 
-export function siteLink(kind: Target, route = '', locale = process.env.AWAI_EDITION) {
+// The primary edition lives in src/content. Only the two official sites
+// publish it below /zh/ instead of the owner's configured base.
+export function editionPath(folder = process.env.AWAI_EDITION) {
+  return folder || (handbook || showcase ? 'zh' : '');
+}
+
+export function siteLink(kind: Target, route = '', locale = editionPath()) {
   const parts = [locale, route]
     .filter(Boolean)
     .join('/')
@@ -59,7 +65,6 @@ export function starterLink() {
 // GitHub renders the public URLs. Local builds point the same examples at
 // their sibling site, retaining deep links (including the setup wizard).
 export function exampleLink(href: string) {
-  if (handbook && href === 'https://github.com/dsyfb437/awai/archive/refs/heads/main.zip') return starterLink();
   if (!handbook && !showcase) return href;
   for (const kind of ['demo', 'docs'] as const) {
     const base = 'https://awai-' + kind + '.vercel.app/';

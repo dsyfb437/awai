@@ -10,7 +10,9 @@ aliases: [本地预览, 写第一篇文章]
 
 ## 安装 Awai
 
-从 [GitHub 模板](https://github.com/dsyfb437/awai/generate)创建仓库并克隆到本地，或[下载源码](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip)并解压。在 `package.json` 所在目录运行以下命令。
+下载[正式版源码](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip)并解压。想试试主分支的最新改动，可以用 [GitHub 模板](https://github.com/dsyfb437/awai/generate)创建仓库并克隆到本地。
+
+在 `package.json` 所在目录运行以下命令。
 
 ```sh
 npm ci

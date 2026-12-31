@@ -1,3 +1,8 @@
+// The official demo shared /awai/ on GitHub Pages before the /zh/ prefix.
+export function twikooPath(prefix: string, path: string) {
+  return prefix ? prefix + path.replace(/^\/zh(?=\/)/, '') : path;
+}
+
 // Several update threads share the same static embed document.
 export function dynamicCommentPath() {
   const route = location.pathname.replace(/\/$/, '');

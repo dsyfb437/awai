@@ -6,4 +6,6 @@ links:
 featured: [markdown-extensions, comments]
 ---
 
-An Astro blog theme for Markdown and MDX.
+An Astro theme for personal blogs.
+
+See how your own posts look before you install anything.

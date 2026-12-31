@@ -26,10 +26,12 @@ for (const [origin, dir] of roots) {
     const path = file.replaceAll('\\', '/').replace(/index\.html$/, '');
     const url = origin + '/' + path;
     const doc = read(join(dir, file));
+    assert.match(path, /^(zh|en)\//, url);
+    assert.ok(doc.includes('lang="' + (path.startsWith('en/') ? 'en' : 'zh-CN') + '"'), url);
     const ids = new Set();
     html.set(url, ids);
     let trackers = 0;
-    const alias = origin === demo && /^(?:en\/)?guide\//.test(path);
+    const alias = origin === demo && /^(?:en|zh)\/guide\//.test(path);
     if (alias) assert.ok(doc.includes('noindex'), url);
     else if (origin === docs)
       assert.doesNotMatch(
@@ -51,25 +53,34 @@ for (const [origin, dir] of roots) {
       if (id) ids.add(id);
       if (node.tagName === 'link' && attr('rel') === 'canonical' && !alias)
         assert.equal(new URL(attr('href'), url).origin, origin, url);
+      if (node.tagName === 'link' && attr('hreflang')) {
+        const alternate = new URL(attr('href'), url);
+        const prefix = attr('hreflang') === 'zh-CN' ? '/zh/' : '/en/';
+        assert.equal(alternate.origin, origin);
+        assert.ok(alternate.pathname.startsWith(prefix), alternate.href);
+        links.push([url, alternate.href]);
+      }
       if (node.tagName === 'a' && attr('href')) links.push([url, attr('href')]);
       for (const child of node.childNodes || []) walk(child);
     }
     walk(parse(doc));
     // Old handbook redirects and the embedded comment frame don't represent pageviews.
-    const frame = origin === demo && /^(?:en\/)?dynamic\/comments\/$/.test(path);
+    const frame = origin === demo && /^(?:en|zh)\/dynamic\/comments\/$/.test(path);
     assert.equal(trackers, analytics && !alias && !frame ? 1 : 0, url);
   }
 }
 // Check every legacy fragment as well as its final destination.
 for (const [chapter, anchors] of Object.entries(moved)) {
-  const source = docs + '/' + chapter + '/';
+  const lang = chapter.startsWith('en/') ? 'en/' : 'zh/';
+  const source = docs + '/' + lang + chapter.replace(/^en\//, '') + '/';
   for (const [id, path] of Object.entries(anchors)) {
     assert.ok(html.get(source)?.has(id), source + '#' + id);
-    links.push([source, (chapter.startsWith('en/') ? '/en/' : '/') + path]);
+    links.push([source, '/' + lang + path]);
   }
 }
 let topics = 0;
-for (const lang of ['', 'en/']) {
+for (const lang of ['zh/', 'en/']) {
+  const chinese = lang === 'zh/';
   const source = join('dist-docs', lang, 'topics.json');
   const index = JSON.parse(read(source));
   assert.ok(
@@ -77,7 +88,7 @@ for (const lang of ['', 'en/']) {
     source
   );
   for (const topic of index) {
-    assert.equal(topic.href.startsWith('/en/'), !!lang, topic.href);
+    assert.ok(topic.href.startsWith('/' + lang), topic.href);
     links.push([docs + '/' + lang, topic.href]);
     topics++;
   }
@@ -86,6 +97,13 @@ for (const lang of ['', 'en/']) {
   assert.ok(existsSync(join('dist-demo', lang, 'pagefind/pagefind.js')));
   const home = read(join('dist-demo', lang, 'index.html'));
   assert.ok(!home.includes('data-lead'), 'All demo posts should use the same layout');
+  assert.match(home, /class="showcase-opening"/);
+  assert.doesNotMatch(read(join('dist-demo', lang, '2/index.html')), /class="showcase-opening"/);
+  assert.equal(home.match(/<article\b[^>]*data-id="([^"]+)"/)?.[1], 'markdown', 'Lead with the typography demo');
+  const sample = read(join('dist-demo', lang, 'posts/markdown/index.html'));
+  assert.ok(/<nav\b[^>]*\bpost-outline\b/.test(sample), 'The first article should demonstrate the outline');
+  assert.ok(/<summary>[^<]*Markdown[^<]*<\/summary>/.test(sample), 'The source preview should be expandable');
+  assert.ok(sample.includes('href="/' + lang + 'posts/markdown-extensions/#'), 'Link to the interactive examples');
   assert.ok(home.includes('href="/' + lang + 'setup/"'), 'Setup wizard link is missing');
   assert.ok(home.includes('href="' + docs + '/' + lang + '"'), 'Docs link is missing');
   assert.ok(!home.includes('href="/' + lang + 'guide/"'));
@@ -106,19 +124,19 @@ for (const lang of ['', 'en/']) {
   if (process.env.AWAI_DEMO_TWIKOO?.trim()) {
     const guestbook = read(join('dist-demo', lang, 'guestbook/index.html'));
     assert.ok(guestbook.includes('data-thread-prefix="/awai"'), 'Existing Twikoo threads');
-    assert.ok(guestbook.includes('/awai/' + lang + 'guestbook/'));
+    assert.ok(guestbook.includes('/awai/' + (chinese ? '' : lang) + 'guestbook/'));
     assert.ok(guestbook.includes('/vendor/twikoo/2.0.17/twikoo.min.js'));
     assert.ok(wizard.includes('data-zip-feedback'));
   }
   const article = JSON.parse(read(join('dist-demo', lang, 'api/awai-preview.json')));
-  if (!lang && process.env.AWAI_DEMO_ARTICLE_DIR) {
+  if (chinese && process.env.AWAI_DEMO_ARTICLE_DIR) {
     const published = JSON.parse(read(join(process.env.AWAI_DEMO_ARTICLE_DIR, 'api/awai-preview.json')));
     assert.equal(article.markdown, published.markdown);
     assert.deepEqual(Object.keys(article.images), Object.keys(published.images));
-  } else if (!lang && process.env.AWAI_DEMO_ARTICLE_ORIGIN) {
+  } else if (chinese && process.env.AWAI_DEMO_ARTICLE_ORIGIN) {
     assert.ok(article.markdown.trim(), 'Public sample is empty');
-    for (const asset of Object.values(article.images)) assert.match(asset, /^\/media\/linked-post\/[\w.-]+\.webp$/);
-  } else assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
+    for (const asset of Object.values(article.images)) assert.match(asset, /^\/zh\/media\/linked-post\/[\w.-]+\.webp$/);
+  } else assert.match(article.markdown, chinese ? /给自己寄明信片/ : /A postcard to myself/);
   for (const asset of Object.values(article.images)) assert.ok(existsSync(join('dist-demo', asset)), asset);
   const pages = read(join('dist-demo', lang, 'llms.txt'));
   assert.ok(pages.includes('](' + docs + '/' + lang + ')'), pages.slice(-160));
@@ -136,7 +154,7 @@ for (const [source, href] of links) {
   if (page && url.hash && !url.pathname.includes('/guide/'))
     assert.ok(page.has(decodeURIComponent(url.hash.slice(1))), source + ' → ' + href);
 }
-for (const site of roots.keys()) assert.ok(cross.has(site + '/') && cross.has(site + '/en/'), site);
+for (const site of roots.keys()) assert.ok(cross.has(site + '/zh/') && cross.has(site + '/en/'), site);
 const files = unzipSync(readFileSync('dist-demo/setup/awai-v' + version + '.zip'));
 assert.ok(strFromU8(files['site/services.ts']).includes("envId: ''"));
 assert.ok(strFromU8(files['site/services.ts']).includes("scriptUrl: '', websiteId: ''"));

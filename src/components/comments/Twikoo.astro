@@ -1,4 +1,5 @@
 ---
+import { twikooPath } from '~/utils/comment-path';
 import { threadPrefix } from '../../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { twikoo } from '~site/services';
@@ -21,7 +22,7 @@ interface Props {
 
 <firefly-twikoo
   data-thread-prefix={threadPrefix || undefined}
-  data-config={JSON.stringify({ ...clientConfig, path: threadPrefix + Astro.props.path })}
+  data-config={JSON.stringify({ ...clientConfig, path: twikooPath(threadPrefix, Astro.props.path) })}
   data-sdk={sdkUrl}
 >
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
@@ -44,7 +45,7 @@ interface Props {
 
 <script>
   import { ui } from '~/utils/ui';
-  import { dynamicCommentPath } from '~/utils/comment-path';
+  import { dynamicCommentPath, twikooPath } from '~/utils/comment-path';
   import { watchCommentActivation } from '~/utils/comment-client';
 
   interface TwikooSdk {
@@ -112,7 +113,7 @@ interface Props {
         const sdk = await loadSdk(this.dataset.sdk || '');
         if (!this.isConnected || this.closest<HTMLElement>('[data-comment-panel]')?.hidden) return;
         const update = dynamicCommentPath();
-        const path = update ? (this.dataset.threadPrefix || '') + update : config.path;
+        const path = update ? twikooPath(this.dataset.threadPrefix || '', update) : config.path;
         await sdk.init({ ...config, el: '#tcomment', path });
         if (!this.isConnected) return;
         // Twikoo 主动跳过本机地址的访问统计，避免预览被计入正式阅读量。

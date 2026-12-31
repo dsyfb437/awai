@@ -1,0 +1,60 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Local equivalent of Vercel's locale negotiation. Only the bare home URL
+// negotiates. Following a shared link must never change its language.
+export function homeLocale(header = '') {
+  let best = 0;
+  let locale = 'en';
+  for (const item of header.split(',')) {
+    const [tag, weight] = item
+      .trim()
+      .toLowerCase()
+      .split(/\s*;\s*q\s*=\s*/);
+    const lang = tag.split('-')[0];
+    const q = weight === undefined ? 1 : Number(weight);
+    if ((lang === 'zh' || lang === 'en') && q > best && q <= 1) {
+      locale = lang;
+      best = q;
+    }
+  }
+  return locale;
+}
+
+// Old Chinese links were unprefixed. Limit the compatibility rule to the
+// paths built by the site, after trying shared files such as /setup/*.zip.
+export function legacySource(out) {
+  const names = readdirSync(join(out, 'zh'))
+    .filter((name) => name !== 'index.html' && /^[a-zA-Z0-9_][\w.-]*$/.test(name))
+    .map((name) => name.replaceAll('.', '\\.'));
+  return '^/((?:' + names.join('|') + ')(?:/.*)?)$';
+}
+
+export const homeHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Accept-Language' };
+
+export function siteRoutes(out, kind) {
+  return [
+    { src: '^/(?:index[.]html)?$', headers: homeHeaders, continue: true },
+    { src: '^/(?:index[.]html)?$', locale: { redirect: { zh: '/zh/', en: '/en/' } } },
+    { src: '^/(?:index[.]html)?$', status: 307, headers: { Location: '/en/' } },
+    { src: '^/(en|zh)$', status: 308, headers: { Location: '/$1/' } },
+    {
+      src: '^/(?:en|zh)/_astro/(.*)$',
+      headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+      continue: true,
+    },
+    ...(kind === 'demo'
+      ? [
+          {
+            src: '^/setup/awai-v[^/]+[.]zip$',
+            headers: { 'Access-Control-Allow-Origin': '*', 'Content-Disposition': 'attachment' },
+            continue: true,
+          },
+        ]
+      : []),
+    { handle: 'filesystem' },
+    { src: legacySource(out), status: 308, headers: { Location: '/zh/$1' } },
+    { src: '^/zh/(.*)$', status: 404, dest: '/zh/404.html' },
+    { src: '^/(.*)$', status: 404, dest: '/en/404.html' },
+  ];
+}

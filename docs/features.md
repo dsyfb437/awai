@@ -9,7 +9,7 @@
 | 首页介绍和精选文章                                          | [编写 `site/home.md`](guide/site-and-navigation.md#在首页写几句话) · [加一个自己的组件](guide/customization.md#只在首页显示) |
 | 反向链接和项目日志                                          | [引用本文](guide/writing.md#谁引用了这篇文章) · [关联文章和项目](guide/pages.md#添加项目)                                    |
 | 分类和标签订阅                                              | 在 `/categories/` 或 `/tags/` 选择 RSS 或 Atom                                                                               |
-| 音乐播放器、LRC 歌词、海鸥、Live2D 和 Spine                 | [在导航栏试用播放器](https://awai-demo.vercel.app/) · [歌单](guide/widgets.md) · [看板娘](guide/companion.md)                |
+| 音乐播放器、LRC 歌词、海鸥、Live2D 和 Spine                 | [在导航栏试用播放器](https://awai-demo.vercel.app/zh/) · [歌单](guide/widgets.md) · [看板娘](guide/companion.md)             |
 | 个人扩展                                                    | [独立样式表、全站脚本、页脚装饰和文章交互](guide/customization.md)                                                           |
 | 查找设置与试排                                              | [按名称或用途查配置](guide/reference.md) · [在线建站、试排和下载博客](guide/preview.md)                                      |
 | 检查与部署                                                  | [检查配置、文章和站内引用](guide/deployment.md#发布前检查) · [常见问题](guide/faq.md)                                        |
@@ -28,7 +28,7 @@
 | 文章字数、图注与上下篇                                      | `/posts/markdown/` 的标题上方、正文插图和页末                                                                                |
 | 置顶、原文链接和旧文提示                                    | 见[写作设置](guide/writing.md)，旧文提示默认满 30 天显示                                                                     |
 | Twikoo、Waline、Artalk 阅读量                               | [配置正式评论服务](guide/services.md)后在文章标题上方显示，演示留言不计数                                                    |
-| 系列和相关文章                                              | [写作指南](https://awai-demo.vercel.app/series/writing/)、正文前的折叠目录和页末的相关链接                                   |
+| 系列和相关文章                                              | [写作指南](https://awai-demo.vercel.app/zh/series/writing/)、正文前的折叠目录和页末的相关链接                                |
 | 全文与小节搜索                                              | `/search/?q=长代码折叠`，点击结果即可跳到对应段落                                                                            |
 | 文章分享和分享图                                            | 文章页尾的分享按钮、`/og/markdown.png`                                                                                       |
 | 关于页、资料卡、建站时间线和统计                            | `/about/`、`/api/site-stats.json`                                                                                            |

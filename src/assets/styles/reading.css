@@ -218,9 +218,9 @@
   }
 }
 
-/* The article stays centred whether it has an outline or not. */
+/* Standalone articles use the same measure as the text column beside an outline. */
 #awai-shore .reader {
-  --measure: min(var(--aw-reading-width, 52rem), var(--page-width));
+  --measure: min(var(--aw-reading-width, 46rem), var(--page-width));
   --aw-body: light-dark(#293f4d, #d0dee7);
   --reading-size: var(--aw-reading-size, 18px);
   --leading: var(--aw-reading-leading, 1.88);
@@ -359,17 +359,28 @@
     grid-template-columns: 1fr var(--measure) 1fr;
     width: 100%;
   }
+  /* Fit text and outline inside the same outer edges as the masthead. */
+  #awai-shore .reader:has(article[data-post-id] .post-outline) {
+    width: min(var(--page-width), var(--aw-reading-width, 46rem) + 16rem);
+    --measure: min(var(--aw-reading-width, 46rem), 100% - 16rem);
+  }
+  #awai-shore .reader:has(article[data-post-id] .post-outline) .reading-column {
+    margin-inline: 0;
+  }
+  #awai-shore .reader article[data-post-id] aw-post-body:has(.post-outline) {
+    grid-template-columns: 0 var(--measure) minmax(0, 1fr);
+  }
   #awai-shore .reader aw-post-body .post-outline {
-    --gutter: clamp(30px, calc(15vw - 142px), 78px);
+    --gutter: clamp(30px, 4.6vw, 68px);
     grid-column: 3;
     align-self: start;
     min-width: 0;
     width: auto;
     max-width: calc(14rem + var(--gutter));
-    padding: 0 16px 4px var(--gutter);
+    padding: 0 4px 4px var(--gutter);
     position: sticky;
-    top: 5.6rem;
-    max-height: calc(100dvh - 6rem);
+    top: 6.35rem;
+    max-height: calc(100dvh - 7.25rem);
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--aw-line) transparent;

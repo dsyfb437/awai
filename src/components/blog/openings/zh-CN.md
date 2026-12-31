@@ -6,4 +6,6 @@ links:
 featured: [markdown-extensions, comments]
 ---
 
-支持 Markdown 和 MDX 的 Astro 博客主题。
+基于 Astro 的个人博客主题。
+
+可以先拿自己的文章试试排版。

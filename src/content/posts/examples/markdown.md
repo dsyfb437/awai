@@ -1,9 +1,10 @@
 ---
 title: Markdown 排版
 slug: markdown
+pinned: true
 published: 2026-12-05
 updated: 2026-12-14
-description: 几种常用的写法，附上源码和实际效果。
+description: 引用、表格、插图和公式，附源码。
 category: 写作
 tags: [Markdown, 排版]
 series: 写作指南
@@ -15,17 +16,30 @@ seriesImage: /media/notebook.webp
 
 ## 段落和引用
 
-段落之间空一行。用 `**文字**` 表示**强调**，用 `~~文字~~` 划去~~删掉的词~~。引用在行首加 `>`。
+同一段里可以有**粗体**、*斜体*、~~删除线~~和 `行内代码`。
 
 > 月色入户，欣然起行。
 
-苏轼《记承天寺夜游》。[原文](https://zh.wikisource.org/wiki/記承天寺夜遊)
+苏轼《[记承天寺夜游](https://zh.wikisource.org/wiki/記承天寺夜遊)》
+
+<details>
+<summary>查看这段的 Markdown 源码</summary>
+
+```markdown
+同一段里可以有**粗体**、*斜体*、~~删除线~~和 `行内代码`。
+
+> 月色入户，欣然起行。
+
+苏轼《[记承天寺夜游](https://zh.wikisource.org/wiki/記承天寺夜遊)》
+```
+
+</details>
 
 ### 小节链接
 
-二级、三级标题会出现在本文目录里。点标题旁的井号可以复制这一节的地址，在另一篇文章里也能直接链接到[下面的表格](#表格)。
+点标题旁的井号就能复制这一节的链接。试试跳到[下面的表格](#表格)，再从目录回来。
 
-要把两张图并排放，见[[markdown-extensions#并排放两张图|下一篇的例子]]。
+也可以直接跳到另一篇文章里的[[markdown-extensions#代码分组|代码选项卡]]、[[markdown-extensions#并排放两张图|并排插图]]和[[markdown-extensions#在-mdx-中使用组件|能切换字号的 MDX 组件]]。
 
 ## 列表
 

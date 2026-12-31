@@ -18,22 +18,24 @@ const put = (name) => {
 const entries = readdirSync('dist-demo', { recursive: true, withFileTypes: false });
 let redirects = 0;
 for (const name of entries) {
-  const path = name.replaceAll('\\', '/');
+  // /awai/foo/ was the original Chinese URL. Point it directly to /zh/foo/.
+  const route = name.replaceAll('\\', '/');
+  const path = route.replace(/^zh\//, '');
   const src = join('dist-demo', name);
   if (/^(?:en\/)?guide\/(?:[^/]+\/)?index\.html$/.test(path)) {
     // The demo's bridge distinguishes the wizard from its help article and
     // keeps the original fragment when a section moved to a different page.
     assert.ok(readFileSync(src, 'utf8').includes('location.replace('), path);
-    copyFileSync(src, put(name));
+    copyFileSync(src, put(path));
     redirects++;
   } else if (/(?:^|\/)index\.html$/.test(path)) {
-    const target = new URL('/' + path.slice(0, -10), demo);
+    const target = new URL('/' + route.slice(0, -10), demo);
     assert.equal(target.origin, demo);
     const lang = path.startsWith('en/') ? 'en' : 'zh-CN';
     const title = lang === 'en' ? 'Continue to Awai' : '前往 Awai';
     const href = target.href;
     writeFileSync(
-      put(name),
+      put(path),
       `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="robots" content="noindex"><link rel="canonical" href="${href}">
 <script>location.replace(${JSON.stringify(href)}+location.search+location.hash)</script>
@@ -42,7 +44,7 @@ for (const name of entries) {
     redirects++;
   } else if (/\.(?:xml|xsl|json|svg|png|webp|avif|jpe?g|ico|txt)$/i.test(path)) {
     // RSS readers and shared social previews do not follow HTML redirects.
-    copyFileSync(src, put(name));
+    if (path === route || !existsSync(join('dist-demo', path))) copyFileSync(src, put(path));
   }
 }
 for (const slug of ['', 'en/']) {

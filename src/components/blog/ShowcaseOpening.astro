@@ -1,0 +1,147 @@
+---
+import { Icon } from 'astro-icon/components';
+import { english, ui } from '~/utils/ui';
+import { getPermalink } from '~/utils/permalinks';
+import Shoreline from './Shoreline.astro';
+
+const [description, writing] = english
+  ? ['A simple and playful Astro blog theme', 'with support for Markdown and MDX.']
+  : ['一款简洁而灵动的 Astro 博客主题，', '支持 Markdown 和 MDX 写作。'];
+---
+
+<div class="showcase-opening" data-pagefind-ignore>
+  <div class="intro">
+    <h2>Awai<span lang="ja">あわい</span></h2>
+    <p><span>{description}</span>{english && ' '}<span>{writing}</span></p>
+    <div class="links">
+      <a href={getPermalink('setup')} class="setup">
+        {ui('建站向导', 'Set up a blog')}
+        <Icon name="tabler:arrow-right" class="size-5" aria-hidden="true" />
+      </a>
+      <a href="https://github.com/dsyfb437/awai">
+        <Icon name="tabler:brand-github" class="size-5" aria-hidden="true" />
+        GitHub
+      </a>
+    </div>
+  </div>
+  <Shoreline />
+</div>
+
+<style>
+  .showcase-opening {
+    display: grid;
+    grid-template-columns: 1fr 49%;
+    align-items: center;
+    padding-bottom: clamp(2rem, 5vh, 3.5rem);
+    margin-block: 0 clamp(2.3rem, 5.8vh, 4rem);
+    border-bottom: 1px solid var(--aw-line);
+  }
+  .intro {
+    min-width: 0;
+  }
+  h2 {
+    font: 810 clamp(3.75rem, 6.6vw, 5.65rem)/1.04 var(--aw-display);
+    letter-spacing: -0.055em;
+    color: var(--aw-title);
+    margin-left: -0.035em;
+  }
+  :global(html.dark) h2 {
+    font-palette: --night-blue;
+  }
+  h2 span {
+    font: 520 clamp(0.95rem, 1.5vw, 1.125rem)/1.3 var(--ui);
+    margin-inline-start: 1.15rem;
+    color: var(--aw-link);
+    letter-spacing: 0.13em;
+    vertical-align: 0.35em;
+    white-space: nowrap;
+  }
+  p {
+    font: 480 clamp(1.1rem, 1.54vw, 1.28rem)/1.65 var(--copy);
+    color: var(--aw-body);
+    margin-top: 1rem;
+    text-wrap: balance;
+  }
+  p span {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .links,
+  a {
+    display: flex;
+    align-items: center;
+  }
+  .links {
+    margin-top: 0.95rem;
+    gap: 1.8rem;
+  }
+  a {
+    font: 630 1.035rem/1.4 var(--ui);
+    color: var(--aw-title);
+    gap: 0.45rem;
+    text-decoration: none;
+    min-height: 44px;
+  }
+  .setup {
+    color: var(--aw-link);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a svg {
+      transition: transform 250ms var(--aw-ease);
+    }
+    .setup:is(:hover, :focus-visible) svg {
+      transform: translateX(4px);
+    }
+    a[href^='https']:is(:hover, :focus-visible) svg {
+      transform: rotate(-10deg);
+    }
+  }
+  @media (min-width: 46.01rem) and (max-height: 49rem) {
+    .showcase-opening {
+      padding-bottom: 1.55rem;
+      margin-block: -1rem 2.1rem;
+    }
+    h2 {
+      font-size: clamp(3.5rem, 6.3vw, 4.75rem);
+    }
+  }
+  @media (max-width: 46rem) {
+    .showcase-opening {
+      grid-template-columns: minmax(0, 1fr) 41%;
+      margin-bottom: 2rem;
+      padding-bottom: 1.65rem;
+    }
+    h2 {
+      font-size: clamp(3rem, 11vw, 4.6rem);
+    }
+    h2 span {
+      display: none;
+    }
+    p {
+      font-size: clamp(1rem, 3.23vw, 1.08rem);
+      margin-top: 0.7rem;
+    }
+    .links {
+      margin-top: 0.55rem;
+      gap: 1.3rem;
+    }
+    a {
+      font-size: 0.96rem;
+    }
+  }
+  @media (max-width: 37rem) {
+    .showcase-opening {
+      grid-template-columns: minmax(0, 1fr) 50%;
+    }
+    .intro {
+      display: contents;
+    }
+    p,
+    .links {
+      grid-column: 1 / -1;
+    }
+    p {
+      margin-top: 0.55rem;
+    }
+  }
+</style>

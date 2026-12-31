@@ -40,9 +40,7 @@ const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3)
     {chapter.tool === 'reference' && <ReferenceSearch />}
     {
       redirects &&
-        Object.entries(redirects).map(([id, dest]) => (
-          <span id={id} data-moved-to={'/' + (english ? 'en/' : '') + dest} hidden />
-        ))
+        Object.entries(redirects).map(([id, dest]) => <span id={id} data-moved-to={getPermalink('/') + dest} hidden />)
     }
     <Content />
   </PostBody>

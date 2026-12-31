@@ -22,7 +22,7 @@
 
 ## 预览图
 
-README 主图把 [Awai 演示站](https://awai-demo.vercel.app/)在电脑和手机上的截图放在一起，背景沿用海边图标的配色。下方三张图用同一批文章对照[列表](./preview/list.webp)、[网格](./preview/grid.webp)和[不带封面的列表](./preview/plain.webp)。
+README 主图把 [Awai 演示站](https://awai-demo.vercel.app/zh/)在电脑和手机上的截图放在一起，背景沿用海边图标的配色。下方三张图用同一批文章对照[列表](./preview/list.webp)、[网格](./preview/grid.webp)和[不带封面的列表](./preview/plain.webp)。
 
 - [文档站](./preview/handbook.webp) · [英文文档站](./preview/handbook-en.webp) · [中文文档分享图](./preview/docs.png) · [英文文档分享图](./preview/docs-en.png)
 - [播放器和海鸥](./preview/widgets.webp) · [英文播放器](./preview/widgets-en.webp)
@@ -31,7 +31,7 @@ README 主图把 [Awai 演示站](https://awai-demo.vercel.app/)在电脑和手�
 - [随笔](./preview/sea-post.webp)展示文首封面。[技术文章](./preview/article.webp)展示目录、系列导航、代码和提示框。
 - [建站向导](./preview/trial.webp) · [站点资料](./preview/settings.webp) · [手机正文预览](./preview/measure.webp)
 - 项目页示例分别引用[浅色首页](./preview/desktop.webp)和[搜索结果](./preview/search.webp)。
-- [排版预览](./preview/layouts.webp)展示首页布局选择器和提示框。[在线试排](https://awai-demo.vercel.app/setup/#try-sample)可以使用相同的示例文章切换三种布局。
+- [排版预览](./preview/layouts.webp)展示首页布局选择器和提示框。[在线试排](https://awai-demo.vercel.app/zh/setup/#try-sample)可以使用相同的示例文章切换三种布局。
 
 [中文版分享图](./preview/awai.png)和[英文版分享图](./preview/awai-en.png)采用《坐哪边能看见海？》的文章截图和海岸插画，尺寸为 1280 × 640。演示站在部署时设置，复制模板建站时不会套用。想换成自己的图片，见[首页分享图](guide/site-and-navigation.md#首页分享图)。
 

@@ -27,7 +27,7 @@ export const umami = {
 
 `/rss/` 和 `/atom/` 是订阅说明。阅读器要添加的是 `/rss.xml` 或 `/atom.xml`；重新部署后，阅读器下次抓取就会收到新内容。草稿与口令文章的正文不会进入全文订阅。
 
-只想订阅某个分类或标签，打开[分类](https://awai-demo.vercel.app/categories/)或[标签](https://awai-demo.vercel.app/tags/)，点名称旁的订阅图标，复制 RSS 或 Atom 链接。每种语言有自己的链接。含中文或符号的名称会生成带短后缀的地址，直接复制即可。
+只想订阅某个分类或标签，打开[分类](https://awai-demo.vercel.app/zh/categories/)或[标签](https://awai-demo.vercel.app/zh/tags/)，点名称旁的订阅图标，复制 RSS 或 Atom 链接。每种语言有自己的链接。含中文或符号的名称会生成带短后缀的地址，直接复制即可。
 
 这两种订阅会跳过草稿和口令文章。没有公开文章的分类或标签不提供订阅。分类或标签改名后，记得更新阅读器里的链接。关闭 `apps.blog.feed.topics` 可停用分类和标签订阅，全站订阅仍在。关闭分类或标签页也会停用对应的订阅。
 

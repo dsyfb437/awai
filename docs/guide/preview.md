@@ -8,7 +8,7 @@ tool: preview
 
 ## 用自己的文章试排
 
-打开[建站向导](https://awai-demo.vercel.app/setup/)，先拿三篇示例试试排版。想换成自己的文章，把 Markdown 和配图拖进预览，或点「导入文章」。手机上点「导入」。之前选的外观会保留。
+打开[建站向导](https://awai-demo.vercel.app/zh/setup/)，先拿三篇示例试试排版。想换成自己的文章，把 Markdown 和配图拖进预览，或点「导入文章」。手机上点「导入」。之前选的外观会保留。
 
 1. 在「外观」里先选「日常随笔」「技术博客」或「作品集」，再试试封面放左边、放右边，或者干脆隐藏。点标题可以进正文，用「正文排版」调栏宽、字号和行距。手机上先点「设置」。
 2. 点「站点」，填站名、署名和简介。切换「界面语言」可以预览不同语言的导航，下载时会一并保存。头像从中间裁成正方形，最长边 192 像素。用 GitHub Pages 或只在本机试用，地址可以留空。其他平台填完整地址，例如 `https://example.org/notes/`。
@@ -51,7 +51,7 @@ tool: preview
 
 ## 给一篇公开文章加试排链接
 
-可以直接打开[示例列表](https://awai-demo.vercel.app/setup/#try-sample)，或试排[《坐哪边能看见海？》](https://awai-demo.vercel.app/setup/?post=by-the-sea#try-sample)。
+可以直接打开[示例列表](https://awai-demo.vercel.app/zh/setup/#try-sample)，或试排[《坐哪边能看见海？》](https://awai-demo.vercel.app/zh/setup/?post=by-the-sea#try-sample)。
 
 如果在自己的博客里启用了文档栏目，向导仍在 `guide/preview/`。网址末尾加 `#start` 可以先看说明。
 
@@ -83,7 +83,7 @@ npm run setup -- --appearance awai-style.yaml
 
 ## 只换布局和提示框
 
-在[建站向导的下方](https://awai-demo.vercel.app/setup/#首页布局)可以比较首页布局和提示框样式。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
+在[建站向导的下方](https://awai-demo.vercel.app/zh/setup/#首页布局)可以比较首页布局和提示框样式。手机上也能比较两栏，实际首页在宽度不足 `36rem` 时会收成一列。
 
 打开 `site/config.yaml`，找到 `apps.blog` 下已有的 `list` 和 `post`，分别改里面的 `layout` 和 `calloutTheme`。不要再粘贴第二份 `apps`。保存后重启开发服务。
 

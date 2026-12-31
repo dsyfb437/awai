@@ -36,7 +36,11 @@ const commentPath = getPermalink(post.permalink, 'post').replace(/\/$/, '');
 ---
 
 <section class="reader mx-auto pt-9 pb-10 sm:pt-16 sm:pb-14">
-  <article data-post-id={encodeURIComponent(post.id)} data-post-locked={post.protection ? '' : undefined}>
+  <article
+    data-post-id={encodeURIComponent(post.id)}
+    data-reading-category={post.category?.title}
+    data-post-locked={post.protection ? '' : undefined}
+  >
     <header class="reading-column">
       <PostMeta {post} showTrail>
         {display.showAuthor && post.author && <span data-post-author>{post.author}</span>}

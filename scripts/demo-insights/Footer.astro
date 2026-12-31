@@ -1,15 +1,9 @@
 ---
 import { ui } from '~/utils/ui';
-import { I18N } from 'astrowind:config';
+import { SITE } from 'astrowind:config';
 ---
 
-<aside
-  data-demo-privacy
-  data-base={I18N.rootBase || '/'}
-  data-no-recording
-  hidden
-  aria-label={ui('访问统计', 'Analytics')}
->
+<aside data-demo-privacy data-base={SITE.base || '/'} data-no-recording hidden aria-label={ui('访问统计', 'Analytics')}>
   <div data-invite hidden role="group" aria-labelledby="replay-title" aria-describedby="replay-scope">
     <svg
       width="24"

@@ -86,9 +86,9 @@ export function previewMusic(site, folder, origin) {
   const audio = sirv(folder, { dev: true, extensions: [] });
   const covers = new Map();
   for (const dir of ['media', '_astro']) {
-    for (const name of readdirSync(join(site, dir))) {
+    for (const name of readdirSync(join(site, 'zh', dir))) {
       const key = name.split('.')[0];
-      if (name.endsWith('.webp') && !covers.has(key)) covers.set(key, '/' + dir + '/' + name);
+      if (name.endsWith('.webp') && !covers.has(key)) covers.set(key, '/zh/' + dir + '/' + name);
     }
   }
   return (req, res, pathname) => {

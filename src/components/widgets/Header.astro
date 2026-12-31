@@ -150,6 +150,7 @@ const persistKey = `header-${Array.from(
           )
         }
         <Logo />
+        {isSticky && !hideOnScroll && <span class="reading-mobile" aria-hidden="true" />}
       </a>
       <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label={ui('主导航', 'Main navigation')}>
         <ul class="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-x-[clamp(.875rem,1.75vw,1.5rem)]">
@@ -222,6 +223,26 @@ const persistKey = `header-${Array.from(
           }
         </ul>
       </nav>
+      {
+        isSticky && !hideOnScroll && (
+          <>
+            <button
+              class="reading-label"
+              type="button"
+              aria-label={ui('显示主导航', 'Show main navigation')}
+              aria-controls={`${id}-navigation`}
+              title={ui('显示主导航', 'Show main navigation')}
+            >
+              <span class="reading-category" />
+              <span class="reading-title" />
+              <Icon name="tabler:menu-2" class="size-4 shrink-0" aria-hidden="true" />
+            </button>
+            <div class="reading-progress" aria-hidden="true">
+              <span />
+            </div>
+          </>
+        )
+      }
       <div class="nav-tools flex items-center">
         <slot name="tools" />
         {
@@ -293,6 +314,105 @@ const persistKey = `header-${Array.from(
 <style>
   aw-header {
     display: contents;
+  }
+  .reading-progress,
+  .reading-label,
+  .reading-mobile {
+    display: none;
+  }
+  @media screen {
+    header[data-reading]:not(.expanded) .reading-progress {
+      display: block;
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      border-radius: 1px;
+      background: color-mix(in srgb, var(--aw-line) 50%, transparent);
+      pointer-events: none;
+    }
+    .reading-progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--aw-blue);
+      transform-origin: left;
+    }
+  }
+  @media screen and (min-width: 64rem) {
+    .reading-label {
+      position: absolute;
+      grid-area: nav;
+      inset-inline: 0;
+      justify-self: center;
+      max-width: 100%;
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: var(--aw-title);
+      font: 680 1.08rem/1.4 var(--aw-display);
+      cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+    }
+    .reading-category,
+    .reading-title {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    .reading-category {
+      flex: none;
+      max-width: 32%;
+      color: var(--aw-link);
+      padding-inline-end: 0.8rem;
+      border-inline-end: 1px solid var(--aw-line);
+      font: 580 0.91rem/1.25 var(--ui);
+    }
+    .reading-category:empty {
+      display: none;
+    }
+    .reading-label svg {
+      color: var(--aw-dim);
+    }
+    header[data-reading] .navigation:not(:focus-within, :has([aria-expanded='true'])) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    header[data-reading] .navigation:not(:focus-within, :has([aria-expanded='true'])) + .reading-label {
+      visibility: visible;
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .reading-label,
+      .navigation {
+        transition: opacity 160ms ease-out;
+      }
+      .navigation:focus-within {
+        transition: none;
+      }
+    }
+  }
+  @media screen and (width < 64rem) {
+    header[data-reading]:not(.expanded) .brand > :global(:not(.reading-mobile, img)) {
+      display: none;
+    }
+    :global(#awai-shore) header[data-reading]:not(.expanded) .brand > :global(img) {
+      width: 25px;
+      height: 25px;
+      margin-right: 7px;
+    }
+    :global(#awai-shore) header[data-reading]:not(.expanded) .brand > .reading-mobile {
+      display: block;
+      min-width: 0;
+      padding-right: 0.55rem;
+      font: 660 1rem/1.5 var(--aw-display);
+      color: var(--aw-title);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   @keyframes aw-note {
     0%,
@@ -442,6 +562,8 @@ const persistKey = `header-${Array.from(
 </style>
 
 <script>
+  import { trackReading } from './reading-header';
+
   class AwHeader extends HTMLElement {
     private events?: AbortController;
     private mql?: MediaQueryList;
@@ -596,23 +718,23 @@ const persistKey = `header-${Array.from(
 
       // Sticky header: toggle the `scroll` class past a small threshold.
       if (header?.hasAttribute('data-aw-sticky-header')) {
-        let ticking = false;
+        let frame = 0;
         let previousY = window.scrollY;
         const applyStyles = () => {
+          frame = 0;
           const y = Math.max(0, window.scrollY);
+          updateReading?.();
           header.classList.toggle('scroll', y > 60);
           if (header.hasAttribute('data-hide-on-scroll') && (Math.abs(y - previousY) > 4 || y < 60)) {
             header.classList.toggle('nav-hidden', y > previousY && y > header.offsetHeight);
             previousY = y;
           }
-          ticking = false;
         };
         const onScroll = () => {
-          if (!ticking) {
-            window.requestAnimationFrame(applyStyles);
-            ticking = true;
-          }
+          if (!frame) frame = requestAnimationFrame(applyStyles);
         };
+        const updateReading = trackReading(header, signal, onScroll);
+        signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
         applyStyles();
         document.addEventListener('scroll', onScroll, { passive: true, signal });
       }

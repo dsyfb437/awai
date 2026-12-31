@@ -233,7 +233,24 @@ async function probe(browser, enabled) {
       await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
       await noOverflow(page);
     }
+    await page.setViewportSize(viewport(1280));
+    await go('posts/markdown/');
+    await hidden('.reading-label');
+    await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
+    await visible('.reading-label');
+    assert.equal(await first('.reading-title').textContent(), (await first('.reader h1').textContent()).trim());
+    const progress = () =>
+      first('.reading-progress span').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    const part = await progress();
+    assert.ok(part > 0 && part < 1);
+    await press('.reading-label');
+    await focus(page, '.navigation :is(a, button)');
+    await hidden('.reading-label');
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('.reading-progress span')?.style.transform === 'scaleX(1)');
+    await page.setViewportSize(viewport(320));
     await go('guide/preview/');
+    await hidden('.reading-progress');
     await tryout(page);
     for (const width of [320, 640, 1152, 1440]) {
       await page.setViewportSize(viewport(width));

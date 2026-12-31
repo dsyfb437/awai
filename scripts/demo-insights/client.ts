@@ -15,7 +15,7 @@ function replayPage(url: URL, base: string) {
     if (!['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].includes(key)) return false;
     if (url.searchParams.getAll(key).length !== 1 || !/^[\p{L}\p{N} ._-]{1,80}$/u.test(value)) return false;
   }
-  const route = url.pathname.slice(base.length).replace(/^en\//, '');
+  const route = url.pathname.slice(base.length);
   return /^(?:\d+\/)?$/.test(route);
 }
 

@@ -10,3 +10,4 @@ src/content/locales/*/posts/**/*
 licenses/
 .astro/
 dist-legacy
+.vercel/output/

@@ -25,10 +25,10 @@ export function selectEdition({ SITE, I18N, METADATA }: Config) {
   }
   if (SITE.preset === 'demo' && METADATA.description === '用 Markdown 和 MDX 写作。') {
     METADATA.description = {
-      'zh-CN': METADATA.description,
-      en: 'A blog written in Markdown and MDX.',
-      ja: 'Markdown と MDX で書くブログ。',
-      'zh-TW': '用 Markdown 和 MDX 寫作。',
+      'zh-CN': 'Awai 是一款基于 Astro 的个人博客主题，支持多语言写作和全文搜索。可以在建站向导里用自己的文章试排。',
+      en: 'Awai is an Astro theme for personal blogs with multilingual publishing and full-text search. Preview your own posts in the setup wizard.',
+      ja: 'Awai は多言語での執筆と全文検索に対応した個人ブログ向けの Astro テーマです。セットアップウィザードでご自分の記事のレイアウトを試せます。',
+      'zh-TW': 'Awai 是一款以 Astro 打造的個人部落格主題，支援多語言寫作和全文搜尋。可以在建站精靈中用自己的文章試排。',
     }[languageOf(I18N.language)];
   }
   return folder;

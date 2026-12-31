@@ -44,7 +44,9 @@
 
 Awai requires [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24 and the npm version that comes with it.
 
-[Use this template](https://github.com/dsyfb437/awai/generate) to create a repository and clone it, or [download the source](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip) and unzip it. Run these commands in the directory containing `package.json`.
+[Download the stable release](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip) and unzip it. To try the latest changes on `main`, [use the GitHub template](https://github.com/dsyfb437/awai/generate) and clone your new repository.
+
+Run these commands in the directory containing `package.json`.
 
 ```sh
 npm ci

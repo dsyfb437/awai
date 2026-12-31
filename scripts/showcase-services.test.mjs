@@ -4,7 +4,48 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { showcaseAnalytics } from '../vendor/showcase.ts';
+import { twikooPath } from '../src/utils/comment-path.ts';
+import { homeLocale, siteRoutes } from './showcase-routes.mjs';
 import { copyPublishedArticle } from './showcase-services.mjs';
+
+test('the showcase negotiates the home URL only, with English as the fallback', () => {
+  assert.equal(homeLocale('zh-Hant-TW,zh;q=0.9,en-US;q=0.7'), 'zh');
+  assert.equal(homeLocale('en-GB,zh-CN;q=0.9'), 'en');
+  assert.equal(homeLocale('ja,zh-CN;q=0.8,en;q=0.3'), 'zh');
+  assert.equal(homeLocale('zh;q=0.2,en;q=0.8'), 'en');
+  assert.equal(homeLocale('fr-FR,zh;q=0'), 'en');
+  assert.equal(homeLocale('ja'), 'en');
+  assert.equal(homeLocale(), 'en');
+});
+
+test('Vercel keeps named editions, shared ZIPs and old Chinese paths distinct', (t) => {
+  const out = output(t);
+  for (const section of ['posts', 'setup', 'guestbook']) mkdirSync(join(out, 'zh', section), { recursive: true });
+  const routes = siteRoutes(out, 'demo');
+  const home = routes.find((route) => route.locale);
+  assert.deepEqual(home.locale.redirect, { zh: '/zh/', en: '/en/' });
+  const legacy = routes.find((route) => route.headers?.Location === '/zh/$1');
+  for (const path of ['/zh/', '/en/', '/en/posts/markdown/', '/zh/setup/', '/missing/']) {
+    assert.doesNotMatch(path, new RegExp(home.src));
+    assert.doesNotMatch(path, new RegExp(legacy.src));
+  }
+  assert.equal('/posts/markdown/'.replace(new RegExp(legacy.src), legacy.headers.Location), '/zh/posts/markdown/');
+  assert.ok(routes.indexOf(legacy) > routes.findIndex((route) => route.handle === 'filesystem'));
+  assert.ok(
+    routes.find(
+      (route) => route.headers?.['Access-Control-Allow-Origin'] && new RegExp(route.src).test('/setup/awai-v1.11.0.zip')
+    )
+  );
+  assert.ok(!siteRoutes(out, 'docs').some((route) => route.headers?.['Access-Control-Allow-Origin']));
+});
+
+test('demo discussion and view-count keys survive the /zh/ move without changing a personal site', () => {
+  assert.equal(twikooPath('/awai', '/zh/guestbook/'), '/awai/guestbook/');
+  assert.equal(twikooPath('/awai', '/en/guestbook/'), '/awai/en/guestbook/');
+  assert.equal(twikooPath('/awai', '/zh/dynamic/post/'), '/awai/dynamic/post/');
+  assert.equal(twikooPath('/awai', '/zh/posts/markdown/'), '/awai/posts/markdown/');
+  assert.equal(twikooPath('', '/zh/guestbook/'), '/zh/guestbook/');
+});
 
 const origin = 'https://blog.example.org';
 const env = { AWAI_DEMO_ARTICLE_ORIGIN: origin };

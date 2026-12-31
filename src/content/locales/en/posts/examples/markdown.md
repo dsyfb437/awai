@@ -1,13 +1,14 @@
 ---
 slug: markdown
+pinned: true
 published: 2026-12-05
 updated: 2026-12-14
 seriesOrder: 1
 seriesSlug: writing
 seriesDescription: Start with paragraphs, images and tables. Then try code groups, equations and links between posts.
 seriesImage: /media/notebook.webp
-title: "Writing in Markdown"
-description: "A few examples, with the source and the result side by side."
+title: "Markdown examples"
+description: "Quotes, tables, images and math, with the Markdown behind each example."
 category: Writing
 tags: ["Markdown","Typography"]
 series: Writing guide
@@ -15,15 +16,30 @@ series: Writing guide
 
 ## Paragraphs and quotes
 
-Leave a blank line between paragraphs. Try `**bold**` for **emphasis**, `~~words~~` to ~~cross something out~~ and `>` for a quotation.
+Mix **bold**, *italics*, ~~strikethrough~~ and `inline code` in a paragraph.
 
 > Moonlight came in through the door. Delighted, I got up and went out.
 
-From Su Shi’s *A Night Walk at Chengtian Temple*, in my translation.
+Su Shi, *A Night Walk at Chengtian Temple*
+
+<details>
+<summary>Show the Markdown for this passage</summary>
+
+```markdown
+Mix **bold**, *italics*, ~~strikethrough~~ and `inline code` in a paragraph.
+
+> Moonlight came in through the door. Delighted, I got up and went out.
+
+Su Shi, *A Night Walk at Chengtian Temple*
+```
+
+</details>
 
 ### Section links
 
-Second- and third-level headings appear in the table of contents. Click the hash next to a heading to copy its link. You can jump to the [table below](#tables) or open [[markdown-extensions#two-pictures-side-by-side|the next post at its image grid]].
+Click the hash next to a heading to copy its link. Jump to [the table](#tables), then use the outline to come back.
+
+You can also link to a section in another post. Try the [[markdown-extensions#grouping-commands|code tabs]], [[markdown-extensions#two-pictures-side-by-side|image grid]] or [[markdown-extensions#using-components-in-mdx|type size picker in MDX]].
 
 ## Lists
 

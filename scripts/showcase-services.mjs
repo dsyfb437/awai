@@ -112,7 +112,7 @@ function publishedFiles(root, origin) {
 
 // Read the exported article at build time, after the unconfigured starter has
 // been archived. The browser still reads everything from the demo's origin.
-export async function copyPublishedArticle(out, env = process.env) {
+export async function copyPublishedArticle(out, env = process.env, base = '') {
   const published = publishedFiles(env.AWAI_DEMO_ARTICLE_DIR, env.AWAI_DEMO_ARTICLE_ORIGIN?.trim());
   if (!published) return;
   const { markdown, images = {} } = JSON.parse((await published('api/awai-preview.json')).toString('utf8'));
@@ -140,7 +140,7 @@ export async function copyPublishedArticle(out, env = process.env) {
     if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP')
       throw new Error('Expected WebP');
     writeFileSync(join(out, dir, file), bytes);
-    local[name] = '/' + dir + '/' + file;
+    local[name] = base + '/' + dir + '/' + file;
   }
   writeFileSync(join(out, 'api/awai-preview.json'), JSON.stringify({ markdown, images: local }));
 }

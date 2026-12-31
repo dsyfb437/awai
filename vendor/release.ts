@@ -1,3 +1,4 @@
+import { showcase, handbook } from './showcase';
 import type { I18NConfig } from './integration/utils/configBuilder';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,8 @@ export function releaseChecks(hosted: string[] = [], languages?: I18NConfig, che
           hosted,
           sources,
           languages?.folder ? [] : languages?.locales,
-          !!languages?.folder
+          // The official builds verify alternate links together in check:showcase.
+          !!languages?.folder || showcase || handbook
         );
         if (english) {
           logger.info(

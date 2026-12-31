@@ -25,7 +25,8 @@ const display = APP_BLOG.list;
 const tags = post.tags?.slice(0, display.tagCount) ?? [];
 const showMetadata =
   !preview &&
-  (display.showDate ||
+  (post.pinned ||
+    display.showDate ||
     (display.showCategory && post.category) ||
     tags.length ||
     (display.showWordCount && post.wordCount !== undefined) ||
@@ -62,7 +63,6 @@ const sizes = [
     }
     <div class="copy">
       <h2 id={headingId}>
-        {post.pinned && <span class="me-2 align-middle text-sm font-medium text-muted">{ui('置顶', 'Pinned')}</span>}
         {
           post.protection && display.showLock && (
             <span class="me-1.5">
@@ -90,6 +90,12 @@ const sizes = [
           <div class="entry-meta">
             {display.showDate && post.publishDate && (
               <time datetime={post.publishDate.toISOString()}>{getJournalDate(post.publishDate, post.publishDay)}</time>
+            )}
+            {post.pinned && (
+              <span class="inline-flex items-center gap-1">
+                <Icon name="tabler:pin" class="size-3.5" aria-hidden="true" />
+                {ui('置顶', 'Pinned')}
+              </span>
             )}
             {display.showCategory &&
               post.category &&

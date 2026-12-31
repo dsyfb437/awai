@@ -52,7 +52,7 @@ site:
 
 ## 其他人看不到我发的留言
 
-下载的模板默认只在当前浏览器里演示留言。[Awai 演示站](https://awai-demo.vercel.app/guestbook/)单独接了 Twikoo，那里提交的留言会公开显示。接入[评论服务](services.md#选择评论服务)后，核对 `site/services.ts` 中的服务地址、账号设置和 `commentOrder`，重新构建并用另一台设备测试。浏览器里已有的演示留言不会自动上传。
+下载的模板默认只在当前浏览器里演示留言。[Awai 演示站](https://awai-demo.vercel.app/zh/guestbook/)单独接了 Twikoo，那里提交的留言会公开显示。接入[评论服务](services.md#选择评论服务)后，核对 `site/services.ts` 中的服务地址、账号设置和 `commentOrder`，重新构建并用另一台设备测试。浏览器里已有的演示留言不会自动上传。
 
 ## 番组计划还在显示示例
 

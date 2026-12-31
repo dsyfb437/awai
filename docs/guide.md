@@ -1,6 +1,6 @@
 # Awai 主题文档
 
-[在线阅读](https://awai-docs.vercel.app/) · [演示站](https://awai-demo.vercel.app/) · [English](./en/guide.md)
+[在线阅读](https://awai-docs.vercel.app/zh/) · [演示站](https://awai-demo.vercel.app/zh/) · [English](./en/guide.md)
 
 ## 入门
 

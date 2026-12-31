@@ -13,7 +13,7 @@ group: 功能配置
 | 多篇文章共用一张图 | 图片放在 `public/media/`，文首填 `image: /media/desk.webp`。也可以填完整 HTTPS 网址 |
 | 未设封面时自动选图 | 在 `site/services.ts` 的 `randomCoverProviders` 中填入图源地址。留空时只显示文字    |
 
-[坐哪边能看见海？](https://awai-demo.vercel.app/posts/by-the-sea/)用的是文章旁的 `./images/coast.webp`。这种写法会在构建时生成多种尺寸，浏览器按显示宽度选图。[用 RSS 看博客](https://awai-demo.vercel.app/posts/rss-reader/)和相册共用 `public/media/evening.webp`，这类文件会原样发布，建议放进去之前先压缩。
+[坐哪边能看见海？](https://awai-demo.vercel.app/zh/posts/by-the-sea/)用的是文章旁的 `./images/coast.webp`。这种写法会在构建时生成多种尺寸，浏览器按显示宽度选图。[用 RSS 看博客](https://awai-demo.vercel.app/zh/posts/rss-reader/)和相册共用 `public/media/evening.webp`，这类文件会原样发布，建议放进去之前先压缩。
 
 列表是否显示封面由 `apps.blog.list.showCovers` 决定。只想在首页显示图，在 `apps.blog.post` 里设 `showCover: false`。
 

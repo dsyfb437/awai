@@ -10,7 +10,7 @@ aliases: [接入服务]
 
 在 `site/services.ts` 填写服务地址，`commentOrder` 决定启用哪些服务以及排列顺序。
 
-[Awai 演示站的留言板](https://awai-demo.vercel.app/guestbook/)接了 Twikoo，提交会公开留言。下载的模板没有预填服务地址。使用 `demo` 预设时，`demoComments` 只把留言保存在当前浏览器。
+[Awai 演示站的留言板](https://awai-demo.vercel.app/zh/guestbook/)接了 Twikoo，提交会公开留言。下载的模板没有预填服务地址。使用 `demo` 预设时，`demoComments` 只把留言保存在当前浏览器。
 
 多语言博客可以让评论区跟着页面切换。将 `twikoo.lang`、`giscus.lang`、`waline.lang` 或 `artalk.locale` 设为 `'auto'` 即可。新模板默认这样设置。已有博客更新后会保留原来的配置。Disqus 的语言在其后台设置。
 

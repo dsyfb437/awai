@@ -61,6 +61,16 @@ export default [
     },
   },
   {
-    ignores: ['dist', 'dist-docs', 'dist-demo', 'node_modules', '.github', 'types.generated.d.ts', '.astro'],
+    ignores: [
+      'dist',
+      'dist-docs',
+      'dist-demo',
+      'dist-legacy',
+      '.vercel/output',
+      'node_modules',
+      '.github',
+      'types.generated.d.ts',
+      '.astro',
+    ],
   },
 ];

@@ -6,4 +6,6 @@ links:
 featured: [markdown-extensions, comments]
 ---
 
-Astro のブログテーマです。
+Astro で作る個人ブログ向けのテーマです。
+
+ご自分の記事でレイアウトを試せます。

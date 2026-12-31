@@ -101,6 +101,8 @@ export function defineTheme(options: ThemeOptions = {}) {
     }
   }
   const edition = selectEdition(settings);
+  // scripts/showcase.mjs builds each edition into its own sibling directory.
+  if ((handbook || showcase) && !edition) settings.SITE.base = '/zh';
   const cacheDir =
     (options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode)) +
     (edition ? '-' + edition : '') +
@@ -216,7 +218,7 @@ export function defineTheme(options: ThemeOptions = {}) {
         : [articleRoutes(__dirname, settings.APP_BLOG), siteExtensions(profile), ...(options.extra ?? [])]),
       handbook ? documentSearch() : siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
       localFonts(profile, settings.UI.fonts),
-      localeBuild(settings),
+      ...(handbook || showcase ? [] : [localeBuild(settings)]),
       releaseChecks(settings.SITE.hostedPaths, settings.I18N, !handbook),
     ],
 

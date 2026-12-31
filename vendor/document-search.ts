@@ -1,3 +1,4 @@
+import { editionPath } from './showcase';
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -68,7 +69,7 @@ export function documentSearch(): AstroIntegration {
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
-        const prefix = process.env.AWAI_EDITION ? '/' + process.env.AWAI_EDITION + '/' : '/';
+        const prefix = '/' + editionPath() + '/';
         const topics: Topic[] = [];
         for (const path of (await readdir(root, { recursive: true })).sort()) {
           if (!/(^|\/)index\.html$/.test(path.replaceAll('\\', '/'))) continue;

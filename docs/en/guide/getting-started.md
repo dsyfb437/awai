@@ -9,7 +9,9 @@ Use [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24.
 
 ## Installation
 
-[Create a repository from the template](https://github.com/dsyfb437/awai/generate) and clone it, or [download the source](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. Run this in the folder containing `package.json`.
+[Download the stable release](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip) and unzip it. To try the latest changes on `main`, [use the GitHub template](https://github.com/dsyfb437/awai/generate) and clone your new repository.
+
+Run this in the folder containing `package.json`.
 
 ```sh
 npm ci
