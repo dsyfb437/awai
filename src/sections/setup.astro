@@ -1,0 +1,43 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { ui } from '~/utils/ui';
+import { siteLink } from '../../vendor/showcase';
+import TryLayout from '~/components/guide/TryLayout.astro';
+import AppearancePreview from '~/components/guide/AppearancePreview.astro';
+import PostBody from '~/components/blog/PostBody.astro';
+const title = ui('建站向导', 'Setup wizard');
+---
+
+<Layout metadata={{ title }}>
+  <section class="setup">
+    <header>
+      <h1 data-pagefind-meta="title" data-pagefind-body>{title}</h1>
+      <a href={siteLink('docs', 'preview')}>{ui('使用说明', 'Read the guide')} ↗</a>
+    </header>
+    <TryLayout />
+    <noscript>{ui('启用 JavaScript 后即可在浏览器中试排。', 'Enable JavaScript to try out your posts.')}</noscript>
+    <PostBody headings={[]} imageZoom={false}><AppearancePreview /></PostBody>
+  </section>
+</Layout>
+<style>
+  .setup {
+    width: var(--page-width);
+    margin: 2.5rem auto 5rem;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    font: 750 clamp(1.8rem, 5vw, 2.3rem)/1.25 var(--aw-display);
+    color: var(--aw-title);
+  }
+  a {
+    color: var(--aw-link);
+    font-weight: 590;
+  }
+</style>

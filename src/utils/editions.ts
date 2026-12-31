@@ -4,6 +4,7 @@ import { APP_BLOG, I18N, SITE } from 'astrowind:config';
 import { includeProtectedPosts } from '~site/settings';
 import { languageOf, languages, localizedContent, prefixFor, type Locale } from '../i18n/locales';
 import { scanPosts } from './post-sources';
+import { handbook } from '../../vendor/showcase';
 
 async function edition(folder: string) {
   const dir = resolve(localizedContent('posts', folder));
@@ -46,7 +47,7 @@ export async function languageLinks(pathname: string) {
   const path = decodeURI(
     pathname === base ? '' : pathname.startsWith(base + '/') ? pathname.slice(base.length) : pathname
   ).replace(/^\/+|\/+$/g, '');
-  const key = (await index(current)).keys.get(path);
+  const key = handbook ? undefined : (await index(current)).keys.get(path);
   const defaultLanguage = languageOf(I18N.primary || I18N.language);
   const folders: Array<Locale | ''> = ['', ...I18N.locales];
   return Promise.all(

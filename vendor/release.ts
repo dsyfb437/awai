@@ -5,7 +5,7 @@ import type { AstroIntegration } from 'astro';
 import { checkOutput } from '../src/utils/release-checks';
 import { checkProductionAddress } from './integration/utils/config-keys';
 
-export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): AstroIntegration {
+export function releaseChecks(hosted: string[] = [], languages?: I18NConfig, checkPosts = true): AstroIntegration {
   const english = /^en(?:-|$)/i.test(languages?.language ?? '');
   let manifest: URL;
   let site: { site: string; base: string; trailingSlash: boolean };
@@ -19,7 +19,7 @@ export function releaseChecks(hosted: string[] = [], languages?: I18NConfig): As
         site = { site: config.site!, base: config.base, trailingSlash: config.trailingSlash === 'always' };
       },
       'astro:build:done': ({ dir, logger }) => {
-        const sources = JSON.parse(readFileSync(manifest, 'utf8'));
+        const sources = checkPosts ? JSON.parse(readFileSync(manifest, 'utf8')) : undefined;
         const result = checkOutput(
           fileURLToPath(dir),
           site,

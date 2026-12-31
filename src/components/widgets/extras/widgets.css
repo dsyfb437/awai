@@ -84,6 +84,21 @@
   height: 12px;
   animation-delay: -0.16s;
 }
+@keyframes aw-note {
+  0%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translateY(-1.5px) rotate(-12deg);
+  }
+  61% {
+    transform: translateY(-0.6px) rotate(8deg);
+  }
+  83% {
+    transform: rotate(-3deg);
+  }
+}
 @keyframes aw-levels {
   from {
     transform: scaleY(0.32);
@@ -98,6 +113,14 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  [data-widget-button]:is(:focus-visible, [aria-expanded='true']) [data-icon='tabler:music'] {
+    animation: aw-note 0.43s ease-in-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-widget-button]:hover [data-icon='tabler:music'] {
+      animation: aw-note 0.43s ease-in-out;
+    }
+  }
   .aw-playing i {
     animation: aw-levels 0.52s infinite alternate ease-in-out;
   }

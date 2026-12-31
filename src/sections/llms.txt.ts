@@ -1,3 +1,4 @@
+import { showcase, siteLink } from '../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { SITE, METADATA } from 'astrowind:config';
 import { publishedEntries, postPath } from '~/utils/blog';
@@ -9,7 +10,10 @@ export async function GET() {
     .filter((p) => !p.data.password)
     .sort((a, b) => +b.data.published - +a.data.published);
   const articles = entries.map((p) => '- [' + p.data.title + '](' + absolute(getPermalink(postPath(p), 'post')) + ')');
-  const links = enabledSections.map((s) => '- [' + sectionTitles[s] + '](' + absolute(getPermalink(s)) + ')');
+  const links = enabledSections.map((s) => {
+    const href = showcase && s === 'guide' ? siteLink('docs') : absolute(getPermalink(s));
+    return '- [' + sectionTitles[s] + '](' + href + ')';
+  });
   return new Response(
     [
       '# ' + SITE.name,

@@ -1,4 +1,5 @@
 ---
+import { handbook } from '../../../vendor/showcase';
 import { getAsset } from '~/utils/permalinks';
 ---
 
@@ -6,5 +7,11 @@ import { getAsset } from '~/utils/permalinks';
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <link rel="sitemap" href={getAsset('/sitemap-index.xml')} />
-<link rel="alternate" type="application/rss+xml" title="RSS" href={getAsset('rss.xml')} />
-<link rel="alternate" type="application/atom+xml" title="Atom" href={getAsset('atom.xml')} />
+{
+  !handbook && (
+    <>
+      <link rel="alternate" type="application/rss+xml" title="RSS" href={getAsset('rss.xml')} />
+      <link rel="alternate" type="application/atom+xml" title="Atom" href={getAsset('atom.xml')} />
+    </>
+  )
+}

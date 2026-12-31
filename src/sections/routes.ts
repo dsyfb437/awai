@@ -1,3 +1,4 @@
+import { showcase } from '../../vendor/showcase';
 import path from 'node:path';
 import type configBuilder from '../../vendor/integration/utils/configBuilder';
 import { postRoutePrefix } from '../utils/blog-routes';
@@ -51,6 +52,18 @@ export function sectionRoutes(root: string): AstroIntegration {
           injectRoute({ pattern: '/' + endpoint, entrypoint: path.join(root, 'src/sections', endpoint + '.ts') });
         injectRoute({ pattern: '/404', entrypoint: path.join(root, 'src/sections/404.astro') });
         for (const section of enabledSections) {
+          if (section === 'guide' && showcase) {
+            injectRoute({
+              pattern: '/api/awai-preview.json',
+              entrypoint: path.join(root, 'src/sections/api/awai-preview.json.ts'),
+            });
+            injectRoute({ pattern: '/setup', entrypoint: path.join(root, 'src/sections/setup.astro') });
+            injectRoute({
+              pattern: '/guide/[...chapter]',
+              entrypoint: path.join(root, 'src/sections/guide-redirect.astro'),
+            });
+            continue;
+          }
           for (const pattern of routes[section] ?? [section]) {
             if (pattern === 'dynamic/comments' && (!activity.showComments || !commentsEnabled)) continue;
             const file = shared[pattern] ?? pattern;

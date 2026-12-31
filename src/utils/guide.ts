@@ -1,3 +1,4 @@
+import { handbook } from '../../vendor/showcase';
 import { english } from './ui';
 import type { MarkdownInstance } from 'astro';
 import { getPermalink } from './permalinks';
@@ -22,7 +23,7 @@ const files = Object.keys(translated).length
 export const chapters = Object.entries(files)
   .map(([file, entry]) => {
     const slug = file.split('/').pop()!.replace(/\.md$/, '');
-    return { ...entry.frontmatter, slug, href: getPermalink('guide/' + slug), entry };
+    return { ...entry.frontmatter, slug, href: getPermalink(handbook ? slug : 'guide/' + slug), entry };
   })
   .sort((a, b) => a.order - b.order);
 

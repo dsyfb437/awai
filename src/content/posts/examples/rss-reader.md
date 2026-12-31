@@ -5,8 +5,6 @@ published: 2026-12-06
 description: 点开页脚那个小图标，怎么是一整页 XML？
 category: 博客
 tags: [RSS, Atom]
-image: /media/evening.webp
-imageAlt: 雨后的海边小巷，白猫坐在三扇亮着灯的窗户下
 ---
 
 博客页脚那个带两道弧线的小图标，一般就是 RSS。它指向一份给阅读器看的文章列表。订阅几个博客以后，打开阅读器就能一起看它们最近发了什么。

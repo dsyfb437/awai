@@ -96,7 +96,7 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
 });
 let visits = 0;
 document.addEventListener('astro:page-load', () => {
-  const box = one('.post-outline ul');
+  const box = one('.reader .post-outline ul');
   if (box) document.addEventListener('astro:before-swap', mountTrack(box), { once: true });
   const symbol = one('.aw-page-label .aw-mark');
   const restored = !visits++ && performance.getEntriesByType('navigation')[0]?.type === 'back_forward';

@@ -1,6 +1,6 @@
 {
   "name": "awai",
-  "version": "1.10.0",
+  "version": "1.11.0-preview.1",
   "description": "Awai, an Astro blog theme with Simplified Chinese, Traditional Chinese, English and Japanese interfaces, based on AstroWind.",
   "homepage": "https://azusaaa.com/awai/",
   "repository": {
@@ -13,6 +13,10 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "build:demo": "node scripts/showcase.mjs demo",
+    "build:docs": "node scripts/showcase.mjs docs",
+    "preview:sites": "node scripts/showcase.mjs preview",
+    "check:showcase": "node scripts/check-showcase.mjs",
     "setup": "node scripts/setup.mjs",
     "migrate": "node scripts/migrate.mjs",
     "test:migrate": "node --test scripts/migrate.test.mjs",

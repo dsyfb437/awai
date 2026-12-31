@@ -51,7 +51,9 @@ tool: preview
 
 ## 给一篇公开文章加试排链接
 
-用 `guide/preview/#try-sample` 打开示例列表，或用 `guide/preview/?post=by-the-sea#try-sample` 直接试排《坐哪边能看见海？》。想让读者先看说明，链接到 `guide/preview/#start`。
+在演示站，建站向导放在 `/setup/`。可以直接打开[示例列表](https://azusaaa.com/awai/guide/preview/#try-sample)，或试排[《坐哪边能看见海？》](https://azusaaa.com/awai/guide/preview/?post=by-the-sea#try-sample)。
+
+如果在自己的博客里启用了文档栏目，向导仍在 `guide/preview/`。网址末尾加 `#start` 可以先看说明。
 
 要换成自己的公开稿件，可以单独指定一份文件。
 

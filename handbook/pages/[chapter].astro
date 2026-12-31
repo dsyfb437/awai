@@ -1,0 +1,34 @@
+---
+import Shell from '../Shell.astro';
+import { chapters } from '~/utils/guide';
+import { ui } from '~/utils/ui';
+import PostBody from '~/components/blog/PostBody.astro';
+import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
+import { siteLink } from '../../vendor/showcase';
+import { Icon } from 'astro-icon/components';
+export function getStaticPaths() {
+  return chapters.map(({ slug }) => ({ params: { chapter: slug } }));
+}
+const chapter = chapters.find(({ slug }) => slug === Astro.params.chapter)!;
+const { Content, getHeadings } = chapter.entry;
+const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<Shell {headings} current={chapter.slug} title={chapter.title} description={chapter.description}>
+  <PostBody headings={headings}>
+    <header class="chapter-heading not-prose">
+      <div class="chapter-group">{chapter.group}</div>
+      <h1 data-pagefind-meta="title">{chapter.title}</h1>
+      {
+        chapter.tool === 'preview' && (
+          <a class="go-setup" href={siteLink('demo', 'setup')} data-astro-reload>
+            {ui('打开建站向导', 'Open the setup wizard')}
+            <Icon name="tabler:arrow-up-right" width="17" height="17" />
+          </a>
+        )
+      }
+    </header>
+    {chapter.tool === 'reference' && <ReferenceSearch />}
+    <Content />
+  </PostBody>
+</Shell>

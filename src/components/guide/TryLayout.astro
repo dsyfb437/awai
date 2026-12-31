@@ -1,11 +1,12 @@
 ---
+import { showcase } from '../../../vendor/showcase';
 import { dictionary } from '~/i18n/messages';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
 import { accents, metrics } from '~/utils/appearance';
 import { I18N, SITE } from 'astrowind:config';
 import { commentServices } from '~site/settings';
-import { getPermalink } from '~/utils/permalinks';
+import { getAsset, getPermalink } from '~/utils/permalinks';
 import { languageOf, languages } from '~/i18n/locales';
 import { prefixFor } from '~/i18n/locales';
 import { version } from '../../../package.json';
@@ -57,7 +58,7 @@ const groups = [
 <aw-tryout
   id="start"
   data-version={version}
-  data-article={process.env.AWAI_TRY_ARTICLE || undefined}
+  data-article={showcase ? getAsset('api/awai-preview.json') : process.env.AWAI_TRY_ARTICLE || undefined}
   data-navigation={JSON.stringify(
     Object.fromEntries(
       Object.keys(languages).map((lang) => {
@@ -82,7 +83,7 @@ const groups = [
       })
     )
   )}
-  data-template={prefixFor(I18N.rootBase || '', 'guide/preview') + '/'}
+  data-template={prefixFor(I18N.rootBase || '', showcase ? 'setup' : 'guide/preview') + '/'}
   data-bundle={process.env.AWAI_LOCAL_TEMPLATE === '1' ? 'local' : undefined}
   data-pagefind-ignore
   hidden

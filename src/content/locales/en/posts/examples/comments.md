@@ -1,22 +1,24 @@
 ---
 slug: comments
 published: 2026-12-02
-title: "Adding comments to a static blog"
-description: "Keep replies in GitHub Discussions or connect your own Twikoo service."
-category: Setup
-tags: ["Giscus","Twikoo"]
+title: Where do the comments live?
+description: I rebuilt the whole site. The replies were still there.
+category: Blogging
+tags: [Giscus, Twikoo]
 ---
 
-The web host serves HTML. A separate service stores the conversation. Awai reads the connection settings from `site/services.ts`.
+If I delete `dist` and build again, I know where my posts will come from. What about the reply someone left five minutes ago?
 
-## GitHub Discussions
+## Following a reply
 
-Enable Discussions on a public repository, install the giscus app and give it access to the repository. Pick that repository and a category in the [giscus configurator](https://giscus.app/). Copy the repository and category names and IDs into the matching fields in the Giscus section.
+With Giscus, look in the Discussions tab of the repository. You can reply directly on GitHub and see your answer back on the blog.
 
-## Twikoo
+With Twikoo, the comment lives on the service you connected. In both cases, the static host just serves the page.
 
-If you already run Twikoo, set `envId` to your service address. Check the allowed origins there before you try the form on the deployed site.
+## Moving the blog
 
-## After a move
+A comment system may identify a conversation by its path. Give a post a new address and it can look like nobody ever replied.
 
-Open an older post that has a reply. If its address changed, check which path the comment service uses to look up the thread before you start a new one.
+Before moving a blog I pick a post I know has a reply and write down the URL. Once the new site is up, that reply is the first thing I check.
+
+[Comment settings in Awai](https://azusaaa.com/awai/en/guide/services/)

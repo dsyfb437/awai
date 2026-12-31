@@ -38,7 +38,9 @@ The wizard creates a single-language blog. Add [a second language](languages.md)
 
 ## Link to a sample
 
-Use `guide/preview/#try-sample` for the list or `guide/preview/?post=by-the-sea#try-sample` to open “Which side faces the sea?” in the reader. Use `guide/preview/#start` for the instructions.
+The demo hosts the wizard at `/setup/`. Open the [sample list](https://azusaaa.com/awai/en/guide/preview/#try-sample) or go straight to [“Which side faces the sea?”](https://azusaaa.com/awai/en/guide/preview/?post=by-the-sea#try-sample).
+
+If you enable the guide on your own blog, the wizard stays at `guide/preview/`. Add `#start` to show the instructions first.
 
 To open your own public post, put `sample.json` under `public/`. Only include material you intend to publish. The image map is optional. Use paths on the same origin.
 

@@ -1,0 +1,102 @@
+// Separate static roots for the official demo and handbook. An ordinary
+// "npm run build" still follows the blog owner's site/config.yaml.
+import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
+import { unzipSync, zipSync } from 'fflate';
+import sirv from 'sirv';
+import { siteOrigin } from '../vendor/showcase.ts';
+
+const action = process.argv[2];
+const repo = process.cwd();
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const cli = resolve('node_modules/astro/bin/astro.mjs');
+
+async function starter() {
+  // An official build ships the committed, unconfigured starter, never local
+  // settings, ignored files, deployment variables or the populated demo.
+  if (existsSync('.git')) {
+    return execFileSync('git', ['archive', '--format=zip', 'HEAD'], { maxBuffer: 8 * 1024 * 1024 });
+  }
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA || '';
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('Build the demo in a Git checkout or a Vercel Git deployment.');
+  const res = await fetch('https://codeload.github.com/dsyfb437/awai/zip/' + sha);
+  if (!res.ok) throw new Error('Cannot read source for ' + sha);
+  const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
+  const prefix = 'awai-' + sha + '/';
+  const contents = Object.entries(files).filter(([key]) => key.startsWith(prefix) && !key.endsWith('/'));
+  return zipSync(Object.fromEntries(contents.map(([key, bytes]) => [key.slice(prefix.length), bytes])), { level: 6 });
+}
+
+function build(kind, cwd) {
+  const output = join(repo, 'dist-' + kind);
+  execFileSync(process.execPath, [cli, 'build', '--force', '--outDir', output], {
+    cwd,
+    stdio: 'inherit',
+    env: { ...process.env, AWAI_EDITION: '', AWAI_SHOWCASE: kind, AWAI_LOCAL_TEMPLATE: '1', AWAI_TRY_ARTICLE: '' },
+  });
+  return output;
+}
+
+async function demo() {
+  const zip = await starter();
+  const files = unzipSync(zip);
+  if (
+    JSON.parse(new TextDecoder().decode(files['package.json'])).version !== version ||
+    !files['.github/workflows/pages.yml'] ||
+    !files['package-lock.json']
+  ) {
+    throw new Error('The starter and working tree must be from the same version. Commit the release first.');
+  }
+  const cache = resolve('.astro');
+  mkdirSync(cache, { recursive: true });
+  const sandbox = mkdtempSync(join(cache, 'official-demo-'));
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      if (path.endsWith('/')) continue;
+      const where = resolve(sandbox, path);
+      if (!where.startsWith(sandbox + sep)) throw new Error('Invalid source path');
+      mkdirSync(dirname(where), { recursive: true });
+      writeFileSync(where, content);
+    }
+    symlinkSync(resolve('node_modules'), join(sandbox, 'node_modules'), 'junction');
+    for (const [from, to] of [
+      ['widgets.ts', 'site/widgets.ts'],
+      ['audio', 'public/audio'],
+      ['AfterPost.astro', 'site/extensions/AfterPost.astro'],
+    ])
+      cpSync(join(sandbox, 'scripts/demo-widgets', from), join(sandbox, to), { recursive: true });
+    const out = build('demo', sandbox);
+    writeFileSync(join(out, 'setup', 'awai-v' + version + '.zip'), zip);
+  } finally {
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
+function serve(kind) {
+  const origin = new URL(siteOrigin(kind));
+  if (origin.protocol !== 'http:' || !origin.port) throw new Error('Use local HTTP addresses with ports for preview.');
+  const dir = resolve('dist-' + kind);
+  if (!existsSync(join(dir, 'index.html'))) throw new Error('Run npm run build:' + kind + ' first.');
+  const files = sirv(dir, { dev: true, etag: true });
+  const app = createServer((req, res) => {
+    const pathname = new URL(req.url, origin).pathname;
+    if (!pathname.endsWith('/') && !pathname.includes('.') && existsSync(join(dir, pathname, 'index.html'))) {
+      res.writeHead(308, { Location: pathname + '/' + new URL(req.url, origin).search }).end();
+      return;
+    }
+    files(req, res, () => {
+      res.writeHead(404, { 'Content-Type': 'text/html;charset=utf-8' });
+      res.end(readFileSync(join(dir, pathname.startsWith('/en/') ? 'en/404.html' : '404.html')));
+    });
+  });
+  app.listen(Number(origin.port), origin.hostname.replace(/^\[|\]$/g, ''), () => console.log(kind, origin.href));
+}
+
+if (action === 'demo') await demo();
+else if (action === 'docs') build('docs', repo);
+else if (action === 'preview') {
+  serve('demo');
+  serve('docs');
+} else throw new Error('Choose demo, docs or preview.');

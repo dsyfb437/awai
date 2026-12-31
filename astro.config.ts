@@ -1,3 +1,5 @@
+import { documentSearch } from './vendor/document-search';
+import { handbook, showcase, siteOrigin } from './vendor/showcase';
 import { dictionary } from './src/i18n/messages';
 import { selectEdition, localeBuild } from './vendor/locales';
 import path from 'path';
@@ -81,10 +83,24 @@ export function defineTheme(options: ThemeOptions = {}) {
   const mode = command === 'dev' && process.env.AWAI_DRAFTS === '1' ? 'drafts' : command;
   const config = path.join(profile, 'config.yaml');
   const settings = readThemeConfig(config);
+  if (handbook || showcase) {
+    settings.SITE.site = siteOrigin(handbook ? 'docs' : 'demo');
+    settings.SITE.base = '/';
+    settings.I18N.language = 'zh-CN';
+    settings.I18N.locales = ['en'];
+    if (handbook) {
+      settings.SITE.name = 'Awai Docs';
+      settings.METADATA.description =
+        process.env.AWAI_EDITION === 'en'
+          ? 'Install Awai, write a post and publish your blog.'
+          : '安装 Awai，写第一篇文章，配置和发布博客。';
+    }
+  }
   const edition = selectEdition(settings);
   const cacheDir =
     (options.cacheDir ?? path.join('.astro', (options.profile ? 'site-' : 'awai-') + mode)) +
-    (edition ? '-' + edition : '');
+    (edition ? '-' + edition : '') +
+    (handbook ? '-docs' : showcase ? '-demo' : '');
   if (!settings.SITE.author?.trim() && options.defaultAuthor) settings.SITE.author = options.defaultAuthor.trim();
   const messages = dictionary(settings.I18N.language);
   const english = /^en(?:-|$)/i.test(settings.I18N.language);
@@ -99,7 +115,8 @@ export function defineTheme(options: ThemeOptions = {}) {
     '~': path.join(__dirname, 'src'),
   };
   return defineConfig({
-    publicDir: options.publicDir ?? './public',
+    ...(handbook ? { srcDir: './handbook' } : {}),
+    publicDir: handbook ? './handbook/public' : (options.publicDir ?? './public'),
     cacheDir,
     output: 'static',
     prerenderConflictBehavior: 'error',
@@ -188,13 +205,13 @@ export function defineTheme(options: ThemeOptions = {}) {
         Logger: 1,
       }),
 
-      articleRoutes(__dirname, settings.APP_BLOG),
-      siteExtensions(profile),
-      ...(options.extra ?? []),
-      siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
+      ...(handbook
+        ? []
+        : [articleRoutes(__dirname, settings.APP_BLOG), siteExtensions(profile), ...(options.extra ?? [])]),
+      handbook ? documentSearch() : siteSearch(settings.APP_BLOG.post.spoilers, settings.SITE),
       localFonts(profile, settings.UI.fonts),
       localeBuild(settings),
-      releaseChecks(settings.SITE.hostedPaths, settings.I18N),
+      releaseChecks(settings.SITE.hostedPaths, settings.I18N, !handbook),
     ],
 
     image: {

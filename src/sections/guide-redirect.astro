@@ -1,0 +1,38 @@
+---
+import { chapters } from '~/utils/guide';
+import { siteLink } from '../../vendor/showcase';
+import { ui } from '~/utils/ui';
+import { I18N } from 'astrowind:config';
+
+export function getStaticPaths() {
+  return [undefined, ...chapters.map(({ slug }) => slug)].map((chapter) => ({ params: { chapter } }));
+}
+const slug = Astro.params.chapter;
+const chapter = siteLink('docs', slug || '');
+const url = slug === 'preview' ? siteLink('demo', 'setup') : chapter;
+const anchors =
+  slug === 'preview'
+    ? (chapters
+        .find((c) => c.slug === slug)
+        ?.entry.getHeadings()
+        .map((h) => h.slug) ?? [])
+    : [];
+---
+
+<!doctype html>
+<html lang={I18N.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={url} />
+    <title>Awai</title>
+    <script is:inline define:vars={{ url, chapter, anchors }}>
+      const fragment = location.hash.slice(1);
+      const section = anchors.some((id) => id === fragment || encodeURIComponent(id) === fragment);
+      location.replace((section ? chapter : url) + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={'0;url=' + url} /></noscript>
+  </head>
+  <body data-pagefind-ignore><a href={url}>{ui('前往新页面', 'Continue to the new page')}</a></body>
+</html>

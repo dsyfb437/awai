@@ -157,8 +157,10 @@ async function probe(browser, enabled) {
     await go('2/');
     assert.equal(await page.locator('.journal-list > li').count(), 5);
     assert.equal(await page.locator('.journal-list .cover').count(), 0);
-    assert.match(await first('article:has(a[href*="/posts/inbox/"]) .copy p').innerText(), /inbox\.md/);
     assert.ok((await first('article:has(a[href*="/posts/old-links/"]) .copy p').innerText()).length > 55);
+    await go('3/');
+    assert.equal(await page.locator('.journal-list > li').count(), 2);
+    assert.match(await first('article:has(a[href*="/posts/inbox/"]) .copy p').innerText(), /inbox\.md/);
 
     await go('posts/markdown/');
     const outline = '.post-outline summary';
@@ -238,6 +240,7 @@ async function probe(browser, enabled) {
       for (const path of [
         '',
         '2/',
+        '3/',
         'archive/',
         'posts/by-the-sea/',
         'posts/markdown/',

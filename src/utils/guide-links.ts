@@ -1,3 +1,4 @@
+import { exampleLink, handbook } from '../../vendor/showcase.ts';
 import type { RehypePlugin } from '@astrojs/markdown-remark';
 import { h } from 'hastscript';
 import { visit } from 'unist-util-visit';
@@ -8,8 +9,8 @@ export const guideLinks =
   () =>
   (tree, file) => {
     const source = file.path.replaceAll('\\', '/');
-    if (!/(?:^|\/)docs\/(?:en\/)?guide\/[^/]+\.md$/.test(source)) return;
-    const reference = source.endsWith('/reference.md');
+    const guide = /(?:^|\/)docs\/(?:en\/)?guide\/[^/]+\.md$/.test(source);
+    const reference = guide && source.endsWith('/reference.md');
     visit(tree, 'element', (node) => {
       // Keep the Markdown table usable on GitHub. Each YAML key is also a
       // linkable address on the site, even when JavaScript is disabled.
@@ -30,9 +31,11 @@ export const guideLinks =
       }
       const href = node.properties.href;
       if (node.tagName !== 'a' || typeof href !== 'string') return;
+      node.properties.href = exampleLink(href);
+      if (!guide) return;
       const chapter = href.match(/^(?:\.\/)?([a-z0-9-]+)\.md([?#].*)?$/i);
       if (!chapter) return;
-      const route = [...base.split('/').filter(Boolean), 'guide', chapter[1]].join('/');
+      const route = [...base.split('/').filter(Boolean), ...(handbook ? [] : ['guide']), chapter[1]].join('/');
       node.properties.href = '/' + route + (trailingSlash ? '/' : '') + (chapter[2] ?? '');
     });
   };

@@ -11,8 +11,6 @@ description: "A few examples, with the source and the result side by side."
 category: Writing
 tags: ["Markdown","Typography"]
 series: Writing guide
-image: /media/notebook.webp
-imageAlt: An open notebook, a fountain pen and a red hair clip by the window
 ---
 
 ## Paragraphs and quotes

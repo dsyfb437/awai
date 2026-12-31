@@ -1,4 +1,5 @@
 ---
+import { showcase } from '../../../vendor/showcase';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { Icon } from 'astro-icon/components';
 import { APP_BLOG, SITE, I18N, METADATA } from 'astrowind:config';
@@ -26,7 +27,7 @@ const [Home] = Object.values(
 const filename = 'home' + (I18N.folder ? '.' + I18N.folder : '') + '.md';
 const intro =
   Object.entries(openings).find(([key]) => key.endsWith('/' + filename))?.[1] ??
-  (SITE.preset === 'demo' ? examples['./openings/' + languageOf(I18N.language) + '.md'] : undefined);
+  (SITE.preset === 'demo' && !showcase ? examples['./openings/' + languageOf(I18N.language) + '.md'] : undefined);
 const meta = intro?.frontmatter;
 const Content = !meta?.hidden && intro?.Content;
 const ids = meta?.featured ?? [];

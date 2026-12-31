@@ -1,3 +1,4 @@
+import { showcase, siteLink } from '../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { getAsset, getPermalink, taxonomyPages } from '~/utils/permalinks';
 import { enabledSections, sectionTitles, type Section } from '~/utils/section-labels';
@@ -35,17 +36,30 @@ export const headerData = {
           },
           ...group(
             ui('栏目', 'Explore'),
-            ['projects', 'dynamic', 'gallery', 'bangumi', 'booknav', 'friends', 'guestbook', 'sponsor'],
+            [
+              'projects',
+              'dynamic',
+              ...(showcase ? [] : ['gallery' as const]),
+              'bangumi',
+              'booknav',
+              'friends',
+              'guestbook',
+              'sponsor',
+            ],
             'tabler:layout-grid'
           ),
-          ...(enabledSections.includes('guide')
+          ...(enabledSections.includes('guide') && !showcase
             ? [
                 { ...link(sectionTitles.guide, 'guide'), icon: 'tabler:book' },
                 { ...link(ui('建站', 'Set up'), 'guide/preview'), icon: 'tabler:adjustments' },
               ]
             : []),
+          ...(showcase ? [link(ui('相册', 'Gallery'), 'gallery')] : []),
           ...(enabledSections.includes('about')
             ? [{ ...link(ui('关于', 'About'), 'about'), icon: 'tabler:user' }]
+            : []),
+          ...(showcase
+            ? [{ text: ui('文档', 'Docs'), href: siteLink('docs'), external: true, reload: true, icon: 'tabler:book' }]
             : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
@@ -65,7 +79,9 @@ export const footerData = {
   // links 可放 { title, links: [{ text, href }] } 分组；secondaryLinks 是站名下的小链接。
   // 可选 footNote 覆盖默认版权与主题署名，支持 HTML。
   links: [],
-  secondaryLinks: [],
+  secondaryLinks: showcase
+    ? [link(ui('建站向导', 'Setup wizard'), 'setup'), { text: ui('文档', 'Docs'), href: siteLink('docs') }]
+    : [],
   socialLinks: [
     { ariaLabel: ui('RSS 订阅', 'RSS feed'), icon: 'tabler:rss', href: getAsset('rss.xml') },
     { ariaLabel: ui('Atom 订阅', 'Atom feed'), icon: 'tabler:atom', href: getAsset('atom.xml') },

@@ -9,25 +9,25 @@ const local = (zh: string, en: string) => (interfaceLanguage === 'en' ? en : zh)
 export const demo = {
   profile: {
     introduction: local(
-      '这里是 Awai 的演示站。Awai（あわい）取自日语里的「間」，指两样东西之间的空间。',
-      'This is the Awai demo. The name comes from あわい, a Japanese word for the space between two things.'
+      '我是小林。坐电车喜欢靠窗，出门带相机，偶尔把沿途的事写在这里。',
+      'I’m Kobayashi. I take the window seat, carry a camera and sometimes write about the trip.'
     ),
-    founded: '2026-12-02',
+    founded: '2025-12-28',
     timeline: [
       {
-        date: '2026-12-02',
-        text: local('从个人博客整理出第一版 beta。', 'The first beta grew out of a personal blog.'),
+        date: '2025-12-28',
+        text: local('拿到冲洗好的照片，开了这个博客。', 'I picked up a roll of developed film and started this blog.'),
       },
       {
         date: '2026-12-05',
-        text: local('主题定名为 Awai，演示站上线。', 'Awai got its name and this demo went live.'),
+        text: local(
+          '把散落在几台电脑里的照片放进了相册。',
+          'I put the photos scattered across a few computers into an album.'
+        ),
       },
       {
-        date: '2026-12-26',
-        text: local(
-          '加了建站向导，可以带着自己的文章试排、下载。',
-          'The setup wizard now lets you try your own posts and download the site.'
-        ),
+        date: '2026-12-07',
+        text: local('写完了海边那趟车的事。', 'I wrote about the train ride along the coast.'),
       },
     ],
     cards: [
@@ -110,17 +110,17 @@ export const demo = {
   albums: [
     {
       slug: 'desk-and-window',
-      title: local('示例相册', 'At the window'),
-      date: '2026-11-18',
+      title: local('窗里，窗外', 'On both sides of the window'),
+      date: '2026-12-06',
       tags: [local('日常', 'Everyday')],
       photos: [
         {
           src: 'media/notebook.webp',
-          alt: local('窗边摊开的空白笔记本和一支蓝色钢笔', 'An open notebook and a blue pen by the window'),
+          alt: local('早上，在窗边写明信片', 'Writing postcards by the window that morning'),
         },
         {
           src: 'media/evening.webp',
-          alt: local('雨后街角亮起的三扇窗', 'Three lit windows on a street corner after rain'),
+          alt: local('下午五点二十一，猫还没回头', '5:21 pm. Still waiting for the cat to turn around'),
         },
       ],
     },

@@ -1,0 +1,194 @@
+---
+import './search.css';
+import { Icon } from 'astro-icon/components';
+import { ui } from '~/utils/ui';
+import { getAsset, getPermalink } from '~/utils/permalinks';
+import { chapters } from '~/utils/guide';
+const label = ui('搜索文档', 'Search docs');
+const quick = ['getting-started', 'reference', 'services', 'deployment'].map((slug) =>
+  chapters.find((c) => c.slug === slug)!
+);
+---
+
+<aw-doc-search data-index={getAsset('topics.json')} hidden>
+  <button type="button" class="find-button" aria-label={label} aria-haspopup="dialog">
+    <Icon name="tabler:search" width="19" height="19" /><span>{label}</span><kbd>Ctrl K</kbd>
+  </button>
+  <dialog aria-label={label}>
+    <label>
+      <Icon name="tabler:search" width="21" height="21" />
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={ui('搜索章节或配置项', 'Search chapters and settings')}
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        autofocus
+      />
+      <button type="button" aria-label={ui('关闭', 'Close')}>Esc</button>
+    </label>
+    <small role="status" aria-live="polite"></small>
+    <ul class="quick">
+      {
+        quick.map((item) => (
+          <li>
+            <a href={item.href}>{item.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="results"></ul>
+    <noscript><a href={getPermalink('reference')}>{ui('配置速查', 'Settings index')}</a></noscript>
+  </dialog>
+</aw-doc-search>
+<script>
+  import { ui, english } from '~/utils/ui';
+  import type { Topic } from '../vendor/document-search';
+  function normalized(text: string) {
+    return text.normalize('NFKC').toLowerCase().trim();
+  }
+  function rank(topic: Topic, query: string) {
+    const target = normalized(topic.name);
+    if (target === query || (topic.key && target.endsWith('.' + query))) return 110;
+    if (topic.href.endsWith('/getting-started/') && /^(?:install(?:ation)?|getting started|安装|开始使用)$/.test(query))
+      return 105;
+    if (target.includes(query)) return 80 + (target.startsWith(query) ? 5 : 0) + (topic.key ? 4 : 0);
+    const text = normalized(topic.text);
+    if (text.includes(query)) return 45 + (topic.key ? 3 : 0);
+    const together = target + ' ' + text;
+    return query.split(/\s+/).every((term) => together.includes(term)) ? 24 : 0;
+  }
+  let data: Promise<Topic[]> | undefined;
+  class DocSearch extends HTMLElement {
+    private events?: AbortController;
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const trigger = this.querySelector('button')!;
+      const dialog = this.querySelector('dialog')!;
+      const input = dialog.querySelector('input')!;
+      const status = dialog.querySelector('small')!;
+      const quick = dialog.querySelector<HTMLElement>('.quick')!;
+      const results = dialog.querySelector<HTMLElement>('.results')!;
+      if (/Macintosh|iPhone|iPad/.test(navigator.userAgent)) trigger.querySelector('kbd')!.textContent = '⌘ K';
+      let active = 0;
+      const items = () => Array.from((quick.hidden ? results : quick).querySelectorAll('a'));
+      const select = (index: number) => {
+        const links = items();
+        if (!links.length) return;
+        active = (index + links.length) % links.length;
+        for (const [i, a] of links.entries()) a.toggleAttribute('data-active', i === active);
+        if (dialog.open) links[active].scrollIntoView({ block: 'nearest' });
+      };
+      const search = async () => {
+        const query = normalized(input.value);
+        results.replaceChildren();
+        quick.hidden = !!query;
+        active = 0;
+        if (!query) {
+          status.textContent = ui('常用页面', 'Quick links');
+          select(0);
+          return;
+        }
+        status.textContent = ui('搜索中…', 'Searching…');
+        try {
+          data ??= fetch(this.dataset.index!).then((r) => {
+            if (!r.ok) throw Error();
+            return r.json() as Promise<Topic[]>;
+          });
+          const index = await data;
+          if (signal.aborted || normalized(input.value) !== query) return;
+          const found = index
+            .map((topic) => ({ topic, score: rank(topic, query) }))
+            .filter((item) => item.score)
+            .sort((a, b) => b.score - a.score || a.topic.name.length - b.topic.name.length);
+          status.textContent = found.length
+            ? english
+              ? found.length + ' matches'
+              : '找到 ' + found.length + ' 处'
+            : ui('没有找到，换个关键词试试。', 'No results. Try a different word.');
+          for (const { topic } of found.slice(0, 30)) {
+            const item = document.createElement('li'),
+              link = document.createElement('a');
+            link.href = topic.href;
+            const name = document.createElement('strong');
+            name.textContent = topic.name;
+            link.append(name);
+            if (topic.title !== topic.name) {
+              const title = document.createElement('span');
+              title.textContent = topic.title;
+              link.append(title);
+            }
+            const position = normalized(topic.text).indexOf(query);
+            if (position >= 0 || topic.key) {
+              const line = document.createElement('p');
+              const start = Math.max(0, position - 26);
+              line.textContent =
+                (start ? '…' : '') +
+                topic.text.slice(start, start + 110) +
+                (topic.text.length > start + 110 ? '…' : '');
+              link.append(line);
+            }
+            item.append(link);
+            results.append(item);
+          }
+          select(0);
+        } catch {
+          data = undefined;
+          status.textContent = ui(
+            '暂时无法加载搜索，请使用章节目录。',
+            'Search is unavailable. Browse the chapters instead.'
+          );
+        }
+      };
+      const open = () => {
+        if (dialog.open) return;
+        input.value = '';
+        dialog.showModal();
+        input.focus();
+        void search();
+      };
+      this.hidden = false;
+      trigger.addEventListener('click', open, { signal });
+      input.addEventListener('input', () => void search(), { signal });
+      dialog.addEventListener(
+        'click',
+        (e) => {
+          if (e.target instanceof Element && e.target.closest('a,button')) dialog.close();
+          if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.isComposing || e.defaultPrevented) return;
+          if (
+            ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') ||
+            (!dialog.open &&
+              e.key === '/' &&
+              !(e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')))
+          ) {
+            e.preventDefault();
+            open();
+          } else if (dialog.open && e.target === input) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              select(active + (e.key === 'ArrowDown' ? 1 : -1));
+            }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              items()[active]?.click();
+            }
+          }
+        },
+        { signal }
+      );
+    }
+    disconnectedCallback() {
+      this.events?.abort();
+    }
+  }
+  if (!customElements.get('aw-doc-search')) customElements.define('aw-doc-search', DocSearch);
+</script>

@@ -16,7 +16,23 @@ const hint = current && ui('切换语言（当前为{language}）').replace('{la
   current && links.length > 1 && (
     <details class="relative" data-languages>
       <summary class:list={[style, 'cursor-pointer list-none']} aria-label={hint} title={hint}>
-        <Icon name="tabler:language" class="size-[22px]" aria-hidden="true" />
+        {/* Keep the two glyphs of Tabler's language icon independently movable. */}
+        <svg
+          data-icon="tabler:language"
+          class="size-[22px]"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M9 6.371C9 10.789 6.761 13 4 13m0-6.629h7M5 9c0 2.144 2.252 3.908 6 4M6.694 3l.793.582" />
+          <path d="M12 20l4-9l4 9m-.9-2h-6.2" />
+        </svg>
       </summary>
       <ul class="language-list absolute end-0 top-full z-50">
         {links.map((link) => (
@@ -57,6 +73,43 @@ const hint = current && ui('切换语言（当前为{language}）').replace('{la
   details[open] > summary {
     background: var(--aw-soft);
     color: var(--aw-link);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary svg {
+      overflow: visible;
+    }
+    summary path {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    summary path:last-child {
+      animation-delay: 95ms;
+    }
+    details[open] > summary path,
+    summary:focus-visible path {
+      animation-name: aw-language;
+      animation-duration: 0.32s;
+      animation-timing-function: ease-in-out;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      summary:hover path {
+        animation-name: aw-language;
+        animation-duration: 0.32s;
+        animation-timing-function: ease-in-out;
+      }
+    }
+  }
+  @keyframes aw-language {
+    0%,
+    100% {
+      transform: none;
+    }
+    43% {
+      transform: translateY(-2px) scale(1.1);
+    }
+    78% {
+      transform: translateY(0.35px);
+    }
   }
   .language-list {
     width: max-content;

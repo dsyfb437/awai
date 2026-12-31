@@ -1,0 +1,141 @@
+aw-doc-search {
+  display: block;
+  min-width: 0;
+}
+.find-button {
+  height: 2.5rem;
+  gap: 0.65rem;
+  text-align: left;
+  color: var(--aw-dim);
+  width: min(100%, 21.5rem);
+  border: 1px solid var(--rail);
+  background: var(--chip);
+  border-radius: 0.625rem;
+  font-size: 0.91rem;
+  padding: 0 0.65rem 0 0.85rem;
+}
+.find-button svg {
+  flex: none;
+}
+.find-button:hover {
+  border-color: var(--aw-link);
+}
+.find-button kbd,
+aw-doc-search label button {
+  font: 480 0.77rem/1.5 var(--ui);
+  padding: 0.02rem 0.4rem;
+  color: var(--aw-dim);
+  border: 1px solid var(--aw-line);
+  border-radius: 0.3rem;
+  background: var(--aw-paper);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+aw-doc-search dialog {
+  position: fixed;
+  inset: min(13dvh, 7rem) 0 auto;
+  margin: auto;
+  padding: 0.4rem;
+  width: min(calc(100% - 2rem), 38rem);
+  max-height: 78dvh;
+  border: 1px solid var(--aw-line);
+  border-radius: 1rem;
+  background: var(--aw-paper);
+  color: var(--aw-title);
+  box-shadow: 0 1rem 5rem rgba(15, 47, 67, 0.15);
+  overflow: hidden;
+}
+aw-doc-search dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+aw-doc-search dialog::backdrop {
+  background: #081a2a5e;
+  backdrop-filter: blur(3px);
+}
+html:has(aw-doc-search dialog[open]) {
+  overflow: hidden;
+}
+aw-doc-search label {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--rail);
+  color: var(--aw-link);
+}
+aw-doc-search label input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  font: 460 1.09rem/1.6 var(--ui);
+  color: var(--aw-title);
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
+aw-doc-search label button {
+  min-height: 1.75rem;
+}
+aw-doc-search small {
+  font-size: 0.85rem;
+  color: var(--aw-dim);
+  padding: 0.8rem 0.8rem 0.4rem;
+}
+aw-doc-search ul {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+aw-doc-search li a {
+  display: block;
+  color: var(--aw-title);
+  padding: 0.7rem 0.86rem;
+  border-radius: 0.6rem;
+  line-height: 1.45;
+  outline-offset: -2px;
+  overflow-wrap: anywhere;
+}
+aw-doc-search li [data-active],
+aw-doc-search a:hover {
+  background: var(--aw-soft);
+  color: var(--aw-link);
+}
+aw-doc-search li strong {
+  font-size: 1rem;
+  font-weight: 620;
+}
+aw-doc-search li span,
+aw-doc-search li p {
+  font-size: 0.89rem;
+  color: var(--aw-dim);
+}
+aw-doc-search li span {
+  margin-inline-start: 0.75rem;
+}
+aw-doc-search li p {
+  margin: 0.28rem 0 0;
+}
+@media (width < 45rem) {
+  .find-button {
+    padding: 0;
+    justify-content: center;
+    background: none;
+    border: 0;
+    width: 2.15rem;
+    height: 2.45rem;
+    color: var(--aw-body);
+  }
+  .find-button kbd,
+  .find-button span {
+    display: none;
+  }
+  aw-doc-search dialog {
+    inset-block-start: 0.7rem;
+    max-height: min(calc(100dvh - 2rem), 32rem);
+  }
+  aw-doc-search li span {
+    margin: 0;
+    display: block;
+  }
+}
