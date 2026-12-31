@@ -2,15 +2,13 @@
 import { Icon } from 'astro-icon/components';
 import type { MarkdownHeading } from 'astro';
 import Layout from '~/layouts/Layout.astro';
-import { languageLinks } from '~/utils/editions';
-import LanguageMenu from '~/components/common/LanguageMenu.astro';
-import ToggleTheme from '~/components/common/ToggleTheme.astro';
-import shore from '~/assets/shore.svg?url&no-inline';
+import Header from '~/components/widgets/Header.astro';
 import { english, ui } from '~/utils/ui';
 import { getAsset, getPermalink } from '~/utils/permalinks';
 import { siteLink } from '../vendor/showcase';
 import { version } from '../package.json';
 import { chapters, guideGroups } from '~/utils/guide';
+import GitHubLink from './GitHubLink.astro';
 import Search from './Search.astro';
 import './style.css';
 
@@ -24,9 +22,13 @@ const { current = '', title, description, headings = [] } = Astro.props;
 const here = chapters.findIndex((c) => c.slug === current);
 const next = chapters[here + 1];
 const previous = here === 0 ? { title: ui('概览', 'Overview'), href: getPermalink('/') } : chapters[here - 1];
-const versions = await languageLinks(Astro.url.pathname);
 const home = getPermalink('/');
-const groupIcons = ['rocket', 'adjustments-horizontal', 'pencil', 'layout-grid', 'transfer', 'book-2'];
+const navigation = [
+  { text: ui('文档', 'Docs'), href: home },
+  { text: ui('配置速查', 'Reference'), href: getPermalink('reference') },
+  { text: ui('建站向导', 'Setup wizard'), href: siteLink('demo', 'setup'), reload: true },
+  { text: ui('演示站', 'Live demo'), href: siteLink('demo'), reload: true },
+];
 const repo = 'https://github.com/dsyfb437/awai';
 const label = ui('文档目录', 'Documentation');
 const notFound = current === '404';
@@ -34,7 +36,8 @@ const notFound = current === '404';
 
 <Layout
   metadata={{
-    title: title + ' · Awai Docs',
+    title: current ? title + ' · Awai Docs' : title,
+    openGraph: { siteName: 'Awai Docs' },
     ignoreTitleTemplate: true,
     description,
     ...(notFound
@@ -44,45 +47,33 @@ const notFound = current === '404';
 >
   <div class="manual">
     <a class="manual-skip" href="#aw-main">{ui('跳至正文', 'Skip to content')}</a>
-    <header class="manual-bar" data-pagefind-ignore>
-      <div class="manual-row">
-        <a href={home} class="manual-brand" aria-label="Awai Docs">
-          <img src={shore} width="32" height="32" alt="" />
-          <b>Awai</b><span>Docs</span>
-        </a>
+    <Header isSticky links={navigation} showRssFeed={false} showLinkIcons={false}>
+      <Fragment slot="tools">
         <Search />
-        <nav class="manual-tools" aria-label={ui('站点工具', 'Site tools')}>
-          <a href={siteLink('demo')} class="demo-link" data-astro-reload
-            >{ui('演示站', 'Live demo')}<Icon name="tabler:arrow-up-right" width="15" height="15" /></a
-          >
-          <a href={repo} class="manual-icon manual-code" aria-label="GitHub" title="GitHub"
-            ><Icon name="tabler:brand-github" width="21" height="21" /></a
-          >
-          <LanguageMenu links={versions} class="manual-icon" />
-          <ToggleTheme class="manual-icon" iconClass="size-5" />
-        </nav>
-      </div>
-    </header>
-    <div class="manual-grid">
+        <GitHubLink href={repo} />
+      </Fragment>
+    </Header>
+    <div class="manual-grid reader">
       <aw-handbook-nav class="manual-side" data-pagefind-ignore>
         <details name="docs-menu">
           <summary>
-            <Icon name="tabler:menu-2" width="18" height="18" />{label}
+            <Icon name="tabler:book" width="18" height="18" />{label}
             <Icon name="tabler:chevron-down" class="side-caret" width="16" height="16" />
           </summary>
         </details>
         <nav class="manual-index" aria-label={label}>
-          <a href={home} class="overview-link" aria-current={!current ? 'page' : undefined}
-            ><Icon name="tabler:book" width="18" height="18" />{ui('概览', 'Overview')}</a
-          >
           {
             guideGroups.map(({ group, items }, i) => (
               <section>
-                <h2>
-                  <Icon name={'tabler:' + (groupIcons[i] || 'folder')} width="17" height="17" />
-                  {group}
-                </h2>
+                <h2>{group}</h2>
                 <ul>
+                  {i === 0 && (
+                    <li>
+                      <a href={home} aria-current={!current ? 'page' : undefined}>
+                        {ui('概览', 'Overview')}
+                      </a>
+                    </li>
+                  )}
                   {items.map(({ title, href, slug }) => (
                     <li>
                       <a href={href} aria-current={current === slug ? 'page' : undefined}>
@@ -124,36 +115,42 @@ const notFound = current === '404';
         }
       </aw-handbook-nav>
       <main tabindex="-1" id="aw-main">
-        <slot />
-        {
-          !notFound && (
-            <footer class="chapter-tail" data-pagefind-ignore>
-              {current && (
-                <a
-                  class="edit-guide"
-                  href={repo + '/edit/main/docs/' + (english ? 'en/' : '') + 'guide/' + current + '.md'}
-                >
-                  <Icon name="tabler:pencil" width="16" height="16" />
-                  {ui('在 GitHub 上编辑此页', 'Edit this page on GitHub')}
-                </a>
-              )}
-              <nav aria-label={ui('手册翻页', 'Guide navigation')}>
-                {previous && (
-                  <a rel="prev" href={previous.href}>
-                    <small>← {ui('上一页', 'Previous')}</small>
-                    {previous.title}
+        <article>
+          <slot />
+          {
+            !notFound && (
+              <footer class="chapter-tail" data-pagefind-ignore>
+                {current && (
+                  <a
+                    class="edit-guide"
+                    href={repo + '/edit/main/docs/' + (english ? 'en/' : '') + 'guide/' + current + '.md'}
+                  >
+                    <Icon name="tabler:pencil" width="16" height="16" />
+                    {ui('在 GitHub 上编辑此页', 'Edit this page on GitHub')}
                   </a>
                 )}
-                {next && (
-                  <a rel="next" href={next.href}>
-                    <small>{ui('下一页', 'Next')} →</small>
-                    {next.title}
-                  </a>
-                )}
-              </nav>
-            </footer>
-          )
-        }
+                <nav data-post-navigation aria-label={ui('手册翻页', 'Guide navigation')}>
+                  {previous && (
+                    <a rel="prev" href={previous.href}>
+                      <span>
+                        <span aria-hidden="true">←</span> {ui('上一页', 'Previous')}
+                      </span>
+                      <span>{previous.title}</span>
+                    </a>
+                  )}
+                  {next && (
+                    <a rel="next" href={next.href}>
+                      <span>
+                        {ui('下一页', 'Next')} <span aria-hidden="true">→</span>
+                      </span>
+                      <span>{next.title}</span>
+                    </a>
+                  )}
+                </nav>
+              </footer>
+            )
+          }
+        </article>
       </main>
     </div>
   </div>
@@ -177,9 +174,8 @@ const notFound = current === '404';
       document.addEventListener(
         'keydown',
         (e) => {
-          const language = document.querySelector<HTMLDetailsElement>('.manual-tools details[open]');
-          if (e.key !== 'Escape') return;
-          const menu = language || this.querySelector<HTMLDetailsElement>('details[open]');
+          if (e.key !== 'Escape' || e.defaultPrevented) return;
+          const menu = this.querySelector<HTMLDetailsElement>('details[open]');
           if (menu) {
             menu.open = false;
             menu.querySelector('summary')?.focus();
@@ -191,8 +187,6 @@ const notFound = current === '404';
         'click',
         (e) => {
           if (!(e.target instanceof Element)) return;
-          if (!e.target.closest('.manual-tools details'))
-            document.querySelector('.manual-tools details[open]')?.removeAttribute('open');
           if (!details.contains(e.target) && (!nav.contains(e.target) || e.target.closest('a'))) details.open = false;
           const chapter = this.querySelector<HTMLDetailsElement>('.chapter-menu[open]');
           if (chapter && (!chapter.contains(e.target) || e.target.closest('a'))) chapter.open = false;

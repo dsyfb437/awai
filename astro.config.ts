@@ -89,7 +89,7 @@ export function defineTheme(options: ThemeOptions = {}) {
     settings.I18N.language = 'zh-CN';
     settings.I18N.locales = ['en'];
     if (handbook) {
-      settings.SITE.name = 'Awai Docs';
+      settings.SITE.name = 'Awai';
       settings.METADATA.description =
         process.env.AWAI_EDITION === 'en'
           ? 'Install Awai, write a post and publish your blog.'

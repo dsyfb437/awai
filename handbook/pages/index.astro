@@ -1,7 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Shell from '../Shell.astro';
-import Coast from '../Coast.astro';
+import { Image } from 'astro:assets';
+import notebook from '../../public/media/notebook.webp';
 import { siteLink, starterLink } from '../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { getPermalink } from '~/utils/permalinks';
@@ -33,7 +34,13 @@ const description = ui(
         <h1 data-pagefind-meta="title">{ui('Awai 文档', 'Awai docs')}</h1>
         <p>{description}</p>
       </div>
-      <Coast />
+      <Image
+        src={notebook}
+        alt=""
+        widths={[320, 480, 640, 800]}
+        sizes="(max-width: 34rem) 90vw, 18rem"
+        loading="eager"
+      />
     </header>
 
     <h2 id="new">{sections[0][1]}</h2>
@@ -43,7 +50,7 @@ const description = ui(
           '想先看看自己的文章排出来是什么样？把一篇 Markdown 和配图拖进',
           'Want to see how a post will look? Drop a Markdown file and its images into the '
         )
-      }<a href={siteLink('demo', 'setup')} data-astro-reload
+      }<a class="whitespace-nowrap" href={siteLink('demo', 'setup')} data-astro-reload
         >{ui('建站向导', 'setup wizard')}<Icon name="tabler:arrow-up-right" class="inline size-4" /></a
       >{
         ui(

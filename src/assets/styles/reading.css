@@ -243,7 +243,7 @@
   color: var(--aw-dim);
   font: 450 14px/22px var(--ui);
 }
-#awai-shore .reader article[data-post-id] > header h1 {
+#awai-shore .reader :is(article[data-post-id] > header, .chapter-heading) h1 {
   margin: 0;
   font: 746 1em/1.38 var(--aw-display);
   letter-spacing: -0.006em;
@@ -451,7 +451,7 @@
     padding-bottom: 58px;
     --reading-size: var(--aw-reading-size, 17px);
   }
-  #awai-shore .reader article[data-post-id] > header h1 {
+  #awai-shore .reader :is(article[data-post-id] > header, .chapter-heading) h1 {
     font-size: clamp(24px, 6.9vw, 32px);
   }
   #awai-shore .reader .post-meta {

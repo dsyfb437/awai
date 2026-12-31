@@ -21,10 +21,13 @@ export function trackOutline(outline: HTMLElement, prose: HTMLElement) {
   function update() {
     frame = 0;
     let next: HTMLAnchorElement | undefined;
+    // A short last section may never reach the reading line, even at the end of the page.
+    const atEnd =
+      window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
     for (const { heading, link } of sections) {
       if (heading.hidden) continue;
       next ??= link;
-      if (heading.getBoundingClientRect().top > readingLine) break;
+      if (!atEnd && heading.getBoundingClientRect().top > readingLine) break;
       next = link;
     }
     if (next === active) return;

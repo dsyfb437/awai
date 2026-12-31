@@ -1,5 +1,6 @@
 ---
 import './search.css';
+import SearchGlyph from '~/components/common/SearchGlyph.astro';
 import { Icon } from 'astro-icon/components';
 import { ui } from '~/utils/ui';
 import { getAsset, getPermalink } from '~/utils/permalinks';
@@ -11,8 +12,16 @@ const quick = ['getting-started', 'reference', 'services', 'deployment'].map((sl
 ---
 
 <aw-doc-search data-index={getAsset('topics.json')} hidden>
-  <button type="button" class="find-button" aria-label={label} aria-haspopup="dialog">
-    <Icon name="tabler:search" width="19" height="19" /><span>{label}</span><kbd>Ctrl K</kbd>
+  <button
+    type="button"
+    class="find-button inline-grid size-11 place-items-center rounded-md hover:bg-current/5"
+    data-search-link
+    aria-label={label}
+    aria-keyshortcuts="Control+k Meta+k /"
+    aria-haspopup="dialog"
+    title={label}
+  >
+    <SearchGlyph />
   </button>
   <dialog aria-label={label}>
     <label>
@@ -71,7 +80,8 @@ const quick = ['getting-started', 'reference', 'services', 'deployment'].map((sl
       const status = dialog.querySelector('small')!;
       const quick = dialog.querySelector<HTMLElement>('.quick')!;
       const results = dialog.querySelector<HTMLElement>('.results')!;
-      if (/Macintosh|iPhone|iPad/.test(navigator.userAgent)) trigger.querySelector('kbd')!.textContent = '⌘ K';
+      const shortcut = /Macintosh|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
+      trigger.title = trigger.getAttribute('aria-label') + ' (' + shortcut + ')';
       let active = 0;
       const items = () => Array.from((quick.hidden ? results : quick).querySelectorAll('a'));
       const select = (index: number) => {
@@ -164,12 +174,11 @@ const quick = ['getting-started', 'reference', 'services', 'deployment'].map((sl
         'keydown',
         (e) => {
           if (e.isComposing || e.defaultPrevented) return;
-          if (
-            ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') ||
-            (!dialog.open &&
-              e.key === '/' &&
-              !(e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')))
-          ) {
+          if (dialog.open && e.key === 'Escape') {
+            // Some browsers only clear a non-empty search input on the first Esc.
+            e.preventDefault();
+            dialog.close();
+          } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             open();
           } else if (dialog.open && e.target === input) {

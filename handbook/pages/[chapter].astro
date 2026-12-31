@@ -1,6 +1,7 @@
 ---
 import Shell from '../Shell.astro';
 import { chapters } from '~/utils/guide';
+import { getPermalink } from '~/utils/permalinks';
 import { ui } from '~/utils/ui';
 import PostBody from '~/components/blog/PostBody.astro';
 import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
@@ -17,7 +18,11 @@ const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3)
 <Shell {headings} current={chapter.slug} title={chapter.title} description={chapter.description}>
   <PostBody headings={headings}>
     <header class="chapter-heading not-prose">
-      <div class="chapter-group">{chapter.group}</div>
+      <div class="post-meta flex gap-1.5">
+        <a href={getPermalink('/')}>{ui('文档', 'Docs')}</a>
+        <Icon name="tabler:chevron-right" width="13" height="13" aria-hidden="true" />
+        {chapter.group}
+      </div>
       <h1 data-pagefind-meta="title">{chapter.title}</h1>
       {
         chapter.tool === 'preview' && (

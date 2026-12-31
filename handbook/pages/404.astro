@@ -1,14 +1,18 @@
 ---
 import Shell from '../Shell.astro';
+import Coast from '../Coast.astro';
 import { getPermalink } from '~/utils/permalinks';
 import { ui } from '~/utils/ui';
 const title = ui('找不到这一页', 'Page not found');
 ---
 
 <Shell current="404" title={title}>
-  <div class="chapter-heading">
-    <div class="chapter-group">404</div>
-    <h1>{title}</h1>
-    <a class="go-setup" href={getPermalink('/')}>{ui('回到文档首页', 'Documentation home')}</a>
+  <div class="chapter-heading introduction">
+    <div>
+      <div class="post-meta">404</div>
+      <h1>{title}</h1>
+      <a class="go-setup" href={getPermalink('/')}>{ui('回到文档首页', 'Documentation home')}</a>
+    </div>
+    <Coast />
   </div>
 </Shell>
