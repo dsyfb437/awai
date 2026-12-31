@@ -50,6 +50,7 @@ for (const locale of ['', ...(i18n?.locales ?? [])]) {
   const directory = path.join(root, locale);
   const home = readFileSync(path.join(directory, 'index.html'), 'utf8');
   assert.ok(home.includes('lang="' + lang + '"'), lang + ' lang');
+  assert.equal(/<details\b[^>]*data-languages\b/.test(home), Boolean(i18n?.locales?.length), lang + ' language menu');
   const updates = path.join(directory, 'dynamic', 'index.html');
   if (existsSync(updates)) {
     const html = readFileSync(updates, 'utf8');

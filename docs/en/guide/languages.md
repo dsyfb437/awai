@@ -42,10 +42,14 @@ published: 2026-12-08
 ---
 ```
 
-Each key is unique within an edition. A missing or unpublished translation sends the visitor to the other home page. Only published translations appear in alternate links. Each edition has its own Pagefind index, RSS and Atom feeds.
+Use each key once per edition. Only published translations appear in alternate links. Each edition has its own Pagefind index, RSS and Atom feeds.
+
+Open the language menu in the header. A check mark shows the current language. Choose another language to read the same post in translation. If a translation is missing or still a draft, the menu labels the link **Home** and takes you to that edition’s home page.
+
+![The language menu on the demo home page with English checked](../../preview/languages-en.webp)
 
 ## Preview both
 
 For live editing use `npm run dev` for the main language or `npm run dev:locale -- ja` for the Japanese edition in this example. Each development server runs one language, so the switcher is hidden.
 
-To test the switcher, run `npm run build`, then `npm run preview`. Check both URLs before deploying the entire `dist/` directory. The English and Chinese demos include translated guides and setup tools. Japanese and Traditional Chinese localize the site interface. Custom content, navigation labels and external comment widgets are up to you.
+To test the switcher, run `npm run build`, then `npm run preview`. Check both URLs before deploying the entire `dist/` directory. The English and Chinese demos include translated guides and setup tools. Japanese and Traditional Chinese localize the site interface. Write your own translations for posts and custom navigation labels. See [comment settings](services.md) for supported widget languages.

@@ -12,6 +12,8 @@ aliases: [接入服务]
 
 [Awai 演示站的留言板](https://azusaaa.com/awai/guestbook/)接了 Twikoo，提交会公开留言。下载的模板没有预填服务地址。使用 `demo` 预设时，`demoComments` 只把留言保存在当前浏览器。要让读者看到同一条留言，在 `site/services.ts` 配置下面任意一种服务。
 
+多语言博客可以让评论区跟着页面切换。将 `twikoo.lang`、`giscus.lang`、`waline.lang` 或 `artalk.locale` 设为 `'auto'` 即可。新模板默认这样设置。已有博客更新后会保留原来的配置。Disqus 的语言在其后台设置。
+
 ### Twikoo
 
 1. 按 [Twikoo 部署说明](https://twikoo.js.org/backend.html)部署服务，取得 HTTPS 服务地址或云开发环境 ID。
@@ -32,7 +34,7 @@ export const giscus = {
   repoId: '从 data-repo-id 复制',
   category: 'Announcements',
   categoryId: '从 data-category-id 复制',
-  lang: 'zh-CN',
+  lang: 'auto',
   sdkUrl: 'https://esm.sh/giscus',
   reactions: true,
   inputPosition: 'top' as 'top' | 'bottom',
@@ -51,8 +53,10 @@ export const giscus = {
 ### Artalk
 
 1. 在 [Artalk](https://artalk.js.org/) 后台添加站点，设置允许访问的域名。把后端根地址填入 `artalk.server`，把后台的**站点名称**填入 `artalk.site`。留空时使用博客站名，迁移旧评论时沿用原来的名称。
-2. 在 `commentOrder` 中保留 `'artalk'`。默认使用 v2 的 ES 模块与配套样式。自托管时将 `sdkUrl` 指向 `Artalk.mjs`，`cssUrl` 指向 `Artalk.css`。
+2. 在 `commentOrder` 中保留 `'artalk'`。模板使用 2.11.0 版客户端。自托管时将 `sdkUrl` 指向 `Artalk.mjs`，`cssUrl` 指向同版本的 `Artalk.css`。
 3. 在两篇文章间切换，检查评论各自归属的页面。改名或更换固定链接后找不到原有评论时，先核对站点名和路径。
+
+如果需要日语或繁体中文，自托管时还要把同版本的 `i18n/ja.mjs` 和 `i18n/zh-TW.mjs` 放在 `Artalk.mjs` 旁的 `i18n/` 目录。打开 Artalk 时只加载当前语言需要的文件。加载失败时，日语回退到英语，繁体中文回退到简体中文。
 
 ### Disqus
 

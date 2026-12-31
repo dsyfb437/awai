@@ -1,5 +1,6 @@
 ---
-import { SITE } from 'astrowind:config';
+import { SITE, I18N } from 'astrowind:config';
+import { languageOf } from '~/i18n/locales';
 import { ui } from '~/utils/ui';
 import type { ExtraService } from '~/utils/comment-services';
 import * as services from '~site/services';
@@ -10,8 +11,14 @@ interface Props {
 }
 const { service, path } = Astro.props;
 const display = { waline: 'Waline', artalk: 'Artalk', disqus: 'Disqus' }[service];
-const configured: Record<string, unknown> = { ...services };
-const config = configured[service];
+const config: Record<string, unknown> = { ...services[service] };
+const lang = languageOf(I18N.language);
+if (service === 'waline' && config.lang === 'auto') {
+  config.lang = { en: 'en-US', ja: 'ja-JP', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' }[lang];
+}
+if (service === 'artalk' && config.locale === 'auto') {
+  config.locale = lang;
+}
 ---
 
 <aw-extra-comments

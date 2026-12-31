@@ -64,6 +64,21 @@ function loadStyle(source: string, signal: AbortSignal) {
   });
 }
 
+// Artalk bundles English and Simplified Chinese. Its other ESM packs register
+// themselves when imported. Keep the SDK and translations on the same host/version.
+async function artalkLocale(sdk: URL, locale: unknown) {
+  const pack = locale === 'ja-JP' ? 'ja' : locale;
+  if (pack !== 'ja' && pack !== 'zh-TW') return locale;
+  const url = new URL('./i18n/' + pack + '.mjs', sdk);
+  try {
+    await import(/* @vite-ignore */ url.href);
+    return pack;
+  } catch {
+    // Self-hosted clients may omit the optional language files.
+    return pack === 'zh-TW' ? 'zh-CN' : 'en';
+  }
+}
+
 class ExtraComments extends HTMLElement {
   private unwatch?: () => void;
   private controller?: AbortController;
@@ -117,8 +132,9 @@ class ExtraComments extends HTMLElement {
         const url = new URL(sdkUrl, document.baseURI);
         if (this.retries) url.searchParams.set('retry', String(this.retries));
         const moduleUrl = url.href;
-        const [sdk]: [{ init: Init }, void] = await Promise.all([
+        const [sdk, locale]: [{ init: Init }, unknown, void] = await Promise.all([
           import(/* @vite-ignore */ moduleUrl),
+          this.dataset.provider === 'artalk' ? artalkLocale(url, config.locale) : undefined,
           loadStyle(cssUrl, signal),
         ]);
         if (signal.aborted) return;
@@ -137,6 +153,7 @@ class ExtraComments extends HTMLElement {
             : sdk.init({
                 ...config,
                 el: mount,
+                locale,
                 server: config.server.trim(),
                 site: config.site?.trim() || this.dataset.site,
                 pageKey: path,

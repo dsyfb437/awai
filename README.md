@@ -13,11 +13,23 @@
 <a href="https://azusaaa.com/awai/en/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark-en.webp">
-    <img src="./docs/preview/desktop-en.webp" alt="Awai home page with selected posts and a list of illustrated essays">
+    <img src="./docs/preview/desktop-en.webp" alt="The Awai home page on desktop and mobile, in light and dark modes">
   </picture>
 </a>
 
-[Mobile](./docs/preview/mobile-en.webp) · [Without covers](https://azusaaa.com/awai/en/2/) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Article layout](https://azusaaa.com/awai/en/posts/markdown-extensions/)
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="./docs/preview/list-en.webp"><img src="./docs/preview/list-en.webp" alt="List"></a><br>List</td>
+    <td width="33%" align="center"><a href="./docs/preview/grid-en.webp"><img src="./docs/preview/grid-en.webp" alt="Grid"></a><br>Grid</td>
+    <td width="33%" align="center"><a href="./docs/preview/plain-en.webp"><img src="./docs/preview/plain-en.webp" alt="Without covers"></a><br>Without covers</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://azusaaa.com/awai/en/guide/preview/#try-sample"><strong>Try your own Markdown</strong></a> ·
+  <a href="https://azusaaa.com/awai/en/posts/markdown-extensions/">Article layout</a> ·
+  <a href="./docs/preview/mobile-en.webp">Mobile view</a>
+</p>
 
 ## Features
 

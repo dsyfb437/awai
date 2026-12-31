@@ -1,6 +1,8 @@
 ---
 import { ui } from '~/utils/ui';
 import { giscus } from '~site/services';
+import { I18N } from 'astrowind:config';
+import { languageOf } from '~/i18n/locales';
 ---
 
 <firefly-giscus data-sdk={giscus.sdkUrl ?? 'https://esm.sh/giscus'}>
@@ -17,7 +19,7 @@ import { giscus } from '~site/services';
       emitMetadata="0"
       inputPosition={giscus.inputPosition ?? 'top'}
       theme="light"
-      lang={giscus.lang}
+      lang={giscus.lang === 'auto' ? languageOf(I18N.language) : giscus.lang}
       loading="lazy"></giscus-widget>
   </template>
   <div data-comment-status role="status" class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
@@ -44,8 +46,13 @@ import { giscus } from '~site/services';
   import { watchCommentActivation } from '~/utils/comment-client';
 
   let sdkPromise: Promise<unknown> | undefined;
+  let failedImports = 0;
   function loadSdk(moduleUrl: string) {
-    sdkPromise ??= import(/* @vite-ignore */ moduleUrl).catch((error) => {
+    // A failed dynamic import stays cached under its original URL.
+    const url = new URL(moduleUrl, document.baseURI);
+    if (failedImports) url.searchParams.set('retry', String(failedImports));
+    sdkPromise ??= import(/* @vite-ignore */ url.href).catch((error) => {
+      failedImports += 1;
       sdkPromise = undefined;
       throw error;
     });

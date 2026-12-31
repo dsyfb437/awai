@@ -11,10 +11,15 @@ Open `site/services.ts`. The live demo’s guestbook accepts public comments. It
 
 - **Twikoo**. Set `twikoo.envId` to your service endpoint or environment ID. Allow the blog’s origin in the service settings. Leave `twikoo.lang` set to `'auto'` to match each edition, or choose a fixed language such as `'en'`. On multilingual sites, `'auto'` also localizes the comment box placeholder. Set `placeholder: null` in `twikoo` to use the dashboard text across editions. Single-language sites already use the dashboard text.
 - **Giscus**. Enable GitHub Discussions, install the app and copy the repository, category and IDs from the [configuration page](https://giscus.app/).
-- **Waline** and **Artalk**. Supply the URL of a public server you control. Match the site name and language to that server.
+- **Waline**. Set `waline.serverURL` to the server address without `/api`.
+- **Artalk**. Set `artalk.server` to the server address and `artalk.site` to the site name in the dashboard. Keep the original site name when moving an existing comment section.
 - **Disqus**. Enter the site shortname.
 
-Keep your chosen services in `commentOrder`. Check an existing thread after changing permalinks. Widget languages belong to the providers. Never put an admin password or a private key in a client-side setting.
+The template sets `twikoo.lang`, `giscus.lang`, `waline.lang` and `artalk.locale` to `'auto'` to follow the page language. Updates preserve your existing settings. Set the Disqus language in its dashboard.
+
+If you host the Artalk client yourself, use matching versions of `Artalk.mjs` and `Artalk.css`. The template uses 2.11.0. For Japanese or Traditional Chinese, copy `i18n/ja.mjs` or `i18n/zh-TW.mjs` into an `i18n/` folder next to `Artalk.mjs`. If a pack fails to load, Japanese falls back to English and Traditional Chinese to Simplified Chinese.
+
+Keep your chosen services in `commentOrder`. Check an existing thread after changing permalinks. Never put an admin password or a private key in a client-side setting.
 
 For example, to show Giscus first and use Waline for page views, configure both services and edit these two exports in `site/services.ts`.
 

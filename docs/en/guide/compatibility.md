@@ -22,6 +22,10 @@ npm run preview
 - If both sides changed the same theme file, the update stops before writing files. Resolve the conflicts and run the check again.
 - To undo the most recent update, run `npm run theme:rollback` from the same folder, then `npm ci` and `npm run doctor`. Rollback stops if you have since edited an affected file.
 
+## Comment languages
+
+If your previous configuration selected a fixed language, updating to 1.10 keeps that choice. To follow the page language, set `lang` to `'auto'` for Twikoo, Giscus or Waline in `site/services.ts`. Artalk uses `locale`. If you host its scripts yourself, check the [client version and language packs](services.md). Choose the Disqus language in its dashboard.
+
 ## Runtime
 
 Use Node.js 22.23.4 or later. We recommend Node.js 24. The output in `dist/` is static. Your web host does not need Node.js.

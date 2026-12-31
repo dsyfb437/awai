@@ -13,11 +13,23 @@
 <a href="https://azusaaa.com/awai/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
-    <img src="./docs/preview/desktop.webp" alt="Awai 演示站首页，精选文章下方是按时间排列的文章和封面">
+    <img src="./docs/preview/desktop.webp" alt="Awai 在电脑和手机上的首页，分别展示浅色和深色外观">
   </picture>
 </a>
 
-[手机首页](./docs/preview/mobile.webp) · [无封面列表](https://azusaaa.com/awai/2/) · [深色模式](./docs/preview/desktop-dark.webp) · [文章页](https://azusaaa.com/awai/posts/markdown-extensions/)
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="./docs/preview/list.webp"><img src="./docs/preview/list.webp" alt="封面列表"></a><br>封面列表</td>
+    <td width="33%" align="center"><a href="./docs/preview/grid.webp"><img src="./docs/preview/grid.webp" alt="双栏网格"></a><br>双栏网格</td>
+    <td width="33%" align="center"><a href="./docs/preview/plain.webp"><img src="./docs/preview/plain.webp" alt="纯文字"></a><br>纯文字</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://azusaaa.com/awai/guide/preview/#try-sample"><strong>用自己的文章试试排版</strong></a> ·
+  <a href="https://azusaaa.com/awai/posts/markdown-extensions/">文章页</a> ·
+  <a href="./docs/preview/mobile.webp">手机预览</a>
+</p>
 
 ## 主题特色
 

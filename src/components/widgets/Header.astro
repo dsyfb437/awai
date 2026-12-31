@@ -507,6 +507,15 @@ const persistKey = `header-${Array.from(
         },
         { signal }
       );
+      if (languages) {
+        document.addEventListener(
+          'focusin',
+          (event) => {
+            if (languages.open && !languages.contains(event.target as Node)) languages.open = false;
+          },
+          { signal }
+        );
+      }
       for (const button of dropdowns) {
         const group = button.closest('li')!;
         button.addEventListener(

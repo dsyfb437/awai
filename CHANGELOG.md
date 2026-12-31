@@ -1,5 +1,13 @@
 # 更新记录
 
+## [v1.10.0](https://github.com/dsyfb437/awai/releases/tag/v1.10.0) · 2026-12-31
+
+- 双语和多语言站点都用同一个语言菜单。当前语言旁有对勾。文章没有译文时，菜单会标明链接通往对应语言的首页。单语言站点仍然隐藏入口。
+- Giscus、Waline 和 Artalk 可以跟随页面语言。新模板默认开启，已有站点保留原设置。Artalk 客户端更新到 2.11.0，日语和繁体中文语言包按需加载。
+- 修复手机上多个评论页签超出屏幕、Giscus 入口脚本首次加载失败后点重试没有重新请求的问题。
+- 更新中英文手册和预览图，方便对照同一组文章在列表、网格和无封面列表中的效果。
+- [语言与译文](docs/guide/languages.md) · [评论设置](docs/guide/services.md) · [English guide](docs/en/guide/services.md) · [验证记录](docs/verification.md)
+
 ## [v1.9.0](https://github.com/dsyfb437/awai/releases/tag/v1.9.0) · 2026-12-28
 
 - 导航栏可选音乐播放器。支持歌单、进度、音量、循环方式和 LRC 同步歌词。用站内链接打开下一篇文章时，音乐会接着放。

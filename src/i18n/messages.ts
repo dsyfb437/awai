@@ -110,6 +110,11 @@ export const messages: Record<string, [string, string, string]> = {
   本地草稿: ['Local drafts', 'ローカルの下書き', '本機草稿'],
   草稿预览: ['Draft preview', '下書きのプレビュー', '草稿預覽'],
   全部草稿: ['All drafts', 'すべての下書き', '所有草稿'],
+  '切换语言（当前为{language}）': [
+    'Switch language (currently {language})',
+    '言語を切り替える（現在は{language}）',
+    '切換語言（目前為{language}）',
+  ],
   首页: ['Home', 'ホーム', '首頁'],
   仅本机预览: ['Local preview', 'ローカルプレビューのみ', '僅供本機預覽'],
   草稿: ['Drafts', '下書き', '草稿'],

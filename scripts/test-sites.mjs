@@ -104,7 +104,7 @@ function twikooOptions(html) {
   return JSON.parse(attributes.replaceAll('&quot;', '"'));
 }
 
-function checkLanguages() {
+async function checkLanguages() {
   const dir = copySite(root, '译文');
   const file = 'site/config.yaml';
   const config = load(read(dir, file));
@@ -120,6 +120,19 @@ function checkLanguages() {
   config.apps.blog.post.permalink = '/writing/%year%/%slug%';
   write(dir, file, dump(config));
   useTwikoo(dir);
+  const services = 'site/services.ts';
+  write(
+    dir,
+    services,
+    read(dir, services)
+      .replace("repo: ''", "repo: 'owner/comments'")
+      .replace("repoId: ''", "repoId: 'R_test'")
+      .replace("category: ''", "category: 'Comments'")
+      .replace("categoryId: ''", "categoryId: 'DIC_test'")
+      .replace("serverURL: ''", "serverURL: 'https://waline.example.org'")
+      .replace("server: ''", "server: 'https://artalk.example.org'")
+      .replace("shortname: ''", "shortname: 'example-comments'")
+  );
   const commentHints = {
     'zh-CN': '写点什么吧…',
     en: 'Write a comment…',
@@ -186,6 +199,21 @@ function checkLanguages() {
     const lang = tag === 'ja' ? 'ja-JP' : tag || 'zh-CN';
     assert.equal(options.lang, lang);
     assert.equal(options.placeholder, commentHints[lang]);
+    const language = tag || 'zh-CN';
+    const menu = html.match(/<details\b[^>]*data-languages\b[\s\S]*?<\/details>/)?.[0];
+    assert.ok(menu?.includes('tabler:language') && menu.includes('tabler:check'));
+    const selected = menu.match(/<span\b[^>]*aria-current="true"[^>]*>/g);
+    assert.equal(selected?.length, 1);
+    assert.ok(selected[0].includes('lang="' + language + '"'));
+    assert.equal((menu.match(/data-aw-locale\b/g) ?? []).length, 3);
+    assert.ok(!menu.includes('hreflang="' + language + '"') && !menu.includes('<small'));
+    assert.equal((html.match(/data-comment-tab=/g) ?? []).length, 5);
+    assert.ok(html.match(/<giscus-widget\b[^>]+>/)?.[0].includes('lang="' + language + '"'));
+    const providers = [...html.matchAll(/<aw-extra-comments\b[^>]+>/g)].map(([element]) =>
+      JSON.parse(element.match(/data-options="([^"]+)"/)[1].replaceAll('&quot;', '"'))
+    );
+    assert.equal(providers.find((config) => config.serverURL)?.lang, tag === 'en' ? 'en-US' : lang);
+    assert.equal(providers.find((config) => config.server)?.locale, language);
     for (const [locale, name, date] of entries) {
       const route = ['/notes', locale, 'writing', date, name].filter(Boolean).join('/');
       assert.ok(html.includes('href="https://journal.awai.cn' + route + '"'), route);
@@ -197,6 +225,11 @@ function checkLanguages() {
   const unpaired = read(dist, 'writing/2024/extra/index.html');
   assert.ok(!unpaired.includes('hreflang="x-default"'));
   assert.ok(unpaired.includes('href="/notes/en"'));
+  if (process.env.AWAI_TEST_COMMENTS === '1') {
+    const { checkCommentTabs } = await import('./test-comment-tabs.mjs');
+    await checkCommentTabs(dist);
+  }
+  assert.equal((unpaired.match(/<small\b[^>]*>首页<\/small>/g) ?? []).length, 3);
   for (const [, body] of files(dist)) {
     assert.ok(!body.includes('Hidden draft 4821') && !body.includes('Private text 3951'));
   }
@@ -239,6 +272,7 @@ function checkStart() {
   let dist = build(dir);
   assert.deepEqual(json(dist, 'api/allPostMeta.json'), []);
   assert.doesNotMatch(read(dist, 'index.html'), /new-post -- hello|dev:drafts|\/__drafts\//);
+  assert.doesNotMatch(read(dist, 'index.html'), /<details\b[^>]*data-languages\b/);
   assert.deepEqual(json(dist, 'api/dynamic.json'), []);
   assert.equal(count(dist), 0, '空站不应索引导航、页脚或示例');
   assert.match(read(dist, 'archive/index.html'), /暂时还没有文章/);
@@ -626,7 +660,7 @@ async function checkUpgrade() {
 try {
   checkCompatibility();
   checkStart();
-  checkLanguages();
+  await checkLanguages();
   await checkMigrations();
   if (previous) await checkUpgrade();
   else console.log('传入上一版的源码目录可以一并测试升级和回退。');

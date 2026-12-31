@@ -68,6 +68,28 @@ async function probe(browser, enabled) {
   const hidden = (css) => first(css).waitFor({ state: 'hidden' });
   try {
     await go('friends/');
+    const languages = page.locator('details[data-languages]');
+    if (await languages.count()) {
+      const trigger = '[data-languages] summary';
+      const selected = '[data-languages] [aria-current="true"]';
+      await press(trigger);
+      await visible(selected);
+      assert.equal(await first(selected).getAttribute('lang'), 'zh-CN');
+      await noOverflow(page);
+      if (enabled) {
+        await page.keyboard.press('Escape');
+        await hidden(selected);
+        await focus(page, trigger);
+        await press(trigger, 'Space');
+      }
+      await languages.locator('a[hreflang="en"]').click();
+      await page.waitForURL(url('en/friends/'));
+      await press(trigger);
+      assert.equal(await first(selected).innerText(), 'English');
+      await noOverflow(page);
+      await languages.locator('a[hreflang="zh-CN"]').click();
+      await page.waitForURL(url('friends/'));
+    }
     const friends = page.locator('[data-friend-order="daily"]');
     const titles = () => friends.locator('li:not([hidden]) strong').allTextContents();
     const all = await titles();

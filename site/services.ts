@@ -21,7 +21,7 @@ export const giscus = {
   repoId: '', // data-repo-id
   category: '', // Discussions 分类的名称
   categoryId: '', // 同一个分类的 data-category-id
-  lang: 'zh-CN',
+  lang: 'auto', // 跟随页面语言，或填服务支持的语言代码。
   sdkUrl: 'https://esm.sh/giscus', // 提供 giscus-widget 的 ES 模块；有自托管副本时可换网址
   reactions: true, // 评论上方的表情回应
   inputPosition: 'top' as 'top' | 'bottom', // 评论框在讨论上方或下方
@@ -31,7 +31,7 @@ export const giscus = {
 // Waline v3。填写后端根地址，不加 /api；客户端脚本与样式可改用自己托管的同版本文件。
 export const waline = {
   serverURL: '',
-  lang: 'zh-CN',
+  lang: 'auto', // 跟随页面语言，或填服务支持的语言代码。
   login: 'enable' as 'enable' | 'disable' | 'force',
   emoji: [] as string[], // 按需加入 Waline 表情包地址。默认不额外请求第三方表情资源
   sdkUrl: 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist/waline.js',
@@ -42,9 +42,9 @@ export const waline = {
 export const artalk = {
   server: '',
   site: '',
-  locale: 'zh-CN',
-  sdkUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.mjs',
-  cssUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.css',
+  locale: 'auto', // 跟随页面语言。自托管时将日语和繁体中文语言包一并放在 dist/i18n/。
+  sdkUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.11.0/dist/Artalk.mjs',
+  cssUrl: 'https://cdn.jsdelivr.net/npm/artalk@2.11.0/dist/Artalk.css',
 };
 
 // Disqus 后台的 Website Shortname，仅填短名。评论串以文章路径区分。

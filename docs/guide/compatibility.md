@@ -25,6 +25,10 @@ npm run preview
 
 预览时打开一篇旧文章，核对原网址、评论和图片。发布步骤见[部署与发布](deployment.md)。
 
+## 评论区的语言
+
+更新到 1.10 后，原来固定使用中文的评论区仍会显示中文。想让它随页面切换，在 `site/services.ts` 里把所用服务的 `lang` 改成 `'auto'`。Artalk 用 `locale`，Disqus 在后台设置。自托管 Artalk 的站点请核对[客户端版本和语言包](services.md#artalk)。
+
 ## 运行环境
 
 - 构建最低要求是 Node.js 22.23.4。推荐 Node.js 24，使用源码附带的锁文件运行 `npm ci`。
