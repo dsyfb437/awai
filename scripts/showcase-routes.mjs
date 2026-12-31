@@ -34,8 +34,12 @@ export const homeHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Accept
 
 export function siteRoutes(out, kind) {
   const home = '^/(?:index[.]html)?$';
-  // Vercel matches full language tags. In-app browsers may omit the bare
-  // language. An unmatched locale must continue to the English fallback.
+  // Vercel may choose a q=0 tag when no other locale matches.
+  // Negotiate only when Chinese is acceptable. Otherwise fall through to English.
+  const acceptsChinese =
+    /^(?:.*,)?\s*[zZ][hH](?:-[a-zA-Z0-9-]+)?(?:\s*;\s*[qQ]\s*=\s*(?:1(?:\.0*)?|0?\.0*[1-9]\d*))?\s*(?:,.*)?$/;
+  const has = [{ type: 'header', key: 'accept-language', value: acceptsChinese.source }];
+  // Vercel matches complete tags. Some browsers send only a regional tag.
   const redirect = {};
   for (const tag of [
     'zh',
@@ -66,7 +70,7 @@ export function siteRoutes(out, kind) {
   }
   return [
     { src: home, headers: homeHeaders, continue: true },
-    { src: home, locale: { redirect }, continue: true },
+    { src: home, has, locale: { redirect }, continue: true },
     { src: home, status: 307, headers: { Location: '/en/' } },
     { src: '^/(en|zh)$', status: 308, headers: { Location: '/$1/' } },
     {

@@ -31,6 +31,14 @@ test('Vercel keeps named editions, shared ZIPs and old Chinese paths distinct', 
   for (const tag of ['zh', 'zh-CN', 'zh-TW', 'zh-Hant-HK', 'en', 'en-US', 'en-GB', 'fr-FR', '']) {
     assert.equal(home.locale.redirect[tag] ?? fallback.headers.Location, '/' + homeLocale(tag) + '/');
   }
+  const acceptsChinese = new RegExp(home.has[0].value);
+  for (const header of ['fr-FR,zh;q=0', 'zh-CN;q=0.000', 'zh-TW; q=0.0, en', 'en-GB', '']) {
+    assert.doesNotMatch(header, acceptsChinese);
+    assert.equal(homeLocale(header), 'en');
+  }
+  for (const header of ['zh-CN', 'zh-Hant-HK,zh;q=0', 'zh;q=1.0', 'fr, zh;q=0.001', 'en,zh-TW;q=0.9']) {
+    assert.match(header, acceptsChinese);
+  }
   const legacy = routes.find((route) => route.headers?.Location === '/zh/$1');
   for (const path of ['/zh/', '/en/', '/en/posts/markdown/', '/zh/setup/', '/missing/']) {
     assert.doesNotMatch(path, new RegExp(home.src));
