@@ -4,7 +4,7 @@
 
 ## 本地查看
 
-在仓库根目录使用 Node.js 24，先运行 `npm ci`。演示站和向导的下载包都从当前 Git 提交生成，改过示例、样式或版本号后先在本地提交。文档正文仍在 `docs/guide/` 和 `docs/en/guide/`。
+在仓库根目录使用 Node.js 24，先运行 `npm ci`。演示站从当前 Git 提交构建，改过示例、样式或版本号后先在本地提交。文档正文仍在 `docs/guide/` 和 `docs/en/guide/`。
 
 ```sh
 npm run build:demo

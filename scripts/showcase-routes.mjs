@@ -33,10 +33,41 @@ export function legacySource(out) {
 export const homeHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Accept-Language' };
 
 export function siteRoutes(out, kind) {
+  const home = '^/(?:index[.]html)?$';
+  // Vercel matches full language tags. In-app browsers may omit the bare
+  // language. An unmatched locale must continue to the English fallback.
+  const redirect = {};
+  for (const tag of [
+    'zh',
+    'zh-CN',
+    'zh-TW',
+    'zh-HK',
+    'zh-SG',
+    'zh-MO',
+    'zh-MY',
+    'zh-Hans',
+    'zh-Hant',
+    'zh-Hans-CN',
+    'zh-Hans-SG',
+    'zh-Hant-TW',
+    'zh-Hant-HK',
+    'zh-Hant-MO',
+    'en',
+    'en-US',
+    'en-GB',
+    'en-AU',
+    'en-CA',
+    'en-IN',
+    'en-NZ',
+    'en-SG',
+    'en-HK',
+  ]) {
+    redirect[tag] = '/' + tag.slice(0, 2) + '/';
+  }
   return [
-    { src: '^/(?:index[.]html)?$', headers: homeHeaders, continue: true },
-    { src: '^/(?:index[.]html)?$', locale: { redirect: { zh: '/zh/', en: '/en/' } } },
-    { src: '^/(?:index[.]html)?$', status: 307, headers: { Location: '/en/' } },
+    { src: home, headers: homeHeaders, continue: true },
+    { src: home, locale: { redirect }, continue: true },
+    { src: home, status: 307, headers: { Location: '/en/' } },
     { src: '^/(en|zh)$', status: 308, headers: { Location: '/$1/' } },
     {
       src: '^/(?:en|zh)/_astro/(.*)$',
