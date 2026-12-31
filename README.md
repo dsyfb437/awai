@@ -104,7 +104,7 @@ src/content/
 public/             Static files copied as-is
 ```
 
-Add an introduction and featured posts in [`site/home.md`](./docs/en/guide/site-and-navigation.md#a-short-introduction). Put custom components and scripts in [`site/extensions/`](./docs/en/guide/customization.md). Both are optional.
+Add a bio, an optional illustration and featured posts in [`site/home.md`](./docs/en/guide/site-and-navigation.md#a-short-introduction). Put custom components and scripts in [`site/extensions/`](./docs/en/guide/customization.md). Both are optional.
 
 ## Commands
 

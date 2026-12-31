@@ -10,6 +10,10 @@ aliases: [1.x, 兼容性, 版本支持]
 
 在博客根目录运行 `npm run theme:check`。它通过 Git 读取 [Awai 的发布版本](https://github.com/dsyfb437/awai/releases)，比较当前版本、本地改动和目标版本，列出要更新的文件。检查不会修改博客。
 
+从 GitHub 模板或建站向导创建的博客，源码可能比同版本的标签多几次提交。新版工具会核对这些提交，只有内容一致的文件才会被识别为原版。更新目标仍然是发布标签。
+
+用 1.11.0 建站时，如果检查结果里有自己没改过的文件，把[独立升级脚本](https://awai-demo.vercel.app/setup/awai-upgrade.mjs)保存到博客根目录，运行 `node awai-upgrade.mjs check`。确认有新版且没有冲突后，用 `node awai-upgrade.mjs apply` 替代下面的第一条命令。需要撤回时运行 `node awai-upgrade.mjs rollback`。
+
 确认更新范围后，先提交或备份自己的改动，再执行以下命令。
 
 ```sh

@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { dirname, join, resolve, sep } from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
 import sirv from 'sirv';
-import { siteOrigin } from '../vendor/showcase.ts';
+import { siteOrigin, publishedStarter } from '../vendor/showcase.ts';
 import { configureDemo, copyPublishedArticle } from './showcase-services.mjs';
 import { homeHeaders, homeLocale, legacySource, siteRoutes } from './showcase-routes.mjs';
 import { previewMusic } from './preview-music.mjs';
@@ -15,10 +15,6 @@ const action = process.argv[2];
 const repo = process.cwd();
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const cli = resolve('node_modules/astro/bin/astro.mjs');
-
-// The wizard and handbook already served this revision as awai-v1.11.0.zip.
-// Updating the two sites must not replace the contents of a published download.
-const publishedStarter = version === '1.11.0' ? '535872dd53e5b69212ddb39ee9a0eda79ec6b6e4' : '';
 
 async function sourceZip(revision = '') {
   // Never include local settings, ignored files or deployment variables.
@@ -119,6 +115,9 @@ async function demo() {
     mkdirSync(join(out, 'setup'), { recursive: true });
     const download = publishedStarter ? await sourceZip(publishedStarter) : source;
     writeFileSync(join(out, 'setup', 'awai-v' + version + '.zip'), download);
+    // Keep tagged starter URLs immutable. Only the opt-in preview needs newer files.
+    if (publishedStarter) writeFileSync(join(out, 'setup', 'awai-main.zip'), source);
+    writeFileSync(join(out, 'setup', 'awai-upgrade.mjs'), files['scripts/upgrade.mjs']);
     return out;
   } finally {
     rmSync(sandbox, { recursive: true, force: true });

@@ -5,14 +5,18 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { Icon } from 'astro-icon/components';
 import { APP_BLOG, SITE, I18N, METADATA } from 'astrowind:config';
 import { findPostsByIds } from '~/utils/blog';
-import { getPermalink } from '~/utils/permalinks';
-import { ui } from '~/utils/ui';
+import { getAsset, getPermalink } from '~/utils/permalinks';
+import { english, ui } from '~/utils/ui';
 import { languageOf } from '~/i18n/locales';
 
 interface Intro {
   Content: AstroComponentFactory;
   frontmatter: {
     title?: string;
+    subtitle?: string;
+    illustration?: string;
+    illustrationDark?: string;
+    illustrationAlt?: string;
     description?: string;
     lang?: string;
     links?: Array<{ text: string; href: string }>;
@@ -33,6 +37,7 @@ const intro =
 const showDemo = showcase && !intro && !Home;
 const meta = intro?.frontmatter;
 const Content = !meta?.hidden && intro?.Content;
+const illustrated = !!(Content && meta?.illustration);
 const ids = meta?.featured ?? [];
 const links = meta?.links ?? [];
 if (
@@ -55,31 +60,79 @@ function toHref(input: string) {
   const [path, suffix] = href.split(/(?=[?#])(.+)/);
   return getPermalink(path) + (suffix ?? '');
 }
+function imagePath(value: string) {
+  const path = typeof value === 'string' ? value.trim() : '';
+  if (/^https:\/\/[^/]/i.test(path)) {
+    const url = new URL(path);
+    if (!url.username && !url.password) return url.href;
+  }
+  if (/^\/[^/]/.test(path) && !/[\\?#]|(?:^|\/)\.{1,2}(?:\/|$)/.test(decodeURIComponent(path))) return getAsset(path);
+  throw new Error(filename + ' 中的插图请填写 shoreline、/images/ 开头的本地路径或 HTTPS 地址。');
+}
+const [description, writing] = english
+  ? ['A simple and playful Astro blog theme', 'with support for Markdown and MDX.']
+  : ['一款简洁而灵动的 Astro 博客主题，', '支持 Markdown 和 MDX 写作。'];
 ---
 
-{showDemo && <ShowcaseOpening />}
+{
+  showDemo && (
+    <ShowcaseOpening
+      title="Awai"
+      subtitle="あわい"
+      subtitleLang="ja"
+      illustration="shoreline"
+      links={[
+        { text: ui('建站向导', 'Set up a blog'), href: getPermalink('setup') },
+        { text: 'GitHub', href: 'https://github.com/dsyfb437/awai', github: true },
+      ]}
+    >
+      <p>
+        <span>{description}</span>
+        {english && ' '}
+        <span>{writing}</span>
+      </p>
+    </ShowcaseOpening>
+  )
+}
 {
   Content && meta && (
-    <div class="home-opening" data-intro data-pagefind-ignore>
-      <div class="introduction">
-        {meta.title && <h2 lang={meta.lang}>{meta.title}</h2>}
-        {meta.description && <p>{meta.description}</p>}
-        <Content />
-        {links.length > 0 && (
-          <nav aria-label={meta.title || SITE.name}>
-            {links.map(({ text, href }) => (
-              <a href={toHref(href)}>
-                {text}
-                <Icon
-                  aria-hidden="true"
-                  name={/^https?:/i.test(href) ? 'tabler:arrow-up-right' : 'tabler:arrow-right'}
-                  class="size-4"
-                />
-              </a>
-            ))}
-          </nav>
-        )}
-      </div>
+    <div class={illustrated ? 'illustrated-home' : 'home-opening'} data-intro data-pagefind-ignore>
+      {meta.illustration ? (
+        <ShowcaseOpening
+          title={meta.title || SITE.name}
+          lang={meta.lang}
+          subtitle={meta.subtitle}
+          description={meta.description}
+          illustration={meta.illustration === 'shoreline' ? 'shoreline' : imagePath(meta.illustration)}
+          illustrationDark={
+            meta.illustration !== 'shoreline' && meta.illustrationDark ? imagePath(meta.illustrationDark) : undefined
+          }
+          illustrationAlt={meta.illustrationAlt}
+          links={links.map(({ text, href }) => ({ text, href: toHref(href) }))}
+        >
+          <Content />
+        </ShowcaseOpening>
+      ) : (
+        <div class="introduction">
+          {meta.title && <h2 lang={meta.lang}>{meta.title}</h2>}
+          {meta.description && <p>{meta.description}</p>}
+          <Content />
+          {links.length > 0 && (
+            <nav aria-label={meta.title || SITE.name}>
+              {links.map(({ text, href }) => (
+                <a href={toHref(href)}>
+                  {text}
+                  <Icon
+                    aria-hidden="true"
+                    name={/^https?:/i.test(href) ? 'tabler:arrow-up-right' : 'tabler:arrow-right'}
+                    class="size-4"
+                  />
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
       {featured.length > 0 && (
         <aside data-featured>
           <h2>{ui('精选文章', 'Selected posts')}</h2>
@@ -163,6 +216,15 @@ function toHref(input: string) {
     font-weight: 620;
     padding-block: 0.2rem;
     text-decoration: none;
+  }
+  .illustrated-home aside {
+    margin-top: -1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  .illustrated-home ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
   aside h2 {
     font: 580 0.91rem/1.65 var(--ui);

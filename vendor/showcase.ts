@@ -57,6 +57,10 @@ export function siteLink(kind: Target, route = '', locale = editionPath()) {
   return siteOrigin(kind) + '/' + (parts ? parts + '/' : '');
 }
 
+// The wizard and handbook already served this revision as awai-v1.11.0.zip.
+// Updating the two sites must not replace the contents of a published download.
+export const publishedStarter = pkg.version === '1.11.0' ? '535872dd53e5b69212ddb39ee9a0eda79ec6b6e4' : '';
+
 // Both locales use the same unconfigured archive as the setup wizard.
 export function starterLink() {
   return siteLink('demo', 'setup', '') + 'awai-v' + pkg.version + '.zip';

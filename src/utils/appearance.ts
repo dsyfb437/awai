@@ -11,6 +11,16 @@ export function isAccent(value: unknown): value is Accent {
   return typeof value === 'string' && (Object.hasOwn(accents, value) || /^#[a-f0-9]{6}$/i.test(value));
 }
 
+// CJK names typically fill about twice as much space as Latin letters.
+// Keep the static heading and the wizard in sync without measuring after paint.
+export function openingTitleSize(title: string) {
+  const units = String(title).replace(
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu,
+    'aa'
+  ).length;
+  return units > 10 ? 'long' : units > 5 ? 'medium' : 'short';
+}
+
 export const metrics = {
   width: { min: 36, max: 52, step: 1, initial: 52, unit: 'rem' },
   size: { min: 16, max: 22, step: 1, initial: 18, unit: 'px' },

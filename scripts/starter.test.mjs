@@ -19,6 +19,7 @@ const template = zipSync({
   'package-lock.json': strToU8('{}'),
   '.github/workflows/pages.yml': strToU8('name: Pages'),
   'site/config.yaml': strToU8(source),
+  'src/components/blog/Shoreline.astro': strToU8('<svg />'),
 });
 const reading = { width: 39, size: 20, leading: 2.05 };
 const appearance = appearanceYaml({
@@ -158,4 +159,15 @@ test('new colour and reading values work in old configs without rewriting the au
   for (const avatar of ['https://invalid.example/a.jpeg', '/img/a.gif', '../a.jpg', 'avatar.svg']) {
     assert.throws(() => build({ ui: { avatar } }));
   }
+});
+
+test('the optional shoreline is exported with the bio and never appears on a plain home', async () => {
+  const intro = async (shoreline) => {
+    const contents = await open({ intro: true, shoreline });
+    return load(strFromU8(contents['awai/site/home.md']).split('---')[1]);
+  };
+  const { author: title, description } = data;
+  assert.deepEqual(await intro(false), { title, description });
+  assert.deepEqual(await intro(true), { title, description, illustration: 'shoreline' });
+  assert.equal((await open({ intro: false, shoreline: true }))['awai/site/home.md'], undefined);
 });

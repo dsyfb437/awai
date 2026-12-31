@@ -88,6 +88,20 @@ List up to three post IDs or slugs in `featured`. Awai keeps this order and skip
 
 Use `site/home.md` for the primary language. Additional editions use their folder names, such as `site/home.ja.md` or `site/home.zh-TW.md`. Set `hidden: true` to hide an introduction, including the built-in example in demo mode. For an interactive element, see [Home.astro](customization.md#home-page).
 
+### Home illustration
+
+On `main`, add `illustration: shoreline` below `title` to use the [demo’s seascape](https://awai-demo.vercel.app/en/). The sun turns into a moon in dark mode. Remove the line to return to a text-only introduction. The 1.11.0 release ZIP predates this option.
+
+To use your own images, put them in `public/images/` and add these fields to the frontmatter.
+
+```yaml
+illustration: /images/harbor.webp
+illustrationDark: /images/harbor-night.webp
+illustrationAlt: Sailboats in the harbor
+```
+
+Omit `illustrationDark` to use one image in both modes. HTTPS URLs also work. Leave out `illustrationAlt` for decorative images. The heading defaults to your site name. An optional `subtitle` appears beside it on wide screens.
+
 ## Type and color
 
 Set typography, accent color and reading width under `ui` in `site/config.yaml`.

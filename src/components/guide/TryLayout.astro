@@ -1,5 +1,6 @@
 ---
-import { showcase, siteLink } from '../../../vendor/showcase';
+import Shoreline from '../blog/Shoreline.astro';
+import { showcase, siteLink, publishedStarter } from '../../../vendor/showcase';
 import { dictionary } from '~/i18n/messages';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
@@ -59,6 +60,7 @@ const groups = [
 <aw-tryout
   id="start"
   data-version={version}
+  data-preview-starter={showcase && publishedStarter ? 'awai-main.zip' : undefined}
   data-article={showcase ? getAsset('api/awai-preview.json') : process.env.AWAI_TRY_ARTICLE || undefined}
   data-navigation={JSON.stringify(
     Object.fromEntries(
@@ -358,6 +360,17 @@ const groups = [
               name="intro"
             /></label
           >
+          {
+            showcase && (
+              <label class="try-switch" data-shore-option hidden>
+                <span>
+                  {ui('加上海景插画', 'Add the shoreline illustration')}
+                  {publishedStarter && <small>{ui('使用 main 分支源码', 'Uses the main branch')}</small>}
+                </span>
+                <input type="checkbox" name="shoreline" />
+              </label>
+            )
+          }
           <fieldset class="try-sections">
             <legend>{ui('导航栏目', 'Pages')}</legend>
             <p>
@@ -384,14 +397,10 @@ const groups = [
           <h3 data-summary></h3>
           <button type="button" data-edit-site>{ui('编辑站点资料', 'Edit site details')}</button>
           <p>
-            {
-              ui('含 Awai', 'Includes Awai') +
-                ' ' +
-                version +
-                ' ' +
-                ui('源码、站点设置和外观。解压后打开', 'source and your settings. Unzip and open') +
-                ' '
-            }<code>awai/START.md</code>{ui('。', '.')}
+            {ui('含 Awai', 'Includes Awai')}
+            <span data-source-label>{version}</span>{' '}{
+              ui('源码、站点设置和外观。解压后打开', 'source and your settings. Unzip and open')
+            }{' '}<code>awai/START.md</code>{ui('。', '.')}
           </p>
           <fieldset>
             <legend>{ui('带上哪些文章？', 'Posts to include')}</legend>
@@ -462,7 +471,17 @@ const groups = [
                 </button>
                 <span data-nav></span>
               </div>
-              <div data-blurb hidden><h2>{ui('文章', 'Posts')}</h2><p></p></div>
+              <div data-blurb hidden>
+                <h2>{ui('文章', 'Posts')}</h2>
+                <p></p>
+                {
+                  showcase && (
+                    <div data-shore hidden>
+                      <Shoreline />
+                    </div>
+                  )
+                }
+              </div>
               <div data-display></div>
             </div>
           </div>

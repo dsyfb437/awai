@@ -81,6 +81,16 @@ export function siteRoutes(out, kind) {
     ...(kind === 'demo'
       ? [
           {
+            src: '^/setup/awai-upgrade[.]mjs$',
+            headers: { 'Content-Disposition': 'attachment; filename="awai-upgrade.mjs"', 'Cache-Control': 'no-cache' },
+            continue: true,
+          },
+          {
+            src: '^/setup/awai-main[.]zip$',
+            headers: { 'Cache-Control': 'no-cache', 'Content-Disposition': 'attachment' },
+            continue: true,
+          },
+          {
             src: '^/setup/awai-v[^/]+[.]zip$',
             headers: { 'Access-Control-Allow-Origin': '*', 'Content-Disposition': 'attachment' },
             continue: true,

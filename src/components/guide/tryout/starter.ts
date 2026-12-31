@@ -160,8 +160,16 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
   const config = 'site/config.yaml';
   out[config] = strToU8(applySettings(strFromU8(template[config]), data));
   if (data.intro) {
+    if (data.shoreline && !template['src/components/blog/Shoreline.astro'])
+      throw new Error(
+        copyText('此模板没有海景插画，请刷新后重试。', 'The starter is missing the shoreline. Refresh and try again.')
+      );
     const intro = dump(
-      { title: data.author || data.name, description: data.description },
+      {
+        title: data.author || data.name,
+        description: data.description,
+        ...(data.shoreline && { illustration: 'shoreline' }),
+      },
       { lineWidth: -1, forceQuotes: true, noRefs: true, quotingType: '"' }
     );
     out['site/home.md'] = strToU8('---\n' + intro + '---\n');

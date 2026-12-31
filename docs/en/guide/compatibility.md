@@ -9,6 +9,10 @@ group: Getting started
 
 Run `npm run theme:check` from the blog directory. This uses Git to compare the original theme, your local files and the target [release](https://github.com/dsyfb437/awai/releases). It lists changes without writing to the project.
 
+A GitHub template or wizard download can include commits made after the tag. The updater checks those revisions before flagging a file as edited. Only a tagged release can be installed.
+
+**Already on 1.11.0?** If the check lists files you never edited, save the [standalone updater](https://awai-demo.vercel.app/setup/awai-upgrade.mjs) in the blog folder and run `node awai-upgrade.mjs check`. When a release is available and the check passes, use `node awai-upgrade.mjs apply` in place of the first command below. To undo it, run `node awai-upgrade.mjs rollback`.
+
 Review the file list and commit or back up your work. Then run the following commands.
 
 ```sh

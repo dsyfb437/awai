@@ -10,6 +10,7 @@ export interface Starter {
   address: string;
   sections: string[];
   intro?: boolean;
+  shoreline?: boolean;
   avatar?: Blob;
   appearance: string;
   posts: SourcePost[];

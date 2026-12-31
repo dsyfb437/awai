@@ -14,7 +14,7 @@ Your files stay in the browser. You can preview MDX without running its componen
 
 Start with **Journal** for a list with covers on the right. **Technical** hides covers, sets the reading width to `48rem` and adds Projects. **Portfolio** uses a grid, opens with an introduction and includes Projects, Gallery and About. Once you change the pages or the introduction manually, changing presets keeps that choice.
 
-Open **Site** and check **Show author and bio on home** to write a [`site/home.md` file](site-and-navigation.md#a-short-introduction) into the ZIP. You can add selected posts and links there later.
+Open **Site** and check **Show author and bio on home** to write a [`site/home.md` file](site-and-navigation.md#a-short-introduction) into the ZIP. Check **Add the shoreline illustration** to preview the demo’s seascape. This option uses the `main` branch for your ZIP. Leave it off to use the stable release.
 
 The preview renders inline and display math, highlights common code languages and recognizes callouts such as `> [!TIP]`. Unsupported snippets stay as plain text. External pictures are not fetched. Check diagrams, custom components and code folding in a local build.
 

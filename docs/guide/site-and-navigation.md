@@ -93,6 +93,20 @@ featured: [reading-notes]
 
 增设英文版后，新建 `site/home.en.md`，为英文读者单独选文章。其他语言按目录名写成 `home.ja.md` 或 `home.zh-TW.md`。默认语言始终读 `home.md`。想临时收起这段介绍，在文件头加 `hidden: true`。使用 `minimal` 时也可以直接删去这个文件。演示模式有自带的介绍，写同名文件即可替换。
 
+### 首页插画
+
+用 `main` 分支建站时，在上面的 `title` 下加一行 `illustration: shoreline`，就能用[演示站](https://awai-demo.vercel.app/zh/)的海景。浅色模式下是太阳，切到深色就能看到月亮。删掉这一行即可恢复文字版。1.11.0 的正式版 ZIP 还没有这项设置。
+
+也可以把自己的图放在 `public/images/`，在文件头里这样写。
+
+```yaml
+illustration: /images/harbor.webp
+illustrationDark: /images/harbor-night.webp
+illustrationAlt: 停在港口的帆船
+```
+
+只用一张图就省略 `illustrationDark`。图片也可以用 HTTPS 地址。纯装饰图可以省略 `illustrationAlt`。没写标题时会显示站名。填上 `subtitle` 可以在宽屏标题旁加一行小字。
+
 想自己画个图标或放一个小组件，可以给[首页加组件](customization.md#只在首页显示)。
 
 ## 首页与归档

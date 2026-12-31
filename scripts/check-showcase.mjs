@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'parse5';
 import { unzipSync, strFromU8 } from 'fflate';
-import { showcaseAnalytics, siteOrigin } from '../vendor/showcase.ts';
+import { showcaseAnalytics, siteOrigin, publishedStarter } from '../vendor/showcase.ts';
 
 const moved = JSON.parse(readFileSync('handbook/moved-sections.json', 'utf-8'));
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
@@ -115,6 +115,8 @@ for (const lang of ['zh/', 'en/']) {
   }
   const wizard = read(join('dist-demo', lang, 'setup/index.html'));
   assert.match(wizard, /<aw-tryout/);
+  assert.ok(wizard.includes('name="shoreline"'));
+  if (publishedStarter) assert.ok(wizard.includes('data-preview-starter="awai-main.zip"'));
   const help = wizard.match(/<a\b[^>]*\bclass="try-guide"[^>]*>/)?.[0] || '';
   assert.ok(
     help.includes('href="' + docs + '/' + lang + 'preview/"') && help.includes('target="_blank"'),
@@ -155,27 +157,40 @@ for (const [source, href] of links) {
     assert.ok(page.has(decodeURIComponent(url.hash.slice(1))), source + ' → ' + href);
 }
 for (const site of roots.keys()) assert.ok(cross.has(site + '/zh/') && cross.has(site + '/en/'), site);
-const files = unzipSync(readFileSync('dist-demo/setup/awai-v' + version + '.zip'));
-assert.ok(strFromU8(files['site/services.ts']).includes("envId: ''"));
-assert.ok(strFromU8(files['site/services.ts']).includes("scriptUrl: '', websiteId: ''"));
-assert.equal(JSON.parse(strFromU8(files['package.json'])).version, version);
-assert.ok(files['.github/workflows/pages.yml']);
-assert.equal(
-  strFromU8(files['site/config.yaml']).replaceAll('\r\n', '\n'),
-  read('site/config.yaml').replaceAll('\r\n', '\n')
-);
-assert.ok(
-  !Object.keys(files).some((file) =>
-    /^(?:dist(?:-docs|-demo)?\/|node_modules\/|\.env(?:\.|$)|\.vercel\/|public\/audio\/|media\/linked-post\/)/.test(
-      file
+assert.equal(read('dist-demo/setup/awai-upgrade.mjs'), read('scripts/upgrade.mjs'));
+for (const name of ['awai-v' + version, ...(publishedStarter ? ['awai-main'] : [])]) {
+  const bytes = readFileSync('dist-demo/setup/' + name + '.zip');
+  assert.ok(bytes.length <= 8 * 1024 * 1024, 'The wizard accepts at most 8 MiB');
+  const files = unzipSync(bytes);
+  assert.ok(
+    Object.values(files).reduce((total, file) => total + file.byteLength, 0) <= 20 * 1024 * 1024,
+    'Starter exceeds the wizard’s uncompressed size limit'
+  );
+  if (name === 'awai-main') {
+    assert.ok(files['src/components/blog/Shoreline.astro']);
+    assert.equal(strFromU8(files['scripts/upgrade.mjs']), read('scripts/upgrade.mjs'));
+  }
+  assert.ok(strFromU8(files['site/services.ts']).includes("envId: ''"));
+  assert.ok(strFromU8(files['site/services.ts']).includes("scriptUrl: '', websiteId: ''"));
+  assert.equal(JSON.parse(strFromU8(files['package.json'])).version, version);
+  assert.ok(files['.github/workflows/pages.yml']);
+  assert.equal(
+    strFromU8(files['site/config.yaml']).replaceAll('\r\n', '\n'),
+    read('site/config.yaml').replaceAll('\r\n', '\n')
+  );
+  assert.ok(
+    !Object.keys(files).some((file) =>
+      /^(?:dist(?:-docs|-demo)?\/|node_modules\/|\.env(?:\.|$)|\.vercel\/|public\/audio\/|media\/linked-post\/)/.test(
+        file
+      )
     )
-  )
-);
+  );
+}
 console.log(
   html.size +
     ' pages, ' +
     topics +
     ' document results, ' +
     cross.size +
-    ' cross-site destinations and the starter ZIP verified.'
+    ' cross-site destinations, starter downloads and the standalone updater verified.'
 );

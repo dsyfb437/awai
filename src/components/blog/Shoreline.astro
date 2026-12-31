@@ -100,8 +100,11 @@
   .stars {
     display: none;
   }
-  :global(html.dark) :is(.phase, .stars) {
+  :global(.dark) :is(.phase, .stars) {
     display: block;
+  }
+  :global([data-canvas]:not(.dark)) :is(.phase, .stars) {
+    display: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .boat {

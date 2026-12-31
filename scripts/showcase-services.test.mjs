@@ -44,6 +44,13 @@ test('Vercel keeps named editions, shared ZIPs and old Chinese paths distinct', 
     assert.doesNotMatch(path, new RegExp(home.src));
     assert.doesNotMatch(path, new RegExp(legacy.src));
   }
+  for (const file of ['awai-upgrade.mjs', 'awai-main.zip']) {
+    const path = '/setup/' + file;
+    const rule = routes.find((route) => route.headers?.['Content-Disposition'] && new RegExp(route.src).test(path));
+    assert.match(rule.headers['Content-Disposition'], /^attachment/);
+    assert.equal(rule.headers['Cache-Control'], 'no-cache');
+    assert.equal(rule.continue, true);
+  }
   assert.equal('/posts/markdown/'.replace(new RegExp(legacy.src), legacy.headers.Location), '/zh/posts/markdown/');
   assert.ok(routes.indexOf(legacy) > routes.findIndex((route) => route.handle === 'filesystem'));
   assert.ok(

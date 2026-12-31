@@ -114,15 +114,13 @@ function gitReader(cwd, git) {
   };
 }
 
-function tree(run, tag, bundledSite) {
+function tree(run, tag, bundledSite, ref = 'refs/tags/' + tag, subset) {
   const files = new Map(),
     names = new Set();
   const objects = [];
-  for (const line of run(['ls-tree', '-r', '-z', 'refs/tags/' + tag])
-    .toString()
-    .split('\0')
-    .filter(Boolean)) {
+  for (const line of run(['ls-tree', '-r', '-z', ref]).toString().split('\0').filter(Boolean)) {
     const [meta, file] = line.split(/\t(.*)/s);
+    if (subset && !subset.has(file) && file !== 'package.json' && file !== 'astro.config.ts') continue;
     if (!isManaged(file, bundledSite) && !file.startsWith('site/')) continue;
     validPath(file);
     const [mode, type, id] = meta.split(' ');
@@ -142,21 +140,84 @@ function tree(run, tag, bundledSite) {
     files.set(file, data.subarray(start, start + Number(size)));
     start += Number(size) + 1;
   }
-  if ('v' + JSON.parse(files.get('package.json')).version !== tag || !files.has('astro.config.ts'))
+  if ('v' + JSON.parse(files.get('package.json')).version !== tag || !files.has('astro.config.ts')) {
+    if (subset) return null;
     throw new Error('标签和主题版本不匹配 ' + tag);
+  }
   return files;
 }
 
-export function readReleases(current, target, { git = 'git', temp = tmpdir(), bundledSite = false } = {}) {
+// GitHub templates and past wizard ZIPs can be snapshots between two tags.
+// They are evidence of the installed bytes, never an update target. Only
+// investigate files that would otherwise look like local edits or conflicts.
+function recognizeSnapshots(run, current, tags, head, base, upstream, root, bundledSite) {
+  const { conflicts, overrides } = plan(root, base, upstream, bundledSite);
+  const pending = new Map();
+  for (const file of [...conflicts, ...overrides]) {
+    const actual = local(root, file);
+    // A missing file is not proof an author wanted it restored.
+    if (actual && !file.startsWith('site/')) pending.set(file, actual);
+  }
+  if (!pending.size) return base;
+
+  const following = [...tags.keys()].filter((tag) => compare(tag, current) > 0).sort(compare)[0];
+  const stop = following ? 'refs/tags/' + following : 'refs/heads/main';
+  const expected = following ? tags.get(following) : head;
+  const start = 'refs/tags/' + current;
+  const startId = run(['rev-parse', start + '^{commit}'])
+    .toString()
+    .trim();
+  if (!expected || expected === startId) return base;
+
+  // Restrict the fetch to this release interval. A lookup failure leaves
+  // the ordinary three-way conflict checks in force.
+  const ref = 'refs/awai/snapshots';
+  run([
+    'fetch',
+    '--quiet',
+    '--no-tags',
+    '--no-recurse-submodules',
+    '--shallow-exclude=' + start,
+    origin,
+    stop + ':' + ref,
+  ]);
+  if (run(['rev-parse', ref]).toString().trim() !== expected) throw new Error('远程提交已变动。');
+  const commits = run(['rev-list', '--first-parent', '--reverse', ref, '^' + start])
+    .toString()
+    .trim()
+    .split(/\s+/);
+  const result = new Map(base);
+  for (const id of commits) {
+    if (!id || !pending.size) break;
+    const files = tree(run, current, bundledSite, id, pending);
+    if (!files) break;
+    for (const [file, installed] of pending) {
+      const published = files.get(file);
+      if (published && (equal(installed, published) || packageIdentity(file, published, installed, published))) {
+        result.set(file, published);
+        pending.delete(file);
+      }
+    }
+  }
+  return result;
+}
+
+export function readReleases(
+  current,
+  target,
+  { git = 'git', temp = tmpdir(), bundledSite = false, root, log = console.log } = {}
+) {
   const dir = mkdtempSync(path.join(temp, 'awai-tags-'));
   try {
     const run = gitReader(dir, git);
     run(['init', '--quiet', '--bare']);
     const tags = new Map();
-    for (const line of run(['ls-remote', '--tags', '--refs', origin, 'refs/tags/v*'])
+    let head;
+    for (const line of run(['ls-remote', '--refs', origin, 'refs/tags/v*', 'refs/heads/main'])
       .toString()
       .trim()
       .split(/\r?\n/)) {
+      if (line.endsWith('\trefs/heads/main')) head = line.split('\t')[0];
       const [id, tag] = line.split('\trefs/tags/');
       if (versionPattern.test(tag)) tags.set(tag, id);
     }
@@ -180,7 +241,16 @@ export function readReleases(current, target, { git = 'git', temp = tmpdir(), bu
         throw new Error('标签已变动，请重新检查 ' + tag);
       return tree(run, tag, bundledSite);
     });
-    return { next, base: releases[0], upstream: releases.at(-1) };
+    let base = releases[0];
+    const upstream = releases.at(-1);
+    if (root) {
+      try {
+        base = recognizeSnapshots(run, current, tags, head, base, upstream, root, bundledSite);
+      } catch (error) {
+        log('未能核对同版本的模板来源，仍按发布标签检查。' + error.message);
+      }
+    }
+    return { next, base, upstream: next === current ? base : upstream };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -381,7 +451,7 @@ function inspect(root, action, target, options, state) {
   if (interrupted) throw new Error('上一次更新中断，请先运行 rollback。备份在 ' + pending);
   const from = 'v' + JSON.parse(local(root, 'package.json')).version;
   version(from);
-  const { next, base, upstream } = reader(from, target, options);
+  const { next, base, upstream } = reader(from, target, { ...options, root });
   const report = { version: next, ...plan(root, base, upstream, bundledSite) };
   const { changes, conflicts, settings, overrides } = report;
   log('Awai ' + from + (next === from ? '  已是当前版本' : ' → ' + next));

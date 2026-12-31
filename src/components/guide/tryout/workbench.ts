@@ -4,6 +4,7 @@ import {
   type Reading,
   type Measure,
   metrics,
+  openingTitleSize,
   inheritReading,
   appearanceYaml,
   isAccent,
@@ -99,6 +100,9 @@ export function workbench(
     feedback = root.querySelector<HTMLElement>('[data-zip-feedback]'),
     download = get<HTMLButtonElement>('[data-zip]');
   const scope = input('[name=publish]');
+  const shore = root.querySelector<HTMLInputElement>('[name=shoreline]');
+  const hasShore = () => input('[name=intro]').checked && !!shore?.checked;
+  const previewStarter = () => hasShore() && root.dataset.previewStarter;
   let sections: Section[] = [];
   let reading: Reading = { ...inheritReading };
   let posts: TrialPost[] = [];
@@ -183,7 +187,14 @@ export function workbench(
     get('[data-archive-label]').textContent = nav()['归档'];
     const intro = input('[name=intro]').checked;
     get('[data-blurb]').toggleAttribute('data-intro', intro);
-    get('[data-blurb] h2').textContent = intro ? field('author') || field('name') || nav()['我的博客'] : nav()['文章'];
+    if (shore) {
+      get('[data-shore-option]').hidden = !intro;
+      get('[data-shore]').hidden = !hasShore();
+      get('[data-source-label]').textContent = previewStarter() ? 'main' : root.dataset.version!;
+    }
+    const title = get('[data-blurb] h2');
+    title.textContent = intro ? field('author') || field('name') || nav()['我的博客'] : nav()['文章'];
+    title.dataset.titleSize = openingTitleSize(title.textContent);
     get('[data-blog]').textContent = field('name') || nav()['我的博客'];
     get('[data-blurb] p').textContent = field('description');
     const bar = get('[data-nav]');
@@ -279,7 +290,7 @@ export function workbench(
     }
     const version = root.dataset.version!;
     // The template URL is independent of all input. Blog content never leaves this Worker.
-    const filename = 'awai-v' + version + '.zip';
+    const filename = previewStarter() || 'awai-v' + version + '.zip';
     const upstream = root.dataset.upstream ? root.dataset.upstream + filename : undefined;
     const preview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     const url =
@@ -295,6 +306,7 @@ export function workbench(
       description: field('description'),
       sections,
       intro: input('[name=intro]').checked,
+      shoreline: hasShore(),
       avatar,
       appearance: appearanceYaml(callbacks.style()),
       posts: selected.map(({ tokens: _, ...post }) => post),
@@ -435,7 +447,7 @@ export function workbench(
       if (control.type === 'file') return;
       cancel();
       get('[data-instructions]').hidden = true;
-      if (control.name === 'intro') customIntro = true;
+      if (control.name === 'intro' || control.name === 'shoreline') customIntro = true;
       if (control.name === 'section') {
         customPages = true;
         const id = control.value as Section;
@@ -461,7 +473,7 @@ export function workbench(
       if (control.closest('[data-sheet=look]')) mark(-1);
       format();
       manifest();
-      if (control.matches('[data-field],[name=section],[name=intro]')) return;
+      if (control.matches('[data-field],[name=section],[name=intro],[name=shoreline]')) return;
       callbacks.draw(control.name);
     },
     { signal }
@@ -479,7 +491,7 @@ export function workbench(
       item.value = '';
       item.setCustomValidity('');
     }
-    for (const item of all<HTMLInputElement>('[name=section],[name=publish]')) item.checked = false;
+    for (const item of all<HTMLInputElement>('[name=section],[name=publish],[name=shoreline]')) item.checked = false;
     const language = get<HTMLSelectElement>('[name=language]');
     language.value = language.querySelector('option[selected]')?.getAttribute('value') || 'zh-CN';
     files.replaceChildren();

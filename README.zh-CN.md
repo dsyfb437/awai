@@ -104,7 +104,7 @@ src/content/
 public/             原样发布的静态文件
 ```
 
-首页简介和精选文章写在可选的 [`site/home.md`](./docs/guide/site-and-navigation.md#在首页写几句话) 中。自己的组件和脚本可以放在 [`site/extensions/`](./docs/guide/customization.md)。
+首页简介、插画和精选文章写在可选的 [`site/home.md`](./docs/guide/site-and-navigation.md#在首页写几句话) 中。自己的组件和脚本可以放在 [`site/extensions/`](./docs/guide/customization.md)。
 
 ## 常用命令
 

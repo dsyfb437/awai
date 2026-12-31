@@ -139,6 +139,8 @@ async function checkLanguages() {
     'ja-JP': 'コメントを書く…',
     'zh-TW': '寫點什麼吧…',
   };
+  write(dir, 'public/home.svg', '<svg xmlns="http://www.w3.org/2000/svg" />');
+  write(dir, 'public/night.svg', '<svg xmlns="http://www.w3.org/2000/svg" />');
   const entries = [
     ['', 'chuan', 2024, '下一班车'],
     ['en', 'crossing', 2025, 'Over the bridge'],
@@ -149,7 +151,24 @@ async function checkLanguages() {
     write(
       dir,
       'site/home' + (tag ? '.' + tag : '') + '.md',
-      '---\n' + dump({ title: 'Home ' + slug, featured: [slug, 'extra'] }) + '---\n\n' + title + '\n'
+      '---\n' +
+        dump({
+          title: 'Home ' + slug,
+          featured: [slug, 'extra'],
+          ...(tag === 'en' && {
+            illustration: '/home.svg',
+            illustrationDark: '/night.svg',
+            illustrationAlt: 'At the river',
+          }),
+          ...(tag === 'ja' && {
+            illustration: 'shoreline',
+            subtitle: 'かわ',
+            links: [{ text: '記録', href: '/archive/' }],
+          }),
+        }) +
+        '---\n\n' +
+        title +
+        '\n'
     );
     const posts = join(dir, 'src/content', tag ? 'locales/' + tag : '', 'posts');
     mkdirSync(posts, { recursive: true });
@@ -178,6 +197,17 @@ async function checkLanguages() {
     const base = ['/notes', tag].filter(Boolean).join('/');
     const landing = read(edition, 'index.html');
     assert.ok(landing.includes('Home ' + slug) && landing.includes('data-featured'));
+    assert.equal(landing.includes('class="showcase-opening"'), ['ja', 'en'].includes(tag));
+    if (tag === 'ja') {
+      assert.match(landing, /class="shoreline"/);
+      assert.ok(
+        landing.includes('かわ') && landing.includes('川の向こう') && landing.includes('href="/notes/ja/archive"')
+      );
+    }
+    if (tag === 'en') {
+      assert.ok(landing.includes('alt="At the river"'));
+      for (const img of ['home.svg', 'night.svg']) assert.ok(landing.includes('src="' + base + '/' + img + '"'), img);
+    }
     const series = read(edition, 'series/river-notes/index.html');
     assert.ok(series.includes(title));
     for (const [folder] of entries)
