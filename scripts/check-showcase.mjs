@@ -32,7 +32,11 @@ for (const [origin, dir] of roots) {
     const alias = origin === demo && /^(?:en\/)?guide\//.test(path);
     if (alias) assert.ok(doc.includes('noindex'), url);
     else if (origin === docs)
-      assert.doesNotMatch(doc, /<aw-tryout|data-widget-button|<aw-search\b|<aw-comments\b/, url);
+      assert.doesNotMatch(
+        doc,
+        /<aw-tryout|data-widget-button|<aw-search\b|<aw-comments\b|data-demo-privacy|\/recorder\.js/,
+        url
+      );
     function walk(node) {
       const attr = (name) => node.attrs?.find((a) => a.name === name)?.value;
       if (node.tagName === 'script' && attr('data-website-id')) {
@@ -51,9 +55,9 @@ for (const [origin, dir] of roots) {
       for (const child of node.childNodes || []) walk(child);
     }
     walk(parse(doc));
-    if (origin === docs || /^(?:en\/)?(?:index\.html)?$/.test(path)) {
-      assert.equal(trackers, analytics ? 1 : 0, url);
-    }
+    // Old handbook redirects and the embedded comment frame don't represent pageviews.
+    const frame = origin === demo && /^(?:en\/)?dynamic\/comments\/$/.test(path);
+    assert.equal(trackers, analytics && !alias && !frame ? 1 : 0, url);
   }
 }
 // Check every legacy fragment as well as its final destination.

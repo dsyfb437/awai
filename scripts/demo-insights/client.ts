@@ -16,7 +16,7 @@ function replayPage(url: URL, base: string) {
     if (url.searchParams.getAll(key).length !== 1 || !/^[\p{L}\p{N} ._-]{1,80}$/u.test(value)) return false;
   }
   const route = url.pathname.slice(base.length).replace(/^en\//, '');
-  return /^(?:\d+\/|guide\/(?:(?!preview\/|reference\/)[a-z0-9-]+\/)?)?$/.test(route);
+  return /^(?:\d+\/)?$/.test(route);
 }
 
 function stopRecording() {

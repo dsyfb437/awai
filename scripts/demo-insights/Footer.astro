@@ -30,8 +30,8 @@ import { I18N } from 'astrowind:config';
       <p id="replay-scope">
         {
           ui(
-            'Umami 会记录首页和文档中的指针移动、点击与滚动，生成回放和热图。搜索、留言和建站向导除外。',
-            'Umami records clicks, scrolling and pointer movement on the homepage and docs for heatmaps and replay. Search, comments and setup are excluded.'
+            '允许后，Umami 只在演示站首页及其分页记录鼠标移动、点击和滚动，用于生成回放和热图。',
+            'If you agree, Umami records pointer movement, clicks and scrolling for replays and heatmaps. This only covers the demo homepage and its numbered pages.'
           )
         }
       </p>
@@ -52,7 +52,7 @@ import { I18N } from 'astrowind:config';
         }</span
       >
       <span data-allowed hidden>
-        {ui('本次已允许回放，仅限首页和文档。', 'Replays are allowed for this visit on the homepage and docs only.')}
+        {ui('本次回放仅限首页及其分页。', 'Replay is on for the demo homepage and its numbered pages only.')}
       </span>
     </p>
     <button type="button" data-settings>{ui('回放设置', 'Replay settings')}</button>
