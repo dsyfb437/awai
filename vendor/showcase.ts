@@ -1,5 +1,7 @@
 // The official sites have distinct origins. A template user's build doesn't
 // depend on these environment variables or publish either site's settings.
+import pkg from '../package.json' with { type: 'json' };
+
 export type Target = 'demo' | 'docs';
 export const target = process.env.AWAI_SHOWCASE;
 export const handbook = target === 'docs';
@@ -31,9 +33,15 @@ export function siteLink(kind: Target, route = '', locale = process.env.AWAI_EDI
   return siteOrigin(kind) + '/' + (parts ? parts + '/' : '');
 }
 
+// Both locales use the same unconfigured archive as the setup wizard.
+export function starterLink() {
+  return siteLink('demo', 'setup', '') + 'awai-v' + pkg.version + '.zip';
+}
+
 // Published chapter sources also serve as Markdown on GitHub. Map their
 // example links at render time, including links to the old setup page.
 export function exampleLink(href: string) {
+  if (handbook && href === 'https://github.com/dsyfb437/awai/archive/refs/heads/main.zip') return starterLink();
   const base = 'https://azusaaa.com/awai/';
   if ((!handbook && !showcase) || !href.startsWith(base)) return href;
   const url = new URL(href);

@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Shell from '../Shell.astro';
 import Coast from '../Coast.astro';
-import { siteLink } from '../../vendor/showcase';
+import { siteLink, starterLink } from '../../vendor/showcase';
 import { ui } from '~/utils/ui';
 import { getPermalink } from '~/utils/permalinks';
 import { chapters } from '~/utils/guide';
@@ -55,10 +55,9 @@ const description = ui(
     <p>
       {ui('也可以直接在电脑上开始。安装 ', 'To work locally, install ')}<a href="https://nodejs.org/">Node.js 24</a>{
         ui('，', ' and ')
-      }<a href="https://github.com/dsyfb437/awai/archive/refs/heads/main.zip">{ui('下载源码', 'download the source')}</a
-      >{ui('并解压。在有 ', '. Unzip it and run these commands in the folder containing ')}<code>package.json</code>{
-        ui(' 的目录里运行以下命令。', '.')
-      }
+      }<a href={starterLink()} data-astro-reload>{ui('下载源码', 'download the source')}</a>{
+        ui('并解压。在有 ', '. Unzip it and run these commands in the folder containing ')
+      }<code>package.json</code>{ui(' 的目录里运行以下命令。', '.')}
     </p>
     <Install />
     <p>

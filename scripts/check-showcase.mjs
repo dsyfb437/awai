@@ -6,6 +6,7 @@ import { parse } from 'parse5';
 import { unzipSync, strFromU8 } from 'fflate';
 import { siteOrigin } from '../vendor/showcase.ts';
 
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const demo = siteOrigin('demo');
 const docs = siteOrigin('docs');
 assert.notEqual(demo, docs, 'Demo and docs need distinct origins.');
@@ -57,8 +58,19 @@ for (const lang of ['', 'en/']) {
   assert.ok(!existsSync(join('dist-docs', lang, 'posts')));
   assert.ok(!existsSync(join('dist-docs', lang, 'pagefind')));
   assert.ok(existsSync(join('dist-demo', lang, 'pagefind/pagefind.js')));
+  const sourceURL = demo + '/setup/awai-v' + version + '.zip';
+  for (const chapter of ['', 'getting-started/']) {
+    const from = docs + '/' + lang + chapter;
+    const downloads = links.filter(([source, href]) => source === from && href.endsWith('.zip'));
+    assert.deepEqual(downloads, [[from, sourceURL]], 'Source ZIP should match the wizard: ' + from);
+  }
   const wizard = read(join('dist-demo', lang, 'setup/index.html'));
   assert.match(wizard, /<aw-tryout/);
+  const help = wizard.match(/<a\b[^>]*\bclass="try-guide"[^>]*>/)?.[0] || '';
+  assert.ok(
+    help.includes('href="' + docs + '/' + lang + 'preview/"') && help.includes('target="_blank"'),
+    'Setup guide: ' + lang
+  );
   assert.doesNotMatch(wizard, /data-upstream=/);
   const article = JSON.parse(read(join('dist-demo', lang, 'api/awai-preview.json')));
   assert.match(article.markdown, lang ? /A postcard to myself/ : /给自己寄明信片/);
@@ -80,7 +92,6 @@ for (const [source, href] of links) {
     assert.ok(page.has(decodeURIComponent(url.hash.slice(1))), source + ' → ' + href);
 }
 for (const site of roots.keys()) assert.ok(cross.has(site + '/') && cross.has(site + '/en/'), site);
-const version = JSON.parse(read('package.json')).version;
 const files = unzipSync(readFileSync('dist-demo/setup/awai-v' + version + '.zip'));
 assert.equal(JSON.parse(strFromU8(files['package.json'])).version, version);
 assert.ok(files['.github/workflows/pages.yml']);

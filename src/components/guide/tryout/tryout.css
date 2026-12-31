@@ -26,7 +26,7 @@ aw-tryout {
   & button:hover {
     background: var(--quiet);
   }
-  & :is(button, input):focus-visible,
+  & :is(button, input, .try-guide):focus-visible,
   & label:has(:focus-visible) span {
     outline: 2px solid var(--aw-link);
     outline-offset: 2px;
@@ -326,6 +326,17 @@ aw-tryout {
   }
   & .try-panels {
     margin: 1.15rem 0 0.95rem;
+  }
+  & .try-guide {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    align-self: stretch;
+    border-radius: 6px;
+    color: var(--aw-link);
+  }
+  & .try-guide:is(:hover, :focus-visible) {
+    background: var(--aw-paper);
   }
   & .try-custom span {
     background: conic-gradient(from 30deg, #e9a763, #70bd85, #4ab9cb, #a484e3, #db7b88, #e9a763);
