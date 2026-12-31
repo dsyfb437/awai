@@ -23,6 +23,12 @@ In the `minimal` branch of `headerData.links`, a menu with an archive link, a gr
 
 Enable `gallery` and `booknav` in [`site.sections`](pages.md) first. The group skips disabled pages. The minimal preset adds enabled pages in order and groups them under **Explore** when you select more than three. Use `showSearch`, `showToggleTheme` and `showRssFeed` for the header tools. Set `isSticky` to keep the header in view and `hideOnScroll` to let it disappear when scrolling down.
 
+## Reading progress
+
+On `main`, keep `isSticky: true` and `hideOnScroll: false` to show reading progress. Once you scroll past the post title, the desktop menu gives way to the category and title. Click the title to bring the menu back. On a phone, use the menu button as usual.
+
+The progress bar reaches the end when the last line of the post comes into view. Comments and the footer don’t count.
+
 ## Footer
 
 Edit `footerData.socialLinks`. Each icon needs a destination and an accessible label. The built-in feed links use `getAsset` to include your base path.

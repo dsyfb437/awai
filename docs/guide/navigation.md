@@ -27,6 +27,12 @@ const links = [
 
 可以把示例的数组放进当前预设的 `headerData.links`。只显示文字时，删掉 `icon` 或省略 `group` 的第三个参数。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
 
+## 阅读时的导航
+
+在 `main` 分支上，保留 `isSticky: true` 和 `hideOnScroll: false` 就能看到阅读进度。文章标题滚出屏幕后，桌面端的菜单会换成分类和标题，点击标题即可切回菜单。手机上仍用菜单按钮。
+
+正文最后一行进入视野时，进度条就走完了。评论和页脚不计入阅读进度。
+
 ## 页脚
 
 页脚用 `footerData.socialLinks`。例如把「主题源码」换成自己的 GitHub，修改该项的 `href` 和 `ariaLabel`，图标可保留 `tabler:brand-github`。RSS、Atom 和 Sitemap 用的是 `getAsset`，部署到子目录也会生成正确地址。

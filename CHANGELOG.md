@@ -1,5 +1,11 @@
 # 更新记录
 
+## 主分支 · 未发布
+
+- 在 [`site/home.md`](docs/guide/site-and-navigation.md#首页插画) 里写 `illustration: shoreline` 就能用演示站的海景，也可以换成自己的日间和夜间插画。[建站向导](https://awai-demo.vercel.app/zh/setup/)勾选「加上海景插画」时下载主分支源码，留空仍用正式版。
+- 文章标题滚出屏幕后，[固定导航栏](docs/guide/navigation.md#阅读时的导航)会显示标题和阅读进度。桌面端点击标题可以重新打开菜单。
+- 升级时会核对两个版本之间的官方改动，减少从 GitHub 模板或向导建站时遇到的误报。已有的 1.11.0 博客可以使用[独立升级脚本](docs/guide/compatibility.md)。
+
 ## [v1.11.0](https://github.com/dsyfb437/awai/releases/tag/v1.11.0) · 2026-12-31
 
 - [演示站](https://awai-demo.vercel.app/)和[文档站](https://awai-docs.vercel.app/)分开了。演示站搜索文章和栏目，文档站可以搜章节、配置名和小节。旧版手册链接仍能打开。

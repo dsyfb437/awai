@@ -154,4 +154,8 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 | `apps.blog.category.robots.index` | `true`    | Allow category indexing.                                |
 | `apps.blog.tag.robots.index`      | `true`    | Allow tag indexing. If omitted, `false`.                |
 
-See [Navigation](site-and-navigation.md), [Sections](pages.md), [Comments](services.md), [Music and companions](widgets.md) and [Customizing the theme](customization.md) for settings outside YAML.
+## Other settings
+
+Use [`site/home.md`](site-and-navigation.md#a-short-introduction) for the home introduction. On `main`, set [`illustration` and `illustrationDark`](site-and-navigation.md#home-illustration) there to choose the daytime and nighttime images.
+
+See [Navigation](navigation.md), [Sections](pages.md), [Comments](services.md), [Music and companions](widgets.md) and [Customizing the theme](customization.md) for settings outside YAML.
