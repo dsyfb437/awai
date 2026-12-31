@@ -1,8 +1,8 @@
 ---
 title: 常见问题
-description: 找不到文章、改了设置没生效，或部署后图片打不开时，从这里查起。
-order: 15
-group: 查阅
+description: 示例文章、搜索、图片、评论和部署问题。
+order: 19
+group: 参考
 aliases: [常见问题, 排查问题]
 ---
 

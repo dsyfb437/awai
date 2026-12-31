@@ -1,73 +1,56 @@
 ---
 import { ui } from '~/utils/ui';
 import { version } from '../../package.json';
-import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/SectionLayout.astro';
 import { sectionTitles } from '~/utils/section-labels';
-import { chapters } from '~/utils/guide';
-const tools = ['preview', 'reference'].flatMap((tool) => chapters.filter((chapter) => chapter.tool === tool));
-const lessons = chapters.filter((chapter) => !chapter.tool);
-const groups = [...new Set(lessons.map((chapter) => chapter.group ?? ''))];
+import { guideGroups } from '~/utils/guide';
 ---
 
-<Layout title={sectionTitles.guide} description={`Awai · v${version}`}>
-  {
-    tools.length > 0 && (
-      <nav
-        class="mb-2 grid gap-x-8 gap-y-4 border-b border-current/15 pb-6 sm:grid-cols-2"
-        aria-label={ui('查找和预览设置', 'Settings and previews')}
-      >
-        {tools.map((chapter) => (
-          <a class="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4" href={chapter.href}>
-            {chapter.aliases?.map((anchor) => (
-              <span id={anchor} class="block scroll-mt-24" />
-            ))}
-            <h2 class="flex items-center gap-2 text-lg font-semibold">
-              <Icon
-                name={chapter.tool === 'reference' ? 'tabler:search' : 'tabler:layout-grid'}
-                class="size-5 text-link"
-                aria-hidden="true"
-              />
-              {chapter.title}
-            </h2>
-            <p class="mt-1 text-sm leading-relaxed text-muted">{chapter.description}</p>
-          </a>
-        ))}
-      </nav>
-    )
-  }
-  <nav class="mt-8 space-y-9" aria-label={ui('使用手册', 'Theme guide')}>
+<Layout title={sectionTitles.guide} description={`Awai · v${version}`} wide>
+  <nav class="guide-index" aria-label={ui('使用手册', 'Theme guide')}>
     {
-      groups.map((group) => (
+      guideGroups.map(({ group, items }) => (
         <div>
-          {group && <h2 class="mb-1 text-sm font-medium text-link">{group}</h2>}
-          <ul class="divide-y divide-current/10">
-            {lessons
-              .filter((chapter) => (chapter.group ?? '') === group)
-              .map((chapter) => (
-                <li>
-                  {chapter.aliases?.map((anchor) => (
-                    <span id={anchor} class="block scroll-mt-24" />
-                  ))}
-                  <a
-                    class="group block rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-                    href={chapter.href}
-                  >
-                    <span class="flex items-center justify-between gap-4 text-lg font-semibold">
-                      {chapter.title}
-                      <Icon
-                        name="tabler:chevron-right"
-                        class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span class="mt-1 block text-sm leading-relaxed text-muted">{chapter.description}</span>
-                  </a>
-                </li>
-              ))}
+          {group && <h2>{group}</h2>}
+          <ul>
+            {items.map(({ title, href, aliases, description }) => (
+              <li>
+                {aliases?.map((anchor) => (
+                  <span id={anchor} class="block scroll-mt-24" />
+                ))}
+                <a href={href}>
+                  <span class="font-semibold">{title}</span>
+                  <span class="mt-1 block text-sm leading-relaxed text-muted">{description}</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       ))
     }
   </nav>
 </Layout>
+
+<style>
+  .guide-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 2rem clamp(2rem, 5vw, 4rem);
+  }
+  h2 {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.4rem;
+    color: var(--aw-color-primary);
+    font-size: 1.125rem;
+    font-weight: 650;
+    border-bottom: 1px solid var(--line-divider);
+  }
+  a {
+    display: block;
+    padding-block: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+  a:hover > :first-child {
+    color: var(--aw-color-primary);
+  }
+</style>

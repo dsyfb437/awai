@@ -1,15 +1,15 @@
 ---
-title: 文章、封面与目录
-description: 从文章信息到正文排版，设置摘要、封面、系列和相关文章。
-order: 3
-group: 写作
+title: 文章格式与排版
+description: 文章字段、封面、系列、提示框、公式和代码。
+order: 7
+group: 文章写作
 ---
 
 文章放在 `src/content/posts/`。日常写作用 `.md` 就够了，需要在正文里导入组件时用 `.mdx`。可以在演示站对照[普通 Markdown](https://azusaaa.com/awai/posts/markdown/) 和[扩展写法](https://azusaaa.com/awai/posts/markdown-extensions/)看效果。
 
 ## 文章开头可以写什么
 
-文件最上面两行 `---` 之间的内容叫 frontmatter。必填项只有 `title` 和 `published`。下面这篇文章还配了封面，放进了一个系列，并单独关闭了评论。
+文件开头两行 `---` 之间的 YAML 叫 frontmatter。只有 `title` 和 `published` 必填。下面这篇文章配了封面，属于「冬天的书桌」系列，单独关闭了评论。
 
 ```yaml
 ---
@@ -28,6 +28,25 @@ imageAlt: 桌面上摊开的书
 comment: false
 ---
 ```
+
+### 常用字段
+
+| 字段                    | 写法                               | 说明                               |
+| ----------------------- | ---------------------------------- | ---------------------------------- |
+| `title`                 | `读书笔记`                         | 文章标题，必填                     |
+| `published`             | `2026-12-01`                       | 发布日期，必填                     |
+| `updated`               | `2026-12-06`                       | 最近修改日期                       |
+| `slug`                  | `reading-notes`                    | 文章标识，默认参与生成网址         |
+| `description`           | `这周读到的一段文字。`             | 摘要，留空时从正文提取             |
+| `image`、`imageAlt`     | `./images/desk.webp`、`窗边的书桌` | 封面路径和替代文字                 |
+| `category`              | `阅读`                             | 一个分类                           |
+| `tags`                  | `[随笔, 读书]`                     | 标签列表                           |
+| `draft`                 | `true`                             | 只在草稿预览中显示                 |
+| `pinned`                | `true`                             | 在文章列表置顶                     |
+| `comment`               | `false`                            | 关闭本篇评论                       |
+| `series`、`seriesOrder` | `冬天的书桌`、`1`                  | 系列名和篇目顺序                   |
+| `project`               | `notebook`                         | [关联项目](pages.md#添加项目)      |
+| `translationKey`        | `reading-notes`                    | [关联不同语言的版本](languages.md) |
 
 只记日期可以直接写 `published: 2026-01-01`，在哪个时区都显示这一天。要写到时分，建议带上偏移量，如 `published: 2026-01-01T00:30:00+08:00`。按上海时间是元旦，按 UTC 是前一天。没有偏移量的时刻按 UTC 读取。`updated` 的规则相同。
 
@@ -142,7 +161,7 @@ seriesImage: /media/desk.webp
 
 行内公式用 `$x^2$`，独立公式用成对的 `$$` 单独成行。要在正文里用 Astro 组件，把后缀改成 `.mdx`，在文章信息后 `import` 组件即可。可直接对照 `src/content/posts/examples/markdown-extensions.mdx`。
 
-代码块的围栏后面写语言名。`site/code.ts` 的 `lightTheme`、`darkTheme` 选配色，`showLineNumbers`、`showCopyButton` 控制行号与复制。`pluginCollapsible` 默认满 15 行折叠，露出前 8 行；改 `lineThreshold`、`previewLines` 即可调整。`defaultCollapsed: false` 会让代码块初始展开。单个代码块可以写成下面几种开头：
+代码块的围栏后面写语言名。`site/code.ts` 的 `lightTheme`、`darkTheme` 选配色，`showLineNumbers`、`showCopyButton` 控制行号与复制。`pluginCollapsible` 默认满 15 行折叠，露出前 8 行；改 `lineThreshold`、`previewLines` 即可调整。`defaultCollapsed: false` 会让代码块初始展开。下表列出了单个代码块的常用写法。
 
 | 围栏后的内容              | 用途                               |
 | ------------------------- | ---------------------------------- |

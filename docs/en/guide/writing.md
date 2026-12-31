@@ -1,7 +1,7 @@
 ---
-title: 'Writing in Markdown'
-description: 'Post metadata, covers, section links and math.'
-order: 3
+title: Writing posts
+description: Frontmatter, covers, series, math and code blocks.
+order: 7
 group: Writing
 ---
 
@@ -28,7 +28,28 @@ We reached the pier at six.
 The bus was still there.
 ```
 
-An omitted summary is derived from the body. Keep a stable `slug` when renaming a file. Use `updated` for a revision and `lang` for the language of this post. [Translations](languages.md) use `translationKey` when the slugs differ.
+This post is a draft. Run `npm run dev:drafts` and open `/__drafts/` to read it. Set `draft` to `false` to publish.
+
+### Common fields
+
+| Field                   | Example                              | Purpose                                           |
+| ----------------------- | ------------------------------------ | ------------------------------------------------- |
+| `title`                 | `The last ferry`                     | Post title, required                              |
+| `published`             | `2026-12-07`                         | Publication date, required                        |
+| `updated`               | `2026-12-09`                         | Last revision                                     |
+| `slug`                  | `river`                              | Stable identifier if you rename the file          |
+| `description`           | `We made it by a minute.`            | Summary, otherwise taken from the first paragraph |
+| `image`, `imageAlt`     | `./river.webp`, `The ferry at night` | Cover and alternative text                        |
+| `category`              | `Notes`                              | One category                                      |
+| `tags`                  | `[Travel, Boats]`                    | List of tags                                      |
+| `draft`                 | `true`                               | Only show in draft previews                       |
+| `pinned`                | `true`                               | Pin to the top of the post list                   |
+| `comment`               | `false`                              | Disable comments on this post                     |
+| `series`, `seriesOrder` | `Winter reading`, `1`                | Series name and position                          |
+| `project`               | `reading-list`                       | Link to a [project](pages.md#projects)            |
+| `translationKey`        | `river`                              | Pair [translations](languages.md)                 |
+
+Use `lang` to specify the language of this post without changing the site interface.
 
 ## Dates and series
 
@@ -62,7 +83,18 @@ Run `npm run build` and `npm run preview`. Look for `_astro/cover-*.webp` in the
 
 ## Formatting
 
-Use `##` for a section, `###` for a subsection and `$x^2$` for inline math. Give display equations their own pair of `$$` lines. Put a filename after the language in a code fence, for example `css title="main.css" {3}`. The copy button includes the collapsed lines.
+Use `##` for a section and `###` for a subsection. Write inline math as `$x^2$`. For a display equation, put `$$` on a line of its own before and after the equation. The [demo post](https://azusaaa.com/awai/en/posts/markdown-extensions/) shows the source and the rendered result.
+
+Use these options after the opening backticks of a code block.
+
+| Opening line               | Effect                               |
+| -------------------------- | ------------------------------------ |
+| `css title="main.css" {3}` | Show a filename and highlight line 3 |
+| `ts nobadge`               | Hide the language badge              |
+| `ts nocollapse`            | Keep long blocks open                |
+| `ts collapse={4-10}`       | Collapse lines 4 through 10          |
+
+The copy button includes collapsed lines. Edit `site/code.ts` to set the color schemes, line numbers, folding threshold and number of visible lines.
 
 ## Passwords
 

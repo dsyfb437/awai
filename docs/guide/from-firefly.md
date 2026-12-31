@@ -1,8 +1,8 @@
 ---
 title: 从 Firefly 迁移
-description: 检查受保护的文章、系列、提示框和随文图片。
-order: 13
-group: 迁移
+description: 口令文章、系列、提示框和随文图片。
+order: 15
+group: 博客迁移
 ---
 
 ## 先确认哪些文章可以公开

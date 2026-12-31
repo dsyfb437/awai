@@ -1,20 +1,39 @@
 ---
-title: 'Compatibility'
-description: 'Check a new version against a copy of your blog.'
-order: 16
+title: Updates and compatibility
+description: Theme updates, rollback and 1.x compatibility.
+order: 18
 group: Reference
 ---
 
+## Update the theme
+
+Run `npm run theme:check` from the blog directory. This uses Git to compare the original theme, your local files and the target [release](https://github.com/dsyfb437/awai/releases). It lists changes without writing to the project.
+
+Review the file list and commit or back up your work. Then run the following commands.
+
+```sh
+npm run theme:update
+npm ci
+npm run doctor
+npm run preview
+```
+
+- The updater leaves `site/`, `src/content/`, `public/` and `docs/` alone. If a sample setting has changed, compare it with your copy before adopting it.
+- If both sides changed the same theme file, the update stops before writing files. Resolve the conflicts and run the check again.
+- To undo the most recent update, run `npm run theme:rollback` from the same folder, then `npm ci` and `npm run doctor`. Rollback stops if you have since edited an affected file.
+
 ## Runtime
 
-Awai 1.9.0 requires Node.js 22.23.4 or later to build. We recommend Node.js 24 and the lockfile in the theme. Run `npm ci` again after switching versions. Production is a directory of static files. Your web host does not need a Node process to serve them.
+Use Node.js 22.23.4 or later. We recommend Node.js 24. The output in `dist/` is static. Your web host does not need Node.js.
 
 ## Existing sites
 
-Awai 1.5 keeps the original addresses when no additional locales are configured. A single post’s `lang` field still describes its text. Add `i18n.locales` only if you want a second edition. Keep your existing settings under `site/`.
+Awai 1.x keeps the original YAML keys and their defaults. A value in the template can differ from the default when the key is absent. For instance, the template sets `site.trailingSlash` to `true`, but omitting it gives `false`. Check the [settings index](reference.md) before changing your URLs.
 
-Version 1.9 reads [music and companion settings](widgets.md) from the optional `site/widgets.ts` file. Older sites can leave it out. Both features stay off.
+Keep existing posts in `src/content/posts/`. A post’s `lang` describes its text. Set `i18n.locales` only when you want [another edition](languages.md). The default language stays at the original address.
+
+The [widget settings](widgets.md) in `site/widgets.ts` and the [extensions directory](customization.md) are optional.
 
 ## Check the result
 
-Try `npm run doctor` on a copy. Open an old article and check the canonical URL, comments, math, code and RSS. After changing the public address run `npm run doctor -- --production`. Report reproducible problems on [GitHub](https://github.com/dsyfb437/awai/issues).
+Open an old article and check the canonical URL, comments, math, code and RSS. After changing the public address, run `npm run doctor -- --production`. Report reproducible problems on [GitHub](https://github.com/dsyfb437/awai/issues).

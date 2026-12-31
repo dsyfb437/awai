@@ -1,7 +1,7 @@
 ---
-title: 'Moving an existing blog'
-description: 'Check old addresses and attachments before moving a file.'
-order: 11
+title: Migration guide
+description: Check a source blog and try an import in a separate folder.
+order: 13
 group: Migration
 ---
 

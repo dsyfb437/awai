@@ -25,3 +25,9 @@ export const chapters = Object.entries(files)
     return { ...entry.frontmatter, slug, href: getPermalink('guide/' + slug), entry };
   })
   .sort((a, b) => a.order - b.order);
+
+// A site may have its own chapters, including older guides without a group.
+export const guideGroups = [...new Set(chapters.map(({ group }) => group))].map((group) => ({
+  group,
+  items: chapters.filter((chapter) => chapter.group === group),
+}));

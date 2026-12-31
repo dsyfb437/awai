@@ -1,7 +1,7 @@
 // Run this against the unmodified starter, before CI supplies the Pages URL.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { dump, load } from 'js-yaml';
 import build from '../vendor/integration/utils/configBuilder.ts';
@@ -11,6 +11,33 @@ import { calloutThemes } from '../src/utils/callout-options.ts';
 const template = load(readFileSync('site/config.yaml', 'utf8'));
 const reference = readFileSync('docs/guide/reference.md', 'utf8');
 const preview = readFileSync('docs/guide/preview.md', 'utf8');
+
+test('the Markdown indexes and the demo use the same chapter names, descriptions, groups and order', () => {
+  const orders = ['docs', 'docs/en'].map((dir) => {
+    const chapters = readdirSync(dir + '/guide')
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => {
+        const source = readFileSync(dir + '/guide/' + file, 'utf8');
+        return { file, ...load(source.split(/^---\s*$/m)[1]) };
+      })
+      .sort((a, b) => a.order - b.order);
+    const index = readFileSync(dir + '/guide.md', 'utf8');
+    let group;
+    const entries = [];
+    for (const line of index.split(/\r?\n/)) {
+      if (line.startsWith('## ')) group = line.slice(3);
+      const chapter = line.match(/^- \[([^\]]+)\]\((?:\.\/)?guide\/([\w-]+\.md)\) — (.+)$/);
+      if (chapter) entries.push({ group, title: chapter[1], file: chapter[2], description: chapter[3] });
+    }
+    assert.deepEqual(
+      entries,
+      chapters.map(({ group, title, file, description }) => ({ group, title, file, description })),
+      dir
+    );
+    return chapters.map(({ file }) => file);
+  });
+  assert.deepEqual(orders[0], orders[1]);
+});
 
 function flatten(object, prefix = '') {
   return Object.entries(object).flatMap(([name, value]) => {

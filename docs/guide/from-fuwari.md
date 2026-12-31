@@ -1,8 +1,8 @@
 ---
 title: 从 Fuwari 迁移
-description: 核对文件夹文章、封面和跨文链接。
-order: 14
-group: 迁移
+description: 文件夹文章、封面和跨文链接。
+order: 16
+group: 博客迁移
 ---
 
 ## 先检查文件名

@@ -1,7 +1,8 @@
 ---
-title: 'Setup wizard'
-description: 'Try the layout with your own Markdown and download a starter site.'
-order: 10
+title: Setup wizard
+description: Preview your Markdown and images, then download the site.
+order: 2
+group: Getting started
 tool: preview
 ---
 

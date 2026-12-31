@@ -1,8 +1,8 @@
 ---
-title: 'Choosing pages'
-description: 'About, project pages, the gallery and links.'
-order: 6
-group: Your site
+title: Optional pages
+description: About, projects, galleries, links, bookmarks and guestbook.
+order: 10
+group: Pages and widgets
 ---
 
 ## Start small
@@ -17,9 +17,27 @@ site:
 
 Use `site/sections.ts` for the profile, timeline, cards, links, albums and support details. Keep the labels you want in `site/navigation.ts`. A new site can leave its timeline and cards empty.
 
+| Section                | URL                        | Where to edit                                  |
+| ---------------------- | -------------------------- | ---------------------------------------------- |
+| `about`                | `/about/`                  | `profile` in `site/sections.ts`                |
+| `projects`             | `/projects/`               | `src/content/projects/`                        |
+| `gallery`              | `/gallery/`                | `albums` and photos in `public/`               |
+| `friends`, `booknav`   | `/friends/`, `/booknav/`   | `directory.friends` and `directory.booknav`    |
+| `guestbook`, `sponsor` | `/guestbook/`, `/sponsor/` | [Comment providers](services.md) and `support` |
+| `dynamic`, `bangumi`   | `/dynamic/`, `/bangumi/`   | [Updates and collections](collections.md)      |
+| `guide`                | `/guide/`                  | English chapters under `docs/en/guide/`        |
+
+Restart the dev server when you change `site.sections`. The default navigation follows these settings. With `sections: []` you get just the blog and its indexes.
+
+## About
+
+Edit `profile.introduction` and `profile.contactEmail` in `site/sections.ts`. Add milestones to `profile.timeline` as objects with `date` and `text`. Use `showStats` for the post and word counts, and `founded` for the start date in `YYYY-MM-DD` format.
+
+To include a bio between the introduction and the profile cards, create `src/content/spec/about.md`. The same folder accepts `friends.md` below the link directory and `guestbook.md` above the comment form.
+
 ## Projects
 
-Put a Markdown file under `src/content/projects/`. Give it a title, date, description and link. Use a short slug so the project has a permanent page.
+Put a Markdown file under `src/content/projects/`. Add a title and a publication date. A description and a link are optional. Use a short slug so the project has a permanent page.
 
 ```yaml
 ---

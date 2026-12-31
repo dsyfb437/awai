@@ -1,37 +1,42 @@
-# Awai 使用手册
+# Awai 主题文档
 
-[在线阅读](https://azusaaa.com/awai/guide/) · [English guide](./en/guide.md)
+[在线阅读](https://azusaaa.com/awai/guide/) · [演示站](https://azusaaa.com/awai/) · [English](./en/guide.md)
 
-第一次用 Awai，从[写一篇文章](./guide/getting-started.md)开始。已有博客，可以先[检查旧文章和网址](./guide/migration.md)。想找某个选项，打开[配置速查](https://azusaaa.com/awai/guide/reference/)。
+## 快速开始
 
-## 开始使用
+- [安装与第一篇文章](./guide/getting-started.md) — 安装 Awai、写文章、预览草稿和搜索小节。
+- [建站向导](./guide/preview.md) — 导入 Markdown 和图片，预览排版并下载博客。
+- [部署与发布](./guide/deployment.md) — GitHub Pages、Cloudflare Pages、Vercel 和自建服务器。
 
-- [建站向导](https://azusaaa.com/awai/guide/preview/) · 拖入自己的 Markdown，试排后下载博客
-- [安装与第一篇文章](./guide/getting-started.md) · 空博客、草稿预览和第一篇文章
-- [部署与发布](./guide/deployment.md) · GitHub Pages、Cloudflare Pages、Vercel 和其他静态托管
+## 主题配置
 
-## 写作
+- [站点与导航](./guide/site-and-navigation.md) — 站名、域名、首页布局、菜单、字体和配色。
+- [评论、统计与订阅](./guide/services.md) — 评论服务、阅读量、Umami、分享海报和订阅源。
+- [自定义样式与组件](./guide/customization.md) — 修改样式，给首页、页脚和文章添加组件。
 
-- [文章、封面与目录](./guide/writing.md) · 文章字段、摘要、插图、公式、代码和相关文章
-- [Wiki 链接、图表与 MDX](./guide/extensions.md) · 双链、文章卡片、Mermaid、PlantUML 和组件
+## 文章写作
 
-## 站点设置
+- [文章格式与排版](./guide/writing.md) — 文章字段、封面、系列、提示框、公式和代码。
+- [扩展语法与 MDX](./guide/extensions.md) — Wiki 链接、文章卡片、Mermaid、PlantUML 和 MDX 组件。
+- [多语言写作](./guide/languages.md) — 切换界面语言，为文章添加译文。
 
-- [首页与导航](./guide/site-and-navigation.md) · 站名、域名、首页布局、导航、语言和字体
-- [给文章加一篇译文](./guide/languages.md) · 界面语言、文章配对、分语言搜索与订阅
-- [关于、项目、相册与友链](./guide/pages.md) · 栏目开关、资料卡、相册、书签、留言和支持
-- [动态与番组收藏](./guide/collections.md) · 本地文件、Memos、JSON 和 Bangumi
-- [评论、统计与订阅](./guide/services.md) · 评论服务、阅读量、Umami、分享海报、RSS 和 Atom
-- [音乐播放器和看板娘](./guide/widgets.md) · 歌单、同步歌词、海鸥、Live2D 和 Spine
-- [给博客加一点自己的东西](./guide/customization.md) · 个人样式、脚本、页脚装饰和文末组件
+## 页面与组件
 
-## 迁移
+- [独立页面](./guide/pages.md) — 关于、项目、相册、友链、书签、留言板和支持页。
+- [动态与番组计划](./guide/collections.md) — Markdown 动态、Memos、JSON 和 Bangumi 收藏。
+- [音乐播放器与看板娘](./guide/widgets.md) — 歌单、同步歌词、Live2D 和 Spine 模型。
 
-[迁移前的准备](./guide/migration.md) · [从 Hexo 迁移](./guide/from-hexo.md) · [从 Firefly 迁移](./guide/from-firefly.md) · [从 Fuwari 迁移](./guide/from-fuwari.md)
+## 博客迁移
 
-## 查阅
+- [迁移前的准备](./guide/migration.md) — 检查原站文章和附件，在独立目录试迁。
+- [从 Hexo 迁移](./guide/from-hexo.md) — 固定链接、文章日期、分类和资源目录。
+- [从 Firefly 迁移](./guide/from-firefly.md) — 口令文章、系列、提示框和随文图片。
+- [从 Fuwari 迁移](./guide/from-fuwari.md) — 文件夹文章、封面和跨文链接。
 
-- [配置速查](./guide/reference.md) · 每项设置的用途、模板值和省略时的行为
-- [建站向导与排版预览](./guide/preview.md) · 设置栏目、带稿件下载博客、导入外观配置、比较提示框
-- [常见问题](./guide/faq.md) · 文章、搜索、菜单和部署排错
-- [1.0 兼容范围](./guide/compatibility.md) · 运行环境、文章字段、组件入口和网址
+## 参考
+
+- [配置速查](./guide/reference.md) — 按名称或用途查找配置项、可选值和默认值。
+- [更新与兼容性](./guide/compatibility.md) — 检查更新、回退版本和 1.x 兼容范围。
+- [常见问题](./guide/faq.md) — 示例文章、搜索、图片、评论和部署问题。
+
+[更新记录](../CHANGELOG.md) · [反馈问题](https://github.com/dsyfb437/awai/issues/new/choose)

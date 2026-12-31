@@ -1,12 +1,12 @@
 ---
-title: 给博客加一点自己的东西
-description: 在页脚放一只小钟，给文章加一个复制标题和链接的按钮。样式和脚本都放在站点目录里。
-order: 8.5
-group: 站点设置
+title: 自定义样式与组件
+description: 修改样式，给首页、页脚和文章添加组件。
+order: 6
+group: 主题配置
 aliases: [个人扩展, 自定义样式]
 ---
 
-改字体、主题色和导航图标，先看[首页与导航](site-and-navigation.md)。想自己写一点 CSS 或 JavaScript，从 Awai 1.3 开始可以新建 `site/extensions/`。只建你要用的文件。
+改字体、主题色和导航图标，见[站点与导航](site-and-navigation.md)。想自己写一点 CSS 或 JavaScript，从 Awai 1.3 开始可以新建 `site/extensions/`。只建你要用的文件。
 
 | 文件                       | 生效位置                                   |
 | -------------------------- | ------------------------------------------ |
@@ -128,4 +128,4 @@ export default function ({ article, signal }) {
 
 ## 更新主题时
 
-用 Awai 的升级命令更新时，`site/` 里的个人文件会保留。扩展也要和文章一起提交到你自己的仓库。手动换源码包时，记得一并带上 `site/extensions/`。浏览器能读到脚本和渲染后的内容，请不要在其中填写密钥。
+使用[主题更新命令](compatibility.md#更新主题)时，`site/` 里的个人文件会保留。扩展也要和文章一起提交到你自己的仓库。手动换源码包时，记得一并带上 `site/extensions/`。浏览器能读到脚本和渲染后的内容，请不要在其中填写密钥。

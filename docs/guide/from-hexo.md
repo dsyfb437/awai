@@ -1,8 +1,8 @@
 ---
 title: 从 Hexo 迁移
-description: 核对永久链接、文章日期、分类和资源目录。
-order: 12
-group: 迁移
+description: 固定链接、文章日期、分类和资源目录。
+order: 14
+group: 博客迁移
 ---
 
 ## 先看原来的固定链接

@@ -1,8 +1,8 @@
 ---
 title: Music player and companions
-description: Add a playlist with timed lyrics or a small companion in a corner of your blog. Use the built-in gull or bring a Live2D or Spine model.
-order: 8.25
-group: Your site
+description: Playlists, timed lyrics, Live2D and Spine models.
+order: 12
+group: Pages and widgets
 aliases: [Playlist, LRC, Live2D, Spine]
 ---
 

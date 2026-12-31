@@ -1,12 +1,11 @@
 <h1 align="center">Awai <sub>あわい</sub></h1>
 
-<p align="center">A blog theme for Astro. Write in Markdown or MDX, with section search, RSS and Atom.<br>
-Available in English, 日本語, 简体中文 and 繁體中文.</p>
+<p align="center">An Astro theme for personal blogs, with multilingual publishing and section-level search.</p>
 
 <p align="center">
   <a href="https://azusaaa.com/awai/en/"><strong>Live demo</strong></a> ·
-  <a href="https://azusaaa.com/awai/en/guide/preview/">Build your blog</a> ·
   <a href="https://azusaaa.com/awai/en/guide/">Documentation</a> ·
+  <a href="https://azusaaa.com/awai/en/guide/preview/">Setup wizard</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
   <a href="./README.zh-CN.md" lang="zh-CN">简体中文</a>
 </p>
@@ -18,43 +17,99 @@ Available in English, 日本語, 简体中文 and 繁體中文.</p>
   </picture>
 </a>
 
-[Mobile](./docs/preview/mobile-en.webp) · [Without covers](https://azusaaa.com/awai/en/2/) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [A short essay](https://azusaaa.com/awai/en/posts/by-the-sea/) · [Code and diagrams](https://azusaaa.com/awai/en/posts/markdown-extensions/)
+[Mobile](./docs/preview/mobile-en.webp) · [Without covers](https://azusaaa.com/awai/en/2/) · [Dark mode](./docs/preview/desktop-dark-en.webp) · [Article layout](https://azusaaa.com/awai/en/posts/markdown-extensions/)
 
-## Start with a post
+## Features
 
-[Open the setup wizard](https://azusaaa.com/awai/en/guide/preview/) and drop in a Markdown file, or try the three sample posts. Change the layout, open a post and adjust the reading width. Your files stay in your browser.
+- **Writing.** Use [Markdown](https://azusaaa.com/awai/en/posts/markdown/) or [MDX](https://azusaaa.com/awai/en/posts/markdown-extensions/) with collapsible code blocks, math, callouts, Mermaid and PlantUML.
+- **Reading and search.** Posts with headings get a table of contents. Link posts with `[[post-slug]]` and Awai lists backlinks on the destination page. [Search for “cover”](https://azusaaa.com/awai/en/search/?q=cover) to try jumping straight to a section.
+- **Layouts and pages.** Choose a list, a grid or columns for the home page. Mobile layouts can differ from desktop. Enable projects, galleries, links, short updates or a guestbook as needed.
+- **Languages.** The interface supports English, 日本語, 简体中文 and 繁體中文. You can translate just a few posts. Each edition gets its own search index, RSS and Atom feeds.
+- **Comments and analytics.** Connect Twikoo, Giscus, Waline, Artalk or Disqus, including more than one on the same page. Use your own Umami instance for analytics.
+- **Customization.** Enable the optional music player or a desktop companion. Add your own CSS, JavaScript or Astro components to the home page, footer and posts.
 
-Under **Site**, name your blog. Choose **Get blog**, select any posts to keep, then **Download ZIP**. Unzip it and follow [the instructions for a wizard download](./docs/en/guide/getting-started.md#start-with-the-wizard) or open `awai/START.md`. The samples stay out of your published blog.
+## Getting started
 
-## Start from the template
+Awai requires [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24 and the npm version that comes with it.
 
-[Create a repository](https://github.com/dsyfb437/awai/generate) and clone it, or [download the template](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. In the folder with `package.json`, use [Node.js 24](https://nodejs.org/) and run
+[Use this template](https://github.com/dsyfb437/awai/generate) to create a repository and clone it, or [download the source](https://github.com/dsyfb437/awai/archive/refs/heads/main.zip) and unzip it. Run these commands in the directory containing `package.json`.
 
 ```sh
 npm ci
 npm run setup -- --language en
 ```
 
-Give the blog a name, then enter `y` to save. You can leave the URL blank for local previews or GitHub Pages.
+Choose a site name, author and pages. Save your settings, run `npm run dev` and open the URL printed in the terminal.
+
+The repository starts with the `demo` preset. Setup switches `site.preset` in `site/config.yaml` to `minimal`, which hides the examples. To explore the demo locally first, run `npm run dev` right after `npm ci`.
+
+You can also try your own Markdown and images in the [setup wizard](https://azusaaa.com/awai/en/guide/preview/). The downloaded blog already includes your settings. Unzip it and follow `awai/START.md`.
+
+### Write a post
+
+Add a `.md` or `.mdx` file under `src/content/posts/`, or use the CLI to create a draft.
 
 ```sh
 npm run new-post -- hello "First post"
 npm run dev:drafts
 ```
 
-Open the address ending in `/__drafts/`. Edit `src/content/posts/hello.md`, then set `draft: false` when you want the post to appear on the home page. [Preview and publish your first post](./docs/en/guide/getting-started.md#publish).
+Edit `src/content/posts/hello.md` and preview it at `/__drafts/`. Set `draft` to `false` when the post is ready. Its default URL is `/posts/hello/`. If you create the file by hand, only `title` and `published` are required. See the [complete example](./docs/en/guide/getting-started.md#write-your-first-post).
 
-## Make it yours
+### Build and deploy
 
-| I want to…               | Start here                                                                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publish the blog         | [GitHub Pages](./docs/en/guide/deployment.md#github-pages) · [Cloudflare Pages or Vercel](./docs/en/guide/deployment.md#cloudflare-pages-and-vercel) · [Other hosts](./docs/en/guide/deployment.md#other-hosts) |
-| Bring an existing blog   | [Hexo](./docs/en/guide/from-hexo.md) · [Firefly](./docs/en/guide/from-firefly.md) · [Fuwari](./docs/en/guide/from-fuwari.md)                                                                                    |
-| Write and organize posts | [Images and series](./docs/en/guide/writing.md) · [Wiki links, diagrams and MDX](./docs/en/guide/extensions.md) · [Translations](./docs/en/guide/languages.md)                                                  |
-| Change the home page     | [Layout and navigation](./docs/en/guide/site-and-navigation.md) · [Optional pages](./docs/en/guide/pages.md) · [Custom components](./docs/en/guide/customization.md)                                            |
-| Connect a service        | [Comments and analytics](./docs/en/guide/services.md) · [Updates and collections](./docs/en/guide/collections.md) · [Music and companions](./docs/en/guide/widgets.md)                                          |
+```sh
+npm run doctor
+npm run preview
+```
 
-[Find a setting](https://azusaaa.com/awai/en/guide/reference/) · [Troubleshooting](./docs/en/guide/faq.md) · [Report an issue](https://github.com/dsyfb437/awai/issues/new/choose) · [Releases](https://github.com/dsyfb437/awai/releases) · [Astro Themes](https://astro.build/themes/details/awai/)
+The first command builds the site and its search index, then checks internal links and assets. Use the second to preview the result and try full-text search.
+
+- **GitHub Pages.** The [workflow](./.github/workflows/pages.yml) is included. Under **Settings → Pages**, set **Source** to **GitHub Actions** and push to `main`.
+- **Other static hosts.** Set `site.site` and `site.base` in `site/config.yaml`. Use `npm run doctor -- --production` as the build command and `dist/` as the output directory. See [Deployment](./docs/en/guide/deployment.md).
+
+### Migrate an existing blog
+
+Import Markdown posts and local images from [Hexo](./docs/en/guide/from-hexo.md), [Firefly](./docs/en/guide/from-firefly.md) or [Fuwari](./docs/en/guide/from-fuwari.md). The importer reports URL changes and posts that need review. Trial imports go into a separate directory and leave your existing blog untouched. See the [migration guide](./docs/en/guide/migration.md).
+
+## Project structure
+
+```text
+site/
+  config.yaml       Site address, layouts, languages and typography
+  navigation.ts     Header and footer links
+  sections.ts       Profile, albums, links and other pages
+  services.ts       Comments, page views and analytics
+  widgets.ts        Music player and companion
+  site.css          Custom styles
+src/content/
+  posts/            Posts and their images
+  projects/         Project pages
+  dynamic/          Short updates
+  locales/          Content in other languages
+public/             Static files copied as-is
+```
+
+Add an introduction and featured posts in [`site/home.md`](./docs/en/guide/site-and-navigation.md#a-short-introduction). Put custom components and scripts in [`site/extensions/`](./docs/en/guide/customization.md). Both are optional.
+
+## Commands
+
+| Command                                  | Purpose                                            |
+| ---------------------------------------- | -------------------------------------------------- |
+| `npm run dev`                            | Start the development server                       |
+| `npm run new-post -- hello "First post"` | Create a draft at `src/content/posts/hello.md`     |
+| `npm run dev:drafts`                     | Preview drafts at `/__drafts/`                     |
+| `npm run dev:locale -- ja`               | Preview a configured Japanese edition              |
+| `npm run build`                          | Build the static site                              |
+| `npm run doctor`                         | Build and check internal links, images and anchors |
+| `npm run preview`                        | Preview the last build locally                     |
+| `npm run theme:check`                    | Use Git to check for updates and conflicts         |
+
+## Documentation and support
+
+- [Documentation](./docs/en/guide.md) · [Settings index](https://azusaaa.com/awai/en/guide/reference/) · [Troubleshooting](./docs/en/guide/faq.md)
+- [Site settings](./docs/en/guide/site-and-navigation.md) · [Writing posts](./docs/en/guide/writing.md) · [Pages](./docs/en/guide/pages.md) · [Comments and analytics](./docs/en/guide/services.md)
+- [Updates and compatibility](./docs/en/guide/compatibility.md) · [Releases](https://github.com/dsyfb437/awai/releases) · [Report an issue](https://github.com/dsyfb437/awai/issues/new/choose)
 
 ## Credits and license
 

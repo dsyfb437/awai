@@ -1,7 +1,7 @@
 ---
-title: 'Troubleshooting'
-description: 'Find missing posts, fix broken images and check the live site.'
-order: 15
+title: Troubleshooting
+description: Demo content, search, missing images and broken links.
+order: 19
 group: Reference
 ---
 

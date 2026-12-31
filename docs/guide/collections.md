@@ -1,8 +1,8 @@
 ---
-title: 动态与番组收藏
-description: 用 Markdown 写动态，接入 Memos 或显示番组计划收藏。
-order: 7
-group: 站点设置
+title: 动态与番组计划
+description: Markdown 动态、Memos、JSON 和 Bangumi 收藏。
+order: 11
+group: 页面与组件
 ---
 
 ## 用文件写动态

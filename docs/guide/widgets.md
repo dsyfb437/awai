@@ -1,8 +1,8 @@
 ---
-title: 音乐播放器和看板娘
-description: 在导航栏放一个播放器，给歌曲配上同步歌词，或在页面角落放一只海鸥。也可以换成自己的 Live2D 或 Spine 模型。
-order: 8.25
-group: 站点设置
+title: 音乐播放器与看板娘
+description: 歌单、同步歌词、Live2D 和 Spine 模型。
+order: 12
+group: 页面与组件
 aliases: [歌单, 歌词, LRC, Live2D, Spine]
 ---
 

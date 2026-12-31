@@ -1,0 +1,118 @@
+---
+import { guideGroups } from '~/utils/guide';
+import { ui } from '~/utils/ui';
+import { sectionTitles } from '~/utils/section-labels';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const active = guideGroups.find(({ items }) => items.some(({ slug }) => slug === current));
+---
+
+<nav class="chapter-nav reading-column" aria-label={ui('使用手册', 'Theme guide')} data-pagefind-ignore>
+  <details class="compact">
+    <summary>
+      {ui('使用手册', 'All chapters')}
+      {active?.group && <span class="text-muted"> · {active.group}</span>}
+      <Icon name="tabler:chevron-down" class="ms-auto size-4" aria-hidden="true" />
+    </summary>
+    {
+      guideGroups.map(({ group, items }) => (
+        <div class="py-2">
+          {group && <strong>{group}</strong>}
+          <ul class="chapters">
+            {items.map(({ slug, href, title }) => (
+              <li>
+                <a href={href} aria-current={current === slug ? 'page' : undefined}>
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </details>
+  {
+    guideGroups.length > 1 && (
+      <ul class="sections">
+        {guideGroups.map((section) => (
+          <li>
+            <a href={section.items[0].href} aria-current={section === active ? 'location' : undefined}>
+              {section.group || sectionTitles.guide}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    active && active.items.length > 1 && (
+      <ul class="chapters">
+        {active.items.map(({ slug, href, title }) => (
+          <li>{slug === current ? <span aria-current="page">{title}</span> : <a href={href}>{title}</a>}</li>
+        ))}
+      </ul>
+    )
+  }
+</nav>
+
+<style>
+  .chapter-nav {
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 1.25rem;
+  }
+  .sections {
+    border-bottom: 1px solid var(--line-divider);
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.25rem;
+    font-weight: 550;
+  }
+  .chapters {
+    font-size: 0.875rem;
+    color: var(--aw-color-text-muted);
+  }
+  a,
+  span {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  [aria-current] {
+    color: var(--aw-color-primary);
+    font-weight: 650;
+  }
+  .compact {
+    display: none;
+    border-bottom: 1px solid var(--line-divider);
+  }
+  summary {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .compact[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  @media (max-width: 47.99rem) {
+    .chapter-nav > ul {
+      display: none;
+    }
+    .compact {
+      display: block;
+    }
+  }
+</style>

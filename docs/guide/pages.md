@@ -1,8 +1,8 @@
 ---
-title: 关于、项目、相册与友链
-description: 开放栏目，添加资料卡、项目、相册、友链和留言页。
-order: 6
-group: 站点设置
+title: 独立页面
+description: 关于、项目、相册、友链、书签、留言板和支持页。
+order: 10
+group: 页面与组件
 ---
 
 先在 `site/config.yaml` 打开栏目，再到对应文件填内容。想先看看成品，可以打开演示站的[项目](https://azusaaa.com/awai/projects/)、[相册](https://azusaaa.com/awai/gallery/)和[友链](https://azusaaa.com/awai/friends/)。

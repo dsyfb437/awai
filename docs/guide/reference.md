@@ -1,7 +1,8 @@
 ---
 title: 配置速查
-description: 按名称或用途查找设置，核对模板值和可选项。
-order: 9
+description: 按名称或用途查找配置项、可选值和默认值。
+order: 17
+group: 参考
 tool: reference
 ---
 

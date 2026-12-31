@@ -1,8 +1,8 @@
 ---
-title: 首页与导航
-description: 改站名和网址，选首页布局，设置菜单、字体和阅读宽度。
-order: 5
-group: 站点设置
+title: 站点与导航
+description: 站名、域名、首页布局、菜单、字体和配色。
+order: 4
+group: 主题配置
 aliases: [配置站点]
 ---
 
@@ -38,6 +38,16 @@ metadata:
 `timeZone` 决定文章时间在页面、归档和固定链接中按哪个时区换算。可填 `Asia/Shanghai`、`Asia/Tokyo` 或 `UTC` 等时区名。省略时用 UTC。建站天数和动态默认跟随这个时区。要单独指定，在 `site/sections.ts` 改 `profile.timezone`。
 
 如果博客部署在域名根目录，而 `/wiki/` 是另一份独立部署，可以写 `hostedPaths: ['/wiki/']`。这样[发布前检查](deployment.md#发布前检查)会跳过这个子目录。普通博客保留空数组即可。这个选项只影响检查，跳转和部署仍需自己配置。
+
+### 从命令行修改设置
+
+`npm run setup` 和手动编辑 `site/config.yaml` 用的是同一份配置。下面的命令会列出修改站名、启用关于和项目页后的差异。
+
+```sh
+npm run setup -- --name "窗边" --sections about,projects --dry-run
+```
+
+`--dry-run` 只显示改动。换成 `--yes` 会保存配置并切换到 `minimal`，原文件备份在 `.astro/setup/`。用 `npm run setup -- --help` 查看全部参数。使用 YAML 锚点或多行值时，请直接编辑配置文件。
 
 ### 首页分享图
 

@@ -1,7 +1,8 @@
 ---
-title: 建站向导与排版预览
-description: 用自己的文章试排，设置站名和栏目，下载整个博客或只带走外观。
-order: 10
+title: 建站向导
+description: 导入 Markdown 和图片，预览排版并下载博客。
+order: 2
+group: 快速开始
 tool: preview
 ---
 

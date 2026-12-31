@@ -1,7 +1,8 @@
 ---
-title: 'Settings index'
-description: 'Look up a configuration key and the value in a fresh install.'
-order: 9
+title: Settings index
+description: Look up a setting, its options and its default value.
+order: 17
+group: Reference
 tool: reference
 ---
 

@@ -1,7 +1,7 @@
 ---
-title: 'Moving from Firefly'
-description: 'Review protected posts and callouts.'
-order: 13
+title: From Firefly
+description: Protected posts, series, callouts and images.
+order: 15
 group: Migration
 ---
 

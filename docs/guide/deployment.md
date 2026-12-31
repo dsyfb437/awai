@@ -1,14 +1,12 @@
 ---
 title: 部署与发布
-description: 检查成品，发布到 GitHub Pages、Cloudflare Pages、Vercel 或自己的服务器。
-order: 2
-group: 开始使用
+description: GitHub Pages、Cloudflare Pages、Vercel 和自建服务器。
+order: 3
+group: 快速开始
 aliases: [发布到静态托管]
 ---
 
-如果用 GitHub 仓库管理博客，可以直接选 [GitHub Pages](#github-pages)。也可以把仓库接到 [Cloudflare Pages](#cloudflare-pages) 或 [Vercel](#vercel)。已有服务器时，只需上传[构建好的文件](#其他静态托管)。
-
-演示站和作者的个人博客用 GitHub Pages。1.4 也在 Cloudflare Pages 和 Vercel 上分别部署了本地构建的 `dist/`，核对了文章页、全文索引、订阅和站点地图。下面同时列出接入 Git 和直接上传的做法。
+Awai 构建后会生成 `dist/` 目录，里面是完整的静态站点。用 [GitHub Pages](#github-pages)、[Cloudflare Pages](#cloudflare-pages) 或 [Vercel](#vercel) 时，可以直接连接仓库。用[自己的服务器](#其他静态托管)时，上传 `dist/` 里的文件即可。
 
 ## 先构建一次
 

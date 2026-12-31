@@ -1,15 +1,68 @@
 ---
-title: 'Site name and navigation'
-description: 'Choose the menu, type and colors.'
-order: 5
-group: Your site
+title: Site settings and navigation
+description: Site address, home page layout, menus, fonts and colors.
+order: 4
+group: Configuration
 ---
 
 ## Start in site/config.yaml
 
-Set `site.name`, `site.author` and `metadata.description`. Use `site.preset: minimal` to show your own posts, then choose [sections](pages.md) to keep. The site address and path also control links, social previews and feeds.
+Edit the existing `site` and `metadata` blocks. Keep the other settings in each block. This example puts a blog with an About page and a Projects page at `https://example.org/notes/`.
+
+```yaml
+site:
+  name: Field notes
+  author: Lin
+  preset: minimal
+  sections: [about, projects]
+  site: 'https://example.org'
+  base: '/notes/'
+  timeZone: Europe/London
+
+metadata:
+  description: Notes on books and travel.
+```
+
+- `name` appears in the header and browser tab. Posts without an author use `site.author`.
+- `minimal` hides the demo posts. Choose the [pages to publish](pages.md) in `sections`.
+- Use `base: '/'` for a blog at the root of a domain. The included [GitHub Pages workflow](deployment.md#github-pages) sets both the address and the base path at build time.
+- `timeZone` controls how timestamps appear in posts, archives and permalinks. A date without a time, such as `2026-12-07`, keeps its calendar day.
 
 For separate social images, set `metadata.openGraph.images` to a list with a URL such as `'/notes/share-{lang}.png'` and the image width and height. A blog at `/notes/` with English and Japanese editions would use `public/share-en.png` and `public/share-ja.png`. Omit `{lang}` to share one image.
+
+### Configure the site from the terminal
+
+The setup command edits `site/config.yaml`. Preview a change to the site name and the list of pages before saving it.
+
+```sh
+npm run setup -- --name "Field notes" --sections about,projects --dry-run
+```
+
+Replace `--dry-run` with `--yes` to apply the changes and switch to the `minimal` preset. Setup backs up the previous file in `.astro/setup/`. If you use YAML anchors or multiline values, edit the file directly.
+
+## Home page layout
+
+Edit the existing `apps.blog` section in `site/config.yaml`. This example shows six posts per page in a grid on desktop and a list on mobile.
+
+```yaml
+apps:
+  blog:
+    postsPerPage: 6
+    list:
+      layout: grid
+      mobileLayout: list
+      showCovers: true
+      descriptionLines: 2
+```
+
+| Setting            | Choices                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `layout`           | `list` puts one post on each row, `grid` aligns pairs of posts at the top, and `columns` lets them stack independently. |
+| `mobileLayout`     | Choose another layout below 48rem, or use `inherit` to keep the desktop setting.                                        |
+| `showCovers`       | Hide list images with `false`. The cover above a post uses a separate setting, `apps.blog.post.showCover`.              |
+| `descriptionLines` | Limit the summary to a number of lines. Set it to `0` to show the whole summary.                                        |
+
+Try the [three layouts](preview.md) in the wizard. Readers can also choose a layout if you enable `apps.blog.list.allowLayoutSwitch`.
 
 ## A short introduction
 
@@ -39,8 +92,37 @@ Use `site/home.md` for the primary language. Additional editions use their folde
 
 Edit `site/navigation.ts` for labels, order and groups. The built-in link helpers include the current base path. Use a full URL for an external destination. Set `ui.navIcons` to `true` or `false` to override the icon choice in that file.
 
+In the `minimal` branch of `headerData.links`, a menu with an archive link, a group and an external link can look like this.
+
+```ts
+[
+  link('Archive', 'archive'),
+  ...group('Collections', ['gallery', 'booknav']),
+  { text: 'GitHub', href: 'https://github.com/your-name', external: true },
+];
+```
+
+Enable `gallery` and `booknav` in [`site.sections`](pages.md) first. The group skips disabled pages. Set footer icons and URLs in `footerData.socialLinks`.
+
 To use the same picture in the header, footer, browser tab and generated post images, put it in `public/images/avatar.webp` and set `ui.avatar` to `images/avatar.webp`. It also serves as the default social image when you have not set one.
 
 ## Type and color
 
-Try `ui.fonts.body: system` and `ui.fonts.heading: serif`. An inherited heading uses the body typeface. Choose a preset such as `jade` or quote a hex color like `'#39c5bb'` under `ui.accent`. The [wizard](preview.md) shows both light and dark modes. The [settings index](reference.md) lists the available keys.
+Set typography, accent color and reading width under `ui` in `site/config.yaml`.
+
+```yaml
+ui:
+  accent: jade
+  theme: system
+  fonts:
+    body: system
+    heading: serif
+  reading:
+    width: 44
+    size: 18
+    leading: 1.9
+```
+
+Use `system` to follow the reader’s color scheme, `light` or `dark` for an initial choice, or `light:only` or `dark:only` for a fixed theme. For custom accent colors, quote the hex value, for example `'#39c5bb'`.
+
+Set the width in rem (36–52), size in pixels (16–22) and line height as a ratio (1.5–2.2). To follow the site stylesheet, use `inherit` for that field. See the [settings index](reference.md) for the complete list.

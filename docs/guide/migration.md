@@ -1,8 +1,8 @@
 ---
 title: 迁移前的准备
-description: 用旧站副本检查文章、附件和网址，确认后再合入新站。
-order: 11
-group: 迁移
+description: 检查原站文章和附件，在独立目录试迁。
+order: 13
+group: 博客迁移
 ---
 
 先把旧站源码和图片一起备份。把新装的 Awai 和旧站放在同一个父目录里，以下命令都在 Awai 根目录执行。只有生成好的 HTML 时，先回原来的仓库找 Markdown。

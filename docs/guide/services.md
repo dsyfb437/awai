@@ -1,8 +1,8 @@
 ---
 title: 评论、统计与订阅
-description: 配置评论区、阅读量、分享海报、Umami 和订阅源。
-order: 8
-group: 站点设置
+description: 评论服务、阅读量、Umami、分享海报和订阅源。
+order: 5
+group: 主题配置
 aliases: [接入服务]
 ---
 

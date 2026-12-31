@@ -1,34 +1,42 @@
-# Awai guide
+# Awai documentation
 
-[Try the demo](https://azusaaa.com/awai/en/) · [Open the setup wizard](https://azusaaa.com/awai/en/guide/preview/) · [Read the guide online](https://azusaaa.com/awai/en/guide/) · [简体中文](../guide.md)
-
-New to Awai? [Write a post](guide/getting-started.md) or [bring an existing blog](guide/migration.md). To look up a single option, [search the settings](https://azusaaa.com/awai/en/guide/reference/).
+[Read online](https://azusaaa.com/awai/en/guide/) · [Live demo](https://azusaaa.com/awai/en/) · [简体中文](../guide.md)
 
 ## Getting started
 
-- [Your first post](guide/getting-started.md)
-- [Set up your site in the browser](guide/preview.md)
-- [Deploy the blog](guide/deployment.md)
+- [Installation and your first post](./guide/getting-started.md) — Install Awai, write a post and try section search.
+- [Setup wizard](./guide/preview.md) — Preview your Markdown and images, then download the site.
+- [Deployment](./guide/deployment.md) — GitHub Pages, Cloudflare Pages, Vercel and other hosts.
+
+## Configuration
+
+- [Site settings and navigation](./guide/site-and-navigation.md) — Site address, home page layout, menus, fonts and colors.
+- [Comments, analytics and feeds](./guide/services.md) — Comment providers, page views, Umami, sharing and feeds.
+- [Custom styles and components](./guide/customization.md) — Add styles, scripts and components to your site.
 
 ## Writing
 
-- [Frontmatter, images and series](guide/writing.md)
-- [Wiki links, diagrams and MDX](guide/extensions.md)
-- [Translating a post](guide/languages.md)
+- [Writing posts](./guide/writing.md) — Frontmatter, covers, series, math and code blocks.
+- [Extended syntax and MDX](./guide/extensions.md) — Wiki links, post cards, diagrams and MDX components.
+- [Languages and translations](./guide/languages.md) — Choose a language and link translations of the same post.
 
-## Your site
+## Pages and widgets
 
-- [Layout, navigation and fonts](guide/site-and-navigation.md)
-- [About, projects and other pages](guide/pages.md)
-- [Updates and collections](guide/collections.md)
-- [Comments, analytics and feeds](guide/services.md)
-- [Music player, lyrics and companions](guide/widgets.md)
-- [Customizing the theme](guide/customization.md)
+- [Optional pages](./guide/pages.md) — About, projects, galleries, links, bookmarks and guestbook.
+- [Updates and collections](./guide/collections.md) — Short posts, Memos, JSON feeds and Bangumi.
+- [Music player and companions](./guide/widgets.md) — Playlists, timed lyrics, Live2D and Spine models.
 
-## Moving a blog
+## Migration
 
-[Before you start](guide/migration.md) · [Hexo](guide/from-hexo.md) · [Firefly](guide/from-firefly.md) · [Fuwari](guide/from-fuwari.md)
+- [Migration guide](./guide/migration.md) — Check a source blog and try an import in a separate folder.
+- [From Hexo](./guide/from-hexo.md) — Permalinks, dates, categories and asset folders.
+- [From Firefly](./guide/from-firefly.md) — Protected posts, series, callouts and images.
+- [From Fuwari](./guide/from-fuwari.md) — Folder-based posts, covers and internal links.
 
 ## Reference
 
-[Settings index](guide/reference.md) · [Troubleshooting](guide/faq.md) · [Compatibility](guide/compatibility.md)
+- [Settings index](./guide/reference.md) — Look up a setting, its options and its default value.
+- [Updates and compatibility](./guide/compatibility.md) — Theme updates, rollback and 1.x compatibility.
+- [Troubleshooting](./guide/faq.md) — Demo content, search, missing images and broken links.
+
+[Changelog](https://github.com/dsyfb437/awai/releases) · [Report an issue](https://github.com/dsyfb437/awai/issues/new/choose)

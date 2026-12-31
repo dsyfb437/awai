@@ -1,7 +1,7 @@
 ---
-title: 'Moving from Hexo'
-description: 'Preserve permalinks and asset folders.'
-order: 12
+title: From Hexo
+description: Permalinks, dates, categories and asset folders.
+order: 14
 group: Migration
 ---
 

@@ -1,8 +1,8 @@
 ---
-title: 'Comments and feeds'
-description: 'Connect your own services and check the public URLs.'
-order: 8
-group: Your site
+title: Comments, analytics and feeds
+description: Comment providers, page views, Umami, sharing and feeds.
+order: 5
+group: Configuration
 ---
 
 ## Pick a comment service
@@ -16,13 +16,38 @@ Open `site/services.ts`. The live demo’s guestbook accepts public comments. It
 
 Keep your chosen services in `commentOrder`. Check an existing thread after changing permalinks. Widget languages belong to the providers. Never put an admin password or a private key in a client-side setting.
 
+For example, to show Giscus first and use Waline for page views, configure both services and edit these two exports in `site/services.ts`.
+
+```ts
+export const commentOrder: CommentService[] = ['giscus', 'waline'];
+export const viewCounter: Counter | 'auto' | 'none' = 'waline';
+```
+
+An empty `commentOrder` disables all providers. Turn off `demoComments` in `site/sections.ts` to hide local examples as well. For a single post, use `comment: false` in the frontmatter.
+
 ## Counts and analytics
 
-`viewCounter` can use a configured counter or be set to `none`. If you use Umami, supply your script URL and website ID in `site/services.ts` and check a page view on the real domain. Local previews are a poor way to measure public traffic.
+Enable `apps.blog.post.showViews` in `site/config.yaml`. In `site/services.ts`, set `viewCounter` to `auto` to use the first available counter from Twikoo, Waline or Artalk. Choose a specific provider by name, or use `none` to hide the count.
+
+For Umami, copy the source URL and website ID from your tracking script. Replace the sample values below in `site/services.ts`.
+
+```ts
+export const umami = {
+  enabled: true,
+  scriptUrl: 'https://stats.example.org/script.js',
+  websiteId: 'your-website-id',
+};
+```
+
+Check a page view on the configured public domain.
 
 Add `excludeSearch: true` to `umami` to record `/search/?q=astro` as `/search/` and keep only the origin of external referrers. To keep campaign tags, also set `keepCampaigns: true`. This preserves `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`. Add `doNotTrack: true` to skip browsers that have Do Not Track enabled.
 
 If your Umami dashboard supports performance and error reports, set `performance: true`, `errors: true`, or both. Both options are off by default. Performance metrics are sent on navigation or when you leave the page. Errors include the exception type and locations in bundled scripts. Awai omits raw messages that might contain input. Session replay is a separate setting.
+
+## Share posters
+
+Enable both `apps.blog.post.showShare` and `apps.blog.post.sharePoster` in `site/config.yaml`. Open a published post and choose the poster option below the article. The browser generates a 1080 × 1440 PNG with a QR code pointing to the article. Drafts and password-protected posts skip this step.
 
 ## Subscriptions
 

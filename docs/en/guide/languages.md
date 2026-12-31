@@ -1,8 +1,8 @@
 ---
-title: 'Translating a post'
-description: 'Keep existing URLs and add a second language to the same site.'
-order: 5.5
-group: Your site
+title: Languages and translations
+description: Choose a language and link translations of the same post.
+order: 9
+group: Writing
 ---
 
 ## One language

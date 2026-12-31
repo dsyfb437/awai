@@ -1,7 +1,7 @@
 ---
-title: 'Links, diagrams and MDX'
-description: 'Refer to another post, draw a diagram and embed components.'
-order: 4
+title: Extended syntax and MDX
+description: Wiki links, post cards, diagrams and MDX components.
+order: 8
 group: Writing
 ---
 

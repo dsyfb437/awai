@@ -1,7 +1,7 @@
 ---
-title: 'Deploy the blog'
-description: 'Publish to GitHub Pages, Cloudflare Pages, Vercel or your own server.'
-order: 2
+title: Deployment
+description: GitHub Pages, Cloudflare Pages, Vercel and other hosts.
+order: 3
 group: Getting started
 ---
 

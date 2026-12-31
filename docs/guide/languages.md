@@ -1,8 +1,8 @@
 ---
-title: 给文章加一篇译文
-description: 选择站点语言，让不同语言的文章共用一个切换入口。
-order: 5.5
-group: 站点设置
+title: 多语言写作
+description: 切换界面语言，为文章添加译文。
+order: 9
+group: 文章写作
 ---
 
 ## 只换界面语言

@@ -1,7 +1,7 @@
 ---
-title: 'Moving from Fuwari'
-description: 'Check file names, images and links.'
-order: 14
+title: From Fuwari
+description: Folder-based posts, covers and internal links.
+order: 16
 group: Migration
 ---
 

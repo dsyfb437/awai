@@ -1,8 +1,8 @@
 ---
-title: 'Customizing the theme'
-description: 'Where to keep your own styles and components.'
-order: 8.5
-group: Your site
+title: Custom styles and components
+description: Add styles, scripts and components to your site.
+order: 6
+group: Configuration
 ---
 
 ## Small changes
@@ -23,8 +23,43 @@ const { language } = Astro.props;
 
 ## Components and scripts
 
-Use `site/extensions/Footer.astro` for a footer addition and `site/extensions/AfterPost.astro` for content below a post. Check the example modules under `site/extensions/` before attaching a listener. Going from one article to another can replace the body without a full reload.
+Use `site/extensions/Footer.astro` above the footer, or `site/extensions/AfterPost.astro` below a post. This example adds a button at the end of each article to copy its title and URL.
+
+```astro title="site/extensions/AfterPost.astro"
+---
+const { title, url } = Astro.props;
+---
+
+<button type="button" data-copy-note data-title={title} data-url={url} hidden>Copy title and link</button>
+<span role="status" data-copy-result></span>
+```
+
+Bind the button in `site/extensions/post.js`. Awai calls the default function on each post and aborts the signal on navigation, removing the listener.
+
+```js title="site/extensions/post.js"
+export default function ({ article, signal }) {
+  const button = article.querySelector('[data-copy-note]');
+  const result = article.querySelector('[data-copy-result]');
+  if (!button || !result || !navigator.clipboard?.writeText) return;
+  button.hidden = false;
+
+  async function copy() {
+    const { title, url } = button.dataset;
+    try {
+      await navigator.clipboard.writeText(title + '\n' + url);
+      if (!signal.aborted) result.textContent = 'Copied';
+    } catch {
+      if (!signal.aborted) result.textContent = 'Copy the URL from the address bar instead.';
+    }
+  }
+  button.addEventListener('click', copy, { signal });
+}
+```
+
+Restart the dev server after adding the files. Open a post on localhost or HTTPS. Paste into an editor to check the second line, which uses your configured site address. Password-protected posts skip both files.
+
+For scripts that run on every page, use `site/extensions/client.js` instead. You can use `.ts` in place of `.js` for either module. Return a cleanup function if you start a timer or an observer.
 
 ## Before updating
 
-Save a copy of your content, configuration, public files and custom code. Keep theme changes separate from your writing. Compare the old site and the new one locally, including a draft, an existing URL and a page with custom scripts.
+The [theme updater](compatibility.md) keeps your files in `site/`. If you replace the source manually, copy your extensions along with the rest of your settings.
