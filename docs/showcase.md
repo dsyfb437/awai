@@ -52,7 +52,15 @@ npm run preview:sites
 
 `dsyfb437/awai` 的 Pages 工作流会为旧版演示站和手册生成跳转页。旧的 `/awai/guide/preview/` 仍能打开向导，原来的章节和小节转到文档站。订阅地址仍可读取。其他仓库使用同一工作流时，会按自己的 Pages 域名和子目录发布博客。
 
-只有官方演示站在构建时读取 `AWAI_DEMO_TWIKOO` 和 `AWAI_DEMO_UMAMI`。前者是评论服务的 HTTPS 地址，后者是包含 `scriptUrl` 和 `websiteId` 的 JSON。留空即可在本地用示例数据。演示站沿用迁移前的 `/awai/` 评论路径，文档站和下载包都不带这两项服务配置。
+演示站通过 `AWAI_DEMO_TWIKOO` 读取评论服务的 HTTPS 地址，沿用迁移前的 `/awai/` 评论路径。留空时使用示例数据。
+
+## 访问统计
+
+在 Umami 中为两个域名分别添加网站，再到各自的 Vercel 项目设置 **Production** 环境变量。演示站用 `AWAI_DEMO_UMAMI`，文档站用 `AWAI_DOCS_UMAMI`。值都用 JSON，把跟踪代码里的 `src` 填入 `scriptUrl`，把各自的 `data-website-id` 填入 `websiteId`。
+
+未设置变量的站点和 Vercel 预览部署不加载统计脚本。文档站统计页面访问和来源，保留 UTM 渠道参数，忽略搜索词和页内锚点，不启用回放。向导下载包不含这两个站点的统计配置。
+
+## 公开试排稿件
 
 正式演示站另有一篇[公开试排稿件](./guide/preview.md#给一篇公开文章加试排链接)。在演示站的 Production 环境中将 `AWAI_DEMO_ARTICLE_ORIGIN` 设为原站的 HTTPS 地址，不带路径。构建时只读取该站的 `/api/awai-preview.json` 和其中列出的 WebP 配图，浏览器仍从演示站同源读取。若原站不可用，构建会失败，上一版继续提供服务。
 

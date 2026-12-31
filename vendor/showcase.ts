@@ -11,6 +11,20 @@ export const showcase = target === 'demo';
 // Keep their Twikoo keys stable even though the public URLs now start at /.
 export const threadPrefix = showcase && process.env.AWAI_DEMO_TWIKOO?.trim() ? '/awai' : '';
 
+export function showcaseAnalytics(kind: Target, env = process.env) {
+  if (env.VERCEL_ENV && env.VERCEL_ENV !== 'production') return;
+  const key = kind === 'docs' ? 'AWAI_DOCS_UMAMI' : 'AWAI_DEMO_UMAMI';
+  const raw = env[key]?.trim();
+  if (!raw) return;
+  const { scriptUrl, websiteId } = JSON.parse(raw);
+  const url = new URL(scriptUrl);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash)
+    throw new Error(key + ' expects a public HTTPS script URL');
+  if (typeof websiteId !== 'string' || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(websiteId))
+    throw new Error(key + ' expects a valid Umami website ID');
+  return { scriptUrl: url.href, websiteId, excludeSearch: true, keepCampaigns: true, doNotTrack: true };
+}
+
 export function siteOrigin(kind: Target) {
   const key = kind === 'demo' ? 'AWAI_DEMO_URL' : 'AWAI_DOCS_URL';
   const raw = process.env[key]?.trim();

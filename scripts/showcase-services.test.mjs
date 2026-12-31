@@ -3,12 +3,35 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { showcaseAnalytics } from '../vendor/showcase.ts';
 import { copyPublishedArticle } from './showcase-services.mjs';
 
 const origin = 'https://blog.example.org';
 const env = { AWAI_DEMO_ARTICLE_ORIGIN: origin };
 const article = { markdown: '# Sample', images: { 'cover.png': '/_astro/cover.123.webp' } };
 const image = Buffer.from('RIFF....WEBP');
+
+test('showcase tracking is opt-in per site and disabled on Vercel previews', () => {
+  const scriptUrl = 'https://stats.example.org/script.js';
+  const demo = { scriptUrl, websiteId: '00000000-0000-4000-8000-000000000001' };
+  const docs = { scriptUrl, websiteId: '00000000-0000-4000-8000-000000000002' };
+  const settings = { AWAI_DEMO_UMAMI: JSON.stringify(demo), AWAI_DOCS_UMAMI: JSON.stringify(docs) };
+  assert.equal(showcaseAnalytics('docs', { AWAI_DEMO_UMAMI: settings.AWAI_DEMO_UMAMI }), undefined);
+  assert.equal(showcaseAnalytics('demo', { AWAI_DOCS_UMAMI: settings.AWAI_DOCS_UMAMI }), undefined);
+  for (const kind of ['docs', 'demo']) {
+    assert.equal(showcaseAnalytics(kind, { ...settings, VERCEL_ENV: 'preview' }), undefined);
+    assert.deepEqual(showcaseAnalytics(kind, { ...settings, VERCEL_ENV: 'production' }), {
+      ...(kind === 'docs' ? docs : demo),
+      excludeSearch: true,
+      keepCampaigns: true,
+      doNotTrack: true,
+    });
+  }
+  assert.throws(() => showcaseAnalytics('docs', { AWAI_DOCS_UMAMI: JSON.stringify({ ...docs, websiteId: '' }) }));
+  assert.throws(() =>
+    showcaseAnalytics('docs', { AWAI_DOCS_UMAMI: JSON.stringify({ ...docs, scriptUrl: 'http://example.org/' }) })
+  );
+});
 
 function output(t) {
   const dir = mkdtempSync(join(tmpdir(), 'awai-article-'));

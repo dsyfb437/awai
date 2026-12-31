@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { showcaseAnalytics } from '../vendor/showcase.ts';
 
 function checkURL(value) {
   const url = new URL(value);
@@ -54,19 +55,9 @@ export function configureDemo(folder) {
     }
     replace('https://cdn.jsdelivr.net/npm/twikoo@' + version + '/dist/twikoo.min.js', '/' + dir + '/twikoo.min.js');
   }
-  const analytics = process.env.AWAI_DEMO_UMAMI?.trim();
+  const analytics = showcaseAnalytics('demo');
   if (analytics) {
-    const { scriptUrl, websiteId } = JSON.parse(analytics);
-    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(websiteId)) throw new Error('Invalid Umami website ID');
-    const options = {
-      scriptUrl: checkURL(scriptUrl),
-      websiteId,
-      excludeSearch: true,
-      keepCampaigns: true,
-      doNotTrack: true,
-      performance: true,
-      errors: true,
-    };
+    const options = { ...analytics, performance: true, errors: true };
     replace("scriptUrl: '', websiteId: ''", '...' + JSON.stringify(options));
     cpSync(join(folder, 'scripts/demo-insights'), join(folder, 'site/extensions'), {
       recursive: true,

@@ -113,6 +113,8 @@ export function defineTheme(options: ThemeOptions = {}) {
     'awai-callouts.css': fileURLToPath(
       import.meta.resolve('rehype-callouts/theme/' + settings.APP_BLOG.post.calloutTheme)
     ),
+    // The handbook shares the blog layout, but has its own Umami property.
+    ...(handbook ? { '~site/services': path.join(__dirname, 'handbook/services.ts') } : {}),
     '~site': profile,
     '~posts': options.posts ?? path.join(__dirname, 'src/content/posts'),
     ...options.aliases,

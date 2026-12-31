@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'parse5';
 import { unzipSync, strFromU8 } from 'fflate';
-import { siteOrigin } from '../vendor/showcase.ts';
+import { showcaseAnalytics, siteOrigin } from '../vendor/showcase.ts';
 
 const moved = JSON.parse(readFileSync('handbook/moved-sections.json', 'utf-8'));
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
@@ -21,18 +21,28 @@ const cross = new Set();
 const read = (path) => readFileSync(path, 'utf8');
 
 for (const [origin, dir] of roots) {
+  const analytics = showcaseAnalytics(origin === docs ? 'docs' : 'demo');
   for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html'))) {
     const path = file.replaceAll('\\', '/').replace(/index\.html$/, '');
     const url = origin + '/' + path;
     const doc = read(join(dir, file));
     const ids = new Set();
     html.set(url, ids);
+    let trackers = 0;
     const alias = origin === demo && /^(?:en\/)?guide\//.test(path);
     if (alias) assert.ok(doc.includes('noindex'), url);
     else if (origin === docs)
       assert.doesNotMatch(doc, /<aw-tryout|data-widget-button|<aw-search\b|<aw-comments\b/, url);
     function walk(node) {
       const attr = (name) => node.attrs?.find((a) => a.name === name)?.value;
+      if (node.tagName === 'script' && attr('data-website-id')) {
+        trackers++;
+        assert.equal(attr('data-website-id'), analytics?.websiteId, url);
+        assert.equal(attr('src'), analytics?.scriptUrl, url);
+        assert.equal(attr('data-domains'), new URL(origin).hostname, url);
+        assert.equal(attr('data-exclude-search'), 'true', url);
+        assert.equal(attr('data-do-not-track'), 'true', url);
+      }
       const id = attr('id');
       if (id) ids.add(id);
       if (node.tagName === 'link' && attr('rel') === 'canonical' && !alias)
@@ -41,6 +51,9 @@ for (const [origin, dir] of roots) {
       for (const child of node.childNodes || []) walk(child);
     }
     walk(parse(doc));
+    if (origin === docs || /^(?:en\/)?(?:index\.html)?$/.test(path)) {
+      assert.equal(trackers, analytics ? 1 : 0, url);
+    }
   }
 }
 // Check every legacy fragment as well as its final destination.
