@@ -1,6 +1,6 @@
 # Awai documentation
 
-[Read online](https://awai-docs.vercel.app/en/) · [Live demo](https://awai-demo.vercel.app/en/) · [简体中文](../guide.md)
+[Read online](https://awai-docs.vercel.app/) · [Live demo](https://awai-demo.vercel.app/) · [简体中文](../guide.md)
 
 ## Getting started
 

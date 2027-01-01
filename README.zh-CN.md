@@ -3,14 +3,14 @@
 <p align="center">基于 Astro 的个人博客主题，支持多语言写作和全文搜索。</p>
 
 <p align="center">
-  <a href="https://awai-demo.vercel.app/zh/"><strong>演示站</strong></a> ·
-  <a href="https://awai-docs.vercel.app/zh/">文档</a> ·
+  <a href="https://awai-demo.vercel.app/"><strong>演示站</strong></a> ·
+  <a href="https://awai-docs.vercel.app/">文档</a> ·
   <a href="https://awai-demo.vercel.app/zh/setup/">建站向导</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">使用此模板</a> ·
   <a href="./README.md" lang="en">English</a>
 </p>
 
-<a href="https://awai-demo.vercel.app/zh/">
+<a href="https://awai-demo.vercel.app/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark.webp">
     <img src="./docs/preview/desktop.webp" alt="Awai 在电脑和手机上的首页，分别展示浅色和深色外观">
@@ -121,9 +121,9 @@ public/             原样发布的静态文件
 
 ## 文档与支持
 
-[![Awai 主题文档，左侧为章节列表，右侧为本文目录](./docs/preview/handbook.webp)](https://awai-docs.vercel.app/zh/)
+[![Awai 主题文档，左侧为章节列表，右侧为本文目录](./docs/preview/handbook.webp)](https://awai-docs.vercel.app/)
 
-- [主题文档](https://awai-docs.vercel.app/zh/) · [离线目录](./docs/guide.md) · [配置速查](https://awai-docs.vercel.app/zh/reference/) · [常见问题](./docs/guide/faq.md)
+- [主题文档](https://awai-docs.vercel.app/) · [离线目录](./docs/guide.md) · [配置速查](https://awai-docs.vercel.app/zh/reference/) · [常见问题](./docs/guide/faq.md)
 - [站点配置](./docs/guide/site-and-navigation.md) · [导航](./docs/guide/navigation.md) · [文章格式与排版](./docs/guide/writing.md) · [独立页面](./docs/guide/pages.md) · [评论](./docs/guide/services.md) · [统计](./docs/guide/analytics.md)
 - [更新与兼容性](./docs/guide/compatibility.md) · [更新记录](./CHANGELOG.md) · [报告问题](https://github.com/dsyfb437/awai/issues/new/choose)
 

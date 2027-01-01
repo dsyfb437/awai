@@ -17,4 +17,4 @@ link:
 
 This repository started out as the settings for one blog. The article layout, search page and a few other pages eventually made their way into a theme.
 
-Try the [setup wizard](https://awai-demo.vercel.app/en/setup/) with a post of your own, or read the [guide](https://awai-docs.vercel.app/en/).
+Try the [setup wizard](https://awai-demo.vercel.app/en/setup/) with a post of your own, or read the [guide](https://awai-docs.vercel.app/).

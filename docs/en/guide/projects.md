@@ -40,5 +40,5 @@ link:
     icon: fa7-brands:github
     value: https://github.com/dsyfb437/awai
   - label: Documentation
-    value: https://awai-docs.vercel.app/en/
+    value: https://awai-docs.vercel.app/
 ```

@@ -3,14 +3,14 @@
 <p align="center">An Astro theme for personal blogs, with multilingual publishing and section-level search.</p>
 
 <p align="center">
-  <a href="https://awai-demo.vercel.app/en/"><strong>Live demo</strong></a> ·
-  <a href="https://awai-docs.vercel.app/en/">Documentation</a> ·
+  <a href="https://awai-demo.vercel.app/"><strong>Live demo</strong></a> ·
+  <a href="https://awai-docs.vercel.app/">Documentation</a> ·
   <a href="https://awai-demo.vercel.app/en/setup/">Setup wizard</a> ·
   <a href="https://github.com/dsyfb437/awai/generate">Use this template</a> ·
   <a href="./README.zh-CN.md" lang="zh-CN">简体中文</a>
 </p>
 
-<a href="https://awai-demo.vercel.app/en/">
+<a href="https://awai-demo.vercel.app/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/desktop-dark-en.webp">
     <img src="./docs/preview/desktop-en.webp" alt="The Awai home page on desktop and mobile, in light and dark modes">
@@ -121,9 +121,9 @@ Add a bio, an optional illustration and featured posts in [`site/home.md`](./doc
 
 ## Documentation and support
 
-[![Awai documentation with a chapter list, article and section links](./docs/preview/handbook-en.webp)](https://awai-docs.vercel.app/en/)
+[![Awai documentation with a chapter list, article and section links](./docs/preview/handbook-en.webp)](https://awai-docs.vercel.app/)
 
-- [Documentation](https://awai-docs.vercel.app/en/) · [Offline guide](./docs/en/guide.md) · [Settings index](https://awai-docs.vercel.app/en/reference/) · [Troubleshooting](./docs/en/guide/faq.md)
+- [Documentation](https://awai-docs.vercel.app/) · [Offline guide](./docs/en/guide.md) · [Settings index](https://awai-docs.vercel.app/en/reference/) · [Troubleshooting](./docs/en/guide/faq.md)
 - [Site configuration](./docs/en/guide/site-and-navigation.md) · [Navigation](./docs/en/guide/navigation.md) · [Writing posts](./docs/en/guide/writing.md) · [Pages](./docs/en/guide/pages.md) · [Comments](./docs/en/guide/services.md) · [Analytics](./docs/en/guide/analytics.md)
 - [Updates and compatibility](./docs/en/guide/compatibility.md) · [Releases](https://github.com/dsyfb437/awai/releases) · [Report an issue](https://github.com/dsyfb437/awai/issues/new/choose)
 

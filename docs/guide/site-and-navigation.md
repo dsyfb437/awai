@@ -95,7 +95,7 @@ featured: [reading-notes]
 
 ### 首页插画
 
-用 `main` 分支建站时，在上面的 `title` 下加一行 `illustration: shoreline`，就能用[演示站](https://awai-demo.vercel.app/zh/)的海景。浅色模式下是太阳，切到深色就能看到月亮。删掉这一行即可恢复文字版。1.11.0 的正式版 ZIP 还没有这项设置。
+用 `main` 分支建站时，在上面的 `title` 下加一行 `illustration: shoreline`，就能用[演示站](https://awai-demo.vercel.app/)的海景。浅色模式下是太阳，切到深色就能看到月亮。删掉这一行即可恢复文字版。1.11.0 的正式版 ZIP 还没有这项设置。
 
 也可以把自己的图放在 `public/images/`，在文件头里这样写。
 

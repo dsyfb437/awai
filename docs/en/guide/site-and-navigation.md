@@ -90,7 +90,7 @@ Use `site/home.md` for the primary language. Additional editions use their folde
 
 ### Home illustration
 
-On `main`, add `illustration: shoreline` below `title` to use the [demo’s seascape](https://awai-demo.vercel.app/en/). The sun turns into a moon in dark mode. Remove the line to return to a text-only introduction. The 1.11.0 release ZIP predates this option.
+On `main`, add `illustration: shoreline` below `title` to use the [demo’s seascape](https://awai-demo.vercel.app/). The sun turns into a moon in dark mode. Remove the line to return to a text-only introduction. The 1.11.0 release ZIP predates this option.
 
 To use your own images, put them in `public/images/` and add these fields to the frontmatter.
 
