@@ -362,7 +362,7 @@ function checkStart() {
     '窗边 #1',
     'data-layout="grid"',
     'data-side="left"',
-    'data-icon="tabler:archive"',
+    'data-glyph="archive"',
     '--aw-font-sans:ui-serif',
     '--aw-link:light-dark(#7051a5',
     '清晨的车站',
