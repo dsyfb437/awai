@@ -12,6 +12,7 @@ const group = (text: string, ids: Section[], icon?: string) => {
   return links.length ? [{ text, links, icon }] : [];
 };
 
+// 用 icon: 'awai:book' 指定带动效的图标。预览和名称见 docs/guide/icons.md。
 export const headerData = {
   links:
     preset === 'minimal'
@@ -24,10 +25,10 @@ export const headerData = {
             : enabledSections.map((id) => link(sectionTitles[id], id))),
         ]
       : [
-          { ...link(ui('主页', 'Home'), '/'), icon: 'tabler:home' },
+          { ...link(ui('主页', 'Home'), '/'), icon: 'awai:home' },
           {
             text: ui('文章', 'Posts'),
-            icon: 'tabler:files',
+            icon: 'awai:posts',
             links: [
               link(ui('归档', 'Archive'), 'archive'),
               ...taxonomyPages.filter((page) => page.enabled).map(({ title, path }) => link(title, path)),
@@ -37,25 +38,24 @@ export const headerData = {
           ...group(
             ui('栏目', 'Explore'),
             ['projects', 'dynamic', 'gallery', 'bangumi', 'booknav', 'friends', 'guestbook', 'sponsor'],
-            'tabler:layout-grid'
+            'awai:category'
           ),
           ...(enabledSections.includes('guide') && !showcase
             ? [
-                { ...link(sectionTitles.guide, 'guide'), icon: 'tabler:book' },
-                { ...link(ui('建站', 'Set up'), 'guide/preview'), icon: 'tabler:adjustments' },
+                { ...link(sectionTitles.guide, 'guide'), icon: 'awai:book' },
+                { ...link(ui('建站', 'Set up'), 'guide/preview'), icon: 'awai:settings' },
               ]
             : []),
-          ...(enabledSections.includes('about')
-            ? [{ ...link(ui('关于', 'About'), 'about'), icon: 'tabler:user' }]
-            : []),
+          ...(enabledSections.includes('about') ? [{ ...link(ui('关于', 'About'), 'about'), icon: 'awai:about' }] : []),
           ...(showcase
             ? [
-                { ...link(ui('建站', 'Set up'), 'setup'), icon: 'tabler:adjustments' },
-                { text: ui('文档', 'Docs'), href: siteLink('docs'), external: true, reload: true, icon: 'tabler:book' },
+                { ...link(ui('建站', 'Set up'), 'setup'), icon: 'awai:settings' },
+                { text: ui('文档', 'Docs'), href: siteLink('docs'), external: true, reload: true, icon: 'awai:book' },
               ]
             : []),
         ],
   // minimal 和 demo 可以分别调整菜单。group 会自动跳过未启用的栏目。
+  // site/config.yaml 中的 ui.navIcons 设为 inherit 时，下面两个开关分别生效。
   showLinkIcons: false, // 显示顶栏各项配置的图标
   showMenuIcons: true, // 下拉菜单使用栏目图标。省略此项时跟随 showLinkIcons。
   showSearch: true, // 右上角的站内搜索入口

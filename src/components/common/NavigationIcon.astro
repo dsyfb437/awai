@@ -1,0 +1,28 @@
+---
+import InlineIcon from '~site/components/Icon.astro';
+import { UI } from 'astrowind:config';
+import SectionGlyph from './SectionGlyph.astro';
+import { navigationSymbol } from '~/utils/section-mark';
+
+interface Props {
+  icon?: string;
+  href?: string;
+  dropdown?: boolean;
+}
+
+const { icon, href, dropdown } = Astro.props;
+const name = navigationSymbol(icon, href) ?? (!icon && !dropdown && UI.navIcons === true ? 'posts' : undefined);
+const size = dropdown ? undefined : 'me-1.5 size-4';
+---
+
+{
+  name ? (
+    <SectionGlyph {name} class={size} />
+  ) : icon ? (
+    <InlineIcon
+      name={icon}
+      class={dropdown ? 'size-4 shrink-0 opacity-75' : 'me-1.5 size-4 shrink-0'}
+      aria-hidden="true"
+    />
+  ) : null
+}

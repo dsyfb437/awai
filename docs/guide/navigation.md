@@ -36,7 +36,9 @@ showLinkIcons: false,
 showMenuIcons: true,
 ```
 
-单独给子菜单链接填 `icon` 可以替换这一项的图标。省略 `showMenuIcons` 时，下拉菜单跟随 `showLinkIcons`。桌面端同组有六个或更多入口时自动分成两列。
+想给自己的链接配图标，可以从[动态图标](icons.md)里挑一个，把名字填到 `icon`。比如 `icon: 'awai:book'` 会在鼠标移入时翻页。原来的 `tabler:book` 仍然显示静态图标。
+
+省略 `showMenuIcons` 时，下拉菜单跟随 `showLinkIcons`。桌面端同组有六个或更多入口时自动分成两列。
 
 ## 阅读时的导航
 

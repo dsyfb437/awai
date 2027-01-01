@@ -7,6 +7,7 @@ import { getPermalink } from '~/utils/permalinks';
 import { ui } from '~/utils/ui';
 import PostBody from '~/components/blog/PostBody.astro';
 import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
+import IconGallery from '~/components/guide/IconGallery.astro';
 import { siteLink } from '../../vendor/showcase';
 import { Icon } from 'astro-icon/components';
 export function getStaticPaths() {
@@ -38,6 +39,7 @@ const headings = getHeadings().filter(({ depth }) => depth === 2 || depth === 3)
       }
     </header>
     {chapter.tool === 'reference' && <ReferenceSearch />}
+    {chapter.tool === 'icons' && <IconGallery />}
     {
       redirects &&
         Object.entries(redirects).map(([id, dest]) => <span id={id} data-moved-to={getPermalink('/') + dest} hidden />)

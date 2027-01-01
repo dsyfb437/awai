@@ -14,6 +14,7 @@
 
 - [Site configuration](./guide/site-and-navigation.md) — Name, URL, home page, typography and colors.
 - [Navigation and footer](./guide/navigation.md) — Menus, groups, icons and footer links.
+- [Animated icons](./guide/icons.md) — Preview navigation icons and copy their names.
 - [Languages and translations](./guide/languages.md) — Choose a language and link translations of the same post.
 
 ## Features

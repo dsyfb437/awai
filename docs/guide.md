@@ -14,6 +14,7 @@
 
 - [站点配置](./guide/site-and-navigation.md) — 站名、网址、首页布局、字体和配色。
 - [导航与页脚](./guide/navigation.md) — 调整菜单、下拉分组、图标和页脚链接。
+- [动态图标](./guide/icons.md) — 预览导航图标，复制图标名。
 - [多语言写作](./guide/languages.md) — 切换界面语言，为文章添加译文。
 
 ## 功能配置

@@ -96,6 +96,13 @@ for (const [url, icon] of menuIcons)
 let topics = 0;
 for (const lang of ['zh/', 'en/']) {
   const chinese = lang === 'zh/';
+  const icons = read(join('dist-docs', lang, 'icons/index.html'));
+  const names = Array.from(icons.matchAll(/<button\b[^>]*\bvalue="(awai:[\w-]+)"/g), (match) => match[1]);
+  const documented = read(join('docs', chinese ? '' : 'en', 'guide/icons.md')).split('<details>')[1];
+  assert.deepEqual(names, documented.match(/awai:[\w-]+/g), 'Icon names should match the picker in ' + lang);
+  assert.equal(new Set(names).size, names.length);
+  const glyphs = Array.from(icons.matchAll(/<svg\b[^>]*\bdata-glyph="([\w-]+)"/g), (match) => 'awai:' + match[1]);
+  for (const name of names) assert.ok(glyphs.includes(name), 'Missing preview of ' + name);
   const source = join('dist-docs', lang, 'topics.json');
   const index = JSON.parse(read(source));
   assert.ok(

@@ -32,7 +32,9 @@ showLinkIcons: false,
 showMenuIcons: true,
 ```
 
-Set `icon` on an individual dropdown link to override its icon. If you omit `showMenuIcons`, dropdowns follow `showLinkIcons`. Groups with six or more links use two columns on desktop.
+Pick an [animated icon](icons.md) and paste its name into the link’s `icon` field. For example, `icon: 'awai:book'` turns a page on hover. You can still use `tabler:book` for a static icon.
+
+If you omit `showMenuIcons`, dropdowns follow `showLinkIcons`. Groups with six or more links use two columns on desktop.
 
 ## Reading progress
 

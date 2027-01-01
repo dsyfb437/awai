@@ -9,7 +9,7 @@ interface GuideFrontmatter {
   order: number;
   group?: string;
   aliases?: string[];
-  tool?: 'reference' | 'preview';
+  tool?: 'reference' | 'preview' | 'icons';
 }
 
 const translated = english

@@ -1,0 +1,143 @@
+---
+import NavigationIcon from '~/components/common/NavigationIcon.astro';
+import { navigationIcons } from '~/utils/section-mark';
+import { ui } from '~/utils/ui';
+---
+
+<aw-icon-gallery class="not-prose" data-copied={ui('已复制', 'Copied')} data-manual={ui('请手动复制', 'Copy manually')}>
+  <p>
+    <span class="pointer"
+      >{ui('悬停或用 Tab 预览，点击复制图标名。', 'Hover or tab to preview. Click to copy the icon name.')}</span
+    >
+    <span class="touch">{ui('轻触图标，预览动效并复制图标名。', 'Tap an icon to preview it and copy its name.')}</span>
+  </p>
+  <div class="icons">
+    {
+      navigationIcons.map((name) => (
+        <button type="button" value={'awai:' + name} aria-label={ui('复制 ', 'Copy ') + 'awai:' + name}>
+          <NavigationIcon icon={'awai:' + name} dropdown />
+          <span>{name}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="feedback">
+    <code>icon: '<span>awai:book</span>'</code>
+    <small role="status" aria-atomic="true"></small>
+  </div>
+</aw-icon-gallery>
+
+<script>
+  class IconGallery extends HTMLElement {
+    connectedCallback() {
+      const value = this.querySelector('code span')!;
+      const status = this.querySelector('small')!;
+      let last: HTMLButtonElement | undefined;
+      let timeout: number;
+      const reset = () => {
+        if (last) last.removeAttribute('data-success');
+        status.textContent = '';
+      };
+      this.onclick = async (event) => {
+        const button = event.target instanceof Element && event.target.closest('button');
+        if (!button) return;
+        window.clearTimeout(timeout);
+        reset();
+        last = button;
+        value.textContent = button.value;
+        try {
+          await navigator.clipboard.writeText(button.value);
+          if (last !== button) return;
+          button.dataset.success = this.dataset.copied;
+          status.textContent = this.dataset.copied!;
+          timeout = window.setTimeout(reset, 1500);
+        } catch {
+          if (last !== button) return;
+          value.scrollIntoView({ block: 'nearest' });
+          window.getSelection()?.selectAllChildren(value);
+          status.textContent = this.dataset.manual!;
+        }
+      };
+    }
+  }
+  if (!customElements.get('aw-icon-gallery')) customElements.define('aw-icon-gallery', IconGallery);
+</script>
+
+<style>
+  aw-icon-gallery {
+    display: block;
+    font-family: var(--ui);
+    color: var(--aw-body);
+    margin-block: 1rem 2rem;
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(6.2rem, 100%), 1fr));
+    gap: 0.25rem;
+    margin-block: 1rem;
+  }
+  button {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 0.25rem 0.65rem;
+    border-radius: 0.6rem;
+    font-size: 0.91rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  button :global(.section-glyph) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  button:is(:hover, :active, :focus-visible) {
+    background-color: var(--aw-soft);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--aw-blue);
+  }
+  .touch {
+    display: none;
+  }
+  @media (hover: none) {
+    .pointer {
+      display: none;
+    }
+    .touch {
+      display: inline;
+    }
+    button[data-success] span {
+      display: none;
+    }
+    button[data-success]::after {
+      content: attr(data-success);
+      color: var(--aw-link);
+    }
+  }
+  @media (max-width: 35rem) {
+    .icons {
+      grid-template-columns: repeat(auto-fit, minmax(min(5.15rem, 100%), 1fr));
+    }
+    button {
+      font-size: 0.825rem;
+      padding-block: 0.65rem 0.5rem;
+    }
+  }
+  .feedback {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    border-block: 1px solid var(--aw-line);
+    padding-block: 0.85rem;
+    color: var(--aw-dim);
+  }
+  code {
+    font-size: 0.9rem;
+    color: var(--aw-title);
+  }
+  code span {
+    color: var(--aw-link);
+    user-select: all;
+  }
+</style>

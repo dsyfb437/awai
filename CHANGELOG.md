@@ -2,6 +2,7 @@
 
 ## 主分支 · 未发布
 
+- [动态图标](docs/guide/icons.md)可在文档站预览并复制。顶栏链接、菜单按钮和下拉菜单项都可以直接配置 `icon: 'awai:book'` 等预设。
 - [下拉菜单](docs/guide/navigation.md#菜单图标)和栏目标题共用图标。顶栏和下拉菜单可以分别控制图标显示。桌面端同组有六项或更多入口时自动分成两列，支持方向键切换和 Esc 收起。
 
 - 在 [`site/home.md`](docs/guide/site-and-navigation.md#首页插画) 里写 `illustration: shoreline` 就能用演示站的海景，也可以换成自己的日间和夜间插画。[建站向导](https://awai-demo.vercel.app/zh/setup/)勾选「加上海景插画」时下载主分支源码，留空仍用正式版。

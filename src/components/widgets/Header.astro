@@ -1,12 +1,11 @@
 ---
 import { widgets } from './extras/config';
 import SearchGlyph from '~/components/common/SearchGlyph.astro';
-import SectionGlyph from '~/components/common/SectionGlyph.astro';
+import NavigationIcon from '~/components/common/NavigationIcon.astro';
 import LanguageMenu from '~/components/common/LanguageMenu.astro';
 import { languageLinks } from '~/utils/editions';
 import { ui } from '~/utils/ui';
 import { Icon } from 'astro-icon/components';
-import InlineIcon from '~site/components/Icon.astro';
 import Logo from '~site/components/Logo.astro';
 import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
@@ -63,13 +62,6 @@ const {
 } = Astro.props;
 const showLinkIcons = UI.navIcons === 'inherit' ? configuredIcons : UI.navIcons;
 const showMenuIcons = UI.navIcons === 'inherit' ? configuredMenuIcons : UI.navIcons;
-function fallbackIcon(href?: string) {
-  if (UI.navIcons !== true) return;
-  if (href === getHomePermalink()) return 'tabler:files';
-  if (href === getPermalink('archive')) return 'tabler:archive';
-  if (href === getPermalink('about')) return 'tabler:user';
-  return href ? 'tabler:file-text' : 'tabler:layout-grid';
-}
 
 const menuItemClass =
   'flex min-h-11 items-center gap-1.5 rounded px-2 font-medium whitespace-nowrap hover:bg-current/5 max-lg:w-full';
@@ -160,7 +152,7 @@ const persistKey = `header-${Array.from(
       <nav id={`${id}-navigation`} class="navigation hidden lg:block" aria-label={ui('主导航', 'Main navigation')}>
         <ul class="flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:gap-x-[clamp(.875rem,1.75vw,1.5rem)]">
           {
-            links.map(({ text, href, icon = fallbackIcon(href), external, reload, links }, index) => (
+            links.map(({ text, href, icon, external, reload, links }, index) => (
               <li class={links?.length ? 'dropdown relative' : ''}>
                 {links?.length ? (
                   <>
@@ -170,9 +162,7 @@ const persistKey = `header-${Array.from(
                       aria-controls={`${id}-group-${index}`}
                       class={menuItemClass}
                     >
-                      {showLinkIcons && icon && (
-                        <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />
-                      )}
+                      {showLinkIcons && <NavigationIcon icon={icon ?? 'awai:category'} />}
                       {text}
                       <svg
                         class="menu-caret ms-auto shrink-0 lg:ms-0"
@@ -211,12 +201,7 @@ const persistKey = `header-${Array.from(
                             data-astro-reload={fullLoad || undefined}
                             data-astro-prefetch={fullLoad ? 'false' : undefined}
                           >
-                            {showMenuIcons &&
-                              (itemIcon ? (
-                                <InlineIcon name={itemIcon} class="size-4 shrink-0 opacity-75" aria-hidden="true" />
-                              ) : (
-                                <SectionGlyph href={href2} />
-                              ))}
+                            {showMenuIcons && <NavigationIcon icon={itemIcon} href={href2} dropdown />}
                             {text2}
                           </a>
                         </li>
@@ -233,9 +218,7 @@ const persistKey = `header-${Array.from(
                     data-astro-reload={reload || undefined}
                     data-astro-prefetch={reload ? 'false' : undefined}
                   >
-                    {showLinkIcons && icon && (
-                      <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />
-                    )}
+                    {showLinkIcons && <NavigationIcon {icon} {href} />}
                     {text}
                   </a>
                 )}

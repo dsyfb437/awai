@@ -3,6 +3,7 @@ import { ui, english } from '~/utils/ui';
 import Layout from '~/layouts/SectionLayout.astro';
 import PostBody from '~/components/blog/PostBody.astro';
 import ReferenceSearch from '~/components/guide/ReferenceSearch.astro';
+import IconGallery from '~/components/guide/IconGallery.astro';
 import AppearancePreview from '~/components/guide/AppearancePreview.astro';
 import TryLayout from '~/components/guide/TryLayout.astro';
 import ChapterNav from '~/components/guide/ChapterNav.astro';
@@ -42,6 +43,7 @@ const next = chapters[index + 1];
   {chapter.tool === 'preview' && <TryLayout />}
   <PostBody headings={headings} imageZoom={chapter.tool !== 'preview'}>
     {chapter.tool === 'reference' && <ReferenceSearch />}
+    {chapter.tool === 'icons' && <IconGallery />}
     {chapter.tool === 'preview' && <AppearancePreview />}
     <Content />
   </PostBody>

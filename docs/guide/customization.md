@@ -6,7 +6,7 @@ group: 扩展功能
 aliases: [个人扩展, 自定义样式]
 ---
 
-改字体、主题色和导航图标，见[站点与导航](site-and-navigation.md)。想自己写一点 CSS 或 JavaScript，从 Awai 1.3 开始可以新建 `site/extensions/`。只建你要用的文件。
+字体和主题色见[站点配置](site-and-navigation.md)，导航图标见[动态图标](icons.md)。想自己写一点 CSS 或 JavaScript，从 Awai 1.3 开始可以新建 `site/extensions/`。只建你要用的文件。
 
 | 文件                       | 生效位置                                   |
 | -------------------------- | ------------------------------------------ |

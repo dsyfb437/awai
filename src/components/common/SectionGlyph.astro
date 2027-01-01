@@ -1,19 +1,21 @@
 ---
-import { sectionSymbol } from '~/utils/section-mark';
+import { sectionSymbol, type NavigationIcon } from '~/utils/section-mark';
 import { mark } from '~/utils/marks.mjs';
 interface Props {
   href?: string;
+  name?: NavigationIcon;
+  class?: string;
 }
-const name = sectionSymbol(Astro.props.href);
+const name = Astro.props.name ?? sectionSymbol(Astro.props.href);
 if (!name) return null;
 ---
 
 {
-  name === 'about' || name === 'search' ? (
+  !Astro.props.name && (name === 'about' || name === 'search') ? (
     <Fragment set:html={mark(name)} />
   ) : (
     <svg
-      class="section-glyph"
+      class:list={['section-glyph', Astro.props.class]}
       data-glyph={name}
       width="21"
       height="21"
@@ -25,7 +27,33 @@ if (!name) return null;
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      {name === 'archive' ? (
+      {name === 'home' ? (
+        <>
+          <path d="m3 10 9-7 9 7M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
+          <path class="detail tint" d="M9.5 20v-7h5v7Z" />
+        </>
+      ) : name === 'posts' ? (
+        <>
+          <path d="M3.5 7v12a2 2 0 0 0 2 2H16" />
+          <g class="detail">
+            <rect x="7" y="3" width="13.5" height="14.5" rx="2" />
+            <path class="tint" d="M10.5 8H17m-6.5 4h4" />
+          </g>
+        </>
+      ) : name === 'about' ? (
+        <>
+          <path d="M10.5 3.5a8.6 8.6 0 1 0 9.7 4M10 10h3l-2 6h3" />
+          <circle class="detail dot" cx="14.2" cy="5.2" r="1.5" />
+        </>
+      ) : name === 'search' ? (
+        <>
+          <g class="detail">
+            <circle cx="10.5" cy="10.5" r="7" />
+            <path class="tint" d="M7 10a3.6 3.6 0 0 1 3.4-3" />
+          </g>
+          <path d="m16 16 5 5" />
+        </>
+      ) : name === 'archive' ? (
         <>
           <path d="M4.5 10v8A2 2 0 0 0 6.5 20h11a2 2 0 0 0 2-2v-8M10 13h4" />
           <rect class="detail tint" x="3" y="4.5" width="18" height="4.5" rx="1.4" />
@@ -95,9 +123,56 @@ if (!name) return null;
           <path d="M12 20C9 18 3 14.3 3 9.3 3 4 9.2 2.4 12 7c2.8-4.6 9-3 9 2.3 0 5-6 8.7-9 10.7Z" />
           <path class="tint" d="M15.8 8a1.7 1.7 0 0 1 1.7 1.7" />
         </g>
-      ) : (
-        <path d="M5 4h14v16H5zM9 9h6m-6 5h4" />
-      )}
+      ) : name === 'memo' ? (
+        <>
+          <rect x="4.5" y="3" width="15" height="18" rx="2" />
+          <path class="detail tint" d="M8.5 7.5h7m-7 4h7m-7 4h4" />
+          <path class="entry-line tint" d="M8.5 17.5h6" />
+        </>
+      ) : name === 'code' ? (
+        <>
+          <path class="detail left" d="m7.5 8-4 4 4 4" />
+          <path class="detail right" d="m16.5 8 4 4-4 4" />
+          <path class="detail tint" d="M14 4l-4 16" />
+        </>
+      ) : name === 'book' ? (
+        <>
+          <path d="M3 6q4.5-2.5 9 0 4.5-2.5 9 0v13q-4.5-2.5-9 0-4.5-2.5-9 0Z" />
+          <path class="tint" d="M12 6v13" />
+          <path class="detail tint" d="M12 6q4.5-2.5 9 0v13q-4.5-2.5-9 0Z" />
+        </>
+      ) : name === 'door' ? (
+        <>
+          <path d="M2 20h20M5 20V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v15" />
+          <g class="detail tint">
+            <path d="M5 4l9 2.5V20H5Z" />
+            <path d="M11.1 13h.1" stroke-width="2.3" />
+          </g>
+        </>
+      ) : name === 'mail' ? (
+        <>
+          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+          <path class="detail tint" d="m4 6 6.6 5.6a2.2 2.2 0 0 0 2.8 0L20 6" />
+        </>
+      ) : name === 'rss' ? (
+        <>
+          <circle class="dot" cx="5.5" cy="18.5" r="1.9" />
+          <path class="detail" d="M4.5 11a8.5 8.5 0 0 1 8.5 8.5" />
+          <path class="detail" d="M4.5 4.5a15 15 0 0 1 15 15" />
+        </>
+      ) : name === 'settings' ? (
+        <>
+          <path d="M3.5 7h17M3.5 17h17" />
+          <circle class="detail tint" cx="8" cy="7" r="2.8" />
+          <circle class="detail tint" cx="16" cy="17" r="2.8" />
+        </>
+      ) : name === 'github' ? (
+        <>
+          {/* Tabler's brand-github with the tail hinged at its root. */}
+          <path class="tail" d="M9 19c-4.3 1.4-4.3-2.5-6-3" />
+          <path d="M15 21v-3.5c0-1 .1-1.4-.5-2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2a4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6c-.6.6-.6 1.2-.5 2V21" />
+        </>
+      ) : null}
     </svg>
   )
 }
@@ -122,6 +197,13 @@ if (!name) return null;
     stroke: none;
     fill: light-dark(#f7ac32, #ffce73);
   }
+  .entry-line {
+    opacity: 0;
+  }
+  .dot {
+    stroke: none;
+    fill: var(--aw-blue);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .detail {
       transform-origin: center;
@@ -130,6 +212,20 @@ if (!name) return null;
     }
     [data-glyph='archive'] .detail {
       --move: translateY(-2px) rotate(-6deg);
+    }
+    [data-glyph='home'] .detail {
+      transform-origin: bottom;
+      --move: scaleY(1.32);
+    }
+    [data-glyph='posts'] .detail {
+      --move: translate(1px, -1px) rotate(8deg);
+    }
+    [data-glyph='about'] .detail {
+      --move: translate(1px, -1.5px) scale(1.2);
+    }
+    [data-glyph='search'] .detail {
+      transform-origin: 85% 85%;
+      --move: scale(1.16);
     }
     [data-glyph='category'] .detail {
       --move: rotate(45deg);
@@ -169,6 +265,50 @@ if (!name) return null;
     [data-glyph='sponsor'] .detail {
       --move: scale(1.16) rotate(7deg);
     }
+    [data-glyph='memo'] .detail {
+      --move: translateY(-1.4px) scaleY(0.86);
+    }
+    .entry-line {
+      stroke-dasharray: 7;
+      stroke-dashoffset: 7;
+      transition:
+        stroke-dashoffset 160ms ease,
+        opacity 100ms ease;
+    }
+    [data-glyph='code'] .left {
+      --move: translateX(-1.75px);
+    }
+    [data-glyph='code'] .right {
+      --move: translateX(1.75px);
+    }
+    [data-glyph='code'] .tint {
+      --move: rotate(-14deg) scaleY(0.82);
+    }
+    [data-glyph='book'] .detail {
+      transform-origin: left center;
+      --move: perspective(42px) rotateY(-180deg);
+      --motion: 400ms ease-in-out;
+      transition: transform var(--motion);
+    }
+    [data-glyph='door'] .detail {
+      transform-origin: left center;
+      --move: scaleX(0.54);
+    }
+    [data-glyph='mail'] .detail {
+      transform-origin: top;
+      --move: scaleY(-0.56);
+      --motion: 300ms ease-in-out;
+    }
+    [data-glyph='rss'] .detail {
+      transform-origin: bottom left;
+      --move: scale(1.14);
+    }
+    [data-glyph='settings'] .detail {
+      --move: translateX(5px);
+    }
+    [data-glyph='settings'] .detail:last-child {
+      --move: translateX(-5px);
+    }
     :global(.aw-page-label) .detail {
       animation: aw-greet 420ms ease-in-out;
     }
@@ -177,9 +317,44 @@ if (!name) return null;
         transform: var(--move);
       }
     }
-    :global(a:is(:hover, :focus-visible, :active)) .detail {
+    :global(:is(a, button):is(:hover, :focus-visible, :active)) .detail {
       transform: var(--move);
-      transition: transform 315ms cubic-bezier(0.25, 1.65, 0.42, 1);
+      transition: transform var(--motion, 315ms cubic-bezier(0.25, 1.65, 0.42, 1));
     }
+    :global(:is(a, button):is(:hover, :focus-visible, :active)) .entry-line {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transition-delay: 110ms;
+    }
+    :global(:is(a, button):is(:hover, :focus-visible, :active)) [data-glyph='github'] {
+      transform-origin: 12px 19px;
+      animation: aw-github-tilt 410ms ease-in-out;
+    }
+    :global(:is(a, button):is(:hover, :focus-visible, :active)) .tail {
+      transform-origin: 9px 19px;
+      animation: aw-github-tail 520ms ease-in-out;
+    }
+    @keyframes aw-github-tilt {
+      36% {
+        transform: translateY(-1px) rotate(-7deg);
+      }
+      78% {
+        transform: rotate(2deg);
+      }
+    }
+    @keyframes aw-github-tail {
+      24% {
+        transform: rotate(12deg) scaleX(1.15);
+      }
+      53% {
+        transform: rotate(-30deg);
+      }
+      81% {
+        transform: rotate(7deg);
+      }
+    }
+  }
+  [data-glyph='settings'] .tint {
+    fill: var(--aw-paper);
   }
 </style>

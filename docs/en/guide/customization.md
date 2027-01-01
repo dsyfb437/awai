@@ -7,7 +7,7 @@ group: Extras
 
 ## Small changes
 
-Keep site-specific CSS in `site/site.css`. Check both color schemes, narrow screens and keyboard focus. If the setting exists in the [reference](reference.md), start there.
+Keep site-specific CSS in `site/site.css`. Check both color schemes, narrow screens and keyboard focus. For built-in options, see the [settings reference](reference.md) and [animated navigation icons](icons.md).
 
 ## Home page
 
