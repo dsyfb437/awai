@@ -807,7 +807,11 @@ const persistKey = `header-${Array.from(
         group.addEventListener(
           'focusout',
           (event) => {
-            if (!group.contains(event.relatedTarget as Node)) button.setAttribute('aria-expanded', 'false');
+            // In the mobile accordion, collapsing on blur moves the next button
+            // between pointerdown and click. Let the click switch groups instead.
+            if (!this.mql?.matches && !group.contains(event.relatedTarget as Node)) {
+              button.setAttribute('aria-expanded', 'false');
+            }
           },
           { signal }
         );

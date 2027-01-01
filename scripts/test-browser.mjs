@@ -142,6 +142,11 @@ async function probe(browser, enabled) {
     const group = 'header nav button[aria-controls]';
     await press(menu);
     await visible(group);
+    const groups = page.locator(group);
+    await groups.first().click();
+    await groups.nth(1).click();
+    assert.equal(await groups.first().getAttribute('aria-expanded'), 'false');
+    assert.equal(await groups.nth(1).getAttribute('aria-expanded'), 'true');
     await press(group, 'ArrowDown');
     await focus(page, 'header nav .dropdown-menu a');
     await page.keyboard.press('Escape');
