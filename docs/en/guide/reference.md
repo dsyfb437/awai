@@ -156,6 +156,6 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 
 ## Other settings
 
-Use [`site/home.md`](site-and-navigation.md#a-short-introduction) for the home introduction. On `main`, set [`illustration` and `illustrationDark`](site-and-navigation.md#home-illustration) there to choose the daytime and nighttime images.
+Use [`site/home.md`](site-and-navigation.md#a-short-introduction) for the home introduction. On `main`, [choose a split layout or an illustration](site-and-navigation.md#home-illustration) with `opening: split` or `illustration: shoreline`. Use `illustrationDark` for a separate nighttime image.
 
 See [Navigation](navigation.md), [Sections](pages.md), [Comments](services.md), [Music and companions](widgets.md) and [Customizing the theme](customization.md) for settings outside YAML.

@@ -90,7 +90,11 @@ Use `site/home.md` for the primary language. Additional editions use their folde
 
 ### Home illustration
 
-On `main`, add `illustration: shoreline` below `title` to use the [demo’s seascape](https://awai-demo.vercel.app/). The sun turns into a moon in dark mode. Remove the line to return to a text-only introduction. The 1.11.0 release ZIP predates this option.
+To use the [demo’s seascape](https://awai-demo.vercel.app/), add `illustration: shoreline` below `title` in `site/home.md`. The sun turns into a moon in dark mode.
+
+For a text-only opening, replace that line with `opening: split`. The title sits on the left, with the bio and links on the right. On phones, the title comes first. Featured posts follow the introduction.
+
+Leave both fields out to keep the compact layout (`opening: compact`). If you set both, the illustration takes precedence. The illustration and split layout are available on `main` and are not included in the 1.11.0 release ZIP.
 
 To use your own images, put them in `public/images/` and add these fields to the frontmatter.
 

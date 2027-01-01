@@ -160,7 +160,7 @@ tool: reference
 
 | 文件                 | 设置                                                           | 用途                                                                                |
 | -------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `site/home.md`       | `title`、`description`、`illustration`、`illustrationDark`     | 首页简介和主分支的[首页插画](site-and-navigation.md#首页插画)。                     |
+| `site/home.md`       | `title`、`opening`、`description`、`illustration`              | [首页排版和插画](site-and-navigation.md#首页插画)。夜间插画用 `illustrationDark`。  |
 | `site/navigation.ts` | `headerData.links`、`footerData`                               | 导航、下拉菜单、页脚和社交链接。[调整菜单](navigation.md#导航和页脚)                |
 | `site/sections.ts`   | `sectionTitles`、`profile`、`directory`、`albums`、`support`   | 栏目名称、个人资料、时间线、统计、友链、书签、相册和支持页。[栏目内容](pages.md)    |
 | `site/sections.ts`   | `activity`、`bangumi`                                          | 动态、Memos、外部 JSON 和番组计划。[接入数据](collections.md)                       |

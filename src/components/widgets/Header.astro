@@ -1,5 +1,6 @@
 ---
 import { widgets } from './extras/config';
+import { showcase } from '../../../vendor/showcase';
 import SearchGlyph from '~/components/common/SearchGlyph.astro';
 import NavigationIcon from '~/components/common/NavigationIcon.astro';
 import LanguageMenu from '~/components/common/LanguageMenu.astro';
@@ -89,6 +90,12 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
 // regardless of the `trailingSlash` setting (`getPermalink()` emits `/contact/`
 // when it is enabled, while `currentPath` above never has one, see #557).
 const isActive = (href?: string) => typeof href === 'string' && `/${trimSlash(href)}` === currentPath;
+
+// The official demo already links to the wizard in its opening.
+if (showcase && isActive(getHomePermalink())) {
+  const setup = getPermalink('setup');
+  links = links.filter((link) => link.href !== setup);
+}
 
 // The header is kept across view transitions (transition:persist) so its state
 // survives client-side navigations. Astro matches persisted elements by name,

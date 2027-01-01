@@ -95,7 +95,11 @@ featured: [reading-notes]
 
 ### 首页插画
 
-用 `main` 分支建站时，在上面的 `title` 下加一行 `illustration: shoreline`，就能用[演示站](https://awai-demo.vercel.app/)的海景。浅色模式下是太阳，切到深色就能看到月亮。删掉这一行即可恢复文字版。1.11.0 的正式版 ZIP 还没有这项设置。
+要用[演示站](https://awai-demo.vercel.app/)的海景，在 `site/home.md` 的 `title` 下加一行 `illustration: shoreline`。切到深色模式，太阳会变成月亮。
+
+想只用文字，把这行换成 `opening: split`。宽屏上标题居左，简介和链接居右。手机上先显示标题，再显示简介。精选文章排在介绍下方。
+
+两项都不写时沿用原来的紧凑排版（`opening: compact`）。同时写了两项时，优先显示插画。插画和分栏排版需要 `main` 分支，1.11.0 正式版 ZIP 还不包含这两项。
 
 也可以把自己的图放在 `public/images/`，在文件头里这样写。
 

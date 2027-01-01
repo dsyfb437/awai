@@ -13,6 +13,7 @@ interface Intro {
   Content: AstroComponentFactory;
   frontmatter: {
     title?: string;
+    opening?: 'compact' | 'split';
     subtitle?: string;
     illustration?: string;
     illustrationDark?: string;
@@ -37,7 +38,9 @@ const intro =
 const showDemo = showcase && !intro && !Home;
 const meta = intro?.frontmatter;
 const Content = !meta?.hidden && intro?.Content;
-const illustrated = !!(Content && meta?.illustration);
+
+const opening = meta?.opening ?? 'compact';
+if (opening !== 'compact' && opening !== 'split') throw new Error(filename + ' — opening: compact | split');
 const ids = meta?.featured ?? [];
 const links = meta?.links ?? [];
 if (
@@ -52,6 +55,8 @@ const featured =
   Content && APP_BLOG.post.isEnabled && ids.length
     ? (await findPostsByIds([...new Set(ids)])).filter((post) => !post.draft && !post.protection)
     : [];
+// Only the illustration occupies the second column when one is supplied.
+const masthead = !!meta?.illustration || opening === 'split';
 function toHref(input: string) {
   const href = input.trim();
   if (/^(?:https?:\/\/|mailto:|#)/i.test(href)) return href;
@@ -96,14 +101,16 @@ const [description, writing] = english
 }
 {
   Content && meta && (
-    <div class={illustrated ? 'illustrated-home' : 'home-opening'} data-intro data-pagefind-ignore>
-      {meta.illustration ? (
+    <div class={masthead ? 'masthead-home' : 'home-opening'} data-intro data-pagefind-ignore>
+      {masthead ? (
         <ShowcaseOpening
           title={meta.title || SITE.name}
           lang={meta.lang}
           subtitle={meta.subtitle}
           description={meta.description}
-          illustration={meta.illustration === 'shoreline' ? 'shoreline' : imagePath(meta.illustration)}
+          illustration={
+            meta.illustration && (meta.illustration === 'shoreline' ? 'shoreline' : imagePath(meta.illustration))
+          }
           illustrationDark={
             meta.illustration !== 'shoreline' && meta.illustrationDark ? imagePath(meta.illustrationDark) : undefined
           }
@@ -217,11 +224,11 @@ const [description, writing] = english
     padding-block: 0.2rem;
     text-decoration: none;
   }
-  .illustrated-home aside {
+  .masthead-home aside {
     margin-top: -1.25rem;
     margin-bottom: 2.5rem;
   }
-  .illustrated-home ul {
+  .masthead-home ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;

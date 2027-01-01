@@ -4,7 +4,7 @@
 
 - [动态图标](docs/guide/icons.md)可在文档站预览并复制。顶栏链接、菜单按钮和下拉菜单项都可以直接配置 `icon: 'awai:book'` 等预设。
 - [下拉菜单](docs/guide/navigation.md#菜单图标)和栏目标题共用图标。顶栏和下拉菜单可以分别控制图标显示。桌面端同组有六项或更多入口时自动分成两列，支持方向键切换和 Esc 收起。
-
+- 首页海景和文章列表共用一条分隔线。调整窗口高度时，首篇文章的位置不再突然跳动。想用纯文字分栏，可以在 `site/home.md` 中设置 `opening: split`。已有站点默认保留原排版。
 - 在 [`site/home.md`](docs/guide/site-and-navigation.md#首页插画) 里写 `illustration: shoreline` 就能用演示站的海景，也可以换成自己的日间和夜间插画。[建站向导](https://awai-demo.vercel.app/zh/setup/)勾选「加上海景插画」时下载主分支源码，留空仍用正式版。
 - 文章标题滚出屏幕后，[固定导航栏](docs/guide/navigation.md#阅读时的导航)会显示标题和阅读进度。桌面端点击标题可以重新打开菜单。
 - 升级时会核对两个版本之间的官方改动，减少从 GitHub 模板或向导建站时遇到的误报。已有的 1.11.0 博客可以使用[独立升级脚本](docs/guide/compatibility.md)。

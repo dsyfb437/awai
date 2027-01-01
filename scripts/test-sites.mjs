@@ -155,6 +155,7 @@ async function checkLanguages() {
         dump({
           title: 'Home ' + slug,
           featured: [slug, 'extra'],
+          ...(tag === 'zh-TW' && { opening: 'split' }),
           ...(tag === 'en' && {
             illustration: '/home.svg',
             illustrationDark: '/night.svg',
@@ -197,7 +198,12 @@ async function checkLanguages() {
     const base = ['/notes', tag].filter(Boolean).join('/');
     const landing = read(edition, 'index.html');
     assert.ok(landing.includes('Home ' + slug) && landing.includes('data-featured'));
-    assert.equal(landing.includes('class="showcase-opening"'), ['ja', 'en'].includes(tag));
+    assert.equal(landing.includes('class="showcase-opening"'), tag !== '');
+    if (tag === 'zh-TW') {
+      assert.match(landing, /data-art="none"/);
+      assert.match(landing, /class="ripple"/);
+      assert.doesNotMatch(landing, /class="shoreline"/);
+    }
     if (tag === 'ja') {
       assert.match(landing, /class="shoreline"/);
       assert.ok(
