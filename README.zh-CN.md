@@ -17,6 +17,45 @@
   </picture>
 </a>
 
+<p align="center">
+  <a href="https://awai-demo.vercel.app/zh/setup/#try-sample"><strong>用自己的文章试试排版</strong></a> ·
+  <a href="https://awai-demo.vercel.app/zh/posts/markdown-extensions/">文章页</a> ·
+  <a href="./docs/preview/mobile.webp">手机预览</a>
+</p>
+
+**[个人首屏](./docs/guide/site-and-navigation.md#个人首屏)** · 1.12 预览
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-none.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-none-dark.webp">
+          <img src="./docs/preview/home-none.webp" alt="打开首页直接看文章列表">
+        </picture>
+      </a><br>无首屏
+    </td>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-half.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-half-dark.webp">
+          <img src="./docs/preview/home-half.webp" alt="简介下方露出第一篇文章">
+        </picture>
+      </a><br>半屏
+    </td>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-full.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-full-dark.webp">
+          <img src="./docs/preview/home-full.webp" alt="整屏显示个人简介，底部有通往文章列表的箭头">
+        </picture>
+      </a><br>整屏
+    </td>
+  </tr>
+</table>
+
+**[文章列表](./docs/guide/site-and-navigation.md#首页与归档)**
+
 <table>
   <tr>
     <td width="33%" align="center"><a href="./docs/preview/list.webp"><img src="./docs/preview/list.webp" alt="封面列表"></a><br>封面列表</td>
@@ -24,12 +63,6 @@
     <td width="33%" align="center"><a href="./docs/preview/plain.webp"><img src="./docs/preview/plain.webp" alt="纯文字"></a><br>纯文字</td>
   </tr>
 </table>
-
-<p align="center">
-  <a href="https://awai-demo.vercel.app/zh/setup/#try-sample"><strong>用自己的文章试试排版</strong></a> ·
-  <a href="https://awai-demo.vercel.app/zh/posts/markdown-extensions/">文章页</a> ·
-  <a href="./docs/preview/mobile.webp">手机预览</a>
-</p>
 
 ## 主题特色
 
@@ -44,7 +77,7 @@
 
 需要 [Node.js](https://nodejs.org/) 22.23.4 或更高版本，推荐使用 Node.js 24 和随附的 npm。
 
-下载[正式版源码](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip)并解压。想试试主分支的最新改动，可以用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地。
+下载[正式版源码](https://awai-demo.vercel.app/setup/awai.zip)并解压。想试试主分支的最新改动，可以用 [Use this template](https://github.com/dsyfb437/awai/generate) 创建仓库并克隆到本地。
 
 在包含 `package.json` 的目录中运行以下命令。
 
@@ -104,7 +137,7 @@ src/content/
 public/             原样发布的静态文件
 ```
 
-首页简介、插画和精选文章写在可选的 [`site/home.md`](./docs/guide/site-and-navigation.md#在首页写几句话) 中。自己的组件和脚本可以放在 [`site/extensions/`](./docs/guide/customization.md)。
+首页简介、插画、[个人首屏](./docs/guide/site-and-navigation.md#个人首屏)和精选文章都可以写在 [`site/home.md`](./docs/guide/site-and-navigation.md#在首页写几句话) 中。自己的组件和脚本可以放在 [`site/extensions/`](./docs/guide/customization.md)。
 
 ## 常用命令
 

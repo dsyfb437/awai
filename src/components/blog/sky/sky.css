@@ -1,0 +1,510 @@
+/* The page theme controls contrast. The clock only changes the sky. */
+aw-sky {
+  --sky-0: #bed7f7;
+  --sky-1: #a4b6e1;
+  --sky-2: #dbb8ce;
+  --sky-3: #f9b5a3;
+  --sky-4: #ffbc87;
+  --sky-5: #fff3bf;
+  --ws-cloud: #b699c2;
+  --ws-edge: #ffd5ae;
+  --ws-range: #d48e8c;
+  --ws-hill: #b5788c;
+  --ws-stars: 0;
+  --ws-birds: 1;
+  --ws-lamps: 0.35;
+  --ws-sun: 1;
+  --ws-moon: 0;
+  --top: color-mix(in srgb, var(--sky-0), #83c7ed 43%);
+  --high: color-mix(in srgb, var(--sky-1) 55%, #eaf5ff);
+  --low: color-mix(in srgb, var(--sky-3) 51%, #fcfaff);
+  --heat: var(--sky-4);
+  --aura: color-mix(in srgb, var(--sky-5) calc(85% * var(--ws-sun)), transparent);
+  --wire: #344461;
+  --wire-edge: var(--ws-edge);
+  --cloud: color-mix(in srgb, var(--ws-edge) 40%, white);
+  --light: var(--ws-edge);
+  --shade: color-mix(in srgb, var(--ws-cloud) 74%, white);
+  --mist: var(--sky-3);
+  --ridge: var(--ws-range);
+  --far: var(--ws-hill);
+  --town: color-mix(in srgb, var(--far), #333955 43%);
+  --near: color-mix(in srgb, var(--far), #242b4d 64%);
+  --paper: var(--aw-paper);
+  --cloud-alpha: var(--ws-clouds, 1);
+  --tint: transparent;
+  --horizon: transparent;
+  /* Carry the sky into the gap above the posts without moving the list. */
+  --bleed: min(7.5svh, 84px);
+  position: absolute;
+  display: block;
+  inset: 0 0 calc(-1 * var(--bleed));
+  pointer-events: none;
+  z-index: -1;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse min(51vw, 640px) 42% at 50% 52%, var(--center, #fffffc30), transparent),
+    linear-gradient(var(--tint), var(--horizon)),
+    radial-gradient(
+      ellipse 33% 33% at calc(100% - var(--sun-x, 19%)) calc(100% - var(--sun-y, 20%)),
+      var(--aura),
+      transparent 80%
+    ),
+    linear-gradient(176deg, var(--top) 0%, var(--high) 30%, var(--low) 65%, var(--heat) 83%, var(--paper));
+}
+html.dark aw-sky {
+  --sky-0: #101c38;
+  --sky-1: #2e3d72;
+  --sky-2: #2e3d72;
+  --sky-3: #82537e;
+  --sky-4: #e88974;
+  --sky-5: #ffc471;
+  --ws-cloud: #43436c;
+  --ws-edge: #c67c87;
+  --ws-range: #765070;
+  --ws-hill: #543f63;
+  --ws-stars: 1;
+  --ws-sun: 0;
+  --ws-moon: 1;
+  --center: #0a153332;
+  --top: var(--sky-0);
+  --high: color-mix(in srgb, var(--sky-1) 78%, #152c54);
+  --low: color-mix(in srgb, var(--sky-2) 58%, #2d305f);
+  --heat: color-mix(in srgb, var(--sky-4), var(--sky-3) 16%);
+  --wire: #101831;
+  --cloud: color-mix(in srgb, var(--ws-cloud), var(--ws-edge) 30%);
+  --shade: var(--ws-cloud);
+  --near: color-mix(in srgb, var(--far), #101930 82%);
+  --town: color-mix(in srgb, var(--far), #171b3c 52%);
+  --cloud-alpha: calc(0.48 + 0.42 * var(--ws-clouds, 1));
+}
+aw-sky > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+aw-sky .sun {
+  border-radius: 50%;
+  background: #fffde7;
+  width: clamp(44px, 5vw, 91px);
+  aspect-ratio: 1;
+  right: var(--sun-x, 19%);
+  bottom: var(--sun-y, 20%);
+  opacity: var(--ws-sun);
+  box-shadow:
+    0 0 40px #fffbde,
+    0 0 120px var(--sky-5);
+}
+aw-sky .stars {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--ws-stars);
+  mask-image: linear-gradient(transparent 70px, black 116px);
+}
+aw-sky .moon {
+  opacity: var(--ws-moon);
+  right: var(--moon-x, 18%);
+  width: clamp(42px, 4.1vw, 70px);
+  top: var(--moon-y, 23%);
+  filter: drop-shadow(0 0 19px #fff4c180);
+}
+aw-sky .cloud {
+  width: clamp(360px, 40vw, 1030px);
+  opacity: var(--cloud-alpha);
+}
+aw-sky .cloud-left {
+  left: -6%;
+  bottom: 24%;
+}
+aw-sky .cloud-right {
+  right: -11%;
+  bottom: 29%;
+  transform: scaleX(-1);
+}
+aw-sky .cloud-alt {
+  width: 21%;
+  right: -4%;
+  top: 19%;
+  opacity: calc(0.7 * var(--cloud-alpha));
+}
+aw-sky .cloud-edge {
+  width: 21%;
+  left: -3%;
+  top: 28%;
+  transform: scaleX(-1);
+  opacity: calc(0.54 * var(--cloud-alpha));
+}
+aw-sky .glow-streaks {
+  width: 100%;
+  height: 38%;
+  bottom: 13%;
+  left: 0;
+  opacity: var(--ws-gleam, 0.75);
+}
+aw-sky .jet {
+  width: min(39%, 665px);
+  top: 9%;
+  right: 3%;
+  opacity: var(--ws-birds);
+}
+aw-sky .dusk-town {
+  width: 100%;
+  height: calc(var(--town-height, 35%) + 0.6 * var(--bleed));
+  bottom: -1px;
+  left: 0;
+}
+aw-sky .lights {
+  opacity: min(0.94, calc(2.4 * var(--ws-lamps)));
+}
+aw-sky .utility {
+  height: auto;
+  width: clamp(365px, 44vw, 890px);
+  bottom: -0.8%;
+  left: -2px;
+  max-height: none;
+  color: var(--wire);
+}
+aw-sky .television {
+  width: clamp(100px, 13vw, 200px);
+  right: 6%;
+  bottom: 10%;
+  color: var(--near);
+  clip-path: inset(0 0 28% 0);
+  opacity: 0.84;
+}
+aw-sky .swifts {
+  width: min(7.2%, 145px);
+  right: 23%;
+  top: 44%;
+  color: var(--wire);
+  opacity: var(--ws-birds);
+}
+/* Keep the arrow clear, fading the edges a little later than the center. */
+aw-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 52% 21% at 50% 100%, var(--paper) 23%, transparent 95%),
+    linear-gradient(
+      transparent 75%,
+      color-mix(in srgb, var(--paper) 8%, transparent) 82%,
+      color-mix(in srgb, var(--paper) 41%, transparent) 88%,
+      color-mix(in srgb, var(--paper) 78%, transparent) 93%,
+      color-mix(in srgb, var(--paper) 96%, transparent) 98%,
+      var(--paper)
+    );
+}
+[data-height='half'] aw-sky {
+  --bleed: min(4.5svh, 42px);
+}
+[data-height='half'] aw-sky .utility {
+  width: min(42vw, 69svh, 635px);
+}
+[data-height='half'] aw-sky .cloud {
+  max-width: 60svh;
+}
+[data-height='half'] aw-sky .television {
+  width: clamp(80px, 11vw, 162px);
+}
+@media (max-width: 940px) {
+  aw-sky .cloud {
+    width: 47%;
+  }
+  aw-sky .cloud-left {
+    left: -13%;
+  }
+  aw-sky .cloud-right {
+    right: -14%;
+    bottom: 22%;
+  }
+  aw-sky .utility {
+    width: 53%;
+  }
+  aw-sky .jet {
+    width: 46%;
+    top: 12%;
+    right: 4%;
+  }
+  aw-sky .swifts {
+    width: 11%;
+    right: 10%;
+    top: 43%;
+  }
+  aw-sky .sun {
+    margin-right: -5%;
+  }
+  aw-sky .moon {
+    margin-right: -4%;
+    top: max(16%, var(--moon-y, 20%));
+  }
+  aw-sky .dusk-town {
+    width: 125%;
+    left: -12.5%;
+    --town-height: 33%;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  aw-sky .utility {
+    width: min(78%, 41svh);
+    left: -9%;
+  }
+  aw-sky .television {
+    width: 25%;
+    bottom: 9%;
+    right: -2.1%;
+  }
+  aw-sky .dusk-town {
+    width: 178%;
+    left: -39%;
+    --town-height: 31%;
+  }
+  aw-sky .cloud-left {
+    width: 72%;
+    left: -31%;
+  }
+  aw-sky .cloud-right {
+    width: 80%;
+    right: -34%;
+    bottom: 24%;
+  }
+  aw-sky .cloud-edge {
+    width: 47%;
+    left: -15%;
+    top: 20%;
+  }
+  aw-sky .cloud-alt {
+    width: 39%;
+    right: -12%;
+    top: 37%;
+  }
+  aw-sky .jet {
+    width: 62%;
+    right: 1%;
+    top: 12%;
+  }
+  aw-sky .swifts {
+    right: 5%;
+    width: 16%;
+    top: 32%;
+  }
+  aw-sky .sun {
+    width: 11%;
+    right: 10%;
+    margin-right: 0;
+  }
+  aw-sky .moon {
+    right: 10%;
+    width: 9%;
+    margin-right: 0;
+    top: max(95px, var(--moon-y, 21%));
+  }
+  aw-sky .stars {
+    mask-image: linear-gradient(transparent 70px, black 110px, black 27%, transparent 42%, transparent 68%, black 80%);
+  }
+  [data-height='half'] aw-sky .jet {
+    display: none;
+  }
+  [data-height='half'] aw-sky .swifts {
+    width: 13%;
+    right: 7%;
+    top: 34%;
+  }
+  [data-height='half'] aw-sky .utility {
+    width: min(51%, 24svh);
+    left: -7%;
+  }
+  [data-height='half'] aw-sky .cloud-left {
+    width: 63%;
+    left: -41%;
+    bottom: 22%;
+  }
+  [data-height='half'] aw-sky .cloud-right {
+    width: 65%;
+    right: -44%;
+    bottom: 22%;
+  }
+  [data-height='half'] aw-sky .sun {
+    right: 6%;
+    width: min(8.5%, 34px);
+  }
+  [data-height='half'] aw-sky .glow-streaks {
+    opacity: 0.2;
+  }
+  [data-height='half'] aw-sky .television {
+    width: 19%;
+    right: -5%;
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  aw-sky .jet {
+    top: 13%;
+    width: 50%;
+  }
+  aw-sky .cloud-right {
+    bottom: 19%;
+    right: -52%;
+  }
+  aw-sky .cloud-left {
+    bottom: 20%;
+    left: -46%;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .aw-profile aw-sky .utility {
+    width: min(40vw, 74svh);
+  }
+  aw-sky .cloud {
+    max-width: 60svh;
+  }
+  aw-sky .television {
+    max-width: 23svh;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  aw-sky .jet {
+    display: none;
+  }
+  .aw-profile aw-sky .utility {
+    width: min(30%, 55svh);
+  }
+  .aw-profile aw-sky .swifts {
+    width: 9%;
+    right: 9%;
+  }
+}
+/* Two tiled layers behind the portrait. Only transform the layers in view. */
+aw-sky:is([data-weather='drizzle'], [data-weather='shower'], [data-weather='snow']) {
+  --overcast: #8ca3bc;
+  --tint: color-mix(in srgb, var(--overcast) 46%, transparent);
+  --horizon: color-mix(in srgb, var(--overcast) 58%, transparent);
+  --cloud: color-mix(in srgb, var(--overcast) 55%, #f3f9ff);
+  --shade: color-mix(in srgb, var(--overcast) 75%, var(--ws-cloud));
+  --light: color-mix(in srgb, var(--overcast) 56%, var(--ws-edge));
+  --mist: var(--overcast);
+  --cloud-alpha: 0.75;
+  --ridge: color-mix(in srgb, var(--overcast) 62%, var(--ws-range));
+  --far: color-mix(in srgb, var(--overcast) 44%, var(--ws-hill));
+}
+html.dark aw-sky[data-weather] {
+  --overcast: #344767;
+}
+aw-sky[data-weather='shower'] {
+  --tint: color-mix(in srgb, var(--overcast) 78%, transparent);
+  --horizon: color-mix(in srgb, var(--overcast) 84%, transparent);
+}
+aw-sky[data-weather='snow'] {
+  --overcast: #c5d6eb;
+}
+html.dark aw-sky[data-weather='snow'] {
+  --overcast: #5a7395;
+}
+aw-sky[data-weather]:not([data-weather='clear']) :is(.swifts, .jet, .stars, .perch, .sun, .moon, .glow-streaks) {
+  opacity: 0;
+}
+aw-sky[data-weather]:not([data-weather='clear']) .lights {
+  opacity: 0.95;
+}
+aw-sky[data-weather='snow'] .utility {
+  --wire-edge: #f2f8ff;
+}
+aw-sky .fall {
+  display: none;
+}
+aw-sky:is([data-weather='drizzle'], [data-weather='shower'], [data-weather='snow']) .fall {
+  display: block;
+  overflow: hidden;
+  inset: 0;
+  z-index: 1;
+  mask-image:
+    radial-gradient(ellipse min(36vw, 410px) 46% at center, transparent 30%, black 100%),
+    linear-gradient(transparent 0, black 14%, black 78%, transparent 96%);
+  mask-composite: intersect;
+  --speed: 1.5s;
+  --slant: -10deg;
+  --field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='240' fill='none' stroke='%23f3fcff' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M694 12v15M688 124v12M328 40v8M134 15v15M224 83v11M585 132v8M332 220v15M490 169v8M682 160v8M149 148v8M687 205v11M348 187v11M401 89v12M262 70v9M432 125v15M234 119v12M169 214v11M98 81v8M239 160v9M532 69v8M614 153v11M340 84v11M714 94v15M290 198v11M170 9v8M572 204v9M48 221v11M555 105v9M658 33v8M437 79v9M612 86v12M134 211v12M216 16v15M308 120v11M611 7v9M558 162v9M403 184v8M102 126v15M483 49v15M516 216v12M30 72v15M48 105v12'/%3E%3C/svg%3E");
+}
+aw-sky[data-weather='shower'] .fall {
+  --speed: 0.8s;
+}
+aw-sky[data-weather='snow'] .fall {
+  --speed: 10s;
+  --slant: 0deg;
+  --field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='240' fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath stroke-width='3' d='M620 47h.1M514 48h.1M712 108h.1M703 58h.1M534 199h.1M254 80h.1M229 125h.1M496 198h.1M438 14h.1M228 165h.1M553 59h.1M291 180h.1M542 107h.1M128 40h.1M85 140h.1M635 128h.1M404 183h.1M193 159h.1M27 152h.1M294 79h.1M569 178h.1M204 34h.1M641 12h.1'/%3E%3Cpath stroke-width='5' d='M262 221h.1M362 157h.1M684 26h.1M66 84h.1M322 124h.1M191 103h.1M594 80h.1M109 194h.1M336 67h.1M391 32h.1M42 39h.1'/%3E%3C/svg%3E");
+}
+aw-sky .fall::before,
+aw-sky .fall::after {
+  content: '';
+  position: absolute;
+  --tile: 240px;
+  inset: calc(-1 * var(--tile)) calc(-12svh - 40px) 0;
+  background-size: calc(3 * var(--tile)) var(--tile);
+  transform: skewX(var(--slant));
+  background-image: var(--field);
+  opacity: 0.5;
+}
+aw-sky .fall::after {
+  --tile: 317px;
+  background-position: 57px 89px;
+  opacity: 0.29;
+}
+aw-sky[data-weather='drizzle'] .fall::after {
+  display: none;
+}
+aw-sky[data-weather='snow'] .fall::before {
+  opacity: 0.89;
+}
+aw-sky[data-weather='snow'] .fall::after {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  aw-sky .fall::before,
+  aw-sky .fall::after {
+    animation: aw-falling var(--speed) linear infinite paused;
+  }
+  aw-sky .fall::after {
+    animation-duration: calc(var(--speed) * 1.48);
+  }
+  aw-sky[data-weather='snow'] .fall::before,
+  aw-sky[data-weather='snow'] .fall::after {
+    animation-name: aw-snowfall;
+  }
+  aw-sky[data-moving] .fall::before,
+  aw-sky[data-moving] .fall::after {
+    animation-play-state: running;
+  }
+  @keyframes aw-falling {
+    to {
+      transform: skewX(var(--slant)) translateY(var(--tile));
+    }
+  }
+  @keyframes aw-snowfall {
+    0% {
+      transform: translate(0, 0);
+    }
+    30% {
+      transform: translate(7px, calc(0.3 * var(--tile)));
+    }
+    75% {
+      transform: translate(-5px, calc(0.75 * var(--tile)));
+    }
+    100% {
+      transform: translateY(var(--tile));
+    }
+  }
+}
+@media (max-width: 640px) {
+  aw-sky[data-weather] .fall {
+    mask-image: linear-gradient(
+      transparent 9%,
+      black 20%,
+      transparent 42%,
+      transparent 64%,
+      black 74%,
+      transparent 96%
+    );
+  }
+}

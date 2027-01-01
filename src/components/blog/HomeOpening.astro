@@ -5,36 +5,17 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { Icon } from 'astro-icon/components';
 import { APP_BLOG, SITE, I18N, METADATA } from 'astrowind:config';
 import { findPostsByIds } from '~/utils/blog';
-import { getAsset, getPermalink } from '~/utils/permalinks';
+import { getPermalink } from '~/utils/permalinks';
 import { english, ui } from '~/utils/ui';
 import { languageOf } from '~/i18n/locales';
 
-interface Intro {
-  Content: AstroComponentFactory;
-  frontmatter: {
-    title?: string;
-    opening?: 'compact' | 'split';
-    subtitle?: string;
-    illustration?: string;
-    illustrationDark?: string;
-    illustrationAlt?: string;
-    description?: string;
-    lang?: string;
-    links?: Array<{ text: string; href: string }>;
-    featured?: string[];
-    hidden?: boolean;
-  };
-}
-const openings = import.meta.glob<Intro>('~site/home*.md', { eager: true });
+import { type Intro, configuredHome, filename, hasProfile, toHref, imagePath } from './home';
 const examples = import.meta.glob<Intro>('./openings/*.md', { eager: true });
 const [Home] = Object.values(
   import.meta.glob<AstroComponentFactory>('~site/extensions/Home.astro', { eager: true, import: 'default' })
 );
-const filename = 'home' + (I18N.folder ? '.' + I18N.folder : '') + '.md';
 const example = examples['./openings/' + languageOf(I18N.language) + '.md'];
-const intro =
-  Object.entries(openings).find(([key]) => key.endsWith('/' + filename))?.[1] ??
-  (SITE.preset === 'demo' && !showcase ? example : undefined);
+const intro = configuredHome ?? (SITE.preset === 'demo' && !showcase ? example : undefined);
 const showDemo = showcase && !intro && !Home;
 const meta = intro?.frontmatter;
 const Content = !meta?.hidden && intro?.Content;
@@ -56,24 +37,7 @@ const featured =
     ? (await findPostsByIds([...new Set(ids)])).filter((post) => !post.draft && !post.protection)
     : [];
 // Only the illustration occupies the second column when one is supplied.
-const masthead = !!meta?.illustration || opening === 'split';
-function toHref(input: string) {
-  const href = input.trim();
-  if (/^(?:https?:\/\/|mailto:|#)/i.test(href)) return href;
-  if (!href || /^(?:\/\/|[a-z][a-z\d+.-]*:)|\\|(?:^|\/)\.\.(?:\/|$)/i.test(href))
-    throw new Error(filename + ' 链接无效 ' + href);
-  const [path, suffix] = href.split(/(?=[?#])(.+)/);
-  return getPermalink(path) + (suffix ?? '');
-}
-function imagePath(value: string) {
-  const path = typeof value === 'string' ? value.trim() : '';
-  if (/^https:\/\/[^/]/i.test(path)) {
-    const url = new URL(path);
-    if (!url.username && !url.password) return url.href;
-  }
-  if (/^\/[^/]/.test(path) && !/[\\?#]|(?:^|\/)\.{1,2}(?:\/|$)/.test(decodeURIComponent(path))) return getAsset(path);
-  throw new Error(filename + ' 中的插图请填写 shoreline、/images/ 开头的本地路径或 HTTPS 地址。');
-}
+const masthead = hasProfile || !!meta?.illustration || opening === 'split';
 const [description, writing] = english
   ? ['A simple and playful Astro blog theme', 'with support for Markdown and MDX.']
   : ['一款简洁而灵动的 Astro 博客主题，', '支持 Markdown 和 MDX 写作。'];
@@ -100,9 +64,9 @@ const [description, writing] = english
   )
 }
 {
-  Content && meta && (
+  Content && meta && (!hasProfile || featured.length > 0) && (
     <div class={masthead ? 'masthead-home' : 'home-opening'} data-intro data-pagefind-ignore>
-      {masthead ? (
+      {hasProfile ? null : masthead ? (
         <ShowcaseOpening
           title={meta.title || SITE.name}
           lang={meta.lang}

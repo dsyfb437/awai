@@ -1,0 +1,314 @@
+---
+import { APP_BLOG, SITE } from 'astrowind:config';
+import { ui } from '~/utils/ui';
+import { encodedMail } from '~/utils/email-links';
+import NavigationIcon from '../common/NavigationIcon.astro';
+import { configuredHome, filename, height, imagePath, toHref } from './home';
+import Skyline from './sky/Skyline.astro';
+
+interface Props {
+  avatarSrc?: string;
+}
+
+const { frontmatter: meta, Content } = configuredHome!;
+const title = meta.title || SITE.name;
+const weather = meta.weather ?? 'auto';
+if (weather !== 'auto' && weather !== 'clear') throw new Error(filename + ' — weather: auto | clear');
+const portrait = meta.avatar ? imagePath(meta.avatar) : Astro.props.avatarSrc;
+const Portrait = meta.avatarLink ? 'a' : 'span';
+const sky = meta.background === 'sky';
+const background = !sky && meta.background && imagePath(meta.background);
+const linkList = meta.links ?? [];
+if (!Array.isArray(linkList)) throw new Error(filename + ' — links');
+const links = linkList.map((item) => {
+  if (
+    typeof item?.text !== 'string' ||
+    !item.text.trim() ||
+    typeof item.href !== 'string' ||
+    (item.icon !== undefined && typeof item.icon !== 'string')
+  )
+    throw new Error(filename + ' — links: text, href, icon');
+  const href = toHref(item.href);
+  const mail = APP_BLOG.post.emailProtection ? encodedMail(href) : undefined;
+  return { text: item.text, icon: item.icon, href: mail ? undefined : href, mail };
+});
+---
+
+<header class="aw-profile" data-height={height} data-sky={sky || undefined} data-intro data-pagefind-ignore>
+  {sky && <Skyline weather={weather} />}
+  {
+    background && (
+      <div class="picture" aria-hidden="true">
+        <img src={background} alt="" class:list={{ day: !!meta.backgroundDark }} fetchpriority="high" />
+        {meta.backgroundDark && <img src={imagePath(meta.backgroundDark)} alt="" class="night" />}
+      </div>
+    )
+  }
+  <div class="identity">
+    {
+      portrait && (
+        <Portrait
+          class="portrait"
+          href={meta.avatarLink && toHref(meta.avatarLink)}
+          aria-label={meta.avatarLink ? title : undefined}
+        >
+          <img src={portrait} width="160" height="160" loading="eager" fetchpriority="high" alt="" />
+        </Portrait>
+      )
+    }
+    <h2 lang={meta.lang}>{title}</h2>
+    {meta.subtitle && <p class="subtitle">{meta.subtitle}</p>}
+    <div class="profile-bio">{meta.description && <p>{meta.description}</p>}<Content /></div>
+    {
+      links.length > 0 && (
+        <nav aria-label={title}>
+          {links.map(({ text, icon, href, mail }) => (
+            <a
+              href={href}
+              data-awai-mail={mail?.encoded}
+              aria-label={icon ? text : undefined}
+              title={icon ? text : undefined}
+            >
+              {icon ? <NavigationIcon icon={icon} dropdown /> : text}
+              {mail && <span data-mail-hint> ({mail.readable})</span>}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+  {
+    height === 'full' && (
+      <a class="down" href="#posts" aria-label={ui('阅读文章', 'Read posts')}>
+        <svg
+          aria-hidden="true"
+          width="30"
+          height="24"
+          viewBox="0 0 30 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+        >
+          <path d="m5 8 10 8 10-8" />
+        </svg>
+      </a>
+    )
+  }
+</header>
+<style>
+  .aw-profile {
+    --face: clamp(122px, 16.8svh, 158px);
+    --heading: clamp(40px, 5.7svh, 56px);
+    --bar: 80px;
+    --fg: var(--aw-title);
+    --copy-fg: var(--aw-body);
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--bar) + 20px) 1.25rem clamp(126px, 18svh, 225px);
+    margin-block-start: calc(-1 * var(--bar));
+    place-items: center;
+    color: var(--fg);
+    text-align: center;
+  }
+  .aw-profile[data-sky] {
+    --fg: #1d304e;
+    --copy-fg: #303856;
+  }
+  :global(html.dark) .aw-profile[data-sky] {
+    --fg: #fff9ed;
+    --copy-fg: #fff5ff;
+  }
+  .aw-profile[data-height='half'] {
+    --face: clamp(92px, 12svh, 121px);
+    --heading: clamp(35px, 4.8svh, 44px);
+    min-height: clamp(495px, 68svh, 720px);
+    padding-block: calc(var(--bar) + 10px) max(97px, 12svh);
+  }
+  .picture,
+  .picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .picture {
+    z-index: -1;
+    opacity: 0.34;
+    mask-image: linear-gradient(transparent, black 18%, black 75%, transparent);
+  }
+  .night,
+  :global(.dark) .day {
+    display: none;
+  }
+  :global(.dark) .night {
+    display: block;
+  }
+  .identity {
+    min-width: 0;
+    max-width: min(42rem, 100%);
+    overflow-wrap: anywhere;
+  }
+  .portrait {
+    display: block;
+    width: var(--face);
+    height: var(--face);
+    padding: 4px;
+    border-radius: 50%;
+    margin-inline: auto;
+    background: #ffffffee;
+    box-shadow:
+      0 8px 34px #423d6c20,
+      0 2px 5px #2a21441a;
+  }
+  :global(.dark) .portrait {
+    background: #fff0eddd;
+    box-shadow: 0 8px 38px #1019356e;
+  }
+  .portrait img {
+    display: block;
+    border-radius: inherit;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+  h2 {
+    font: 760 var(--heading)/1.35 var(--aw-display);
+    text-wrap: balance;
+    color: inherit;
+  }
+  .portrait + h2 {
+    margin-top: clamp(16px, 2.7svh, 30px);
+  }
+  .subtitle {
+    margin-top: 0.3rem;
+    font-size: 1.075rem;
+  }
+  .profile-bio {
+    font: 450 1.125rem/1.75 var(--copy);
+    color: var(--copy-fg);
+    text-wrap: balance;
+  }
+  .profile-bio:not(:empty) {
+    margin-top: clamp(9px, 1.65svh, 22px);
+  }
+  .profile-bio :global(p + p) {
+    margin-top: 0.65em;
+  }
+  .profile-bio :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 clamp(8px, 1.05vw, 18px);
+    margin-top: clamp(16px, 3.4svh, 34px);
+  }
+  nav a,
+  .down {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 560;
+    color: inherit;
+    text-decoration: none;
+  }
+  nav a :global(svg) {
+    width: 23px;
+    height: 23px;
+  }
+  .aw-profile :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 0.4rem;
+  }
+  .down {
+    position: absolute;
+    bottom: clamp(0px, calc(3svh - 20px), 18px);
+    left: calc(50% - 22px);
+    color: var(--aw-title);
+  }
+  [data-height='half'] .portrait + h2 {
+    margin-top: 14px;
+  }
+  [data-height='half'] .profile-bio:not(:empty) {
+    margin-top: 7px;
+  }
+  [data-height='half'] nav {
+    margin-top: 13px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .down svg {
+      transition: transform 0.28s var(--aw-ease);
+    }
+    .down:is(:hover, :focus-visible) svg {
+      transform: translateY(5px);
+    }
+  }
+  @media (width < 64rem) {
+    .aw-profile {
+      --bar: 72px;
+    }
+  }
+  @media (max-width: 640px) {
+    .aw-profile {
+      --face: clamp(110px, 16.4svh, 141px);
+      --heading: clamp(32px, 10vw, 44px);
+      padding-bottom: clamp(132px, 19svh, 200px);
+    }
+    .aw-profile[data-height='half'] {
+      --face: clamp(85px, 11.4svh, 110px);
+      --heading: clamp(30px, 8.7vw, 40px);
+      min-height: clamp(435px, 58svh, 570px);
+      padding-block: calc(var(--bar) + 9px) 80px;
+    }
+    .profile-bio {
+      font-size: 1rem;
+    }
+    [data-height='half'] nav {
+      margin-top: 7px;
+    }
+    .down {
+      bottom: clamp(0px, calc(2.625svh - 21px), 12px);
+    }
+  }
+  @media (max-height: 690px) and (orientation: portrait) {
+    .aw-profile {
+      --face: 104px;
+      padding-block: 76px 130px;
+    }
+    .aw-profile[data-height='half'] {
+      padding-block: 75px 86px;
+    }
+  }
+  @media (max-height: 490px) and (orientation: landscape) {
+    .aw-profile,
+    .aw-profile[data-height='half'] {
+      --face: 74px;
+      --heading: 30px;
+      min-height: 100svh;
+      padding-block: 76px;
+    }
+    .aw-profile .portrait + h2 {
+      margin-top: 8px;
+    }
+    .aw-profile nav {
+      margin-top: 4px;
+    }
+    .aw-profile .profile-bio:not(:empty) {
+      margin-top: 5px;
+      font-size: 1rem;
+    }
+  }
+</style>

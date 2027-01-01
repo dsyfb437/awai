@@ -22,7 +22,7 @@
 
 ## 预览图
 
-README 主图把 [Awai 演示站](https://awai-demo.vercel.app/)在电脑和手机上的截图放在一起，背景沿用海边图标的配色。下方三张图用同一批文章对照[列表](./preview/list.webp)、[网格](./preview/grid.webp)和[不带封面的列表](./preview/plain.webp)。
+README 主图把 [Awai 演示站](https://awai-demo.vercel.app/)在电脑和手机上的截图放在一起，背景沿用海边图标的配色。首屏用同一组文章和相同的窗口尺寸对照[无首屏](./preview/home-none.webp)、[半屏](./preview/home-half.webp)和[整屏](./preview/home-full.webp)，头像取自海边列车的插画。第二行对照[列表](./preview/list.webp)、[网格](./preview/grid.webp)和[不带封面的列表](./preview/plain.webp)。
 
 - [文档站](./preview/handbook.webp) · [英文文档站](./preview/handbook-en.webp) · [中文文档分享图](./preview/docs.png) · [英文文档分享图](./preview/docs-en.png)
 - [播放器和海鸥](./preview/widgets.webp) · [英文播放器](./preview/widgets-en.webp)

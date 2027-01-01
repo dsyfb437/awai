@@ -4,11 +4,13 @@ import type { Page } from 'astro';
 import PageNav from '~/components/common/Pagination.svelte';
 
 interface Props {
+  firstPageAnchor?: string;
   page: Pick<Page<unknown>, 'currentPage' | 'lastPage' | 'size' | 'total' | 'url'>;
 }
 
 const { page } = Astro.props;
 const nav = {
+  firstPageAnchor: Astro.props.firstPageAnchor,
   currentPage: page.currentPage,
   totalItems: page.total,
   itemsPerPage: page.size,

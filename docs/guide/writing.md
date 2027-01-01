@@ -18,7 +18,7 @@ slug: reading-notes
 published: 2026-12-01
 updated: 2026-12-06
 description: 这周读到的一段文字。
-author: 小林
+author: azusa
 category: 阅读
 tags: [随笔, 读书]
 series: 冬天的书桌

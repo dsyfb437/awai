@@ -17,6 +17,45 @@
   </picture>
 </a>
 
+<p align="center">
+  <a href="https://awai-demo.vercel.app/en/setup/#try-sample"><strong>Try your own Markdown</strong></a> ·
+  <a href="https://awai-demo.vercel.app/en/posts/markdown-extensions/">Article layout</a> ·
+  <a href="./docs/preview/mobile-en.webp">Mobile view</a>
+</p>
+
+**[Profile header](./docs/en/guide/site-and-navigation.md#profile-header)** · 1.12 preview
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-none-en.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-none-dark-en.webp">
+          <img src="./docs/preview/home-none-en.webp" alt="The page starts with the post list">
+        </picture>
+      </a><br>Posts first
+    </td>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-half-en.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-half-dark-en.webp">
+          <img src="./docs/preview/home-half-en.webp" alt="A short profile with the first post in view">
+        </picture>
+      </a><br>Half screen
+    </td>
+    <td width="33%" align="center">
+      <a href="./docs/preview/home-full-en.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/preview/home-full-dark-en.webp">
+          <img src="./docs/preview/home-full-en.webp" alt="A full-screen profile with an arrow to the posts">
+        </picture>
+      </a><br>Full screen
+    </td>
+  </tr>
+</table>
+
+**[Post layouts](./docs/en/guide/site-and-navigation.md#home-page-layout)**
+
 <table>
   <tr>
     <td width="33%" align="center"><a href="./docs/preview/list-en.webp"><img src="./docs/preview/list-en.webp" alt="List"></a><br>List</td>
@@ -24,12 +63,6 @@
     <td width="33%" align="center"><a href="./docs/preview/plain-en.webp"><img src="./docs/preview/plain-en.webp" alt="Without covers"></a><br>Without covers</td>
   </tr>
 </table>
-
-<p align="center">
-  <a href="https://awai-demo.vercel.app/en/setup/#try-sample"><strong>Try your own Markdown</strong></a> ·
-  <a href="https://awai-demo.vercel.app/en/posts/markdown-extensions/">Article layout</a> ·
-  <a href="./docs/preview/mobile-en.webp">Mobile view</a>
-</p>
 
 ## Features
 
@@ -44,7 +77,7 @@
 
 Awai requires [Node.js](https://nodejs.org/) 22.23.4 or later. We recommend Node.js 24 and the npm version that comes with it.
 
-[Download the stable release](https://awai-demo.vercel.app/setup/awai-v1.11.0.zip) and unzip it. To try the latest changes on `main`, [use the GitHub template](https://github.com/dsyfb437/awai/generate) and clone your new repository.
+[Download the stable release](https://awai-demo.vercel.app/setup/awai.zip) and unzip it. To try the latest changes on `main`, [use the GitHub template](https://github.com/dsyfb437/awai/generate) and clone your new repository.
 
 Run these commands in the directory containing `package.json`.
 
@@ -104,7 +137,7 @@ src/content/
 public/             Static files copied as-is
 ```
 
-Add a bio, an optional illustration and featured posts in [`site/home.md`](./docs/en/guide/site-and-navigation.md#a-short-introduction). Put custom components and scripts in [`site/extensions/`](./docs/en/guide/customization.md). Both are optional.
+Add a bio, an illustration or a [profile header](./docs/en/guide/site-and-navigation.md#profile-header) above your posts in [`site/home.md`](./docs/en/guide/site-and-navigation.md#a-short-introduction). Put custom components and scripts in [`site/extensions/`](./docs/en/guide/customization.md). Both are optional.
 
 ## Commands
 

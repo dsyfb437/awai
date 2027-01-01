@@ -3,6 +3,8 @@ import { ui } from '~/utils/ui';
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import Layout from '~/layouts/PageLayout.astro';
+import { height, hasProfile } from '~/components/blog/home';
+import ProfileOpening from '~/components/blog/ProfileOpening.astro';
 import HomeOpening from '~/components/blog/HomeOpening.astro';
 import BlogList from '~/components/blog/List.astro';
 import Pagination from '~/components/blog/Pagination.astro';
@@ -41,9 +43,16 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <section class="journal-index" data-home aria-labelledby="journal-heading">
+  {currentPage === 1 && hasProfile && <ProfileOpening />}
+  <section
+    id={hasProfile ? 'posts' : undefined}
+    tabindex={hasProfile ? -1 : undefined}
+    class="journal-index"
+    data-home
+    aria-labelledby="journal-heading"
+  >
     <h1 id="journal-heading" class="sr-only">{ui('文章', 'Posts')}</h1>
-    {currentPage === 1 && <HomeOpening />}
+    {currentPage === 1 && height !== 'none' && <HomeOpening />}
     {
       page.data.length ? (
         <BlogList posts={page.data} />
@@ -78,11 +87,15 @@ const metadata = {
         </div>
       )
     }
-    <Pagination {page} />
+    <Pagination {page} firstPageAnchor={hasProfile ? 'posts' : undefined} />
   </section>
 </Layout>
 
 <style>
+  #posts {
+    scroll-margin-block-start: 5rem;
+    outline: none;
+  }
   .journal-index {
     width: min(var(--container-blog, 62rem), calc(100% - 2.5rem));
     margin-inline: auto;

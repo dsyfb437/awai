@@ -44,6 +44,21 @@ test('Vercel keeps named editions, shared ZIPs and old Chinese paths distinct', 
     assert.doesNotMatch(path, new RegExp(home.src));
     assert.doesNotMatch(path, new RegExp(legacy.src));
   }
+  const alias = (route) => route.status === 307 && new RegExp(route.src).test('/setup/awai.zip');
+  const stable = routes.find(alias);
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.equal(stable.status, 307);
+  assert.equal(stable.headers.Location, '/setup/awai-v' + version + '.zip');
+  assert.equal(stable.headers['Cache-Control'], 'no-store');
+  assert.ok(!siteRoutes(out, 'docs').some(alias));
+  for (const file of [
+    'README.md',
+    'README.zh-CN.md',
+    'docs/guide/getting-started.md',
+    'docs/en/guide/getting-started.md',
+  ]) {
+    assert.ok(readFileSync(file, 'utf8').includes('https://awai-demo.vercel.app/setup/awai.zip'), file);
+  }
   for (const file of ['awai-upgrade.mjs', 'awai-main.zip']) {
     const path = '/setup/' + file;
     const rule = routes.find((route) => route.headers?.['Content-Disposition'] && new RegExp(route.src).test(path));
@@ -55,7 +70,7 @@ test('Vercel keeps named editions, shared ZIPs and old Chinese paths distinct', 
   assert.ok(routes.indexOf(legacy) > routes.findIndex((route) => route.handle === 'filesystem'));
   assert.ok(
     routes.find(
-      (route) => route.headers?.['Access-Control-Allow-Origin'] && new RegExp(route.src).test('/setup/awai-v1.11.0.zip')
+      (route) => route.headers?.['Access-Control-Allow-Origin'] && new RegExp(route.src).test(stable.headers.Location)
     )
   );
   assert.ok(!siteRoutes(out, 'docs').some((route) => route.headers?.['Access-Control-Allow-Origin']));

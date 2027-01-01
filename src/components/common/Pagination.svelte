@@ -9,11 +9,12 @@
     itemsPerPage: number;
     label?: string;
     firstUrl?: string;
+    firstPageAnchor?: string;
     trailingSlash?: boolean;
     onPageChange?: (page: number) => void;
   }
 
-  const { currentPage, totalItems, itemsPerPage, label = ui('分页','Pagination'), firstUrl, trailingSlash, onPageChange }: Props = $props();
+  const { currentPage, totalItems, itemsPerPage, label = ui('分页','Pagination'), firstUrl, firstPageAnchor, trailingSlash, onPageChange }: Props = $props();
   const lastPage = $derived(Math.ceil(totalItems / itemsPerPage));
 
   function pageNumbers(current: number, last: number): (number | 'before' | 'after')[] {
@@ -26,7 +27,8 @@
   const numbers = $derived(pageNumbers(currentPage, lastPage));
 
   function pageUrl(page: number) {
-    if (firstUrl === undefined || page === 1) return firstUrl;
+    if (firstUrl === undefined) return;
+    if (page === 1) return firstPageAnchor ? firstUrl + '#' + firstPageAnchor : firstUrl;
     return firstUrl.replace(/\/$/, '') + '/' + page + (trailingSlash ? '/' : '');
   }
 

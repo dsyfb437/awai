@@ -62,14 +62,16 @@ export function siteLink(kind: Target, route = '', locale = editionPath()) {
 export const publishedStarter = pkg.version === '1.11.0' ? '535872dd53e5b69212ddb39ee9a0eda79ec6b6e4' : '';
 
 // Both locales use the same unconfigured archive as the setup wizard.
+export const starterPath = '/setup/awai-v' + pkg.version + '.zip';
 export function starterLink() {
-  return siteLink('demo', 'setup', '') + 'awai-v' + pkg.version + '.zip';
+  return siteOrigin('demo') + starterPath;
 }
 
 // GitHub renders the public URLs. Local builds point the same examples at
 // their sibling site, retaining deep links (including the setup wizard).
 export function exampleLink(href: string) {
   if (!handbook && !showcase) return href;
+  if (href === 'https://awai-demo.vercel.app/setup/awai.zip') return starterLink();
   for (const kind of ['demo', 'docs'] as const) {
     const base = 'https://awai-' + kind + '.vercel.app/';
     if (href.startsWith(base)) return siteOrigin(kind) + href.slice(base.length - 1);

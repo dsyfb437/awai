@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { starterPath } from '../vendor/showcase.ts';
 
 // Local equivalent of Vercel's locale negotiation. Only the bare home URL
 // negotiates. Following a shared link must never change its language.
@@ -31,6 +32,9 @@ export function legacySource(out) {
 }
 
 export const homeHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Accept-Language' };
+
+// Markdown on GitHub can keep a single URL across releases.
+export const starterHeaders = { Location: starterPath, 'Cache-Control': 'no-store' };
 
 export function siteRoutes(out, kind) {
   const home = '^/(?:index[.]html)?$';
@@ -80,6 +84,7 @@ export function siteRoutes(out, kind) {
     },
     ...(kind === 'demo'
       ? [
+          { src: '^/setup/awai[.]zip$', status: 307, headers: starterHeaders },
           {
             src: '^/setup/awai-upgrade[.]mjs$',
             headers: { 'Content-Disposition': 'attachment; filename="awai-upgrade.mjs"', 'Cache-Control': 'no-cache' },

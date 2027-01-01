@@ -158,17 +158,18 @@ tool: reference
 
 ## 其他配置文件
 
-| 文件                 | 设置                                                           | 用途                                                                                |
-| -------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `site/home.md`       | `title`、`opening`、`description`、`illustration`              | [首页排版和插画](site-and-navigation.md#首页插画)。夜间插画用 `illustrationDark`。  |
-| `site/navigation.ts` | `headerData.links`、`footerData`                               | 导航、下拉菜单、页脚和社交链接。[调整菜单](navigation.md#导航和页脚)                |
-| `site/sections.ts`   | `sectionTitles`、`profile`、`directory`、`albums`、`support`   | 栏目名称、个人资料、时间线、统计、友链、书签、相册和支持页。[栏目内容](pages.md)    |
-| `site/sections.ts`   | `activity`、`bangumi`                                          | 动态、Memos、外部 JSON 和番组计划。[接入数据](collections.md)                       |
-| `site/sections.ts`   | `generateOgImages`、`demoComments`                             | 文章分享图和只保存在浏览器里的演示留言。                                            |
-| `site/services.ts`   | `commentOrder`、`viewCounter`                                  | 评论服务顺序和阅读量来源。[选择评论服务](services.md#选择评论服务)                  |
-| `site/services.ts`   | `twikoo`、`giscus`、`waline`、`artalk`、`disqus`               | Twikoo、Giscus、Waline、Artalk、Disqus 的站点设置。[接入评论](services.md)          |
-| `site/services.ts`   | `umami`、`randomCoverProviders`                                | Umami 访问统计、随机封面图源。                                                      |
-| `site/widgets.ts`    | `music`、`companion`                                           | [导航播放器、LRC 歌词、海鸥、Live2D 和 Spine](widgets.md)，默认关闭。               |
-| `site/settings.ts`   | `license`、`includeProtectedPosts`                             | 默认许可和是否发布口令文章。                                                        |
-| `site/code.ts`       | `lightTheme`、`darkTheme`、`showLineNumbers`、`showCopyButton` | 代码高亮、行号和复制按钮。[代码样式](writing.md#公式和代码)                         |
-| `site/site.css`      | `--aw-font-heading`、`--aw-reading-width`、`--aw-color-link`   | 标题字体、正文栏宽与链接颜色。[外观设置](site-and-navigation.md#配色栏宽和明暗模式) |
+| 文件                 | 设置                                                                        | 用途                                                                                  |
+| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `site/home.md`       | `title`、`opening`、`description`、`illustration`                           | [首页排版和插画](site-and-navigation.md#首页插画)。夜间插画用 `illustrationDark`。    |
+| `site/home.md`       | `height`、`avatar`、`avatarLink`、`background`、`backgroundDark`、`weather` | [个人首屏](site-and-navigation.md#个人首屏)。`height` 可选 `none`、`half` 或 `full`。 |
+| `site/navigation.ts` | `headerData.links`、`footerData`                                            | 导航、下拉菜单、页脚和社交链接。[调整菜单](navigation.md#导航和页脚)                  |
+| `site/sections.ts`   | `sectionTitles`、`profile`、`directory`、`albums`、`support`                | 栏目名称、个人资料、时间线、统计、友链、书签、相册和支持页。[栏目内容](pages.md)      |
+| `site/sections.ts`   | `activity`、`bangumi`                                                       | 动态、Memos、外部 JSON 和番组计划。[接入数据](collections.md)                         |
+| `site/sections.ts`   | `generateOgImages`、`demoComments`                                          | 文章分享图和只保存在浏览器里的演示留言。                                              |
+| `site/services.ts`   | `commentOrder`、`viewCounter`                                               | 评论服务顺序和阅读量来源。[选择评论服务](services.md#选择评论服务)                    |
+| `site/services.ts`   | `twikoo`、`giscus`、`waline`、`artalk`、`disqus`                            | Twikoo、Giscus、Waline、Artalk、Disqus 的站点设置。[接入评论](services.md)            |
+| `site/services.ts`   | `umami`、`randomCoverProviders`                                             | Umami 访问统计、随机封面图源。                                                        |
+| `site/widgets.ts`    | `music`、`companion`                                                        | [导航播放器、LRC 歌词、海鸥、Live2D 和 Spine](widgets.md)，默认关闭。                 |
+| `site/settings.ts`   | `license`、`includeProtectedPosts`                                          | 默认许可和是否发布口令文章。                                                          |
+| `site/code.ts`       | `lightTheme`、`darkTheme`、`showLineNumbers`、`showCopyButton`              | 代码高亮、行号和复制按钮。[代码样式](writing.md#公式和代码)                           |
+| `site/site.css`      | `--aw-font-heading`、`--aw-reading-width`、`--aw-color-link`                | 标题字体、正文栏宽与链接颜色。[外观设置](site-and-navigation.md#配色栏宽和明暗模式)   |

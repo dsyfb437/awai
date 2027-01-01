@@ -271,6 +271,43 @@ async function checkLanguages() {
   }
   run(dir, 'scripts/check-posts.mjs');
   console.log('简中、英文、日文和繁中，子路径、同篇异址、独立订阅、草稿隔离与无译文回退通过');
+
+  // The same site can choose a different home layout for every language.
+  config.apps.blog.postsPerPage = 1;
+  write(dir, file, dump(config));
+  const profiles = [
+    ['', { height: 'full', background: 'sky', avatar: '/home.svg', avatarLink: '/archive/', featured: ['chuan'] }],
+    ['en', { height: 'half', background: '/home.svg', backgroundDark: '/night.svg' }],
+    ['ja', { height: 'none', illustration: 'shoreline' }],
+  ];
+  for (const [tag, layout] of profiles) {
+    const meta = {
+      ...layout,
+      title: 'At the window',
+      links: [
+        { text: 'Archive', href: '/archive/', icon: 'awai:book' },
+        { text: 'RSS', href: '/rss.xml', icon: 'awai:rss' },
+      ],
+    };
+    write(dir, 'site/home' + (tag && '.' + tag) + '.md', '---\n' + dump(meta) + '---\n\nMorning air.\n');
+  }
+  const profilesDist = build(dir);
+  const full = read(profilesDist, 'index.html');
+  assert.match(full, /data-height="full"/);
+  assert.match(full, /<aw-sky\b[^>]*data-climate="auto"/);
+  assert.ok(full.includes('href="#posts"') && full.includes('src="/notes/home.svg"') && full.includes('data-featured'));
+  assert.equal(full.split('Morning air.').length, 2);
+  const second = read(profilesDist, '2/index.html');
+  assert.doesNotMatch(second, /<aw-sky\b|At the window/);
+  assert.match(second, /href="\/notes\/?#posts"/);
+  const half = read(profilesDist, 'en/index.html');
+  assert.match(half, /data-height="half"/);
+  assert.doesNotMatch(half, /<aw-sky\b|href="#posts"/);
+  assert.ok(half.includes('href="/notes/en/archive"') && half.includes('src="/notes/en/night.svg"'));
+  assert.ok(half.includes('href="/notes/en/rss.xml"'));
+  assert.doesNotMatch(read(profilesDist, 'ja/index.html'), /class="shoreline"|At the window|Morning air\./);
+  assert.match(read(profilesDist, 'zh-TW/index.html'), /class="showcase-opening"/);
+  console.log('首屏高度、分页返回、内置天空与自定义背景通过');
 }
 
 function checkStart() {
@@ -345,7 +382,7 @@ function checkStart() {
   write(
     dir,
     'site/home.md',
-    '---\ntitle: 周末\nfeatured: [first-note, hidden]\nlinks:\n  - { text: 在做什么, href: "/projects/?from=home#aw-main" }\n---\n\n坐车去海边。\n'
+    '---\ntitle: 周末\nfeatured: [first-note, hidden]\nlinks:\n  - { text: 在做什么, href: "/projects/?from=home#aw-main" }\n  - { text: RSS, href: "/rss.xml?from=home" }\n---\n\n坐车去海边。\n'
   );
   write(dir, 'src/content/dynamic/today.md', article);
   write(dir, 'src/content/posts/hidden.md', article.replace('title:', 'draft: true\ntitle:'));
@@ -375,6 +412,7 @@ function checkStart() {
   ])
     assert.ok(styled.includes(expected), expected);
   assert.ok(styled.includes('坐车去海边') && styled.includes('/notes/projects/?from=home#aw-main'));
+  assert.ok(styled.includes('href="/notes/rss.xml?from=home"'));
   assert.ok(styled.includes('data-featured') && !styled.includes('posts/hidden'));
   assert.ok(read(dist, 'projects/my-project/index.html').includes('data-project-posts'));
   assert.ok(read(dist, 'posts/first-note/index.html').includes('data-post-project'));

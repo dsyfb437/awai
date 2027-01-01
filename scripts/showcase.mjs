@@ -8,7 +8,7 @@ import { unzipSync, zipSync } from 'fflate';
 import sirv from 'sirv';
 import { siteOrigin, publishedStarter } from '../vendor/showcase.ts';
 import { configureDemo, copyPublishedArticle } from './showcase-services.mjs';
-import { homeHeaders, homeLocale, legacySource, siteRoutes } from './showcase-routes.mjs';
+import { homeHeaders, homeLocale, legacySource, siteRoutes, starterHeaders } from './showcase-routes.mjs';
 import { previewMusic } from './preview-music.mjs';
 
 const action = process.argv[2];
@@ -142,6 +142,10 @@ function serve(kind) {
     if (pathname === '/' || pathname === '/index.html') {
       const lang = homeLocale(req.headers['accept-language']);
       res.writeHead(307, { ...homeHeaders, Location: '/' + lang + '/' + search }).end();
+      return;
+    }
+    if (kind === 'demo' && pathname === '/setup/awai.zip') {
+      res.writeHead(307, starterHeaders).end();
       return;
     }
     if (!pathname.endsWith('/') && !pathname.includes('.') && existsSync(join(dir, pathname, 'index.html'))) {

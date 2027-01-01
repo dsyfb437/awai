@@ -20,7 +20,7 @@ aliases: [配置站点]
 ```yaml
 site:
   name: 窗边
-  author: 小林
+  author: azusa
   preset: minimal
   sections: [about, projects]
   site: 'https://example.org'
@@ -75,7 +75,7 @@ metadata:
 
 ```markdown
 ---
-title: 小林
+title: azusa
 links:
   - text: 关于我
     href: /about/
@@ -112,6 +112,37 @@ illustrationAlt: 停在港口的帆船
 只用一张图就省略 `illustrationDark`。图片也可以用 HTTPS 地址。纯装饰图可以省略 `illustrationAlt`。没写标题时会显示站名。填上 `subtitle` 可以在宽屏标题旁加一行小字。
 
 想自己画个图标或放一个小组件，可以给[首页加组件](customization.md#只在首页显示)。
+
+### 个人首屏
+
+1.11.0 正式版还没有这项设置。
+
+在 `site/home.md` 里设置 `height`。`none` 直接显示文章列表，`half` 在简介下方留出第一篇文章的位置，`full` 让简介占满一屏，点击底部箭头就能看到文章。删掉 `height` 会恢复原来的简介或插画排版。
+
+|                        `none`                        |                        `half`                        |                                  `full`                                  |
+| :--------------------------------------------------: | :--------------------------------------------------: | :----------------------------------------------------------------------: |
+| ![打开首页直接看文章列表](../preview/home-none.webp) | ![简介下方露出第一篇文章](../preview/home-half.webp) | ![整屏显示个人简介，底部有通往文章列表的箭头](../preview/home-full.webp) |
+
+把 `azusa` 换成你的名字。头像放在 `public/images/me.webp`，不放头像可以删掉 `avatar`。
+
+```markdown
+---
+height: full
+title: azusa
+avatar: /images/me.webp
+background: sky
+weather: auto
+links:
+  - { text: 归档, href: /archive/, icon: 'awai:book' }
+  - { text: RSS, href: /rss.xml, icon: 'awai:rss' }
+---
+
+我住在海边，偶尔坐慢车去山里。
+```
+
+`background: sky` 按读者的本地时间显示天空。默认偶尔下雨，12 月到次年 2 月也可能下雪。天气在浏览器里模拟，不读取位置。只想保留昼夜变化，改成 `weather: clear`。
+
+要用自己的照片，把 `background` 换成 `/images/sea.webp`，深色模式可以另填 `backgroundDark`。省略 `background` 就用页面底色。想让头像指向关于页，加上 `avatarLink: /about/`。
 
 ## 首页与归档
 

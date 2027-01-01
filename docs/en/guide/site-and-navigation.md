@@ -12,7 +12,7 @@ Edit the existing `site` and `metadata` blocks. Keep the other settings in each 
 ```yaml
 site:
   name: Field notes
-  author: Lin
+  author: azusa
   preset: minimal
   sections: [about, projects]
   site: 'https://example.org'
@@ -70,7 +70,7 @@ A new blog opens with the latest posts. To introduce yourself above the list, cr
 
 ```markdown
 ---
-title: Lin
+title: azusa
 links:
   - text: About me
     href: /about/
@@ -105,6 +105,37 @@ illustrationAlt: Sailboats in the harbor
 ```
 
 Omit `illustrationDark` to use one image in both modes. HTTPS URLs also work. Leave out `illustrationAlt` for decorative images. The heading defaults to your site name. An optional `subtitle` appears beside it on wide screens.
+
+### Profile header
+
+This option is not included in the 1.11.0 release.
+
+Set `height` in `site/home.md` to show the posts first (`none`), leave room for the first post below your profile (`half`) or fill the screen (`full`). In full-screen mode, the arrow takes readers to the posts. Omit `height` to keep your existing introduction or illustration.
+
+|                                 `none`                                 |                                     `half`                                      |                                        `full`                                        |
+| :--------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
+| ![The page starts with the post list](../../preview/home-none-en.webp) | ![A short profile with the first post in view](../../preview/home-half-en.webp) | ![A full-screen profile with an arrow to the posts](../../preview/home-full-en.webp) |
+
+Replace `azusa` with your name. Put your portrait in `public/images/me.webp` or omit `avatar`.
+
+```markdown
+---
+height: full
+title: azusa
+avatar: /images/me.webp
+background: sky
+weather: auto
+links:
+  - { text: Archive, href: /archive/, icon: 'awai:book' }
+  - { text: RSS, href: /rss.xml, icon: 'awai:rss' }
+---
+
+I live by the sea and take the slow train to the mountains.
+```
+
+The sky follows the reader’s local clock. The browser simulates occasional rain and, from December to February, snow. It needs no location data. Set `weather: clear` to keep the day and night cycle without rain or snow.
+
+To use a photo, set `background` to a path like `/images/sea.webp`. You can add `backgroundDark` for dark mode. Omit `background` to keep the page color. Add `avatarLink: /about/` to link the portrait to your About page.
 
 ## Type and color
 
