@@ -23,6 +23,17 @@ In the `minimal` branch of `headerData.links`, a menu with an archive link, a gr
 
 Enable `gallery` and `booknav` in [`site.sections`](pages.md) first. The group skips disabled pages. The minimal preset adds enabled pages in order and groups them under **Explore** when you select more than three. Use `showSearch`, `showToggleTheme` and `showRssFeed` for the header tools. Set `isSticky` to keep the header in view and `hideOnScroll` to let it disappear when scrolling down.
 
+## Menu icons
+
+On `main`, the demo uses text for the top level and matches each dropdown icon to its page heading. Keep `ui.navIcons` set to `inherit` and use these settings in `headerData` to get the same layout.
+
+```ts
+showLinkIcons: false,
+showMenuIcons: true,
+```
+
+Set `icon` on an individual dropdown link to override its icon. If you omit `showMenuIcons`, dropdowns follow `showLinkIcons`. Groups with six or more links use two columns on desktop.
+
 ## Reading progress
 
 On `main`, keep `isSticky: true` and `hideOnScroll: false` to show reading progress. Once you scroll past the post title, the desktop menu gives way to the category and title. Click the title to bring the menu back. On a phone, use the menu button as usual.

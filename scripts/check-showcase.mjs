@@ -16,6 +16,8 @@ const roots = new Map([
   [docs, 'dist-docs'],
 ]);
 const html = new Map();
+const menuIcons = new Map();
+const headingIcons = new Map();
 const links = [];
 const cross = new Set();
 const read = (path) => readFileSync(path, 'utf8');
@@ -41,6 +43,16 @@ for (const [origin, dir] of roots) {
       );
     function walk(node) {
       const attr = (name) => node.attrs?.find((a) => a.name === name)?.value;
+      if (origin === demo && node.tagName === 'svg' && attr('data-glyph')) {
+        const parent = node.parentNode;
+        if (parent.tagName === 'a' && /^(en|zh)\/$/.test(path)) {
+          const href = parent.attrs.find((a) => a.name === 'href').value;
+          menuIcons.set(new URL(href, url).href, attr('data-glyph'));
+        }
+        if (parent.attrs?.some((a) => a.name === 'class' && a.value.split(/\s+/).includes('aw-page-label'))) {
+          headingIcons.set(url, attr('data-glyph'));
+        }
+      }
       if (node.tagName === 'script' && attr('data-website-id')) {
         trackers++;
         assert.equal(attr('data-website-id'), analytics?.websiteId, url);
@@ -78,6 +90,9 @@ for (const [chapter, anchors] of Object.entries(moved)) {
     links.push([source, '/' + lang + path]);
   }
 }
+assert.ok(menuIcons.size, 'Missing demo navigation icons');
+for (const [url, icon] of menuIcons)
+  assert.equal(headingIcons.get(url), icon, 'Menu and heading icons differ at ' + url);
 let topics = 0;
 for (const lang of ['zh/', 'en/']) {
   const chinese = lang === 'zh/';

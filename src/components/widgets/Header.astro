@@ -1,6 +1,7 @@
 ---
 import { widgets } from './extras/config';
 import SearchGlyph from '~/components/common/SearchGlyph.astro';
+import SectionGlyph from '~/components/common/SectionGlyph.astro';
 import LanguageMenu from '~/components/common/LanguageMenu.astro';
 import { languageLinks } from '~/utils/editions';
 import { ui } from '~/utils/ui';
@@ -41,6 +42,7 @@ export interface Props {
   showRssFeed?: boolean;
   showSearch?: boolean;
   showLinkIcons?: boolean;
+  showMenuIcons?: boolean;
   position?: string;
 }
 
@@ -56,9 +58,11 @@ const {
   showRssFeed = true,
   showSearch = false,
   showLinkIcons: configuredIcons = true,
+  showMenuIcons: configuredMenuIcons = configuredIcons,
   position = 'center',
 } = Astro.props;
 const showLinkIcons = UI.navIcons === 'inherit' ? configuredIcons : UI.navIcons;
+const showMenuIcons = UI.navIcons === 'inherit' ? configuredMenuIcons : UI.navIcons;
 function fallbackIcon(href?: string) {
   if (UI.navIcons !== true) return;
   if (href === getHomePermalink()) return 'tabler:files';
@@ -114,6 +118,7 @@ const persistKey = `header-${Array.from(
     showSearch,
     customTools: Astro.slots.has('tools'),
     showLinkIcons,
+    showMenuIcons,
     position,
   })
 )
@@ -169,15 +174,28 @@ const persistKey = `header-${Array.from(
                         <InlineIcon name={icon} class="me-1.5 size-4 shrink-0" aria-hidden="true" />
                       )}
                       {text}
-                      <Icon
-                        name="tabler:chevron-down"
-                        class="ms-auto size-4 shrink-0 opacity-55 lg:ms-0 lg:size-3"
+                      <svg
+                        class="menu-caret ms-auto shrink-0 lg:ms-0"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
                         aria-hidden="true"
-                      />
+                      >
+                        <path d="M3.5 8H8" />
+                        <path d="M8 8h4.5" />
+                      </svg>
                     </button>
                     <ul
                       id={`${id}-group-${index}`}
-                      class="dropdown-menu ps-5 lg:absolute lg:z-10 lg:min-w-40 lg:rounded-lg lg:border lg:border-border lg:bg-page lg:p-1.5 lg:shadow-md"
+                      class:list={[
+                        'dropdown-menu ps-5 lg:absolute lg:z-10 lg:min-w-40',
+                        { 'menu-wide': links.length >= 6 },
+                      ]}
+                      style={links.length >= 6 ? { '--menu-rows': Math.ceil(links.length / 2) } : undefined}
                     >
                       {links.map(({ text: text2, href: href2, icon: itemIcon, external: newTab, reload: fullLoad }) => (
                         <li>
@@ -193,9 +211,12 @@ const persistKey = `header-${Array.from(
                             data-astro-reload={fullLoad || undefined}
                             data-astro-prefetch={fullLoad ? 'false' : undefined}
                           >
-                            {showLinkIcons && itemIcon && (
-                              <InlineIcon name={itemIcon} class="size-4 shrink-0 opacity-75" aria-hidden="true" />
-                            )}
+                            {showMenuIcons &&
+                              (itemIcon ? (
+                                <InlineIcon name={itemIcon} class="size-4 shrink-0 opacity-75" aria-hidden="true" />
+                              ) : (
+                                <SectionGlyph href={href2} />
+                              ))}
                             {text2}
                           </a>
                         </li>
@@ -314,6 +335,10 @@ const persistKey = `header-${Array.from(
 <style>
   aw-header {
     display: contents;
+  }
+  /* The page's focus offset is for content below the sticky bar. */
+  header[data-aw-sticky-header] :global(:is(a, button, summary)) {
+    scroll-margin-block: 0;
   }
   .reading-progress,
   .reading-label,
@@ -575,6 +600,12 @@ const persistKey = `header-${Array.from(
       const toggle = this.querySelector<HTMLButtonElement>('[data-aw-toggle-menu]');
       const nav = this.querySelector<HTMLElement>('nav');
       const languages = this.querySelector<HTMLDetailsElement>('details[data-languages]');
+      let hoverTimer: number | undefined;
+      const cancelHover = () => {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = undefined;
+      };
+      signal.addEventListener('abort', cancelHover, { once: true });
 
       const setMenu = (expanded: boolean) => {
         if (!expanded) this.closeOpenDropdown();
@@ -587,6 +618,7 @@ const persistKey = `header-${Array.from(
         document.body.classList.toggle('overflow-hidden', expanded);
       };
       const closeMenu = () => {
+        cancelHover();
         if (languages) languages.open = false;
         setMenu(false);
       };
@@ -627,9 +659,55 @@ const persistKey = `header-${Array.from(
         { signal }
       );
       const dropdowns = Array.from(this.querySelectorAll<HTMLButtonElement>('nav button[aria-controls]'));
-      const open = (selected?: HTMLButtonElement) => {
-        for (const button of dropdowns) button.setAttribute('aria-expanded', String(button === selected));
+      const fitMenu = (button: HTMLButtonElement) => {
+        if (!nav) return;
+        const menu = button.nextElementSibling as HTMLElement;
+        const origin = nav.getBoundingClientRect();
+        const { width, height, top } = menu.getBoundingClientRect();
+        const trigger = button.getBoundingClientRect();
+        const center = trigger.left + (trigger.width - width) / 2;
+        const left = Math.max(16, Math.min(center, document.documentElement.clientWidth - width - 16));
+        menu.style.setProperty('--menu-shift', left - center + 'px');
+        nav.style.setProperty('--panel-x', left - origin.left + 'px');
+        nav.style.setProperty('--panel-y', top - origin.top + 'px');
+        nav.style.setProperty('--panel-w', width + 'px');
+        nav.style.setProperty('--panel-h', height + 'px');
       };
+      const open = (selected?: HTMLButtonElement) => {
+        cancelHover();
+        const previous = dropdowns.find((button) => button.getAttribute('aria-expanded') === 'true');
+        if (previous === selected) return;
+        nav?.toggleAttribute('data-switching', Boolean(previous && selected));
+        for (const button of dropdowns) {
+          const expanded = button === selected;
+          if (expanded === (button.getAttribute('aria-expanded') === 'true')) continue;
+          button.setAttribute('aria-expanded', String(expanded));
+          if (expanded && !this.mql?.matches) {
+            button.nextElementSibling?.removeAttribute('data-glide');
+            fitMenu(button);
+          }
+        }
+      };
+      const menuResize = new ResizeObserver(() => {
+        const current = dropdowns.find((button) => button.getAttribute('aria-expanded') === 'true');
+        if (current && !this.mql?.matches) fitMenu(current);
+      });
+      if (nav) menuResize.observe(nav);
+      for (const button of dropdowns) menuResize.observe(button.nextElementSibling!);
+      signal.addEventListener('abort', () => menuResize.disconnect(), { once: true });
+      // The highlight follows the item, including when a translated label wraps.
+      const highlight = (event: PointerEvent | FocusEvent) => {
+        const item = (event.target as Element).closest<HTMLAnchorElement>('.dropdown-menu a');
+        if (!item || this.mql?.matches || item.contains(event.relatedTarget as Node | null)) return;
+        const menu = item.closest<HTMLElement>('.dropdown-menu')!;
+        menu.style.setProperty('--menu-x', item.offsetLeft + 'px');
+        menu.style.setProperty('--menu-y', item.offsetTop + 'px');
+        menu.style.setProperty('--menu-w', item.offsetWidth + 'px');
+        menu.style.setProperty('--menu-h', item.offsetHeight + 'px');
+        menu.dataset.glide = '';
+      };
+      nav?.addEventListener('pointerover', highlight, { signal });
+      nav?.addEventListener('focusin', highlight, { signal });
       document.addEventListener(
         'pointerdown',
         (event) => {
@@ -649,6 +727,7 @@ const persistKey = `header-${Array.from(
       }
       for (const button of dropdowns) {
         const group = button.closest('li')!;
+        const menu = group.querySelector('ul')!;
         button.addEventListener(
           'click',
           (event) => {
@@ -661,10 +740,36 @@ const persistKey = `header-${Array.from(
         button.addEventListener(
           'keydown',
           (event) => {
-            if (event.key === 'ArrowDown') {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
               event.preventDefault();
               open(button);
-              group.querySelector<HTMLAnchorElement>('ul a')?.focus();
+              Array.from(menu.querySelectorAll('a'))
+                .at(event.key === 'ArrowDown' ? 0 : -1)
+                ?.focus();
+            }
+          },
+          { signal }
+        );
+        menu.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || this.mql?.matches) return;
+            const items = Array.from(menu.querySelectorAll('a'));
+            const i = items.indexOf(event.target as HTMLAnchorElement);
+            const rows = menu.classList.contains('menu-wide') ? Math.ceil(items.length / 2) : items.length;
+            if (i < 0) return;
+            const next: Record<string, number> = {
+              ArrowDown: (i + 1) % items.length,
+              ArrowUp: (i - 1 + items.length) % items.length,
+              ArrowLeft: i - rows,
+              ArrowRight: i + rows,
+              Home: 0,
+              End: items.length - 1,
+            };
+            const target = items[next[event.key]];
+            if (target) {
+              event.preventDefault();
+              target.focus();
             }
           },
           { signal }
@@ -672,14 +777,30 @@ const persistKey = `header-${Array.from(
         group.addEventListener(
           'pointerenter',
           (event) => {
-            if (event.pointerType === 'mouse' && !this.mql?.matches) open(button);
+            if (event.pointerType === 'mouse' && !this.mql?.matches) cancelHover();
+          },
+          { signal }
+        );
+        // Revealing the navigation beneath a stationary pointer also fires pointerenter.
+        group.addEventListener(
+          'pointermove',
+          (event) => {
+            if (event.pointerType !== 'mouse' || this.mql?.matches || hoverTimer !== undefined) return;
+            if (button.getAttribute('aria-expanded') !== 'true') {
+              hoverTimer = window.setTimeout(() => open(button), 65);
+            }
           },
           { signal }
         );
         group.addEventListener(
           'pointerleave',
           (event) => {
-            if (event.pointerType === 'mouse' && !this.mql?.matches && !group.contains(document.activeElement)) open();
+            if (event.pointerType !== 'mouse' || this.mql?.matches) return;
+            cancelHover();
+            // Allow a diagonal trip from the label to either side of the panel.
+            if (button.getAttribute('aria-expanded') === 'true' && !group.matches(':has(:focus-visible)')) {
+              hoverTimer = window.setTimeout(() => open(), 115);
+            }
           },
           { signal }
         );

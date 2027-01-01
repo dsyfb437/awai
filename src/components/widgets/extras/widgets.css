@@ -35,7 +35,7 @@
     row-gap: 0;
   }
   html:lang(en) #awai-shore .nav-bar:has([data-widget-button]) .navigation > ul {
-    column-gap: 6px;
+    column-gap: clamp(8px, 1.05vw, 16px);
   }
   html:lang(en) #awai-shore .nav-bar:has([data-widget-button]) .navigation > ul > li > :is(a, button) {
     padding-inline: 8px;

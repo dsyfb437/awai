@@ -7,7 +7,7 @@ group: 基础配置
 
 ## 导航和页脚
 
-导航和页脚都在 `site/navigation.ts`。在 `site/config.yaml` 里，把 `ui.navIcons` 改成 `true` 会显示菜单图标，没指定图标的一级菜单会用默认图标。填 `false` 可以统一隐藏。默认的 `inherit` 沿用 `site/navigation.ts` 里的 `showLinkIcons`。搜索和明暗切换按钮不受影响。
+导航和页脚都在 `site/navigation.ts`。在 `site/config.yaml` 里，`ui.navIcons` 默认是 `inherit`，沿用导航文件里的设置。改成 `true` 可以统一开启图标，填 `false` 可以统一隐藏。搜索和明暗切换按钮不受影响。
 
 启用搜索后，在正文外按 `/` 可以进入搜索页。在输入框里打字时，这个快捷键不会触发。
 
@@ -25,7 +25,18 @@ const links = [
 ];
 ```
 
-可以把示例的数组放进当前预设的 `headerData.links`。只显示文字时，删掉 `icon` 或省略 `group` 的第三个参数。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
+可以把示例的数组放进当前预设的 `headerData.links`。`group(...)` 返回数组，放进菜单时写 `...group(...)`。个人站在 `site/config.yaml` 的 `site.sections` 里启用栏目。默认菜单会按顺序加上这些入口，超过三个可选栏目时收进「栏目」菜单。`showSearch` 和 `showRssFeed` 控制右上角入口，`showToggleTheme` 控制明暗切换按钮。固定导航用 `isSticky`，下滚时收起可再开 `hideOnScroll`。
+
+## 菜单图标
+
+在 `main` 分支上，演示站的顶栏只显示文字，下拉菜单沿用对应页面标题旁的图标。想用同样的样式，保留 `ui.navIcons: inherit`，在 `headerData` 里设置这两项。
+
+```ts
+showLinkIcons: false,
+showMenuIcons: true,
+```
+
+单独给子菜单链接填 `icon` 可以替换这一项的图标。省略 `showMenuIcons` 时，下拉菜单跟随 `showLinkIcons`。桌面端同组有六个或更多入口时自动分成两列。
 
 ## 阅读时的导航
 

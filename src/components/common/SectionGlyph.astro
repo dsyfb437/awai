@@ -1,0 +1,185 @@
+---
+import { sectionSymbol } from '~/utils/section-mark';
+import { mark } from '~/utils/marks.mjs';
+interface Props {
+  href?: string;
+}
+const name = sectionSymbol(Astro.props.href);
+if (!name) return null;
+---
+
+{
+  name === 'about' || name === 'search' ? (
+    <Fragment set:html={mark(name)} />
+  ) : (
+    <svg
+      class="section-glyph"
+      data-glyph={name}
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.85"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      {name === 'archive' ? (
+        <>
+          <path d="M4.5 10v8A2 2 0 0 0 6.5 20h11a2 2 0 0 0 2-2v-8M10 13h4" />
+          <rect class="detail tint" x="3" y="4.5" width="18" height="4.5" rx="1.4" />
+        </>
+      ) : name === 'category' ? (
+        <>
+          <rect x="4" y="4" width="6" height="6" rx="1.5" />
+          <rect x="4" y="14" width="6" height="6" rx="1.5" />
+          <rect x="14" y="14" width="6" height="6" rx="1.5" />
+          <rect class="detail tint" x="14" y="4" width="6" height="6" rx="1.5" />
+        </>
+      ) : name === 'tag' ? (
+        <g class="detail">
+          <path d="M3.5 5A1.5 1.5 0 0 1 5 3.5h7l8.1 8.1a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0L3.5 12z" />
+          <circle class="tint" cx="8.4" cy="8.4" r="1.3" />
+        </g>
+      ) : name === 'series' ? (
+        <>
+          <path d="M4 5v14m4-15v15m3.7-13v13" />
+          <path class="detail tint" d="m15 5 3.1-.8 3.1 14.2-3.1.7z" />
+        </>
+      ) : name === 'projects' ? (
+        <>
+          <path d="M3 17V6a2 2 0 0 1 2-2h4l2.6 3H18a2 2 0 0 1 2 2v1" />
+          <path
+            class="detail tint"
+            d="m3 17 1.9-5.6A2.1 2.1 0 0 1 6.9 10H21a.9.9 0 0 1 .9 1.2l-2 6.4a2 2 0 0 1-2 1.4h-13A1.9 1.9 0 0 1 3 17Z"
+          />
+        </>
+      ) : name === 'dynamic' ? (
+        <g class="detail">
+          <path d="M3 11 21 3l-6 18-4-7-8-3Z" />
+          <path class="tint" d="m11 14 6-6" />
+        </g>
+      ) : name === 'gallery' ? (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="3.1" />
+          <circle class="detail sun" cx="15.8" cy="9.5" r="2.1" />
+          <path d="m3.5 16.5 4.7-4.6a1.7 1.7 0 0 1 2.4 0L15 16.3l1.9-1.9a1.6 1.6 0 0 1 2.2 0l1.7 1.7" />
+        </>
+      ) : name === 'bangumi' ? (
+        <>
+          <path class="detail" d="m7 3 4.9 4L17 3" />
+          <rect x="3" y="7" width="18" height="13" rx="3.5" />
+          <path class="tint" d="M9 12.5v2m6-2v2" />
+        </>
+      ) : name === 'booknav' ? (
+        <>
+          <path d="M19.5 17V4H7.2a2.7 2.7 0 0 0-2.7 2.7V19m15-2H6.7a2 2 0 0 0 0 4h12.8" />
+          <path class="detail tint" d="M10.5 4.2v8.3l2.2-1.8 2.3 1.8V4.2" />
+        </>
+      ) : name === 'friends' ? (
+        <>
+          <g class="detail tint">
+            <path d="M16 5a3.5 3.5 0 0 1 .3 6.8m.9 3.3a4.9 4.9 0 0 1 4.3 4.9" fill="none" />
+          </g>
+          <circle cx="8.9" cy="8.5" r="3.7" />
+          <path d="M2.5 20c.3-3.4 2.6-5.1 6.4-5.1s6.1 1.7 6.4 5.1" />
+        </>
+      ) : name === 'guestbook' ? (
+        <>
+          <path d="M10 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V14" />
+          <path class="detail tint" d="m9 15 1-4 7.2-7.2a2.1 2.1 0 0 1 3 3L13 14z" />
+        </>
+      ) : name === 'sponsor' ? (
+        <g class="detail">
+          <path d="M12 20C9 18 3 14.3 3 9.3 3 4 9.2 2.4 12 7c2.8-4.6 9-3 9 2.3 0 5-6 8.7-9 10.7Z" />
+          <path class="tint" d="M15.8 8a1.7 1.7 0 0 1 1.7 1.7" />
+        </g>
+      ) : (
+        <path d="M5 4h14v16H5zM9 9h6m-6 5h4" />
+      )}
+    </svg>
+  )
+}
+
+<style>
+  .section-glyph {
+    flex: none;
+    overflow: visible;
+    color: color-mix(in srgb, var(--aw-title) 82%, var(--aw-blue));
+  }
+  :global(.aw-page-label) .section-glyph {
+    width: 1.18em;
+    height: 1.18em;
+    margin-inline-start: -0.12em;
+    stroke-width: 1.65;
+  }
+  .tint {
+    stroke: var(--aw-blue);
+    fill: color-mix(in srgb, var(--aw-blue) 10%, transparent);
+  }
+  .sun {
+    stroke: none;
+    fill: light-dark(#f7ac32, #ffce73);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .detail {
+      transform-origin: center;
+      transform-box: fill-box;
+      transition: transform 240ms var(--aw-ease);
+    }
+    [data-glyph='archive'] .detail {
+      --move: translateY(-2px) rotate(-6deg);
+    }
+    [data-glyph='category'] .detail {
+      --move: rotate(45deg);
+    }
+    [data-glyph='tag'] .detail {
+      transform-origin: 25% 25%;
+      --move: rotate(-14deg);
+    }
+    [data-glyph='series'] .detail {
+      transform-origin: bottom;
+      --move: rotate(12deg);
+    }
+    [data-glyph='projects'] .detail {
+      transform-origin: bottom;
+      --move: skewX(-14deg) scaleY(0.76);
+    }
+    [data-glyph='dynamic'] .detail {
+      --move: translate(1.7px, -1.7px) rotate(6deg);
+    }
+    [data-glyph='gallery'] .detail {
+      --move: translate(-1.6px, -1.3px) scale(1.22);
+    }
+    [data-glyph='bangumi'] .detail {
+      transform-origin: bottom;
+      --move: rotate(-17deg);
+    }
+    [data-glyph='booknav'] .detail {
+      transform-origin: top;
+      --move: scaleY(1.34);
+    }
+    [data-glyph='friends'] .detail {
+      --move: translate(-1px, -1.2px) rotate(-9deg);
+    }
+    [data-glyph='guestbook'] .detail {
+      --move: translate(2px, -1px) rotate(9deg);
+    }
+    [data-glyph='sponsor'] .detail {
+      --move: scale(1.16) rotate(7deg);
+    }
+    :global(.aw-page-label) .detail {
+      animation: aw-greet 420ms ease-in-out;
+    }
+    @keyframes aw-greet {
+      45% {
+        transform: var(--move);
+      }
+    }
+    :global(a:is(:hover, :focus-visible, :active)) .detail {
+      transform: var(--move);
+      transition: transform 315ms cubic-bezier(0.25, 1.65, 0.42, 1);
+    }
+  }
+</style>

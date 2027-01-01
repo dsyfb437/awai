@@ -3,8 +3,8 @@ import { ui } from '~/utils/ui';
 import Layout from '~/layouts/PageLayout.astro';
 import Headline from '~/components/blog/Headline.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
-import { mark } from '~/utils/marks.mjs';
-import { getHomePermalink, getPermalink, taxonomyPages, trimSlash } from '~/utils/permalinks';
+import SectionGlyph from '~/components/common/SectionGlyph.astro';
+import { getHomePermalink } from '~/utils/permalinks';
 import '~/assets/styles/sections.css';
 
 interface Props {
@@ -31,22 +31,6 @@ const {
   indexTitle = false,
   parent,
 } = Astro.props;
-const symbols = {
-  archive: 'archive',
-  search: 'search',
-  about: 'about',
-  friends: 'friends',
-  guestbook: 'message',
-  dynamic: 'dynamic',
-  projects: 'projects',
-  booknav: 'bookmarks',
-  bangumi: 'bangumi',
-};
-const catalog = [
-  ...Object.entries(symbols),
-  ...taxonomyPages.filter((p) => p.enabled).map((p) => [p.path, p.type === 'category' ? 'categories' : 'tags']),
-];
-const symbol = catalog.find(([name]) => trimSlash(getPermalink(name)) === trimSlash(Astro.url.pathname))?.[1];
 const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(parent ? [parent] : []), { text: title }];
 ---
 
@@ -63,7 +47,7 @@ const crumbs = [{ text: ui('主页', 'Home'), href: getHomePermalink() }, ...(pa
       !bodyHeading && (
         <Headline>
           <span class="aw-page-label">
-            {symbol && <Fragment set:html={mark(symbol)} />}
+            <SectionGlyph href={Astro.url.pathname} />
             {indexTitle ? (
               <span data-pagefind-meta="title" data-pagefind-body>
                 {title}

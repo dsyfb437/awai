@@ -246,6 +246,12 @@ async function probe(browser, enabled) {
     await press('.reading-label');
     await focus(page, '.navigation :is(a, button)');
     await hidden('.reading-label');
+    const readingPosition = await page.evaluate(() => window.scrollY);
+    await press(group, 'ArrowDown');
+    await focus(page, 'header nav .dropdown-menu a');
+    await page.keyboard.press('Escape');
+    await focus(page, group);
+    assert.equal(await page.evaluate(() => window.scrollY), readingPosition, 'Menu focus moved the article');
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('.reading-progress span')?.style.transform === 'scaleX(1)');
     await page.setViewportSize(viewport(320));
