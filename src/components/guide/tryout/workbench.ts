@@ -84,7 +84,8 @@ export function workbench(
   const get = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!;
   const all = <T extends HTMLElement = HTMLElement>(key: string) => [...root.querySelectorAll<T>(key)];
   const input = (key: string) => get<HTMLInputElement>(key);
-  const field = (name: string) => input('[name="' + name + '"]').value.trim();
+  const field = (name: string) =>
+    get<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name="' + name + '"]').value.trim();
   const setColor = (value: string) => {
     input('[data-color]').value = value;
     input('[data-hex]').value = value;
@@ -100,9 +101,10 @@ export function workbench(
     feedback = root.querySelector<HTMLElement>('[data-zip-feedback]'),
     download = get<HTMLButtonElement>('[data-zip]');
   const scope = input('[name=publish]');
-  const shore = root.querySelector<HTMLInputElement>('[name=shoreline]');
-  const hasShore = () => input('[name=intro]').checked && !!shore?.checked;
-  const previewStarter = () => hasShore() && root.dataset.previewStarter;
+  const profile = get('[data-profile]');
+  const height = () => input('[name=height]:checked').value;
+  const opening = () => (height() === 'none' ? field('blurb') : height()) as NonNullable<Starter['opening']>;
+  const previewStarter = () => (height() !== 'none' || opening() === 'shoreline') && root.dataset.previewStarter;
   let sections: Section[] = [];
   let reading: Reading = { ...inheritReading };
   let posts: TrialPost[] = [];
@@ -113,11 +115,14 @@ export function workbench(
   let worker: Worker | undefined;
   let timer: number | undefined;
 
+  let editor = 'site';
   function panel(name: string) {
+    if (name !== 'files') editor = name;
     adjust.setAttribute('aria-expanded', 'true');
     for (const el of all('[data-panel]')) el.setAttribute('aria-pressed', String(el.dataset.panel === name));
     for (const el of all('[data-sheet]')) el.hidden = el.dataset.sheet !== name;
     options.scrollTop = 0;
+    get('[data-review]').setAttribute('aria-expanded', String(name === 'files'));
   }
   function chosen() {
     return all<HTMLInputElement>('input[data-include]:checked')
@@ -136,9 +141,12 @@ export function workbench(
     ++faceId;
     if (portrait.src.startsWith('blob:')) URL.revokeObjectURL(portrait.src);
     avatar = image;
-    if (image) portrait.src = URL.createObjectURL(image);
-    else portrait.removeAttribute('src');
-    portrait.hidden = !image;
+    const src = image ? URL.createObjectURL(image) : '';
+    for (const img of [portrait, get<HTMLImageElement>('[data-profile-avatar]')]) {
+      if (src) img.src = src;
+      else img.removeAttribute('src');
+      img.hidden = !image;
+    }
     get('[data-remove-face]').hidden = !image;
     get('[data-avatar]').textContent = image
       ? copyText('更换头像', 'Change avatar')
@@ -164,7 +172,7 @@ export function workbench(
       sections = [...choice.pages];
       for (const box of all<HTMLInputElement>('[name=section]')) box.checked = sections.includes(box.value as Section);
     }
-    if (!customIntro) input('[name=intro]').checked = choice.intro;
+    if (!customIntro) get<HTMLSelectElement>('[name=blurb]').value = choice.intro ? 'compact' : 'none';
   }
   function preset(i: number, includePages = true, draw = true) {
     const choice = presets[i];
@@ -183,25 +191,50 @@ export function workbench(
   const names = JSON.parse(root.dataset.navigation!) as Record<string, Record<string, string>>;
   const nav = () => names[field('language')] ?? names['zh-CN'];
   function format() {
+    const site = field('name') || nav()['我的博客'];
+    const title = field('author') || site;
+    const layout = opening();
+    const framed = layout === 'half' || layout === 'full';
+    const home = canvas.hasAttribute('data-home');
+    const landscape = field('background');
+    get('[data-list-intro]').hidden = framed;
+    get('[data-scene-option]').hidden = !framed;
+    get('[data-source-hint]').hidden = !previewStarter();
+    get('[data-source-label]').textContent = previewStarter() ? 'main' : root.dataset.version!;
     get('[data-post-label]').textContent = nav()['文章'];
     get('[data-archive-label]').textContent = nav()['归档'];
-    const intro = input('[name=intro]').checked;
-    get('[data-blurb]').toggleAttribute('data-intro', intro);
-    if (shore) {
-      get('[data-shore-option]').hidden = !intro;
-      get('[data-shore]').hidden = !hasShore();
-      get('[data-source-label]').textContent = previewStarter() ? 'main' : root.dataset.version!;
+    get('[data-blog]').textContent = site;
+    profile.hidden = !home || !framed;
+    profile.dataset.height = height();
+    get('[data-profile] h2').textContent = title;
+    get('[data-profile] p').textContent = field('description');
+    get('[data-posts]').hidden = layout !== 'full';
+    // Keep the animated sky out of the document until a profile needs it.
+    let sky = profile.querySelector('aw-sky');
+    if (profile.hidden || landscape === 'plain') sky?.remove();
+    else {
+      if (!sky) {
+        const template = get<HTMLTemplateElement>('[data-landscape]');
+        profile.prepend(template.content.cloneNode(true));
+        sky = profile.querySelector('aw-sky')!;
+      }
+      sky.setAttribute('data-scene', landscape);
     }
-    const title = get('[data-blurb] h2');
-    title.textContent = intro ? field('author') || field('name') || nav()['我的博客'] : nav()['文章'];
-    title.dataset.titleSize = openingTitleSize(title.textContent);
-    get('[data-blog]').textContent = field('name') || nav()['我的博客'];
+    const blurb = get('[data-blurb]');
+    blurb.hidden = !home || framed || layout === 'none';
+    get('[data-shore]').hidden = layout !== 'shoreline';
+    const heading = get('[data-blurb] h2');
+    heading.textContent = title;
+    heading.dataset.titleSize = openingTitleSize(title);
     get('[data-blurb] p').textContent = field('description');
+    const label = get('[name=height]:checked + span').textContent!.trim();
+    const detail = get(framed ? '[name=background] :checked' : '[name=blurb] :checked').textContent!;
+    get('[data-home-summary]').textContent = framed ? label + ' · ' + detail : detail;
     const bar = get('[data-nav]');
+    bar.dataset.menuLabel = nav()['栏目'];
     const labels = sections.length > 3 ? [nav()['栏目']] : sections.map((key) => nav()[sectionNames[key]]);
     bar.replaceChildren(...labels.map((title) => element('span', '', title)));
-    get('[data-summary]').textContent =
-      (field('name') || nav()['我的博客']) + (field('author') ? ' · ' + field('author') : '');
+    get('[data-summary]').textContent = site + (field('author') ? ' · ' + field('author') : '');
     get('.try-picker').hidden = !input('[value=custom]').checked;
   }
 
@@ -219,19 +252,25 @@ export function workbench(
     ]
       .filter(Boolean)
       .join(copyText('。', '. '));
-    get('[data-scope]').textContent = selected.length
-      ? copyText('正式站显示 ', 'Published: ') +
-        visible +
-        copyText(' 篇，草稿 ', '. Drafts: ') +
-        (selected.length - visible) +
-        copyText(' 篇。', '. ') +
-        (visible === selected.length
-          ? ''
-          : copyText('用 npm run dev:drafts 预览草稿。', 'Use npm run dev:drafts to preview drafts.'))
-      : copyText(
-          '暂未选择文章，下载后可以新建第一篇。',
-          'No posts selected. You can write your first post after downloading.'
-        );
+    get('[data-post-options]').hidden = sample;
+    get('[data-scope]').textContent = sample
+      ? copyText(
+          '示例文章仅供预览，下载后可以直接写第一篇。',
+          'Sample posts stay in this preview. Your blog starts empty.'
+        )
+      : selected.length
+        ? copyText('正式站显示 ', 'Published: ') +
+          visible +
+          copyText(' 篇，草稿 ', '. Drafts: ') +
+          (selected.length - visible) +
+          copyText(' 篇。', '. ') +
+          (visible === selected.length
+            ? ''
+            : copyText('用 npm run dev:drafts 预览草稿。', 'Use npm run dev:drafts to preview drafts.'))
+        : copyText(
+            '暂未选择文章，下载后可以新建第一篇。',
+            'No posts selected. You can write your first post after downloading.'
+          );
     get('[data-privacy]').hidden = !selected.length;
     download.disabled = !!worker || !!missing.length;
     return { selected, images };
@@ -245,12 +284,7 @@ export function workbench(
     if (reset) {
       files.replaceChildren();
       scope.checked = false;
-      if (sample)
-        files.textContent = copyText(
-          '新站不会发布示例文章。要带上自己的稿件，请到「外观」里点「导入文章」。',
-          'Your new site won’t publish the sample posts. Choose Import posts under Style to add your own.'
-        );
-      else
+      if (!sample)
         posts.forEach((post, i) => {
           const label = element('label'),
             item = element('input');
@@ -281,7 +315,6 @@ export function workbench(
     try {
       destination(field('address'));
     } catch (error) {
-      panel('site');
       const url = input('[name=address]');
       url.setCustomValidity((error as Error).message);
       url.reportValidity();
@@ -305,8 +338,8 @@ export function workbench(
       address: field('address'),
       description: field('description'),
       sections,
-      intro: input('[name=intro]').checked,
-      shoreline: hasShore(),
+      opening: opening(),
+      background: field('background') as Starter['background'],
       avatar,
       appearance: appearanceYaml(callbacks.style()),
       posts: selected.map(({ tokens: _, ...post }) => post),
@@ -362,7 +395,7 @@ export function workbench(
     } catch {
       finish(
         copyText(
-          '浏览器未能启动打包程序，可以先下载外观。',
+          '打包程序启动失败，可以先在「外观」里下载配置。',
           'Your browser could not start the ZIP builder. You can still save the style.'
         )
       );
@@ -388,14 +421,16 @@ export function workbench(
       const button = (event.target as Element).closest('button');
       if (!button) return;
       const data = button.dataset;
-      if (data.panel) panel(data.panel);
-      if ('review' in data) {
-        panel('files');
-        get('[data-panel=files]').focus({ preventScroll: true });
+      if (data.panel) {
+        panel(data.panel);
+        if (data.panel === 'site') callbacks.draw('opening');
+        if (data.panel === 'pages') canvas.scrollTop = 0;
+        if (data.panel === 'look' && !profile.hidden) callbacks.draw('try-layout');
       }
-      if ('editSite' in data) {
-        panel('site');
-        input('[name=name]').focus({ preventScroll: true });
+      if ('review' in data) {
+        const back = !get('[data-sheet=files]').hidden;
+        panel(back ? editor : 'files');
+        get(back ? '[data-panel][aria-pressed=true]' : '[data-summary]').focus({ preventScroll: true });
       }
       if (data.preset !== undefined) preset(Number(data.preset));
       if (data.width) device(data.width);
@@ -447,7 +482,11 @@ export function workbench(
       if (control.type === 'file') return;
       cancel();
       get('[data-instructions]').hidden = true;
-      if (control.name === 'intro' || control.name === 'shoreline') customIntro = true;
+      if (control.matches('[name=height],[name=blurb],[name=background]')) {
+        customIntro = true;
+        callbacks.draw('opening');
+        return;
+      }
       if (control.name === 'section') {
         customPages = true;
         const id = control.value as Section;
@@ -473,7 +512,7 @@ export function workbench(
       if (control.closest('[data-sheet=look]')) mark(-1);
       format();
       manifest();
-      if (control.matches('[data-field],[name=section],[name=intro],[name=shoreline]')) return;
+      if (control.matches('[data-field],[name=section],[name=language]')) return;
       callbacks.draw(control.name);
     },
     { signal }
@@ -491,7 +530,7 @@ export function workbench(
       item.value = '';
       item.setCustomValidity('');
     }
-    for (const item of all<HTMLInputElement>('[name=section],[name=publish],[name=shoreline]')) item.checked = false;
+    for (const item of all<HTMLInputElement>('[name=section],[name=publish]')) item.checked = false;
     const language = get<HTMLSelectElement>('[name=language]');
     language.value = language.querySelector('option[selected]')?.getAttribute('value') || 'zh-CN';
     files.replaceChildren();
@@ -500,11 +539,18 @@ export function workbench(
     get('[data-blog]').textContent = 'Awai';
     get('[data-blurb] p').textContent = '';
     get('[data-blurb] h2').textContent = '';
+    input('[name=height][value=none]').checked = true;
+    get<HTMLSelectElement>('[name=background]').value = 'sea';
+    profile.querySelector('aw-sky')?.remove();
+    profile.hidden = true;
+    get('[data-profile] h2').textContent = '';
+    get('[data-profile] p').textContent = '';
+    get('[data-home-summary]').textContent = '';
     customIntro = false;
     customPages = false;
     preset(0, true, false);
     get('[data-summary]').textContent = '';
-    panel('look');
+    panel('site');
     adjust.setAttribute('aria-expanded', 'false');
     device('desktop');
     night(document.documentElement.classList.contains('dark'));
@@ -514,6 +560,7 @@ export function workbench(
   night(document.documentElement.classList.contains('dark'));
   return {
     clear,
+    panel,
     refresh,
     preset,
     nav,

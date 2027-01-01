@@ -16,7 +16,7 @@ const weather = meta.weather ?? 'auto';
 if (weather !== 'auto' && weather !== 'clear') throw new Error(filename + ' — weather: auto | clear');
 const portrait = meta.avatar ? imagePath(meta.avatar) : Astro.props.avatarSrc;
 const Portrait = meta.avatarLink ? 'a' : 'span';
-const sky = meta.background === 'sky';
+const sky = meta.background === 'sky' || meta.background === 'sea';
 const background = !sky && meta.background && imagePath(meta.background);
 const linkList = meta.links ?? [];
 if (!Array.isArray(linkList)) throw new Error(filename + ' — links');
@@ -35,7 +35,7 @@ const links = linkList.map((item) => {
 ---
 
 <header class="aw-profile" data-height={height} data-sky={sky || undefined} data-intro data-pagefind-ignore>
-  {sky && <Skyline weather={weather} />}
+  {sky && <Skyline weather={weather} scene={meta.background === 'sea' ? 'sea' : 'sky'} />}
   {
     background && (
       <div class="picture" aria-hidden="true">

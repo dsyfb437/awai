@@ -90,7 +90,7 @@ npm run setup
 
 仓库默认使用 `demo` 预设。运行 `setup` 后，`site/config.yaml` 中的 `site.preset` 会改为 `minimal`，示例文章随之隐藏。想先在本地看看演示站，装好依赖后直接运行 `npm run dev` 即可。
 
-也可以在[建站向导](https://awai-demo.vercel.app/zh/setup/)里用自己的文章和图片试排。向导下载的博客已包含配置，解压后按 `awai/START.md` 预览。
+也可以在[建站向导](https://awai-demo.vercel.app/zh/setup/)里选首屏高度，用自己的文章和图片试排。点「下载博客」，解压后按 `awai/START.md` 预览。
 
 ### 新建文章
 

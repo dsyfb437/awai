@@ -1,4 +1,5 @@
 ---
+import Skyline from '../blog/sky/Skyline.astro';
 import Shoreline from '../blog/Shoreline.astro';
 import { showcase, siteLink, publishedStarter } from '../../../vendor/showcase';
 import { dictionary } from '~/i18n/messages';
@@ -60,7 +61,9 @@ const groups = [
 <aw-tryout
   id="start"
   data-version={version}
-  data-preview-starter={showcase && publishedStarter ? 'awai-main.zip' : undefined}
+  data-preview-starter={publishedStarter && (showcase || process.env.AWAI_LOCAL_TEMPLATE !== '1')
+    ? 'awai-main.zip'
+    : undefined}
   data-article={showcase ? getAsset('api/awai-preview.json') : process.env.AWAI_TRY_ARTICLE || undefined}
   data-navigation={JSON.stringify(
     Object.fromEntries(
@@ -117,7 +120,13 @@ const groups = [
   <dialog aria-labelledby="try-title">
     <div class="try-shell">
       <div class="try-bar">
-        <strong id="try-title">{ui('建站预览', 'Site preview')}</strong>
+        <strong id="try-title">{ui('建站向导', 'Blog setup')}</strong>
+        <div class="try-files">
+          <span data-count></span>
+          <button type="button" data-pick title={ui('从本机选择文章和配图', 'Choose local posts and images')}
+            >{ui('导入文章', 'Import posts')}</button
+          >
+        </div>
         <div class="try-devices" role="group" aria-label={ui('预览宽度', 'Preview width')}>
           <button
             type="button"
@@ -157,24 +166,15 @@ const groups = [
         >
           <Icon name="tabler:file-upload" width="18" height="18" aria-hidden="true" />{ui('导入', 'Import')}
         </button>
-        <button
-          type="button"
-          data-adjust
-          aria-label={ui('设置', 'Settings')}
-          aria-controls="try-options"
-          aria-expanded="false"
-        >
-          <Icon name="tabler:adjustments-horizontal" width="18" height="18" aria-hidden="true" />{
-            ui('设置', 'Settings')
-          }
+        <button type="button" data-adjust aria-controls="try-options" aria-expanded="false">
+          <Icon name="tabler:adjustments-horizontal" width="18" height="18" aria-hidden="true" />
+          <span>{ui('设置', 'Settings')}</span><span>{ui('预览', 'Preview')}</span>
         </button>
-        <button type="button" data-export aria-label={ui('下载外观', 'Save style')} title={ui('下载外观', 'Save style')}
-          ><Icon name="tabler:file-download" width="17" height="17" aria-hidden="true" />{
-            ui('下载外观', 'Save style')
-          }</button
-        >
-        <button type="button" data-review class="try-primary" aria-controls="try-options">
-          <Icon name="tabler:download" width="17" height="17" aria-hidden="true" />{ui('下载博客', 'Get blog')}
+        <button type="button" data-review class="try-primary" aria-controls="try-options" aria-expanded="false">
+          <Icon name="tabler:download" width="17" height="17" aria-hidden="true" /><span
+            >{ui('下载博客', 'Get blog')}</span
+          >
+          <span>{ui('返回编辑', 'Back')}</span>
         </button>
         <button
           type="button"
@@ -188,9 +188,9 @@ const groups = [
       </div>
       <div class="try-options" id="try-options">
         <div class="try-tabs try-panels" role="group" aria-label={ui('建站选项', 'Site options')}>
-          <button type="button" data-panel="look" aria-pressed="true">{ui('外观', 'Style')}</button>
-          <button type="button" data-panel="site" aria-pressed="false">{ui('站点', 'Site')}</button>
-          <button type="button" data-panel="files" aria-pressed="false">{ui('导出', 'Export')}</button>
+          <button type="button" data-panel="site" aria-pressed="true">{ui('站点', 'Site')}</button>
+          <button type="button" data-panel="look" aria-pressed="false">{ui('外观', 'Style')}</button>
+          <button type="button" data-panel="pages" aria-pressed="false">{ui('栏目', 'Pages')}</button>
           {
             showcase && (
               <a
@@ -206,13 +206,110 @@ const groups = [
             )
           }
         </div>
-        <div data-sheet="look">
-          <div class="try-files">
-            <span data-count></span>
-            <button type="button" data-pick title={ui('从本机选择文章和配图', 'Choose local posts and images')}
-              >{ui('导入文章', 'Import posts')}</button
-            >
+        <div data-sheet="site">
+          <label
+            >{ui('站名', 'Site name')}<input
+              name="name"
+              data-field
+              type="text"
+              maxlength="56"
+              placeholder={ui('我的博客', 'My blog')}
+              autocomplete="off"
+            /></label
+          >
+          <fieldset class="try-heights">
+            <legend>{ui('首屏高度', 'Profile header')}</legend>
+            <div>
+              {
+                [
+                  ['none', ui('无首屏', 'Posts first')],
+                  ['half', ui('半屏', 'Half')],
+                  ['full', ui('整屏', 'Full')],
+                ].map(([kind, label]) => (
+                  <label>
+                    <input type="radio" name="height" value={kind} checked={kind === 'none'} />
+                    <span>
+                      <svg aria-hidden="true" viewBox="0 0 60 38" fill="currentColor">
+                        {kind !== 'none' && <rect width="60" height={kind === 'half' ? 20 : 38} rx="3" opacity=".14" />}
+                        {kind !== 'none' && (
+                          <g transform={kind === 'half' ? 'translate(0 0)' : 'translate(0 7)'}>
+                            <circle cx="30" cy="8" r="4.2" />
+                            <rect x="20" y="14" width="20" height="2.5" rx="1.25" />
+                          </g>
+                        )}
+                        {kind === 'full' ? (
+                          <path
+                            d="M27 29l3 2.5 3-2.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                          />
+                        ) : (
+                          (kind === 'none' ? [1, 14, 27] : [25]).map((y) => (
+                            <g transform={'translate(3 ' + y + ')'}>
+                              <rect width="26" height="3" rx="1.5" y="1" />
+                              <rect width="35" height="2" rx="1" y="7" opacity=".42" />
+                              <rect width="15" height="10" x="39" rx="2" opacity=".34" />
+                            </g>
+                          ))
+                        )}
+                      </svg>
+                      {label}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <label class="try-language" data-list-intro>
+            {ui('列表上方', 'Above the posts')}
+            <select name="blurb">
+              <option value="none">{ui('直接显示文章', 'Posts only')}</option>
+              <option value="compact">{ui('文字简介', 'Short bio')}</option>
+              <option value="shoreline">{ui('简介与海景插画', 'Bio and shoreline illustration')}</option>
+            </select>
+          </label>
+          <label class="try-language" data-scene-option hidden>
+            {ui('首屏背景', 'Background')}
+            <select name="background">
+              <option value="sea">{ui('海岸', 'Seaside')}</option>
+              <option value="sky">{ui('小城', 'Town')}</option>
+              <option value="plain">{ui('纯色', 'Plain')}</option>
+            </select>
+          </label>
+          <p data-source-hint hidden>{ui('这个样式会使用 main 分支的源码。', 'This layout uses the main branch.')}</p>
+          <label
+            >{ui('署名', 'Author')}<input
+              name="author"
+              data-field
+              type="text"
+              maxlength="56"
+              autocomplete="off"
+            /></label
+          >
+          <div class="try-avatar">
+            <input type="file" hidden data-face accept=".jpg,.jpeg,.png,.webp,.avif" />
+            <button type="button" data-avatar>{ui('选择头像', 'Pick avatar')}</button>
+            <button type="button" data-remove-face hidden>{ui('移除', 'Remove')}</button>
           </div>
+          <label
+            >{ui('简介', 'Description')}<textarea data-field name="description" rows="2" maxlength="240"
+            ></textarea></label
+          >
+          <label class="try-language"
+            >{ui('界面语言', 'Site language')}<select name="language"
+              >{
+                Object.entries(languages).map(([id, name]) => (
+                  <option value={id} selected={id === languageOf(I18N.language)}>
+                    {name}
+                  </option>
+                ))
+              }</select
+            ></label
+          >
+        </div>
+        <div data-sheet="look" hidden>
           <fieldset class="try-presets">
             <legend>{ui('博客类型', 'Blog type')}</legend>
             <div class="try-tabs">
@@ -302,75 +399,10 @@ const groups = [
             }
             <button type="button" data-read>{ui('看一篇正文', 'Read a post')}</button>
           </details>
+          <button type="button" data-export>{ui('只下载外观配置', 'Save style only')}</button>
           <button type="button" data-reset>{ui('恢复默认外观', 'Reset styles')}</button>
         </div>
-        <div data-sheet="site" hidden>
-          <div class="try-avatar">
-            <input type="file" hidden data-face accept=".jpg,.jpeg,.png,.webp,.avif" />
-            <button type="button" data-avatar>{ui('选择头像', 'Pick avatar')}</button>
-            <button type="button" data-remove-face hidden>{ui('移除', 'Remove')}</button>
-          </div>
-          <label
-            >{ui('站名', 'Site name')}<input
-              name="name"
-              data-field
-              type="text"
-              maxlength="56"
-              placeholder={ui('我的博客', 'My blog')}
-              autocomplete="off"
-            /></label
-          >
-          <label
-            >{ui('署名', 'Author')}<input
-              name="author"
-              data-field
-              type="text"
-              maxlength="56"
-              autocomplete="off"
-            /></label
-          >
-          <label
-            >{ui('简介', 'Description')}<textarea data-field name="description" rows="2" maxlength="240"
-            ></textarea></label
-          >
-          <label
-            >{ui('网站地址', 'Site URL')}<input
-              data-field
-              name="address"
-              type="url"
-              placeholder="https://example.org/"
-              autocomplete="off"
-            /></label
-          >
-          <p>{ui('本地试用和 GitHub Pages 均可留空。', 'Optional for GitHub Pages and local use.')}</p>
-          <label class="try-language"
-            >{ui('界面语言', 'Site language')}<select name="language"
-              >{
-                Object.entries(languages).map(([id, name]) => (
-                  <option value={id} selected={id === languageOf(I18N.language)}>
-                    {name}
-                  </option>
-                ))
-              }</select
-            ></label
-          >
-          <label class="try-switch"
-            ><span>{ui('首页显示作者和简介', 'Show author and bio on home')}</span><input
-              type="checkbox"
-              name="intro"
-            /></label
-          >
-          {
-            showcase && (
-              <label class="try-switch" data-shore-option hidden>
-                <span>
-                  {ui('加上海景插画', 'Add the shoreline illustration')}
-                  {publishedStarter && <small>{ui('使用 main 分支源码', 'Uses the main branch')}</small>}
-                </span>
-                <input type="checkbox" name="shoreline" />
-              </label>
-            )
-          }
+        <div data-sheet="pages" hidden>
           <fieldset class="try-sections">
             <legend>{ui('导航栏目', 'Pages')}</legend>
             <p>
@@ -394,15 +426,20 @@ const groups = [
           </fieldset>
         </div>
         <div data-sheet="files" hidden>
-          <h3 data-summary></h3>
-          <button type="button" data-edit-site>{ui('编辑站点资料', 'Edit site details')}</button>
-          <p>
-            {ui('含 Awai', 'Includes Awai')}
-            <span data-source-label>{version}</span>{' '}{
-              ui('源码、站点设置和外观。解压后打开', 'source and your settings. Unzip and open')
-            }{' '}<code>awai/START.md</code>{ui('。', '.')}
-          </p>
-          <fieldset>
+          <h3 data-summary tabindex="-1"></h3>
+          <p><span data-home-summary></span> · Awai <span data-source-label>{version}</span></p>
+          <label
+            >{ui('网站地址', 'Site URL')}<input
+              data-field
+              name="address"
+              type="url"
+              placeholder="https://example.org/"
+              autocomplete="off"
+            /></label
+          >
+          <p>{ui('本地试用和 GitHub Pages 均可留空。', 'Optional for GitHub Pages and local use.')}</p>
+
+          <fieldset data-post-options>
             <legend>{ui('带上哪些文章？', 'Posts to include')}</legend>
             <div data-manifest></div>
           </fieldset>
@@ -421,7 +458,7 @@ const groups = [
               )
             }
           </p>
-          <button type="button" class="try-primary" data-zip>{ui('下载源码包', 'Download ZIP')}</button>
+          <button type="button" class="try-primary" data-zip>{ui('下载 ZIP', 'Download ZIP')}</button>
           <p role="status" data-result></p>
           {
             feedback && (
@@ -459,7 +496,7 @@ const groups = [
                 <button type="button" data-homepage class="brand"
                   ><img data-portrait width="36" height="36" alt="" hidden /><span data-blog>Awai</span></button
                 >
-                <button type="button" data-homepage>
+                <button type="button" data-homepage data-list>
                   <Icon name="tabler:files" width="17" height="17" aria-hidden="true" /><span data-post-label
                     >{ui('文章', 'Posts')}</span
                   >
@@ -471,16 +508,21 @@ const groups = [
                 </button>
                 <span data-nav></span>
               </div>
+              <div data-profile hidden>
+                <template data-landscape><Skyline weather="auto" scene="preview" /></template>
+                <div class="try-identity">
+                  <img data-profile-avatar alt="" hidden />
+                  <h2></h2>
+                  <p></p>
+                </div>
+                <button type="button" data-posts aria-label={ui('阅读文章', 'Read posts')}>
+                  <Icon name="tabler:chevron-down" width="25" height="25" aria-hidden="true" />
+                </button>
+              </div>
               <div data-blurb hidden>
                 <h2>{ui('文章', 'Posts')}</h2>
                 <p></p>
-                {
-                  showcase && (
-                    <div data-shore hidden>
-                      <Shoreline />
-                    </div>
-                  )
-                }
+                <div data-shore hidden><Shoreline /></div>
               </div>
               <div data-display></div>
             </div>

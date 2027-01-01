@@ -1,11 +1,14 @@
 ---
+import Coast from './Coast.astro';
 import { skyline, stars } from './landscape';
 interface Props {
+  scene: 'sea' | 'sky' | 'preview';
   weather: 'auto' | 'clear';
 }
+const { scene } = Astro.props;
 ---
 
-<aw-sky aria-hidden="true" data-climate={Astro.props.weather}>
+<aw-sky aria-hidden="true" data-climate={Astro.props.weather} data-scene={scene}>
   <svg class="stars" width="100%" height="100%"
     >{
       stars().map(({ x, y, r }, i) =>
@@ -92,72 +95,77 @@ interface Props {
       d="M1 36q15 0 23 7 6-12 24-19-11 8-22 24l-3 1Q17 42 1 36m62-28q9-3 17 2Q86 2 99 0q-10 4-18 14l-2 .3Q74 10 63 8m51 54q9-3 17 1 6-7 16-6-9 2-16 10-7-5-17-5"
     ></path></svg
   >
-  <svg class="dusk-town" viewBox="0 0 1440 315" preserveAspectRatio="none">
-    <path
-      fill="var(--ridge)"
-      opacity=".56"
-      d="M-2 91Q46 101 102 85T190 82Q220 75 254 94T346 115Q396 130 443 134T535 142Q607 154 704 150T863 125Q918 102 945 113T1018 101Q1060 80 1102 113T1208 93Q1245 71 1275 82T1332 72Q1354 64 1375 73T1444 57V330H-2Z"
-    ></path>
-    <path
-      fill="var(--ridge)"
-      d="M-2 83Q27 94 66 92T141 103Q173 93 224 111T333 128C399 133 409 156 500 157S667 195 754 169S870 172 966 139Q1012 123 1080 143T1221 121Q1279 89 1333 106T1443 98V319H-2Z"
-    ></path>
-    {
-      skyline().map(({ fill, roofs, lights }) => (
-        <g>
-          <>
-            <path {fill} d={roofs} />
-            <path class="lights" fill="#ffdc95" d={lights} />
-          </>
-        </g>
-      ))
-    }
-  </svg>
-  <svg class="television" viewBox="0 0 210 205" stroke="currentColor" fill="none">
-    <path
-      stroke-width="4"
-      d="M28 203Q81 154 88 84h15q6 70 59 119M57 163l65-17m-52 0 63 17m-57-27 34-19m5 19-33-19m3-7 21-19m0 19L85 91"
-    ></path>
-    <path d="M93 18 88 75h15l-6-57zM96 0v29" stroke-width="2"></path>
-    <path stroke-width="1.5" d="M87 48h17M92 36h8M84 66h23m-42 66h61m-61 3h61"></path>
-    <path stroke="none" fill="currentColor" d="M81 73h29l-3 14H84zM70 134h51l-3 11H74z"></path>
-    <path stroke="var(--light)" opacity=".8" d="M82 74h26m-37 61h44"></path>
-    <circle fill="var(--lamp)" cx="96" cy="3" r="3" stroke="none"></circle>
-  </svg>
+  {scene !== 'sky' && <Coast />}
+  {
+    scene !== 'sea' && (
+      <>
+        <svg class="dusk-town" viewBox="0 0 1440 315" preserveAspectRatio="none">
+          <path
+            fill="var(--ridge)"
+            opacity=".56"
+            d="M-2 91Q46 101 102 85T190 82Q220 75 254 94T346 115Q396 130 443 134T535 142Q607 154 704 150T863 125Q918 102 945 113T1018 101Q1060 80 1102 113T1208 93Q1245 71 1275 82T1332 72Q1354 64 1375 73T1444 57V330H-2Z"
+          />
+          <path
+            fill="var(--ridge)"
+            d="M-2 83Q27 94 66 92T141 103Q173 93 224 111T333 128C399 133 409 156 500 157S667 195 754 169S870 172 966 139Q1012 123 1080 143T1221 121Q1279 89 1333 106T1443 98V319H-2Z"
+          />
+          {skyline().map(({ fill, roofs, lights }) => (
+            <g>
+              <>
+                <path {fill} d={roofs} />
+                <path class="lights" fill="#ffdc95" d={lights} />
+              </>
+            </g>
+          ))}
+        </svg>
+        <svg class="television" viewBox="0 0 210 205" stroke="currentColor" fill="none">
+          <path
+            stroke-width="4"
+            d="M28 203Q81 154 88 84h15q6 70 59 119M57 163l65-17m-52 0 63 17m-57-27 34-19m5 19-33-19m3-7 21-19m0 19L85 91"
+          />
+          <path d="M93 18 88 75h15l-6-57zM96 0v29" stroke-width="2" />
+          <path stroke-width="1.5" d="M87 48h17M92 36h8M84 66h23m-42 66h61m-61 3h61" />
+          <path stroke="none" fill="currentColor" d="M81 73h29l-3 14H84zM70 134h51l-3 11H74z" />
+          <path stroke="var(--light)" opacity=".8" d="M82 74h26m-37 61h44" />
+          <circle fill="var(--lamp)" cx="96" cy="3" r="3" stroke="none" />
+        </svg>
+        <svg class="utility" viewBox="0 0 650 560">
+          <g fill="none" stroke="currentColor" stroke-linecap="round">
+            <path
+              stroke-width="2.1"
+              d="M-7 1Q47 127 111 148C204 275 316 372 478 426M-8 53Q67 140 152 152C236 270 365 366 498 427M-11 125Q59 184 96 185C169 266 285 348 464 444"
+            />
+            <path
+              stroke-width="1.25"
+              d="M-8 151Q51 195 125 185Q299 388 472 444M-10 135Q76 173 179 184Q345 377 506 445M-2 214Q46 241 148 250Q310 397 484 464M-11 222Q55 262 148 254Q321 412 484 467"
+            />
+            <path stroke-width="3.1" d="M-2 57Q80 150 183 152Q297 302 512 427M-2 235Q56 265 149 260Q282 394 485 469" />
+            <path
+              stroke-width="1.6"
+              d="M-3 266Q83 250 147 264C145 236 115 242 131 263Q141 277 152 253M116 149q7 35 32 35M178 150q-5 32-26 34M175 188q-3 33-29 39"
+            />
+            <path stroke-width="2.5" d="m110 159 35 31 36-31m-74 35 38 31 30-29M116 227h29M173 211h-23" />
+            <path stroke-width="5" d="M104 157h85M88 193h115M128 251h36M124 260h36" />
+            <path stroke-width="1.6" d="M91 198h111M114 231h35M138 270h25M144 286h20M159 317h-24" />
+            <path stroke-width="3" d="M454 430h63m-68 18h73m-52 22h31" />
+            <path stroke-width="4.7" d="M486 411v135" />
+            <path stroke-width="1.8" d="M459 425v6m16-6v6m20-6v6m16-6v6m-57 10v8m18-8v8m22-8v8m19-8v8" />
+          </g>
+          <g fill="currentColor">
+            <path d="M142 134h10l3 426h-18zM109 145h5v15h-5zm37 1h5v12h-5zm34-1h5v14h-5zm-86 36h5v14h-5zm28 0h5v14h-5zm53 0h5v15h-5zm18 0h5v15h-5zM115 205h19v38h-19zm-3-2h25v5h-25zm47 12h12v24h-12zM136 236h20v6h-20zm1 43h21v6h-21z" />
+            <path stroke="var(--wire-edge)" stroke-width="1.3" d="M152 154l3 359M134 208v31M104 155h85M88 191h115" />
+            <g class="perch" transform="translate(274 251)">
+              <>
+                <path d="M-14-4Q-6-7-5-15C-5-25 6-27 8-21L14-19 8-17Q9-5 3-3L4 5H2L0-3H-3L-4-2-6-3-6-5-12-4-24 0-20-4-24-3Z" />
+                <circle fill="var(--haze)" cx="4" cy="-20" r="1.1" />
+              </>
+            </g>
+          </g>
+        </svg>
+      </>
+    )
+  }
   <div class="fall"></div>
-  <svg class="utility" viewBox="0 0 650 560">
-    <g fill="none" stroke="currentColor" stroke-linecap="round">
-      <path
-        stroke-width="2.1"
-        d="M-7 1Q47 127 111 148C204 275 316 372 478 426M-8 53Q67 140 152 152C236 270 365 366 498 427M-11 125Q59 184 96 185C169 266 285 348 464 444"
-      ></path>
-      <path
-        stroke-width="1.25"
-        d="M-8 151Q51 195 125 185Q299 388 472 444M-10 135Q76 173 179 184Q345 377 506 445M-2 214Q46 241 148 250Q310 397 484 464M-11 222Q55 262 148 254Q321 412 484 467"
-      ></path>
-      <path stroke-width="3.1" d="M-2 57Q80 150 183 152Q297 302 512 427M-2 235Q56 265 149 260Q282 394 485 469"></path>
-      <path
-        stroke-width="1.6"
-        d="M-3 266Q83 250 147 264C145 236 115 242 131 263Q141 277 152 253M116 149q7 35 32 35M178 150q-5 32-26 34M175 188q-3 33-29 39"
-      ></path>
-      <path stroke-width="2.5" d="m110 159 35 31 36-31m-74 35 38 31 30-29M116 227h29M173 211h-23"></path>
-      <path stroke-width="5" d="M104 157h85M88 193h115M128 251h36M124 260h36"></path>
-      <path stroke-width="1.6" d="M91 198h111M114 231h35M138 270h25M144 286h20M159 317h-24"></path>
-      <path stroke-width="3" d="M454 430h63m-68 18h73m-52 22h31"></path>
-      <path stroke-width="4.7" d="M486 411v135"></path>
-      <path stroke-width="1.8" d="M459 425v6m16-6v6m20-6v6m16-6v6m-57 10v8m18-8v8m22-8v8m19-8v8"></path>
-    </g>
-    <g fill="currentColor">
-      <path
-        d="M142 134h10l3 426h-18zM109 145h5v15h-5zm37 1h5v12h-5zm34-1h5v14h-5zm-86 36h5v14h-5zm28 0h5v14h-5zm53 0h5v15h-5zm18 0h5v15h-5zM115 205h19v38h-19zm-3-2h25v5h-25zm47 12h12v24h-12zM136 236h20v6h-20zm1 43h21v6h-21z"
-      ></path>
-      <path stroke="var(--wire-edge)" stroke-width="1.3" d="M152 154l3 359M134 208v31M104 155h85M88 191h115"></path>
-      <g class="perch" transform="translate(274 251)"
-        ><path d="M-14-4Q-6-7-5-15C-5-25 6-27 8-21L14-19 8-17Q9-5 3-3L4 5H2L0-3H-3L-4-2-6-3-6-5-12-4-24 0-20-4-24-3Z"
-        ></path><circle fill="var(--haze)" cx="4" cy="-20" r="1.1"></circle></g
-      >
-    </g>
-  </svg>
 </aw-sky>
 <script>
   class SkyView extends HTMLElement {
@@ -166,15 +174,26 @@ interface Props {
       this.scope?.abort();
       this.scope = new AbortController();
       const { signal } = this.scope;
-      const { watchSky } = await import('./clock');
-      watchSky((sky) => {
+      const { watchSky, skyAt } = await import('./clock');
+      const render = (sky: ReturnType<typeof skyAt>) => {
+        this.dataset.mode = sky.mode;
         sky.setColors(this);
         this.style.setProperty('--sun-x', 25 - 7 * sky.sunProgress + '%');
         this.style.setProperty('--sun-y', 66 - 50 * sky.sunProgress ** 1.19 + '%');
         this.style.setProperty('--moon-x', 29 - 22 * sky.moonProgress + '%');
         this.style.setProperty('--moon-y', 18 + 40 * sky.moonProgress ** 2 + '%');
         this.dataset.weather = this.dataset.climate === 'auto' ? sky.weather : 'clear';
-      }, signal);
+      };
+      // The wizard has its own theme toggle, independent of the host page.
+      const preview = this.closest('[data-canvas]');
+      if (preview) {
+        const sync = () => render(skyAt(new Date(), preview.classList.contains('dark') ? 'dark' : 'light'));
+        if (signal.aborted) return;
+        const observer = new MutationObserver(sync);
+        observer.observe(preview, { attributeFilter: ['class'] });
+        signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+        sync();
+      } else watchSky(render, signal);
 
       let inView = false;
       const update = () => this.toggleAttribute('data-moving', inView && !document.hidden);

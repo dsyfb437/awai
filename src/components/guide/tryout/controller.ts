@@ -132,8 +132,13 @@ function mount(root: HTMLElement) {
       icons: get<HTMLInputElement>('input[name=icons]').checked,
     };
   }
+  function scrollToPosts() {
+    const gap = display.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
+    canvas.scrollTop += gap - 24;
+  }
   function draw(changed?: string) {
-    if (selected !== -1 && (changed === 'try-layout' || changed === 'try-cover')) {
+    const listChange = changed === 'try-layout' || changed === 'try-cover';
+    if (listChange || changed === 'opening') {
       // Reveal the setting the reader just changed without stealing focus from the control.
       selected = -1;
       canvas.scrollTop = 0;
@@ -142,8 +147,8 @@ function mount(root: HTMLElement) {
     adaptCover();
     const archive = selected === -2;
     canvas.style.cssText = [accentStyle(style.accent), style.reading ? readingStyle(style.reading) : ''].join(';');
+    canvas.toggleAttribute('data-home', selected === -1);
     wizard.format();
-    get('[data-blurb]').hidden = selected !== -1;
     if (style.font !== 'inter') {
       for (const key of [
         '--aw-display',
@@ -176,6 +181,7 @@ function mount(root: HTMLElement) {
       block.append(list);
       display.replaceChildren(block);
     }
+    if (listChange && !get('[data-profile]').hidden) scrollToPosts();
     const missing = posts.filter((p) => p.image && !resolveImage(p.image)).length;
     note(
       [
@@ -302,8 +308,11 @@ function mount(root: HTMLElement) {
           copyText(' 篇文章', posts.length === 1 ? ' post' : ' posts');
         get('[data-outside]').textContent = '';
         instructions.hidden = true;
-        options.setAttribute('aria-expanded', 'false');
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+          if (source !== 'starter') wizard.panel('look');
+          options.setAttribute('aria-expanded', String(source === 'starter'));
+          dialog.showModal();
+        }
         resize.observe(canvas);
         returnToArchive = false;
         previousScroll = 0;
@@ -359,8 +368,13 @@ function mount(root: HTMLElement) {
       else if ('dismiss' in data) instructions.hidden = true;
       else if ('adjust' in data)
         options.setAttribute('aria-expanded', String(options.getAttribute('aria-expanded') !== 'true'));
-      else if ('homepage' in data) show(-1);
-      else if ('archive' in data) show(-2);
+      else if ('homepage' in data) {
+        show(-1);
+        if ('list' in data && !get('[data-profile]').hidden) scrollToPosts();
+      } else if ('posts' in data) {
+        scrollToPosts();
+        canvas.focus({ preventScroll: true });
+      } else if ('archive' in data) show(-2);
       else if ('back' in data) show(-3);
       else if ('post' in data) show(Number(data.post));
       else if ('reset' in data) {

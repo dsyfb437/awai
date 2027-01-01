@@ -19,8 +19,8 @@ aliases: [配置站点]
 
 ```yaml
 site:
-  name: 窗边
-  author: azusa
+  name: 沿海慢车
+  author: 汐
   preset: minimal
   sections: [about, projects]
   site: 'https://example.org'
@@ -30,7 +30,7 @@ site:
   hostedPaths: []
 
 metadata:
-  description: 一些读书笔记。
+  description: 我住在海边，偶尔坐慢车去山里。
 ```
 
 `name` 用在导航和浏览器标题，`author` 用作默认署名。换域名时也要更新 `site`，因为文章的规范网址、订阅链接和分享图都从这里生成。放在 `https://example.org/notes/` 时，`site` 仍填域名，`base` 填 `/notes/`。仓库自带的 Pages 工作流会在部署时填入实际值。
@@ -44,7 +44,7 @@ metadata:
 `npm run setup` 和手动编辑 `site/config.yaml` 用的是同一份配置。下面的命令会列出修改站名、启用关于和项目页后的差异。
 
 ```sh
-npm run setup -- --name "窗边" --sections about,projects --dry-run
+npm run setup -- --name "沿海慢车" --sections about,projects --dry-run
 ```
 
 `--dry-run` 只显示改动。换成 `--yes` 会保存配置并切换到 `minimal`，原文件备份在 `.astro/setup/`。用 `npm run setup -- --help` 查看全部参数。使用 YAML 锚点或多行值时，请直接编辑配置文件。
@@ -75,7 +75,7 @@ metadata:
 
 ```markdown
 ---
-title: azusa
+title: 汐
 links:
   - text: 关于我
     href: /about/
@@ -115,7 +115,7 @@ illustrationAlt: 停在港口的帆船
 
 ### 个人首屏
 
-1.11.0 正式版还没有这项设置。
+可以在[建站向导](preview.md#先看看首页)里预览三种高度。半屏和整屏需要 1.12 或主分支源码。
 
 在 `site/home.md` 里设置 `height`。`none` 直接显示文章列表，`half` 在简介下方留出第一篇文章的位置，`full` 让简介占满一屏，点击底部箭头就能看到文章。删掉 `height` 会恢复原来的简介或插画排版。
 
@@ -123,14 +123,14 @@ illustrationAlt: 停在港口的帆船
 | :--------------------------------------------------: | :--------------------------------------------------: | :----------------------------------------------------------------------: |
 | ![打开首页直接看文章列表](../preview/home-none.webp) | ![简介下方露出第一篇文章](../preview/home-half.webp) | ![整屏显示个人简介，底部有通往文章列表的箭头](../preview/home-full.webp) |
 
-把 `azusa` 换成你的名字。头像放在 `public/images/me.webp`，不放头像可以删掉 `avatar`。
+示例作者「汐」是虚构的。把 `title` 换成你的名字。头像放在 `public/images/me.webp`，不放头像可以删掉 `avatar`。
 
 ```markdown
 ---
 height: full
-title: azusa
+title: 汐
 avatar: /images/me.webp
-background: sky
+background: sea
 weather: auto
 links:
   - { text: 归档, href: /archive/, icon: 'awai:book' }
@@ -140,7 +140,7 @@ links:
 我住在海边，偶尔坐慢车去山里。
 ```
 
-`background: sky` 按读者的本地时间显示天空。默认偶尔下雨，12 月到次年 2 月也可能下雪。天气在浏览器里模拟，不读取位置。只想保留昼夜变化，改成 `weather: clear`。
+`background: sea` 显示海岸，`background: sky` 显示小城。两处的天空都随读者的本地时间变化。默认偶尔下雨，12 月到次年 2 月也可能下雪。天气在浏览器里模拟，不读取位置。只想保留昼夜变化，改成 `weather: clear`。
 
 要用自己的照片，把 `background` 换成 `/images/sea.webp`，深色模式可以另填 `backgroundDark`。省略 `background` 就用页面底色。想让头像指向关于页，加上 `avatarLink: /about/`。
 

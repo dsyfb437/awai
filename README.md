@@ -90,7 +90,7 @@ Choose a site name, author and pages. Save your settings, run `npm run dev` and 
 
 The repository starts with the `demo` preset. Setup switches `site.preset` in `site/config.yaml` to `minimal`, which hides the examples. To explore the demo locally first, run `npm run dev` right after `npm ci`.
 
-You can also try your own Markdown and images in the [setup wizard](https://awai-demo.vercel.app/en/setup/). The downloaded blog already includes your settings. Unzip it and follow `awai/START.md`.
+In the [setup wizard](https://awai-demo.vercel.app/en/setup/), choose a profile header and preview your own Markdown and images. Click **Get blog**, unzip the download and follow `awai/START.md`.
 
 ### Write a post
 

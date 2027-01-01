@@ -9,7 +9,7 @@ group: Reference
 
 Start `npm run dev:drafts` and open the address ending in `/__drafts/`. Set `draft: false` in the post when it is ready. For an imported post, look for `src/content/posts/<folder>/index.md`.
 
-If the file is missing, reopen the [wizard](preview.md), choose **Get blog** and tick the post before downloading. **Save style** only downloads the appearance settings.
+If the file is missing, reopen the [wizard](preview.md), choose **Get blog** and tick the post before downloading. **Save style only** downloads a YAML file with the appearance settings.
 
 ## Why do I still see the demo?
 

@@ -7,7 +7,8 @@ import { strFromU8, unzipSync } from 'fflate';
 export async function tryout(page) {
   const root = page.locator('aw-tryout');
   const canvas = root.locator('[data-canvas]');
-  const option = (value) => root.locator('input[value="' + value + '"]').evaluate((input) => input.click());
+  const option = (value) =>
+    root.locator('[data-sheet=look] input[value="' + value + '"]').evaluate((input) => input.click());
   const enter = () => root.locator('[data-post="0"]').click();
   const fit = async () => {
     for (const box of [root.locator('dialog'), canvas, root.locator('.try-options')]) {
@@ -42,6 +43,8 @@ export async function tryout(page) {
   assert.equal(await root.locator('input[data-include]').count(), 0);
   const picker = root.locator('.try-import');
   await picker.waitFor();
+  assert.equal(await root.locator('[data-sheet=site]').isVisible(), true);
+  assert.equal(await root.locator('[name=height]:checked').inputValue(), 'none');
   await fit();
   if (process.env.AWAI_TEST_STARTER === '1') {
     await root.locator('[data-review]').click();
@@ -50,8 +53,9 @@ export async function tryout(page) {
     // The template keeps its example sources, but the wizard must not import
     // any of them as visitor posts, even when the sample opens automatically.
     assert.ok(!Object.keys(files).some((k) => /^awai\/src\/content\/posts\/(?!examples\/).+\.mdx?$/.test(k)));
-    await root.locator('[data-panel=look]').click();
-  } else await root.locator('[data-adjust]').click();
+    await root.locator('[data-review]').click();
+  }
+  await root.locator('[data-panel=look]').click();
   await root.locator('[data-preset="1"]').click();
   if (await feedback.count()) assert.equal(await feedback.evaluate((el) => el.hidden), true);
   await root.locator('[data-adjust]').click();
@@ -122,6 +126,7 @@ export async function tryout(page) {
       )
   );
   await root.locator('[data-adjust]').click();
+  await root.locator('[data-panel=look]').click();
   await fit();
   await option('none');
   assert.equal(await canvas.locator('.cover:visible').count(), 0);
@@ -274,22 +279,36 @@ export async function tryout(page) {
   await drop('# 拖入的文章\n\n是这一篇。');
   await canvas.getByText('拖入的文章').waitFor();
   await root.locator('[data-preset="2"]').click();
-  assert.equal(await root.locator('input[name=intro]').isChecked(), true);
+  assert.equal(await root.locator('[name=blurb]').inputValue(), 'compact');
   await root.locator('[data-preset="1"]').click();
-  assert.equal(await root.locator('input[name=intro]').isChecked(), false);
+  assert.equal(await root.locator('[name=blurb]').inputValue(), 'none');
   await option('custom');
   await root.locator('[data-hex]').fill('#39c5bb');
   await root.locator('[data-panel=site]').click();
   await root.locator('[name=name]').fill('PRIVATE_DEMO');
   await root.locator('[name=author]').fill('作者 #1');
-  await root.locator('[name=address]').fill('https://example.org/notes/');
+  await root.locator('[name=blurb]').selectOption('shoreline');
+  await canvas.locator('[data-shore]').waitFor();
+  await root.locator('[name=height][value=half]').check();
+  await canvas.locator('aw-sky[data-scene=sea]').waitFor();
+  assert.equal(await canvas.locator('[data-blurb]').isVisible(), false);
+  const ratio = () => canvas.evaluate((c) => c.querySelector('[data-profile]').clientHeight / c.clientHeight);
+  assert.ok((await ratio()) < 0.85);
+  await root.locator('[name=background]').selectOption('sky');
+  await canvas.locator('.utility').waitFor();
+  await root.locator('[name=height][value=full]').check();
+  assert.ok(Math.abs((await ratio()) - 1) < 0.02);
+  await root.locator('[name=background]').selectOption('plain');
+  assert.equal(await canvas.locator('aw-sky').count(), 0);
+  await root.locator('[name=background]').selectOption('sea');
+  await root.locator('[data-panel=pages]').click();
   await root.locator('[name=section][value=friends]').check();
-  await root.locator('[name=intro]').check();
   await root.locator('button[data-width=phone]').click();
   await root.locator('[data-night]').click();
   assert.equal(await canvas.getAttribute('data-width'), 'phone');
   await fit();
   await root.locator('[data-review]').click();
+  await root.locator('[name=address]').fill('https://example.org/notes/');
   const checkbox = root.locator('input[data-include]');
   assert.equal(await checkbox.isChecked(), false);
   await checkbox.check();
@@ -303,7 +322,12 @@ export async function tryout(page) {
     assert.equal(settings.ui.reading.width, 48);
     assert.equal(settings.apps.blog.list.showCovers, false);
     assert.equal(settings.apps.blog.list.showDescription, false);
-    assert.equal(load(strFromU8(files['awai/site/home.md']).split('---')[1]).title, '作者 #1');
+    const header = load(strFromU8(files['awai/site/home.md']).split('---')[1]);
+    assert.equal(header.title, '作者 #1');
+    assert.equal(header.height, 'full');
+    assert.match(strFromU8(files['awai/START.md']), /site\/home\.md/);
+    assert.equal(header.background, 'sea');
+    assert.equal(header.illustration, undefined);
     const first = strFromU8(files['awai/src/content/posts/post/index.md']);
     assert.match(first, /draft: true/);
     assert.match(first, /是这一篇/);

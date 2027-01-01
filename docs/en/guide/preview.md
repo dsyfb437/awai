@@ -6,33 +6,39 @@ group: Getting started
 tool: preview
 ---
 
+## Set up the home page
+
+Open the [setup wizard](https://awai-demo.vercel.app/en/setup/) and enter a site name under **Site**. On a phone, tap **Preview** to hide the controls and **Settings** to bring them back.
+
+- **Posts first** starts with the list. To match the demo, choose **Bio and shoreline illustration** under **Above the posts**.
+- **Half** shows your profile and the start of the first post.
+- **Full** fills the screen with your profile. The arrow takes you to the posts.
+
+For a half or full header, choose **Seaside**, **Town** or **Plain**. If you leave the author blank, the header uses the site name. The wizard crops your avatar to a square up to 192 pixels wide. After downloading, edit the header in [`site/home.md`](site-and-navigation.md#profile-header).
+
+![A half-height profile above the first post](../../preview/settings-en.webp)
+
 ## Bring a post
 
-The [setup wizard](https://awai-demo.vercel.app/en/setup/) opens with three sample posts. Try a layout, then drop in your Markdown files and images or choose **Import posts** (**Import** on mobile). Your layout stays in place.
+Drop your Markdown files and images into the preview or choose **Import posts** (**Import** on mobile) to replace the three samples. Your settings stay in place.
 
-Your files stay in the browser. You can preview MDX without running its components. Only plain Markdown can be exported. For an existing blog, use the [migration report](migration.md) to check old URLs and files that need manual review.
+Under **Style**, pick a preset and adjust the covers, font and colors. Open a post to try a different column width, text size or line height. Changing the layout or cover position brings the list back into view.
 
-Start with **Journal** for a list with covers on the right. **Technical** hides covers, sets the reading width to `48rem` and adds Projects. **Portfolio** uses a grid, opens with an introduction and includes Projects, Gallery and About. Once you change the pages or the introduction manually, changing presets keeps that choice.
+![Moving the covers to the left under Style](../../preview/trial-en.webp)
 
-Open **Site** and check **Show author and bio on home** to write a [`site/home.md` file](site-and-navigation.md#a-short-introduction) into the ZIP. Check **Add the shoreline illustration** to preview the demo’s seascape. This option uses the `main` branch for your ZIP. Leave it off to use the stable release.
+Choose [pages](pages.md) under **Pages** in the order you want them to appear after Posts and Archive. If you choose more than three, they share a menu. Switching presets keeps the pages and header you picked.
 
-The preview renders inline and display math, highlights common code languages and recognizes callouts such as `> [!TIP]`. Unsupported snippets stay as plain text. External pictures are not fetched. Check diagrams, custom components and code folding in a local build.
-
-![Trying a layout with three example posts](../../preview/trial-en.webp)
-
-A link from a published post can open the reader directly. Change the font, color or line height while reading. Changing the layout or cover position takes you back to the list. Only the posts you select are imported into the generated blog.
+The preview supports math, syntax highlighting and callouts such as `> [!TIP]`. It skips remote images and never runs HTML or MDX components. Check diagrams and code folding in a local build. For an existing blog, use the [migration report](migration.md) to review old URLs.
 
 ## Download a site
 
-1. Under **Site**, choose a name, language and pages.
-2. Click **Get blog**. Select the posts to keep, or leave them unchecked to start with an empty blog. Attach any missing images.
+1. Choose **Get blog**. Leave the address blank for GitHub Pages or a local preview. For other hosts, enter the full address, including any subdirectory.
+2. Select the posts to keep and attach any missing images, or leave the list unchecked to start with an empty blog. The summary shows the source version. A layout marked `main` uses the main branch.
 3. Choose **Download ZIP**. Unzip `awai-blog.zip` and follow `awai/START.md` to [preview your first post](getting-started.md#start-with-the-wizard).
 
 Selected posts start as drafts. To put them on the home page, check **Publish selected posts, except drafts**. Files marked `draft: true` stay drafts either way. Anyone with access to the repository can read their source.
 
 The wizard saves your choices in `site/config.yaml`. The `minimal` preset keeps the sample posts out of the published blog. When [deploying to GitHub Pages](deployment.md#github-pages), include the hidden `.github/` folder.
-
-![Choosing a language and pages](../../preview/settings-en.webp)
 
 The wizard creates a single-language blog. Add [a second language](languages.md) after unpacking. The import keeps `lang` and `translationKey` on individual posts.
 
@@ -61,7 +67,7 @@ Set `AWAI_TRY_ARTICLE=/sample.json` in the build environment. For the included G
 
 ## Compare styles
 
-Already have an Awai blog? Choose **Save style**, place `awai-style.yaml` next to `package.json` and run
+Already have an Awai blog? Under **Style**, choose **Save style only**, place `awai-style.yaml` next to `package.json` and run
 
 ```sh
 npm run setup -- --appearance awai-style.yaml --dry-run

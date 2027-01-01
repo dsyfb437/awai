@@ -63,7 +63,7 @@ function applySettings(source: string, data: Starter) {
     sections: data.sections,
   });
   set(['metadata', 'description'], data.description);
-  set(['apps', 'blog', 'list', 'showDescription'], !data.intro && !!data.description);
+  set(['apps', 'blog', 'list', 'showDescription'], false);
   if (data.avatar) set(['ui', 'avatar'], 'images/avatar.png');
   return config.toString({ lineWidth: 0 });
 }
@@ -159,8 +159,16 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
   const out: Zippable = { ...template };
   const config = 'site/config.yaml';
   out[config] = strToU8(applySettings(strFromU8(template[config]), data));
-  if (data.intro) {
-    if (data.shoreline && !template['src/components/blog/Shoreline.astro'])
+  if (data.opening && data.opening !== 'none') {
+    const profile = data.opening === 'full' || data.opening === 'half';
+    if (profile && !template['src/components/blog/ProfileOpening.astro'])
+      throw new Error(
+        copyText(
+          '此模板不支持个人首屏，请刷新后重试。',
+          'The starter is missing profile headers. Refresh and try again.'
+        )
+      );
+    if (data.opening === 'shoreline' && !template['src/components/blog/Shoreline.astro'])
       throw new Error(
         copyText('此模板没有海景插画，请刷新后重试。', 'The starter is missing the shoreline. Refresh and try again.')
       );
@@ -168,7 +176,12 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
       {
         title: data.author || data.name,
         description: data.description,
-        ...(data.shoreline && { illustration: 'shoreline' }),
+        ...(data.opening === 'shoreline' && { illustration: 'shoreline' }),
+        ...(profile && {
+          height: data.opening,
+          ...(data.background && data.background !== 'plain' && { background: data.background }),
+          ...(data.avatar && { avatar: '/images/avatar.png' }),
+        }),
       },
       { lineWidth: -1, forceQuotes: true, noRefs: true, quotingType: '"' }
     );
@@ -183,14 +196,14 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
     remaining = await articleFiles(post, id, data, out, remaining);
     if (!data.publish || post.draft) firstDraft ??= id;
   }
-  out['START.md'] = strToU8(startGuide(data.posts.length, firstDraft));
+  out['START.md'] = strToU8(startGuide(data, firstDraft));
   return zipSync({ awai: out }, { level: 5 });
 }
 
 // Show one path through the downloaded site. Only use the generated, safe
 // folder name here, never the title or original filename from an import.
-function startGuide(postCount: number, firstDraft?: string) {
-  const empty = postCount === 0;
+function startGuide(data: Starter, firstDraft?: string) {
+  const empty = data.posts.length === 0;
   const previewDrafts = empty || !!firstDraft;
   const draft = firstDraft ? 'src/content/posts/' + firstDraft + '/index.md' : 'src/content/posts/hello.md';
   return [
@@ -221,6 +234,15 @@ function startGuide(postCount: number, firstDraft?: string) {
           'Open the address printed in the terminal and select a post on the home page. Each post has its own folder in `src/content/posts/`.'
         ),
     '',
+    ...(data.opening && data.opening !== 'none'
+      ? [
+          copyText(
+            '首页介绍和首屏样式在 `site/home.md` 里，站名和署名在 `site/config.yaml` 里。',
+            'Edit your home page in `site/home.md`. The site name and author are in `site/config.yaml`.'
+          ),
+          '',
+        ]
+      : []),
     copyText(
       '按 Ctrl+C 停止预览，运行 `npm run doctor`，再按[部署指南](docs/guide/deployment.md)发布。',
       'Press Ctrl+C to stop the server. Run `npm run doctor`, then follow the [deployment guide](docs/en/guide/deployment.md).'

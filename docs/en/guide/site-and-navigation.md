@@ -11,8 +11,8 @@ Edit the existing `site` and `metadata` blocks. Keep the other settings in each 
 
 ```yaml
 site:
-  name: Field notes
-  author: azusa
+  name: The Coastal Line
+  author: Shio
   preset: minimal
   sections: [about, projects]
   site: 'https://example.org'
@@ -20,7 +20,7 @@ site:
   timeZone: Europe/London
 
 metadata:
-  description: Notes on books and travel.
+  description: I live by the sea and take the slow train to the mountains.
 ```
 
 - `name` appears in the header and browser tab. Posts without an author use `site.author`.
@@ -35,7 +35,7 @@ For separate social images, set `metadata.openGraph.images` to a list with a URL
 The setup command edits `site/config.yaml`. Preview a change to the site name and the list of pages before saving it.
 
 ```sh
-npm run setup -- --name "Field notes" --sections about,projects --dry-run
+npm run setup -- --name "The Coastal Line" --sections about,projects --dry-run
 ```
 
 Replace `--dry-run` with `--yes` to apply the changes and switch to the `minimal` preset. Setup backs up the previous file in `.astro/setup/`. If you use YAML anchors or multiline values, edit the file directly.
@@ -70,7 +70,7 @@ A new blog opens with the latest posts. To introduce yourself above the list, cr
 
 ```markdown
 ---
-title: azusa
+title: Shio
 links:
   - text: About me
     href: /about/
@@ -108,7 +108,7 @@ Omit `illustrationDark` to use one image in both modes. HTTPS URLs also work. Le
 
 ### Profile header
 
-This option is not included in the 1.11.0 release.
+Try all three heights in the [setup wizard](preview.md#set-up-the-home-page). Half and full headers require 1.12 or the main branch.
 
 Set `height` in `site/home.md` to show the posts first (`none`), leave room for the first post below your profile (`half`) or fill the screen (`full`). In full-screen mode, the arrow takes readers to the posts. Omit `height` to keep your existing introduction or illustration.
 
@@ -116,14 +116,14 @@ Set `height` in `site/home.md` to show the posts first (`none`), leave room for 
 | :--------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
 | ![The page starts with the post list](../../preview/home-none-en.webp) | ![A short profile with the first post in view](../../preview/home-half-en.webp) | ![A full-screen profile with an arrow to the posts](../../preview/home-full-en.webp) |
 
-Replace `azusa` with your name. Put your portrait in `public/images/me.webp` or omit `avatar`.
+Shio is a fictional author. Use your own name for `title`. Put your portrait in `public/images/me.webp` or omit `avatar`.
 
 ```markdown
 ---
 height: full
-title: azusa
+title: Shio
 avatar: /images/me.webp
-background: sky
+background: sea
 weather: auto
 links:
   - { text: Archive, href: /archive/, icon: 'awai:book' }
@@ -133,7 +133,7 @@ links:
 I live by the sea and take the slow train to the mountains.
 ```
 
-The sky follows the reader’s local clock. The browser simulates occasional rain and, from December to February, snow. It needs no location data. Set `weather: clear` to keep the day and night cycle without rain or snow.
+Use `background: sea` for the coast or `background: sky` for the town. Both skies follow the reader’s local clock. The browser simulates occasional rain and, from December to February, snow. It needs no location data. Set `weather: clear` to keep the day and night cycle without rain or snow.
 
 To use a photo, set `background` to a path like `/images/sea.webp`. You can add `backgroundDark` for dark mode. Omit `background` to keep the page color. Add `avatarLink: /about/` to link the portrait to your About page.
 

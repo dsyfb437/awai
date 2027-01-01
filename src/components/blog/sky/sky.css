@@ -53,7 +53,7 @@ aw-sky {
     ),
     linear-gradient(176deg, var(--top) 0%, var(--high) 30%, var(--low) 65%, var(--heat) 83%, var(--paper));
 }
-html.dark aw-sky {
+:is(html.dark aw-sky:not([data-mode]), aw-sky[data-mode='dark']) {
   --sky-0: #101c38;
   --sky-1: #2e3d72;
   --sky-2: #2e3d72;
@@ -78,6 +78,21 @@ html.dark aw-sky {
   --near: color-mix(in srgb, var(--far), #101930 82%);
   --town: color-mix(in srgb, var(--far), #171b3c 52%);
   --cloud-alpha: calc(0.48 + 0.42 * var(--ws-clouds, 1));
+}
+aw-sky[data-scene='sea'] {
+  --heat: color-mix(in srgb, var(--sky-4) 52%, var(--high));
+  --top: color-mix(in srgb, var(--sky-0) 62%, #72cdee);
+  --high: color-mix(in srgb, var(--sky-1) 30%, #dafaff);
+  --low: color-mix(in srgb, var(--sky-3) 39%, #f0faff);
+}
+aw-sky[data-scene='sea']:is([data-mode='dark'], html.dark aw-sky:not([data-mode])) {
+  --top: var(--sky-0);
+  --high: color-mix(in srgb, var(--sky-1) 75%, #123659);
+  --low: color-mix(in srgb, var(--sky-2) 66%, #134362);
+}
+aw-sky[data-scene='sea'] :is(.dusk-town, .utility, .television),
+aw-sky[data-scene='sky'] .coast {
+  display: none;
 }
 aw-sky > * {
   position: absolute;
@@ -389,7 +404,7 @@ aw-sky:is([data-weather='drizzle'], [data-weather='shower'], [data-weather='snow
   --ridge: color-mix(in srgb, var(--overcast) 62%, var(--ws-range));
   --far: color-mix(in srgb, var(--overcast) 44%, var(--ws-hill));
 }
-html.dark aw-sky[data-weather] {
+:is(html.dark aw-sky:not([data-mode]), aw-sky[data-mode='dark'])[data-weather] {
   --overcast: #344767;
 }
 aw-sky[data-weather='shower'] {
@@ -399,7 +414,7 @@ aw-sky[data-weather='shower'] {
 aw-sky[data-weather='snow'] {
   --overcast: #c5d6eb;
 }
-html.dark aw-sky[data-weather='snow'] {
+:is(html.dark aw-sky:not([data-mode]), aw-sky[data-mode='dark'])[data-weather='snow'] {
   --overcast: #5a7395;
 }
 aw-sky[data-weather]:not([data-weather='clear']) :is(.swifts, .jet, .stars, .perch, .sun, .moon, .glow-streaks) {

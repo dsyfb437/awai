@@ -9,8 +9,8 @@ export interface Starter {
   description: string;
   address: string;
   sections: string[];
-  intro?: boolean;
-  shoreline?: boolean;
+  opening?: 'none' | 'compact' | 'shoreline' | 'half' | 'full';
+  background?: 'sea' | 'sky' | 'plain';
   avatar?: Blob;
   appearance: string;
   posts: SourcePost[];

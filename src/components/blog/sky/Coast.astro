@@ -1,0 +1,81 @@
+<!-- Keep the headlands at the edges. The sails and the sun's reflection
+     keep their proportions even on very wide or narrow screens. -->
+<div class="coast">
+  <svg viewBox="0 0 1440 200" width="100%" height="100%" preserveAspectRatio="none" fill="var(--cape)">
+    <path
+      opacity=".36"
+      d="M0 20 Q37 19 87 48 T180 64 Q212 59 246 77 T322 93 Q360 101 415 103 H0Z M1440 30 Q1404 28 1375 48 T1295 56 Q1243 55 1198 83 T1075 103 H1440Z"
+    ></path>
+    <path
+      opacity=".72"
+      d="M0 50 Q53 43 113 75 T237 96 L278 104 H0Z M1440 51 Q1401 46 1334 78 Q1294 94 1261 96 L1230 104 H1440Z"></path>
+    <path d="M0 74 C39 72 86 100 148 103 L0 108Z M1440 84 Q1426 80 1397 87 T1321 104 L1440 107Z"></path>
+  </svg>
+  <div class="water">
+    <svg viewBox="0 0 1440 120" width="100%" height="100%" preserveAspectRatio="none" fill="currentColor">
+      <path
+        opacity=".62"
+        d="M0 2L310 3L446 4L170 6L0 5Z M1440 2L1120 3L1203 4L970 6L1440 5Z M516 5H730L667 6Z M112 12L157 11H402L290 12L351 13Z M590 16L961 14L812 17Z M1440 13L1312 14L1263 13Z M0 21L206 19L391 22L143 21L0 25Z M1001 24L1322 19H1440L1390 22L1407 23Z"
+      ></path>
+      <path
+        opacity=".42"
+        d="M0 37L325 30L127 37L465 39L0 42Z M341 29L774 26L537 30Z M691 32L1440 29V34L1155 33L1012 36Z M0 47L142 46L384 51L536 45L491 51L23 57Z M904 55L1080 46L1440 41V48L1327 46Z M417 80L625 70L939 78L679 74Z"
+      ></path>
+      <path
+        opacity=".88"
+        d="M170 16h62l-34 1zM422 11h86l-53 1zM948 7h70l-46 1zM310 24h48l-17 2zM718 22h92l-69 1zM1302 26h57l-35 2zM454 33l144-2-55 3zM866 41h95l-52 3zM131 48h87l-44 3zM1220 57l144-3-49 5z"
+      ></path>
+    </svg>
+    <svg class="glint" viewBox="0 0 160 76" preserveAspectRatio="none" fill="currentColor">
+      <path
+        d="M52 1H111L74 2L118 4H43L87 3Z M66 6H126L52 8Z M20 10H106L57 11Z M74 13H144L95 15Z M35 15H91L55 17Z M61 19H111L80 22Z M17 21H54L40 23Z M40 26H134L83 29Z M14 32H71L48 34Z M79 35H148L99 37Z M31 40H130L65 44Z M82 48H155L116 51Z M0 51H85L54 54Z M25 63H133L69 65Z"
+      ></path>
+    </svg>
+    <svg class="sail" viewBox="0 0 60 60" fill="var(--sail)">
+      <path d="M31 2 C29 14 22 30 9 42L31 44Z M34 14 52 44 34 42Z"></path>
+      <path d="M4 46 Q28 49 56 45L49 51 11 52Z" fill="var(--cape)"></path>
+      <path opacity=".7" d="M3 54H57L21 56Z M19 58H42L28 59Z"></path>
+    </svg>
+  </div>
+</div>
+<style>
+  .coast {
+    --foam: color-mix(in srgb, var(--cloud), white 50%);
+    --cape: color-mix(in srgb, #246384 68%, var(--far));
+    --surface: color-mix(in srgb, #44a9c5 74%, var(--sky-4));
+    --sail: #fffcef;
+    bottom: 0;
+    width: 100%;
+    height: calc(43% + var(--bleed));
+  }
+  :global(html.dark aw-sky:not([data-mode])) .coast,
+  :global(aw-sky[data-mode='dark']) .coast {
+    --foam: var(--ws-edge);
+    --cape: color-mix(in srgb, #123556 35%, var(--near));
+    --surface: color-mix(in srgb, #10577d 52%, var(--low));
+    --sail: color-mix(in srgb, var(--ws-edge), #95cfe8);
+  }
+  .water {
+    position: absolute;
+    inset: 51% 0 0;
+    color: var(--foam);
+    background: linear-gradient(color-mix(in srgb, var(--surface), var(--cloud) 34%), var(--surface) 21%, var(--cape));
+  }
+  .sail {
+    position: absolute;
+    left: 19%;
+    top: 11%;
+    width: clamp(22px, 3.5%, 62px);
+    transform: translateY(-88%);
+  }
+  .glint {
+    position: absolute;
+    top: 0;
+    right: var(--sun-x, 19%);
+    transform: translateX(34%);
+    width: 17%;
+    height: 74%;
+    color: var(--ws-sunlight, #ffe7a9);
+    opacity: var(--ws-sun);
+  }
+</style>

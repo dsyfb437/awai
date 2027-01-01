@@ -142,7 +142,16 @@ for (const lang of ['zh/', 'en/']) {
   }
   const wizard = read(join('dist-demo', lang, 'setup/index.html'));
   assert.match(wizard, /<aw-tryout/);
-  assert.ok(wizard.includes('name="shoreline"'));
+  const heights = wizard.match(/<input\b[^>]*\bname="height"[^>]*>/g) || [];
+  for (const choice of ['none', 'half', 'full']) {
+    assert.ok(
+      heights.some((input) => input.includes(`value="${choice}"`)),
+      'Profile height: ' + choice
+    );
+  }
+  for (const choice of ['compact', 'shoreline', 'sky', 'sea', 'plain']) {
+    assert.ok(wizard.includes(`<option value="${choice}"`), 'Home option: ' + choice);
+  }
   if (publishedStarter) assert.ok(wizard.includes('data-preview-starter="awai-main.zip"'));
   const help = wizard.match(/<a\b[^>]*\bclass="try-guide"[^>]*>/)?.[0] || '';
   assert.ok(

@@ -19,6 +19,7 @@ const template = zipSync({
   'package-lock.json': strToU8('{}'),
   '.github/workflows/pages.yml': strToU8('name: Pages'),
   'site/config.yaml': strToU8(source),
+  'src/components/blog/ProfileOpening.astro': strToU8('<header />'),
   'src/components/blog/Shoreline.astro': strToU8('<svg />'),
 });
 const reading = { width: 39, size: 20, leading: 2.05 };
@@ -161,13 +162,35 @@ test('new colour and reading values work in old configs without rewriting the au
   }
 });
 
-test('the optional shoreline is exported with the bio and never appears on a plain home', async () => {
-  const intro = async (shoreline) => {
-    const contents = await open({ intro: true, shoreline });
-    return load(strFromU8(contents['awai/site/home.md']).split('---')[1]);
+test('home options are mutually exclusive and do not leak a sample author or portrait', async () => {
+  const intro = async (opening, changes = {}) => {
+    const contents = await open({ opening, ...changes });
+    assert.equal(load(config(contents)).apps.blog.list.showDescription, false);
+    const page = contents['awai/site/home.md'];
+    return page && load(strFromU8(page).split('---')[1]);
   };
   const { author: title, description } = data;
-  assert.deepEqual(await intro(false), { title, description });
-  assert.deepEqual(await intro(true), { title, description, illustration: 'shoreline' });
-  assert.equal((await open({ intro: false, shoreline: true }))['awai/site/home.md'], undefined);
+  assert.equal(await intro('none', { background: 'sea' }), undefined);
+  assert.deepEqual(await intro('compact'), { title, description });
+  assert.deepEqual(await intro('shoreline'), { title, description, illustration: 'shoreline' });
+  for (const height of ['half', 'full']) {
+    assert.deepEqual(await intro(height, { author: '', background: 'plain' }), {
+      title: data.name,
+      description,
+      height,
+    });
+    for (const background of ['sea', 'sky']) {
+      const avatar = new Blob(['avatar']);
+      assert.deepEqual(await intro(height, { avatar, background }), {
+        title,
+        description,
+        height,
+        background,
+        avatar: '/images/avatar.png',
+      });
+    }
+  }
+  const old = unzipSync(template);
+  delete old['src/components/blog/ProfileOpening.astro'];
+  await assert.rejects(makeBlog(zipSync(old), version, { ...data, opening: 'full' }), /个人首屏|profile headers/);
 });
