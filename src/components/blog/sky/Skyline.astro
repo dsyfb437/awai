@@ -9,6 +9,7 @@ const { scene } = Astro.props;
 ---
 
 <aw-sky aria-hidden="true" data-climate={Astro.props.weather} data-scene={scene}>
+  {scene !== 'preview' && <span class="sky-viewport" />}
   <svg class="stars" width="100%" height="100%"
     >{
       stars().map(({ x, y, r }, i) =>
@@ -198,15 +199,11 @@ const { scene } = Astro.props;
       let inView = false;
       const update = () => this.toggleAttribute('data-moving', inView && !document.hidden);
       if (signal.aborted) return;
-      // Observe the header itself so the fading edge below it cannot keep the weather running at #posts.
-      const viewport = new IntersectionObserver(
-        (entries) => {
-          inView = entries[entries.length - 1].isIntersecting;
-          update();
-        },
-        { rootMargin: '-88px 0px 0px' }
-      );
-      viewport.observe(this.closest('.aw-profile') ?? this);
+      const viewport = new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        update();
+      });
+      viewport.observe(this.querySelector('.sky-viewport') ?? this);
       document.addEventListener('visibilitychange', update, { signal });
       signal.addEventListener('abort', () => viewport.disconnect(), { once: true });
     }

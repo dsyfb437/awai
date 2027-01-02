@@ -95,7 +95,7 @@ const links = linkList.map((item) => {
   .aw-profile {
     --face: clamp(122px, 16.8svh, 158px);
     --heading: clamp(40px, 5.7svh, 56px);
-    --bar: 80px;
+    --bar: var(--aw-profile-bar, 80px);
     --fg: var(--aw-title);
     --copy-fg: var(--aw-body);
     display: grid;
@@ -232,7 +232,7 @@ const links = linkList.map((item) => {
   }
   @media (width < 64rem) {
     .aw-profile {
-      --bar: 72px;
+      --bar: var(--aw-profile-bar, 72px);
     }
   }
   @media (max-width: 640px) {

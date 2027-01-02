@@ -53,6 +53,11 @@ aw-sky {
     ),
     linear-gradient(176deg, var(--top) 0%, var(--high) 30%, var(--low) 65%, var(--heat) 83%, var(--paper));
 }
+/* Exclude the fading edge and the strip hidden under the sticky header at #posts. */
+aw-sky .sky-viewport {
+  position: absolute;
+  inset: 0 0 calc(var(--bleed) + max(5rem, var(--bar)) + 1px);
+}
 :is(html.dark aw-sky:not([data-mode]), aw-sky[data-mode='dark']) {
   --sky-0: #101c38;
   --sky-1: #2e3d72;

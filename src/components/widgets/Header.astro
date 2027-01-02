@@ -678,10 +678,20 @@ const persistKey = `header-${Array.from(
           }
         }
       };
+      // A translated menu or a long list of links can take up a second row.
+      // The header persists across pages, but each profile belongs to a new main.
+      const fitProfile = () => {
+        const main = document.getElementById('aw-main');
+        if (!header || header.classList.contains('expanded') || !main?.querySelector('.aw-profile')) return;
+        main.style.setProperty('--aw-profile-bar', header.offsetHeight + 'px');
+      };
+      document.addEventListener('astro:page-load', fitProfile, { signal });
       const menuResize = new ResizeObserver(() => {
+        fitProfile();
         const current = dropdowns.find((button) => button.getAttribute('aria-expanded') === 'true');
         if (current && !this.mql?.matches) fitMenu(current);
       });
+      if (header) menuResize.observe(header);
       if (nav) menuResize.observe(nav);
       for (const button of dropdowns) menuResize.observe(button.nextElementSibling!);
       signal.addEventListener('abort', () => menuResize.disconnect(), { once: true });
