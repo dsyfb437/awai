@@ -1,8 +1,8 @@
 # Awai 发布计划
 
-当前正式版为 [v1.11.0](https://github.com/dsyfb437/awai/releases/tag/v1.11.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
+当前正式版为 [v1.12.0](https://github.com/dsyfb437/awai/releases/tag/v1.12.0)。[更新记录](CHANGELOG.md) · [兼容范围](docs/guide/compatibility.md) · [验证记录](docs/verification.md)
 
-## 1.11 之后
+## 1.12 之后
 
 接下来根据[使用反馈](https://github.com/dsyfb437/awai/issues)改进建站向导、文章检索和手机导航。继续维护[多语言站点](docs/guide/languages.md)的译文跳转、站内搜索和独立订阅。
 

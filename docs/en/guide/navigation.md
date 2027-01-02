@@ -25,7 +25,7 @@ Enable `gallery` and `booknav` in [`site.sections`](pages.md) first. The group s
 
 ## Menu icons
 
-On `main`, the demo uses text for the top level and matches each dropdown icon to its page heading. Keep `ui.navIcons` set to `inherit` and use these settings in `headerData` to get the same layout.
+The demo uses text for the top level and matches each dropdown icon to its page heading. Keep `ui.navIcons` set to `inherit` and use these settings in `headerData` to get the same layout.
 
 ```ts
 showLinkIcons: false,
@@ -38,7 +38,7 @@ If you omit `showMenuIcons`, dropdowns follow `showLinkIcons`. Groups with six o
 
 ## Reading progress
 
-On `main`, keep `isSticky: true` and `hideOnScroll: false` to show reading progress. Once you scroll past the post title, the desktop menu gives way to the category and title. Click the title to bring the menu back. On a phone, use the menu button as usual.
+Keep `isSticky: true` and `hideOnScroll: false` to show reading progress. Once you scroll past the post title, the desktop menu gives way to the category and title. Click the title to bring the menu back. On a phone, use the menu button as usual.
 
 The progress bar reaches the end when the last line of the post comes into view. Comments and the footer don’t count.
 

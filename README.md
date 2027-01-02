@@ -23,7 +23,7 @@
   <a href="./docs/preview/mobile-en.webp">Mobile view</a>
 </p>
 
-**[Profile header](./docs/en/guide/site-and-navigation.md#profile-header)** · 1.12 preview
+**[Profile header](./docs/en/guide/site-and-navigation.md#profile-header)** · [What’s new in 1.12](https://github.com/dsyfb437/awai/releases/tag/v1.12.0)
 
 <table>
   <tr>

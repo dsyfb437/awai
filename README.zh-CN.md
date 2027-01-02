@@ -23,7 +23,7 @@
   <a href="./docs/preview/mobile.webp">手机预览</a>
 </p>
 
-**[个人首屏](./docs/guide/site-and-navigation.md#个人首屏)** · 1.12 预览
+**[个人首屏](./docs/guide/site-and-navigation.md#个人首屏)** · [1.12 更新说明](https://github.com/dsyfb437/awai/releases/tag/v1.12.0)
 
 <table>
   <tr>

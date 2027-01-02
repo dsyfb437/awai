@@ -37,7 +37,7 @@ The preview supports math, syntax highlighting and callouts such as `> [!TIP]`. 
 ## Download a site
 
 1. Choose **Get blog**. Leave the address blank for GitHub Pages or a local preview. For other hosts, enter the full address, including any subdirectory.
-2. Select the posts to keep and attach any missing images, or leave the list unchecked to start with an empty blog. The summary shows the source version. A layout marked `main` uses the main branch.
+2. Select the posts to keep and attach any missing images, or leave the list unchecked to start with an empty blog. The summary shows the source version.
 3. Choose **Download ZIP**. Unzip `awai-blog.zip` and follow `awai/START.md` to [preview your first post](getting-started.md#start-with-the-wizard).
 
 Selected posts start as drafts. To put them on the home page, check **Publish selected posts, except drafts**. Files marked `draft: true` stay drafts either way. Anyone with access to the repository can read their source.

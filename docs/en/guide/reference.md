@@ -156,7 +156,7 @@ Set these keys in `site/config.yaml`. A dot separates levels in the YAML file. T
 
 ## Other settings
 
-Use [`site/home.md`](site-and-navigation.md#a-short-introduction) for the home introduction. On `main`, [choose a split layout or an illustration](site-and-navigation.md#home-illustration) with `opening: split` or `illustration: shoreline`. Use `illustrationDark` for a separate nighttime image.
+Use [`site/home.md`](site-and-navigation.md#a-short-introduction) for the home introduction. [Choose a split layout or an illustration](site-and-navigation.md#home-illustration) with `opening: split` or `illustration: shoreline`. Use `illustrationDark` for a separate nighttime image.
 
 For a [profile header](site-and-navigation.md#profile-header), set `height` to `half` or `full`. Options include `avatar`, `avatarLink`, `background`, `backgroundDark` and `weather`. Use `height: none` to skip the introduction.
 

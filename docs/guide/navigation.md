@@ -29,7 +29,7 @@ const links = [
 
 ## 菜单图标
 
-在 `main` 分支上，演示站的顶栏只显示文字，下拉菜单沿用对应页面标题旁的图标。想用同样的样式，保留 `ui.navIcons: inherit`，在 `headerData` 里设置这两项。
+演示站的顶栏只显示文字，下拉菜单沿用对应页面标题旁的图标。想用同样的样式，保留 `ui.navIcons: inherit`，在 `headerData` 里设置这两项。
 
 ```ts
 showLinkIcons: false,
@@ -42,7 +42,7 @@ showMenuIcons: true,
 
 ## 阅读时的导航
 
-在 `main` 分支上，保留 `isSticky: true` 和 `hideOnScroll: false` 就能看到阅读进度。文章标题滚出屏幕后，桌面端的菜单会换成分类和标题，点击标题即可切回菜单。手机上仍用菜单按钮。
+保留 `isSticky: true` 和 `hideOnScroll: false` 就能看到阅读进度。文章标题滚出屏幕后，桌面端的菜单会换成分类和标题，点击标题即可切回菜单。手机上仍用菜单按钮。
 
 正文最后一行进入视野时，进度条就走完了。评论和页脚不计入阅读进度。
 

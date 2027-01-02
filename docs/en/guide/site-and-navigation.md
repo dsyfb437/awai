@@ -94,7 +94,7 @@ To use the [demo’s seascape](https://awai-demo.vercel.app/), add `illustration
 
 For a text-only opening, replace that line with `opening: split`. The title sits on the left, with the bio and links on the right. On phones, the title comes first. Featured posts follow the introduction.
 
-Leave both fields out to keep the compact layout (`opening: compact`). If you set both, the illustration takes precedence. The illustration and split layout are available on `main` and are not included in the 1.11.0 release ZIP.
+Leave both fields out to keep the compact layout (`opening: compact`). If you set both, the illustration takes precedence.
 
 To use your own images, put them in `public/images/` and add these fields to the frontmatter.
 
@@ -108,7 +108,7 @@ Omit `illustrationDark` to use one image in both modes. HTTPS URLs also work. Le
 
 ### Profile header
 
-Try all three heights in the [setup wizard](preview.md#set-up-the-home-page). Half and full headers require 1.12 or the main branch.
+Try all three heights in the [setup wizard](preview.md#set-up-the-home-page). Half and full headers are available from 1.12.
 
 Set `height` in `site/home.md` to show the posts first (`none`), leave room for the first post below your profile (`half`) or fill the screen (`full`). In full-screen mode, the arrow takes readers to the posts. Omit `height` to keep your existing introduction or illustration.
 

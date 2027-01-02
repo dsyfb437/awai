@@ -36,4 +36,4 @@ Awai matches built-in sections by URL, so you can rename a link without losing i
 
 </details>
 
-These presets are available for the header on `main`. Keep using regular icons such as `tabler:brand-github` in the footer.
+Use these presets in the header. Keep using regular icons such as `tabler:brand-github` in the footer.
