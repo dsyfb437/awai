@@ -4,7 +4,7 @@
 
 ## 本地查看
 
-在仓库根目录使用 Node.js 24，先运行 `npm ci`。演示站从当前 Git 提交构建，改过示例、样式或版本号后先在本地提交。文档正文仍在 `docs/guide/` 和 `docs/en/guide/`。
+日常开发在 `dev` 分支上进行。用 Node.js 24 在仓库根目录运行 `npm ci`。演示站从当前 Git 提交构建，改过示例、样式或版本号后先在本地提交，无需推送。文档正文在 `docs/guide/` 和 `docs/en/guide/`。
 
 ```sh
 npm run build:demo
@@ -34,7 +34,7 @@ README 和安装指南里的 [正式版下载地址](https://awai-demo.vercel.ap
 
 ## 用 Vercel 分别托管
 
-日常开发用 `dev`。每次推送后，Vercel 会分别构建演示站和文档站，预览地址保持不变。等两个项目都显示 **Ready**，检查两站之间的链接、建站向导和下载包。确认无误后，把 `dev` 合入 `main` 发布。
+推送到 `dev` 不触发 Vercel 部署。在本地检查两站之间的链接、建站向导和下载包后，把改动合入 `main` 并推送，Vercel 会自动发布两个站点。
 
 在 Vercel 的 **Settings → Git** 中，把两个项目连接到同一个仓库，生产分支选 `main`。两个项目都从仓库根目录构建，使用 Node.js 24、`npm ci` 和 **Other** 框架预设。
 
@@ -50,7 +50,7 @@ README 和安装指南里的 [正式版下载地址](https://awai-demo.vercel.ap
 - `AWAI_DEMO_URL=https://awai-demo.vercel.app`
 - `AWAI_DOCS_URL=https://awai-docs.vercel.app`
 
-在两个项目的 **Preview** 环境中，给 `dev` 分支单独设置这两个变量，分别填演示站和文档站的分支地址。导航、搜索结果和下载链接在构建时写入，修改地址后需要重新部署两个站点。
+导航、搜索结果和下载链接在构建时写入，修改地址后需要重新部署两个站点。
 
 没有 Git 工作区时，演示站构建会按 `VERCEL_GIT_COMMIT_SHA` 从公开仓库读取源码。浅克隆缺少已发布的模板时，构建脚本会按固定的提交号获取它。仅在官方仓库使用该构建方式。
 

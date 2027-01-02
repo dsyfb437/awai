@@ -1,0 +1,3 @@
+# Keep the official sites' Git deployment policy out of starter archives.
+/vercel.json export-ignore
+/.gitattributes export-ignore
