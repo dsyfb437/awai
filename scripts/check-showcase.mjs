@@ -149,7 +149,7 @@ for (const lang of ['zh/', 'en/']) {
       'Profile height: ' + choice
     );
   }
-  for (const choice of ['compact', 'shoreline', 'sky', 'sea', 'plain']) {
+  for (const choice of ['compact', 'shoreline', 'sky', 'sea', 'plain', 'image']) {
     assert.ok(wizard.includes(`<option value="${choice}"`), 'Home option: ' + choice);
   }
   if (publishedStarter) assert.ok(wizard.includes('data-preview-starter="awai-main.zip"'));

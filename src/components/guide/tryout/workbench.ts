@@ -1,3 +1,4 @@
+import { backgrounds } from './background';
 import { copyText, isEnglish } from './copy.ts';
 import {
   type Appearance,
@@ -115,6 +116,12 @@ export function workbench(
   let worker: Worker | undefined;
   let timer: number | undefined;
 
+  const backdrop = backgrounds(root, signal, (dark) => {
+    cancel();
+    if (dark !== undefined) night(dark);
+    callbacks.draw('opening');
+  });
+
   let editor = 'site';
   function panel(name: string) {
     if (name !== 'files') editor = name;
@@ -211,7 +218,8 @@ export function workbench(
     get('[data-posts]').hidden = layout !== 'full';
     // Keep the animated sky out of the document until a profile needs it.
     let sky = profile.querySelector('aw-sky');
-    if (profile.hidden || landscape === 'plain') sky?.remove();
+    backdrop.render(framed, canvas.classList.contains('dark'));
+    if (profile.hidden || (landscape !== 'sea' && landscape !== 'sky')) sky?.remove();
     else {
       if (!sky) {
         const template = get<HTMLTemplateElement>('[data-landscape]');
@@ -339,7 +347,7 @@ export function workbench(
       description: field('description'),
       sections,
       opening: opening(),
-      background: field('background') as Starter['background'],
+      background: backdrop.value(),
       avatar,
       appearance: appearanceYaml(callbacks.style()),
       posts: selected.map(({ tokens: _, ...post }) => post),
@@ -404,7 +412,7 @@ export function workbench(
 
   function night(dark: boolean) {
     canvas.classList.toggle('dark', dark);
-    canvas.style.colorScheme = dark ? 'dark' : 'light';
+    backdrop.render(height() !== 'none', dark);
     get('[data-night]').setAttribute('aria-pressed', String(dark));
     get('[data-night]').setAttribute(
       'title',
@@ -429,6 +437,12 @@ export function workbench(
       }
       if ('review' in data) {
         const back = !get('[data-sheet=files]').hidden;
+        if (!back && !backdrop.valid()) {
+          panel('site');
+          callbacks.draw('opening');
+          backdrop.focus();
+          return;
+        }
         panel(back ? editor : 'files');
         get(back ? '[data-panel][aria-pressed=true]' : '[data-summary]').focus({ preventScroll: true });
       }
@@ -541,6 +555,7 @@ export function workbench(
     get('[data-blurb] h2').textContent = '';
     input('[name=height][value=none]').checked = true;
     get<HTMLSelectElement>('[name=background]').value = 'sea';
+    backdrop.clear();
     profile.querySelector('aw-sky')?.remove();
     profile.hidden = true;
     get('[data-profile] h2').textContent = '';

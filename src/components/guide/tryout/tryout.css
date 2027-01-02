@@ -532,6 +532,41 @@ aw-tryout {
     margin-top: 0.38rem;
     resize: vertical;
   }
+  & [data-picture] {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.48rem;
+  }
+  & [data-pick-picture] {
+    justify-content: start;
+    flex: 1;
+    font-size: 14px;
+    min-width: 0;
+    text-align: start;
+    border: 1px dashed var(--aw-line);
+    padding: 0.38rem 0.56rem;
+    gap: 0.55rem;
+    &:has(img[src]) {
+      border-style: solid;
+    }
+    & img {
+      border-radius: 4px;
+      width: 3rem;
+      height: 2rem;
+      object-fit: cover;
+    }
+    & :is(svg, img) {
+      flex: none;
+    }
+  }
+  & [data-remove-picture] {
+    color: var(--aw-dim);
+    padding-inline: 0.55rem;
+  }
+  & [data-picture-error]:empty {
+    display: none;
+  }
   & [data-hex] {
     margin-top: 0;
     font-family: monospace;

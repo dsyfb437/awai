@@ -194,3 +194,21 @@ test('home options are mutually exclusive and do not leak a sample author or por
   delete old['src/components/blog/ProfileOpening.astro'];
   await assert.rejects(makeBlog(zipSync(old), version, { ...data, opening: 'full' }), /个人首屏|profile headers/);
 });
+
+test('custom profile images use fixed local paths and stay out of other layouts', async () => {
+  const image = new Blob(['DAY'], { type: 'image/webp' });
+  const dark = new Blob(['NIGHT'], { type: 'image/png' });
+  const home = (out) => load(strFromU8(out['awai/site/home.md']).split('---')[1]);
+  const single = await open({ opening: 'half', background: { image } });
+  assert.equal(home(single).background, '/images/home.webp');
+  assert.equal(home(single).backgroundDark, undefined);
+  assert.equal(strFromU8(single['awai/public/images/home.webp']), 'DAY');
+  const pair = await open({ opening: 'full', background: { image, dark } });
+  assert.equal(home(pair).backgroundDark, '/images/home-dark.png');
+  assert.equal(strFromU8(pair['awai/public/images/home-dark.png']), 'NIGHT');
+  for (const opening of ['compact', 'none', 'shoreline']) {
+    const files = await open({ opening, background: { image, dark } });
+    assert.ok(!Object.keys(files).some((key) => key.startsWith('awai/public/images/home')));
+    if (opening !== 'none') assert.equal(home(files).background, undefined);
+  }
+});

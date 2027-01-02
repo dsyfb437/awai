@@ -135,7 +135,14 @@ I live by the sea and take the slow train to the mountains.
 
 Use `background: sea` for the coast or `background: sky` for the town. Both skies follow the reader’s local clock. The browser simulates occasional rain and, from December to February, snow. It needs no location data. Set `weather: clear` to keep the day and night cycle without rain or snow.
 
-To use a photo, set `background` to a path like `/images/sea.webp`. You can add `backgroundDark` for dark mode. Omit `background` to keep the page color. Add `avatarLink: /about/` to link the portrait to your About page.
+To use a photo, choose **Custom image** in the [setup wizard](preview.md) or put your images in `public/images/`. In `site/home.md`, replace `background: sea` with the lines below. Omit the second line to use the same image in both color modes.
+
+```yaml
+background: /images/home.webp
+backgroundDark: /images/home-dark.webp
+```
+
+You can also use full HTTPS URLs. Images fill the header and crop from the center. Omit `background` to keep the page color. Add `avatarLink: /about/` to link the portrait to your About page.
 
 ## Type and color
 

@@ -10,7 +10,7 @@ export interface Starter {
   address: string;
   sections: string[];
   opening?: 'none' | 'compact' | 'shoreline' | 'half' | 'full';
-  background?: 'sea' | 'sky' | 'plain';
+  background?: 'sea' | 'sky' | 'plain' | { image: Blob; dark?: Blob };
   avatar?: Blob;
   appearance: string;
   posts: SourcePost[];

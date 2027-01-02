@@ -14,7 +14,11 @@ Open the [setup wizard](https://awai-demo.vercel.app/en/setup/) and enter a site
 - **Half** shows your profile and the start of the first post.
 - **Full** fills the screen with your profile. The arrow takes you to the posts.
 
-For a half or full header, choose **Seaside**, **Town** or **Plain**. If you leave the author blank, the header uses the site name. The wizard crops your avatar to a square up to 192 pixels wide. After downloading, edit the header in [`site/home.md`](site-and-navigation.md#profile-header).
+For a half or full header, choose **Seaside**, **Town**, **Plain** or **Custom image**. One image works in both color modes. Choose **Add dark image** to use a different one in dark mode. Switch to the mobile preview to check the crop.
+
+Choose a JPG, PNG, WebP or AVIF up to 12 MB. The wizard resizes each background locally to fit within 2560 pixels on its longest side and saves it in `public/images/`. After downloading, change the image in [`site/home.md`](site-and-navigation.md#profile-header).
+
+Leave the author blank to show the site name. The wizard crops your avatar to a square up to 192 pixels wide.
 
 ![A half-height profile above the first post](../../preview/settings-en.webp)
 

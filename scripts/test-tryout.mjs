@@ -300,7 +300,45 @@ export async function tryout(page) {
   assert.ok(Math.abs((await ratio()) - 1) < 0.02);
   await root.locator('[name=background]').selectOption('plain');
   assert.equal(await canvas.locator('aw-sky').count(), 0);
-  await root.locator('[name=background]').selectOption('sea');
+  const scene = root.locator('[name=background]');
+  const image = canvas.locator('[data-profile-picture] img');
+  const slot = (mode) => root.locator('[data-picture=' + mode + ']');
+  const pickImage = async (mode) => {
+    await choose('[data-picture=' + mode + '] [data-pick-picture]', [
+      {
+        name: 'PRIVATE_DEMO.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(
+          await page.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]),
+          'base64'
+        ),
+      },
+    ]);
+    await slot(mode).locator('img').waitFor();
+    return slot(mode).locator('img').getAttribute('src');
+  };
+  await scene.selectOption('image');
+  await root.locator('[data-review]').click();
+  await root.locator('[data-picture-error]').waitFor();
+  const day = await pickImage('day');
+  await image.evaluate((img) => img.decode());
+  assert.equal(await image.getAttribute('src'), day);
+  await root.locator('[data-night]').click();
+  assert.equal(await image.getAttribute('src'), day);
+  const dark = await pickImage('night');
+  assert.notEqual(dark, day);
+  assert.equal(await image.getAttribute('src'), dark);
+  if (process.env.AWAI_TEST_STARTER === '1') {
+    await root.locator('[data-review]').click();
+    const { files } = await downloadBlog();
+    const meta = load(strFromU8(files['awai/site/home.md']).split('---')[1]);
+    for (const src of [meta.background, meta.backgroundDark]) assert.ok(files['awai/public' + src]?.length);
+    await root.locator('[data-review]').click();
+  }
+  await slot('night').locator('[data-remove-picture]').click();
+  assert.equal(await image.getAttribute('src'), day);
+  await scene.selectOption('sea');
+  assert.equal(await image.getAttribute('src'), null);
   await root.locator('[data-panel=pages]').click();
   await root.locator('[name=section][value=friends]').check();
   await root.locator('button[data-width=phone]').click();
@@ -327,6 +365,7 @@ export async function tryout(page) {
     assert.equal(header.height, 'full');
     assert.match(strFromU8(files['awai/START.md']), /site\/home\.md/);
     assert.equal(header.background, 'sea');
+    assert.ok(!Object.keys(files).some((key) => key.startsWith('awai/public/images/home')));
     assert.equal(header.illustration, undefined);
     const first = strFromU8(files['awai/src/content/posts/post/index.md']);
     assert.match(first, /draft: true/);

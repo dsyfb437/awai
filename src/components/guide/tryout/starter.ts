@@ -172,6 +172,12 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
       throw new Error(
         copyText('此模板没有海景插画，请刷新后重试。', 'The starter is missing the shoreline. Refresh and try again.')
       );
+    const background = profile ? data.background : undefined;
+    async function saveBackground(blob: Blob, name: string) {
+      const path = '/images/' + name + (blob.type === 'image/webp' ? '.webp' : '.png');
+      out['public' + path] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
+      return path;
+    }
     const intro = dump(
       {
         title: data.author || data.name,
@@ -179,7 +185,12 @@ export async function makeBlog(bytes: Uint8Array, version: string, data: Starter
         ...(data.opening === 'shoreline' && { illustration: 'shoreline' }),
         ...(profile && {
           height: data.opening,
-          ...(data.background && data.background !== 'plain' && { background: data.background }),
+          ...(typeof background === 'object'
+            ? {
+                background: await saveBackground(background.image, 'home'),
+                ...(background.dark && { backgroundDark: await saveBackground(background.dark, 'home-dark') }),
+              }
+            : background && background !== 'plain' && { background }),
           ...(data.avatar && { avatar: '/images/avatar.png' }),
         }),
       },

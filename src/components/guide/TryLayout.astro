@@ -1,4 +1,5 @@
 ---
+import ProfilePicture from '../blog/ProfilePicture.astro';
 import Skyline from '../blog/sky/Skyline.astro';
 import Shoreline from '../blog/Shoreline.astro';
 import { showcase, siteLink, publishedStarter } from '../../../vendor/showcase';
@@ -276,8 +277,47 @@ const groups = [
               <option value="sea">{ui('海岸', 'Seaside')}</option>
               <option value="sky">{ui('小城', 'Town')}</option>
               <option value="plain">{ui('纯色', 'Plain')}</option>
+              <option value="image">{ui('自定义图片', 'Custom image')}</option>
             </select>
           </label>
+          <div data-background-images hidden>
+            {
+              ['day', 'night'].map((kind) => {
+                const dark = kind === 'night';
+                return (
+                  <div data-picture={kind} hidden={dark}>
+                    <input type="file" hidden accept=".jpg,.jpeg,.png,.webp,.avif" />
+                    <button type="button" data-pick-picture>
+                      <img alt="" hidden />
+                      <Icon
+                        name={dark ? 'tabler:moon' : 'tabler:photo-plus'}
+                        width="19"
+                        height="19"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {dark
+                          ? ui('另选深色背景（可选）', 'Add dark image (optional)')
+                          : ui('选择背景图', 'Choose image')}
+                      </span>
+                      <span hidden>
+                        {dark ? ui('更换深色背景', 'Change dark image') : ui('更换背景图', 'Change image')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-remove-picture
+                      hidden
+                      aria-label={dark ? ui('移除深色背景', 'Remove dark image') : ui('移除背景图', 'Remove image')}
+                    >
+                      <Icon name="tabler:x" width="17" height="17" aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })
+            }
+            <p data-picture-error role="status"></p>
+          </div>
           <p data-source-hint hidden>{ui('这个样式会使用 main 分支的源码。', 'This layout uses the main branch.')}</p>
           <label
             >{ui('署名', 'Author')}<input
@@ -509,6 +549,7 @@ const groups = [
                 <span data-nav></span>
               </div>
               <div data-profile hidden>
+                <ProfilePicture />
                 <template data-landscape><Skyline weather="auto" scene="preview" /></template>
                 <div class="try-identity">
                   <img data-profile-avatar alt="" hidden />

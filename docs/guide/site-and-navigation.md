@@ -142,7 +142,14 @@ links:
 
 `background: sea` 显示海岸，`background: sky` 显示小城。两处的天空都随读者的本地时间变化。默认偶尔下雨，12 月到次年 2 月也可能下雪。天气在浏览器里模拟，不读取位置。只想保留昼夜变化，改成 `weather: clear`。
 
-要用自己的照片，把 `background` 换成 `/images/sea.webp`，深色模式可以另填 `backgroundDark`。省略 `background` 就用页面底色。想让头像指向关于页，加上 `avatarLink: /about/`。
+也可以用自己的照片。在[建站向导](preview.md)里选「自定义图片」，或者把图片放进 `public/images/`，在 `site/home.md` 中把 `background: sea` 换成下面两行。只用一张图时，省略第二行。
+
+```yaml
+background: /images/home.webp
+backgroundDark: /images/home-dark.webp
+```
+
+图片也可以填完整的 HTTPS 地址。图片会居中铺满首屏，超出部分自动裁切。省略 `background` 就用页面底色。想让头像指向关于页，加上 `avatarLink: /about/`。
 
 ## 首页与归档
 
